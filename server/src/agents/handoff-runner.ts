@@ -368,7 +368,16 @@ export function createHandoffRunner(options: {
               // loop below knows not to spend a model call on work it no longer holds.
               if (!kept) ours.delete(key);
             })
-            .catch(() => {});
+            .catch((error) => {
+              console.error(
+                JSON.stringify({
+                  type: "handoff-lease-renew-failed",
+                  key,
+                  owner,
+                  error: error instanceof Error ? error.message : String(error),
+                }),
+              );
+            });
         }
       }, renewEveryMs);
 

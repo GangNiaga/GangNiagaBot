@@ -560,7 +560,15 @@ export function createHandoffDesk(options: {
       });
 
       try {
-        void onOffered?.(from.threadId).catch(() => {});
+        void onOffered?.(from.threadId).catch((error) => {
+          console.error(
+            JSON.stringify({
+              type: "handoff-offer-callback-failed",
+              threadId: from.threadId,
+              error: error instanceof Error ? error.message : String(error),
+            }),
+          );
+        });
       } catch {
         // Told on the next event instead. The hop is queued either way.
       }

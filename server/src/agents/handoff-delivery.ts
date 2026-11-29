@@ -620,7 +620,16 @@ export function createHandoffDelivery(options: {
            */
           await lock
             .release({ threadId: where.threadId, runId })
-            .catch(() => {});
+            .catch((error) => {
+              console.error(
+                JSON.stringify({
+                  type: "handoff-lock-release-failed",
+                  threadId: where.threadId,
+                  runId,
+                  error: error instanceof Error ? error.message : String(error),
+                }),
+              );
+            });
         }
       } finally {
         if (lightsAskingChannel) {
