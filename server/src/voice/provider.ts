@@ -1,3 +1,8 @@
+import {
+  createTranscriptionProvider,
+  type TranscriptionOptions,
+  type TranscriptionProvider,
+} from "../dictation/provider";
 import type { VoiceConfig } from "./config";
 
 export type VoiceConnection =
@@ -11,6 +16,7 @@ export type VoiceConnection =
 
 export interface VoiceProvider {
   readonly transport: VoiceConnection["transport"];
+  readonly fastTranscription?: TranscriptionProvider;
   connect(input: {
     sdp?: string;
     agentName: string;
@@ -20,6 +26,11 @@ export interface VoiceProvider {
     userId: string;
     signal: AbortSignal;
   }): Promise<VoiceConnection>;
+  transcribeTurnAudio?(
+    file: File,
+    signal: AbortSignal,
+    options?: TranscriptionOptions,
+  ): Promise<string>;
 }
 
 /** Only fixed, safe messages belong here: upstream bodies may contain secrets. */
@@ -200,10 +211,36 @@ export function createVoiceProvider(
   config: VoiceConfig,
   transport: Transport = fetch,
 ): VoiceProvider {
-  if (config.provider === "xai-realtime")
-    return createXaiVoiceProvider(config, transport);
+  const fastTranscription = config.transcription
+    ? createTranscriptionProvider(
+        {
+          provider: "groq",
+          baseUrl: config.transcription.baseUrl,
+          model: config.transcription.model,
+          apiKey: config.transcription.apiKey,
+          ...(config.transcription.language
+            ? { language: config.transcription.language }
+            : {}),
+        },
+        transport,
+      )
+    : undefined;
+
+  const transcribeTurnAudio = fastTranscription
+    ? (file: File, signal: AbortSignal, options?: TranscriptionOptions) =>
+        fastTranscription.transcribe(file, signal, options)
+    : undefined;
+
+  if (config.provider === "xai-realtime") {
+    const base = createXaiVoiceProvider(config, transport);
+    return {
+      ...base,
+      ...(fastTranscription ? { fastTranscription, transcribeTurnAudio } : {}),
+    };
+  }
   return {
     transport: "webrtc",
+    ...(fastTranscription ? { fastTranscription, transcribeTurnAudio } : {}),
     async connect({
       sdp,
       agentName,

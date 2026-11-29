@@ -257,3 +257,10 @@ script that decides the theme before the first paint. Nothing in this repo sends
 works as shipped; a deployment that adds one at its proxy has to allow that script explicitly, or
 `script-src` blocks it and the page renders with the wrong theme until the app boots. A `'sha256-'`
 hash of the script body is the version that survives a rebuild without a per-request nonce.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current execution alignment (29 November 2026)
+
+REL-01, exact revision, CI, migration rehearsal, rollback and Owner approval remain required. Local startup/documentation alignment does not authorize deployment.
+
+Related: [RELEASE-CHECKLIST.md](project/RELEASE-CHECKLIST.md), [NIAGA-HUB-INFRASTRUCTURE.md](project/NIAGA-HUB-INFRASTRUCTURE.md).

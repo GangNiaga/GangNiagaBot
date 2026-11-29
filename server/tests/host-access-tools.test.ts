@@ -77,6 +77,9 @@ describe("host access tools", () => {
       "host_read_file",
       "host_write_file",
       "host_run_command",
+      "host_send_mail",
+      "host_read_call_history",
+      "host_read_sms_history",
     ]);
 
     const answer = tools[1]!.execute({ grantId: "grant-1", path: "." });
@@ -295,5 +298,261 @@ describe("host access tools", () => {
         refusal: "person_declined",
       },
     });
+  });
+
+  test("lists communication tools when desktop is connected", async () => {
+    const broker = createHostAccessBroker();
+    broker.rememberGrant({
+      id: "grant-1",
+      botId: "bot-a",
+      actorId: "user-a",
+      displayName: "Project",
+      revoked: false,
+    });
+    broker.nextDesktopOperation();
+    const names = hostAccessTools({
+      broker,
+      botId: "bot-a",
+      actorId: "user-a",
+    }).map((tool) => tool.name);
+    expect(names).toContain("host_send_mail");
+    expect(names).toContain("host_read_call_history");
+    expect(names).toContain("host_read_sms_history");
+  });
+
+  test("hides communication tools when desktop is offline", () => {
+    const broker = createHostAccessBroker();
+    broker.rememberGrant({
+      id: "grant-1",
+      botId: "bot-a",
+      actorId: "user-a",
+      displayName: "Project",
+      revoked: false,
+    });
+    const names = hostAccessTools({
+      broker,
+      botId: "bot-a",
+      actorId: "user-a",
+    }).map((tool) => tool.name);
+    expect(names).toEqual(["host_list_folders"]);
+  });
+
+  test("host_send_mail queues a mail operation through the broker", async () => {
+    const broker = createHostAccessBroker();
+    broker.rememberGrant({
+      id: "grant-1",
+      botId: "bot-a",
+      actorId: "user-a",
+      displayName: "Project",
+      revoked: false,
+    });
+    broker.nextDesktopOperation();
+    const tool = hostAccessTools({
+      broker,
+      botId: "bot-a",
+      actorId: "user-a",
+    }).find((candidate) => candidate.name === "host_send_mail")!;
+    const answer = tool.execute({
+      grantId: "grant-1",
+      to: "alice@example.test",
+      subject: "Invoice",
+      body: "Please pay.",
+      attachments: ["invoice.pdf"],
+    });
+    await Promise.resolve();
+    const lease = broker.nextDesktopOperation();
+    expect(lease?.operations[0]).toMatchObject({
+      kind: "send_mail",
+      grantId: "grant-1",
+      to: "alice@example.test",
+      subject: "Invoice",
+      body: "Please pay.",
+      attachments: ["invoice.pdf"],
+    });
+    broker.resolveDesktopOperation({
+      operationId: lease!.operations[0]!.operationId,
+      ok: true,
+      result: { sent: true },
+    });
+    expect(await answer).toContain("sent");
+  });
+
+  test("host_read_call_history queues a call history operation", async () => {
+    const broker = createHostAccessBroker();
+    broker.rememberGrant({
+      id: "grant-1",
+      botId: "bot-a",
+      actorId: "user-a",
+      displayName: "Project",
+      revoked: false,
+    });
+    broker.nextDesktopOperation();
+    const tool = hostAccessTools({
+      broker,
+      botId: "bot-a",
+      actorId: "user-a",
+    }).find((candidate) => candidate.name === "host_read_call_history")!;
+    const answer = tool.execute({
+      grantId: "grant-1",
+    });
+    await Promise.resolve();
+    const lease = broker.nextDesktopOperation();
+    expect(lease?.operations[0]).toMatchObject({
+      kind: "read_call_history",
+      grantId: "grant-1",
+    });
+    broker.resolveDesktopOperation({
+      operationId: lease!.operations[0]!.operationId,
+      ok: true,
+      result: { calls: [] },
+    });
+    expect(await answer).toContain("calls");
+  });
+
+  test("host_read_sms_history queues an SMS history operation", async () => {
+    const broker = createHostAccessBroker();
+    broker.rememberGrant({
+      id: "grant-1",
+      botId: "bot-a",
+      actorId: "user-a",
+      displayName: "Project",
+      revoked: false,
+    });
+    broker.nextDesktopOperation();
+    const tool = hostAccessTools({
+      broker,
+      botId: "bot-a",
+      actorId: "user-a",
+    }).find((candidate) => candidate.name === "host_read_sms_history")!;
+    const answer = tool.execute({
+      grantId: "grant-1",
+    });
+    await Promise.resolve();
+    const lease = broker.nextDesktopOperation();
+    expect(lease?.operations[0]).toMatchObject({
+      kind: "read_sms_history",
+      grantId: "grant-1",
+    });
+    broker.resolveDesktopOperation({
+      operationId: lease!.operations[0]!.operationId,
+      ok: true,
+      result: { messages: [] },
+    });
+    expect(await answer).toContain("messages");
+  });
+
+  test("terminal tools are offered only for a terminal-capable grant", () => {
+    const broker = createHostAccessBroker();
+    broker.rememberGrant({
+      id: "grant-1",
+      botId: "bot-a",
+      actorId: "user-a",
+      displayName: "Project",
+      revoked: false,
+      terminal: false,
+    });
+    broker.nextDesktopOperation();
+    expect(
+      hostAccessTools({ broker, botId: "bot-a", actorId: "user-a" }).map(
+        (tool) => tool.name,
+      ),
+    ).toEqual([
+      "host_list_folders",
+      "host_list_files",
+      "host_read_file",
+      "host_write_file",
+      "host_run_command",
+      "host_send_mail",
+      "host_read_call_history",
+      "host_read_sms_history",
+    ]);
+
+    broker.rememberGrant({
+      id: "grant-2",
+      botId: "bot-a",
+      actorId: "user-a",
+      displayName: "Terminals",
+      revoked: false,
+      terminal: true,
+      writable: true,
+    });
+    expect(
+      hostAccessTools({ broker, botId: "bot-a", actorId: "user-a" }).map(
+        (tool) => tool.name,
+      ),
+    ).toContain("host_create_terminal");
+    expect(
+      hostAccessTools({ broker, botId: "bot-a", actorId: "user-a" }).map(
+        (tool) => tool.name,
+      ),
+    ).toContain("host_watch_files");
+  });
+
+  test("host_create_terminal sends the working folder and size to the broker", async () => {
+    const broker = createHostAccessBroker();
+    broker.rememberGrant({
+      id: "grant-1",
+      botId: "bot-a",
+      actorId: "user-a",
+      displayName: "Project",
+      revoked: false,
+      terminal: true,
+    });
+    broker.nextDesktopOperation();
+    const tool = hostAccessTools({
+      broker,
+      botId: "bot-a",
+      actorId: "user-a",
+    }).find((candidate) => candidate.name === "host_create_terminal")!;
+
+    const answer = tool.execute({
+      grantId: "grant-1",
+      cwd: "scripts",
+      rows: 40,
+      cols: 120,
+    });
+    await Promise.resolve();
+    const lease = broker.nextDesktopOperation();
+    expect(lease?.operations[0]).toMatchObject({
+      kind: "create_terminal",
+      grantId: "grant-1",
+      relativePath: "scripts",
+      rows: 40,
+      cols: 120,
+    });
+    broker.resolveDesktopOperation({
+      operationId: lease!.operations[0]!.operationId,
+      ok: true,
+    });
+    expect(await answer).toContain("terminalId");
+  });
+
+  test("host_write_terminal is refused without the writable grant", async () => {
+    const broker = createHostAccessBroker();
+    broker.rememberGrant({
+      id: "grant-1",
+      botId: "bot-a",
+      actorId: "user-a",
+      displayName: "Project",
+      revoked: false,
+      terminal: true,
+      writable: false,
+    });
+    broker.nextDesktopOperation();
+    const tool = hostAccessTools({
+      broker,
+      botId: "bot-a",
+      actorId: "user-a",
+    }).find((candidate) => candidate.name === "host_write_terminal")!;
+
+    const answer = tool.execute({
+      terminalId: "term-1",
+      data: "echo x\r",
+    });
+    await Promise.resolve();
+    expect(broker.nextDesktopOperation()).toBeNull();
+    const text = await answer;
+    expect(text).toContain("Refused.");
+    expect(text).toContain("write access");
   });
 });

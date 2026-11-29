@@ -17,6 +17,7 @@
  * imports Playwright at module scope, so anything in it needs Chrome merely to be imported by a test,
  * and a decision this size should be testable without a browser.
  */
+import { join } from "node:path";
 
 /** Long enough for a uuid-shaped agent id, short enough to stay a sane directory name. */
 const MAX_BOT_ID = 64;
@@ -91,5 +92,5 @@ export function seatParts(seatId: string): {
  */
 export function profileDirectoryFor(root: string, seatId: string): string {
   if (!isUsableSeatId(seatId)) throw new UnusableBotIdError(seatId);
-  return `${root}/${seatId}`;
+  return join(root, seatId);
 }

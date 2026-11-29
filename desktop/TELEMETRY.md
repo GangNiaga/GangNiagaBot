@@ -94,3 +94,10 @@ NODE_PATH="$PWD/node_modules/.bun/node_modules" bun --no-env-file --no-install d
 ```
 
 The final loopback report recorded five native requests and one runtime request with matching installation identity, with all four opt-out cases passing. This covers the emitter and installed-runtime HTTP contract; fresh dependency installation and final PostHog delivery still require their own validation.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current execution alignment (29 November 2026)
+
+Keep existing consent and privacy. Candidate analytics do not authorize new collection or cloud transfer.
+
+Related: [DATA-FABRIC.md](../docs/project/DATA-FABRIC.md).

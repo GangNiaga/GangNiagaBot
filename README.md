@@ -1,5 +1,23 @@
 # GangNiagaBot (`gangniaga.my`)
 
+## GANGNIAGA product and engineering entry
+
+**Bring the GANG. We'll handle the NIAGA.** This is the primary product repository, not a fresh OpenBot clone. Preserve existing capabilities plus approved OpenBot/Manus parity and legacy acceptance.
+
+- **Owner workflow:** existing General Assistant -> authorized specialists -> proposal/review -> human approval -> execution receipt. CEO/Rooms/Boardroom are a pilot with outstanding integration acceptance, not a shipped claim.
+- **Runtime:** verify existing Owner preview identity before restart; keep disposable tests separate. See [configuration](docs/configuration.md).
+- **Knowledge:** [owner execution alignment](docs/project/OWNER-EXECUTION-ALIGNMENT.md) specifies proposed owner-only Company Brain and local analytical exports without a second transactional authority.
+- **Developer:** [START-HERE](docs/project/START-HERE.md), [SESSION-PROMPT](docs/project/SESSION-PROMPT.md), [live board](docs/project/kanban.json), [verification](docs/project/VERIFICATION.md). Use independent scoped worktrees and existing Kilo fleet; don't edit locked documents or promote tasks without receipts.
+- **Release:** read [release checklist](docs/project/RELEASE-CHECKLIST.md); current feature counts are not production acceptance. Workspace overview: [root README](../README.md).
+
+**Current workspace execution:** [Owner execution alignment](docs/project/OWNER-EXECUTION-ALIGNMENT.md) connects the owner direction to existing canonical tasks and product contracts. No production-ready claim follows from this document.
+
+For the Owner workspace pilot, follow [runtime and database identity](docs/configuration.md) and the [CEO plan for workforce delegation and Company Brain](docs/project/CEO-ORCHESTRATION-PLAN.md).
+
+**Coding agent — start executing:** read [docs/project/SESSION-PROMPT.md](docs/project/SESSION-PROMPT.md), [START-HERE.md](docs/project/START-HERE.md) and the live [kanban.json](docs/project/kanban.json). Implement focused, eligible code/test fixes with coordinator ownership; if there is no READY task, inspect dependency-satisfied P0 backlog instead of starting another roadmap. This README is product/technical context, not acceptance evidence.
+
+**Active engineering entry:** [docs/project/START-HERE.md](docs/project/START-HERE.md). Current status, requirements, roadmap, Kilo audit crosswalk and single Kanban live there. The rest of this README describes product intent and upstream/configuration examples; not all features, deployment assumptions, prices or payment integrations have been verified. Use actual configuration/source and current evidence. Do not use upstream prompt.txt as a project coding prompt.
+
 [![CI](https://github.com/GangNiaga/GangNiagaBot/actions/workflows/ci.yml/badge.svg)](https://github.com/GangNiaga/GangNiagaBot/actions/workflows/ci.yml)
 [![Security Scan](https://github.com/GangNiaga/GangNiagaBot/actions/workflows/security_zizmor.yml/badge.svg)](https://github.com/GangNiaga/GangNiagaBot/actions/workflows/security_zizmor.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
@@ -109,7 +127,7 @@ Repositori ini distrukturkan sebagai monorepo modular berasaskan ruang kerja (_B
 | :---------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **`app/`**                    | Aplikasi frontend berasaskan **React 19**, **Vite**, **TanStack Router**, **Tailwind CSS**, dan komponen UI Radix. Menyediakan antaramuka sembang, pemantauan komputer masa nyata, katalog ejen, dan panel pentadbir.                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | **`server/`**                 | Pelayan backend teras berasaskan **Bun** dan kerangka kerja **Hono**. Mengendalikan laluan API REST, autentikasi Better Auth, ejen CopilotKit runtime, dasar tindakan CEL, pengauditan, dan lejar transaksi.                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| **`server/drizzle/`**         | Koleksi migrasi SQL rasmi (`0000_...` hingga `0090_payment_hardening.sql`) berserta metadata schema Drizzle (`meta/_journal.json`) untuk sinkronisasi pangkalan data PostgreSQL.                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **`server/drizzle/`**         | Koleksi migrasi SQL rasmi (`0000_...` hingga `0093_projects.sql`) berserta metadata schema Drizzle (`meta/_journal.json`) untuk sinkronisasi pangkalan data PostgreSQL.                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | **`packages/` & Modul Teras** | Pakej sokongan dalam monorepo:<ul><li>`shared/`: Definisi jenis data TypeScript kongsi, skema pengesahan Zod, dan utiliti rentas platform.</li><li>`toolkit/`: Pustaka teras ejen AG-UI bebas-kerangka kerja dan adapter CopilotKit.</li><li>`worker/`: Proses pekerja latar belakang untuk rutin berjadual (_scheduled routines worker_).</li><li>`agent-computer/`: Perkhidmatan kotak pasir automasi pelayar Chromium dan manipulasi fail.</li><li>`supervisor/`: Daemon pengurus kontena kotak pasir yang berkomunikasi dengan soket enjin kontena.</li><li>`extension/`: Sambungan pelayar untuk integrasi aliran kerja web terus ke GangNiagaBot.</li></ul> |
 | **`examples/`**               | Templat ejen bersedia guna dan spesifikasi perniagaan (contohnya katalog perbankan/fintech YAML di `examples/fintech/`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | **`.github/workflows/`**      | Konfigurasi saluran CI/CD GitHub Actions merangkumi `ci.yml` (gerbang pengujian menyeluruh), `security_zizmor.yml`, `release.yml`, dan binaan desktop lintas-platform.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
@@ -237,11 +255,11 @@ bun test
 
 ## 💳 Modul Pembayaran & Lejar B2B
 
-Migrasi `0089_payment_transactions.sql` mencipta lejar; `0090_payment_hardening.sql` menguatkan constraints, RLS dan transition trigger. Amaun Stripe disimpan sebagai integer sen (amount_unit minor), dengan currency `MYR`, `USD`, `SGD`, `EUR` atau `GBP`. Status kanonikal: `pending`, `processing`, `paid`, `failed`, `expired`, `refunded`.
+Migrasi `0089_payment_transactions.sql` mencipta lejar; `0090_payment_hardening.sql` menguatkan constraints, RLS dan transition trigger; `0091_payment_tenant_hardening.sql` mengeraskan sempadan tenant. `0092_openbot_consolidation.sql` dan `0093_projects.sql` menyusuli — rujuk `server/drizzle/meta/_journal.json` untuk senarai rasmi dan tag terkini, dan jangan anggap keberadaan fail bermaksud migrasi sudah dijalankan ke pangkalan data. Amaun Stripe disimpan sebagai integer sen (amount_unit minor), dengan currency `MYR`, `USD`, `SGD`, `EUR` atau `GBP`. Status kanonikal: `pending`, `processing`, `paid`, `failed`, `expired`, `refunded`.
 
 Pasangan `(gateway, gateway_txn_id)` dan `idempotency_key` unik melindungi transaksi. Event webhook unik mengikut `(gateway, gateway_event_id)`. Percubaan kutipan invois yang gagal boleh menjadi `paid`; event gagal yang lewat tidak menurunkan transaksi yang sudah `paid` atau `refunded`. Checkout untuk subscription/invoice direkod sebagai event sahaja; invoice menjadi rekod wang kanonikal.
 
-Jalankan semua migrasi melalui migrator rasmi. Release policy menyasarkan `0090_payment_hardening`, memerlukan downtime dan recovery melalui restore-backup; jangan anggap downgrade schema selamat. Ujian PGlite setempat mengesahkan chain 0089 → 0090 dan reapplication, bukan bukti migrasi production telah dijalankan.
+Jalankan semua migrasi melalui migrator rasmi. Release policy memerlukan downtime dan recovery melalui restore-backup; jangan anggap downgrade schema selamat. Ujian PGlite setempat mengesahkan chain lejar dan reapplication, bukan bukti migrasi production telah dijalankan.
 
 Stripe catalog dalam PILOTKIT mentakrifkan pelan; kewujudan produk Stripe dan entitlement sebenar mesti disahkan berasingan. Enum DuitNow/FPX dalam schema tidak membuktikan integrasi gateway itu aktif.
 
@@ -297,3 +315,14 @@ C:/Users/megat/Scripts/agy-verify.cmd --cwd G:\PILOTKIT -- pwsh -NoProfile -File
 - **Kod Sumber Terbuka**: Dilesenkan di bawah [Lesen MIT](./LICENSE). Anda bebas untuk menggunakan, menyalin, mengubah suai, dan mengedarkan perisian ini tertakluk kepada syarat lesen.
 - **Seni Bina Asas**: Dibina di atas inovasi platform [OpenBot](https://github.com/CopilotKit/OpenBot) oleh CopilotKit Inc. dan protokol terbuka [AG-UI](https://github.com/ag-ui-protocol/ag-ui).
 - **Pembangunan & Integrasi Perusahaan**: Dioptimumkan dan diselenggara untuk ekosistem autonomi perniagaan oleh pasukan **GangNiaga** ([gangniaga.my](https://gangniaga.my)).
+
+<!-- gn-expansion-navigation-v1 -->
+## Current expansion specifications (proposed)
+
+- [DATA-FABRIC.md](docs/project/DATA-FABRIC.md)
+- [COMPANY-BRAIN.md](docs/project/COMPANY-BRAIN.md)
+- [OBSIDIAN-CAPABILITY-REGISTRY.md](docs/project/OBSIDIAN-CAPABILITY-REGISTRY.md)
+- [NIAGA-HUB-INFRASTRUCTURE.md](docs/project/NIAGA-HUB-INFRASTRUCTURE.md)
+- [EXPANSION-TRACEABILITY.md](docs/project/EXPANSION-TRACEABILITY.md)
+
+These refine Owner alignment; they are not accepted ADRs or implementation evidence. Existing kanban.json, feature-registry.json, protected contracts and release gates remain authoritative. Register only verified approved gaps through change control; do not create another task queue.

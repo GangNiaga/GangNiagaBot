@@ -1,8 +1,11 @@
+import { MAX_DICTATION_BYTES } from "@openbot/shared/dictation";
 import { Hono, type MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { AgentProfileStore } from "../agents/profile-store";
 import type { AppVariables } from "../auth/guards";
 import type { ChannelStore } from "../channels/routes";
+import type { TranscriptionProvider } from "../dictation/provider";
+import { handleTranscriptionRequest } from "../dictation/routes";
 import {
   isVoiceSdp,
   MAX_VOICE_SDP_BYTES,
@@ -27,6 +30,7 @@ export function createVoiceRoutes(
   profiles?: Pick<AgentProfileStore, "get">,
   sessions?: VoiceSessionServices,
   learningForAgent?: (agentId: string) => Promise<boolean>,
+  fallbackTranscription?: TranscriptionProvider,
 ) {
   const app = new Hono<{ Variables: AppVariables }>();
   const active = new Set<string>();
@@ -42,8 +46,50 @@ export function createVoiceRoutes(
         },
         503,
       );
-    return context.json({ transport: provider.transport });
+    const hasFastTranscription =
+      Boolean(provider.fastTranscription) || Boolean(fallbackTranscription);
+    return context.json({
+      transport: provider.transport,
+      ...(hasFastTranscription ? { fastTranscription: true } : {}),
+    });
   });
+  app.post(
+    "/transcriptions",
+    async (context, next) => {
+      if (context.req.header("x-openbot-voice") !== "1") {
+        return context.json({ error: "Invalid voice request." }, 403);
+      }
+      const stt = provider?.fastTranscription ?? fallbackTranscription;
+      if (!stt) {
+        return context.json(
+          {
+            error:
+              "Fast voice transcription isn't set up yet. Ask an admin to turn it on.",
+          },
+          503,
+        );
+      }
+      await next();
+    },
+    bodyLimit({
+      maxSize: MAX_DICTATION_BYTES + 64 * 1024,
+      onError: (context) =>
+        context.json({ error: "Recordings must be smaller than 10 MiB." }, 413),
+    }),
+    async (context) => {
+      const stt = provider?.fastTranscription ?? fallbackTranscription;
+      if (!stt) {
+        return context.json(
+          {
+            error:
+              "Fast voice transcription isn't set up yet. Ask an admin to turn it on.",
+          },
+          503,
+        );
+      }
+      return handleTranscriptionRequest(context, stt);
+    },
+  );
   app.post(
     "/calls",
     async (context, next) => {

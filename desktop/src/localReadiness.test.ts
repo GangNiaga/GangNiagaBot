@@ -9,8 +9,10 @@ import {
   type Shortfall,
 } from "./localEvalCli";
 import {
+  approvalGateSummary,
   engineTooSmallSaid,
   localReadiness,
+  localStageSummary,
   type ReadinessInput,
   resourcesShortSaid,
 } from "./localReadiness";
@@ -703,4 +705,32 @@ test("every way setup, start or update can stop is said in plain words, with wha
   expect(said.flatMap(plain)).toEqual([]);
   // Each stop that the person can do something about says what: a Retry, a setting, a command.
   for (const sentence of said) expect(sentence).toMatch(/^[A-Z][^—]*[.]$/);
+});
+
+test("stage and approval gate summaries use plain words and track gate state", () => {
+  const readyRows = localReadiness({
+    ...base,
+    intelligence: report({ readiness: "ready", licence: "valid" }),
+  });
+  const stage = localStageSummary(readyRows);
+  expect(stage.overall).toBe("ready");
+  expect(stage.completedCount).toBe(4);
+  expect(stage.totalCount).toBe(4);
+  expect(approvalGateSummary(readyRows, 0)).toEqual({
+    required: false,
+    gate: "none",
+    summary: "No actions waiting for your approval.",
+  });
+  expect(approvalGateSummary(readyRows, 2)).toEqual({
+    required: true,
+    gate: "pending-actions",
+    summary: "2 actions are waiting for your approval.",
+  });
+
+  const needsSignIn = localReadiness({
+    ...base,
+    intelligence: report({ outcome: "blocked", reason: "authentication-required" }),
+  });
+  expect(localStageSummary(needsSignIn).overall).toBe("blocked");
+  expect(approvalGateSummary(needsSignIn).gate).toBe("sign-in");
 });

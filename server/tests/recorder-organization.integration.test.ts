@@ -25,6 +25,7 @@ import { recorderConnections } from "../src/db/schema/recorder";
 import { clearDesktopConnectionFailure } from "../src/desktop-connection-failure";
 import { createRecorderExtension } from "../src/recorder/wiring";
 import { TEST_POOL, testDatabaseUrl } from "./support/database";
+import { ensureOrganizationTestSchema } from "./support/organization-database";
 
 const database = createDatabase(testDatabaseUrl(), TEST_POOL);
 const prefix = `recorder-organization-${randomUUID()}`;
@@ -151,7 +152,8 @@ beforeEach(() => {
 });
 afterEach(clearDesktopFailures);
 
-beforeAll(() => {
+beforeAll(async () => {
+  await ensureOrganizationTestSchema(database);
   Date.now = () => realNow() + skewMs;
   const organizationAuth = createOrganizationAuth({
     authorityUrl: config.organizationAuthUrl as string,

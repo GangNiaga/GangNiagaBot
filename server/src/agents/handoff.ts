@@ -560,12 +560,14 @@ export function createHandoffDesk(options: {
       });
 
       try {
-        void onOffered?.(from.threadId).catch((error) => {
+        void onOffered?.(from.threadId).catch(() => {
+          // The hop is queued either way; a failed offer callback must
+          // not take the delivery with it. Static fields only — no raw
+          // callback error text in observability output.
           console.error(
             JSON.stringify({
               type: "handoff-offer-callback-failed",
               threadId: from.threadId,
-              error: error instanceof Error ? error.message : String(error),
             }),
           );
         });

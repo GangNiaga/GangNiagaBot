@@ -620,13 +620,16 @@ export function createHandoffDelivery(options: {
            */
           await lock
             .release({ threadId: where.threadId, runId })
-            .catch((error) => {
+            .catch(() => {
+              // The turn happened and is on record; a failed release only
+              // means the lock outlives this hop until its TTL. Log static
+              // fields only — never the raw error text, which can carry
+              // driver or platform internals into observability output.
               console.error(
                 JSON.stringify({
                   type: "handoff-lock-release-failed",
                   threadId: where.threadId,
                   runId,
-                  error: error instanceof Error ? error.message : String(error),
                 }),
               );
             });

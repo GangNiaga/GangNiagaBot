@@ -22,6 +22,7 @@ the Web Speech API names it, and an end. The audio stays in this process; only w
 the page that asked.
 */
 
+use crate::global_dictation::{ClipboardHandling, DictationLanguage, ForegroundTarget, GlobalDictationSession};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -422,6 +423,125 @@ pub fn control(id: u64, what: Control) {
             let _ = tx.send(what);
         }
     }
+}
+
+/// The one global dictation session, and the speech session driving it. Only one global dictation
+/// listens at a time, like narration.
+static GLOBAL_DICTATION: Mutex<Option<GlobalDictationSession>> = Mutex::new(None);
+static GLOBAL_DICTATION_SPEECH: Mutex<Option<u64>> = Mutex::new(None);
+
+/// Whether `language` can be recognised for global dictation on this computer.
+pub fn global_dictation_available(language: &str) -> Availability {
+    available(language)
+}
+
+/// Start listening globally in `language`. `send` receives each recognizer event so the page can
+/// show the transcript and mic indicator. Returns the session id, or None when the language cannot
+/// be recognised. A session already listening ends first.
+pub fn global_dictation_start(
+    language: &str,
+    clipboard: ClipboardHandling,
+    send: impl Fn(speech::Event) -> bool + Send + 'static,
+) -> Option<u64> {
+    let Some(tag) = language_tag(language) else {
+        return None;
+    };
+    let dictation_language = match tag.as_str() {
+        "ms-MY" | "ms" => DictationLanguage::BahasaMelayu,
+        _ => DictationLanguage::English,
+    };
+    *GLOBAL_DICTATION.lock().unwrap() =
+        Some(GlobalDictationSession::new(dictation_language, clipboard));
+    if let Some((before, _)) = GLOBAL_DICTATION_SPEECH.lock().unwrap().take() {
+        control(before, Control::Abort);
+    }
+    let id = NEXT_SESSION.fetch_add(1, Ordering::SeqCst);
+    let speech_id = start(
+        &tag,
+        move |event: speech::Event| -> bool {
+            if let speech::Event::Result { text, is_final, .. } = &event {
+                if *is_final {
+                    if let Ok(mut session) = GLOBAL_DICTATION.lock() {
+                        if let Some(session) = session.as_mut() {
+                            session.set_transcript(text.clone());
+                        }
+                    }
+                }
+            }
+            send(event)
+        },
+    );
+    *GLOBAL_DICTATION_SPEECH.lock().unwrap() = Some(speech_id);
+    Some(id)
+}
+
+/// Ask global dictation session `id` to stop or abort. The recognizer ends and the session stops
+/// listening; a confirmed transcript is not inserted after a stop.
+pub fn global_dictation_control(id: u64, what: Control) {
+    let speech_id = GLOBAL_DICTATION_SPEECH.lock().unwrap();
+    if speech_id.is_some_and(|speech_id| speech_id == id) {
+        control(id, what);
+    }
+    drop(speech_id);
+    if let Ok(mut session) = GLOBAL_DICTATION.lock() {
+        if let Some(session) = session.as_mut() {
+            session.stop();
+        }
+    }
+}
+
+/// Confirm the target and transcript for session `id`, opening insertion.
+pub fn global_dictation_confirm(id: u64) {
+    let _ = global_dictation_session(id, |session| session.confirm());
+}
+
+/// Decline insertion for session `id`.
+pub fn global_dictation_decline(id: u64) {
+    let _ = global_dictation_session(id, |session| session.decline());
+}
+
+/// Record the foreground target observed just before insertion for session `id`.
+pub fn global_dictation_set_target(id: u64, target: ForegroundTarget) {
+    let _ = global_dictation_session(id, |session| session.set_target(target));
+}
+
+/// Whether a transcript may be inserted into the foreground target for session `id` right now.
+pub fn global_dictation_insert_allowed(id: u64) -> bool {
+    global_dictation_session(id, |session| session.insert_allowed()).unwrap_or(false)
+}
+
+/// The live microphone level for session `id`, in dBFS, shown by the mic indicator.
+pub fn global_dictation_mic_level(id: u64) -> i32 {
+    global_dictation_session(id, |session| session.mic_level).unwrap_or(-120)
+}
+
+/// Update the live microphone level for session `id`, in dBFS.
+pub fn global_dictation_set_mic_level(id: u64, level: i32) {
+    let _ = global_dictation_session(id, |session| session.set_mic_level(level));
+}
+
+/// Whether session `id` is still listening.
+pub fn global_dictation_is_listening(id: u64) -> bool {
+    global_dictation_session(id, |session| session.is_listening()).unwrap_or(false)
+}
+
+/// Revoke session `id`: no insertion, and a new session is required to dictate again.
+pub fn global_dictation_revoke(id: u64) {
+    let _ = global_dictation_session(id, |session| session.revoke());
+}
+
+/// Calls `f` with the global dictation session when it belongs to `id` (the one speech session).
+fn global_dictation_session<F, R>(id: u64, f: F) -> Option<R>
+where
+    F: FnOnce(&mut GlobalDictationSession) -> R,
+{
+    let speech_id = GLOBAL_DICTATION_SPEECH.lock().unwrap();
+    if !speech_id.is_some_and(|speech_id| speech_id == id) {
+        return None;
+    }
+    drop(speech_id);
+    let mut session = GLOBAL_DICTATION.lock().unwrap();
+    session.as_mut().map(f)
 }
 
 #[allow(unused_variables)]

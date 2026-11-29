@@ -1,5 +1,7 @@
 # Architecture
 
+**Workspace architecture alignment:** [Protected project architecture](project/ARCHITECTURE.md) governs changes; [owner execution alignment](project/OWNER-EXECUTION-ALIGNMENT.md) explains CEO, room and knowledge proposals. Existing actor/tenant authority, grants, execution receipts, ledger and approval remain canonical. Proposed views/adapters reuse those contracts; no second backend authority.
+
 OpenBot combines a React app, a Hono API server, PostgreSQL, CopilotKit Intelligence, AG-UI Bot endpoints, and governed browser computers.
 
 <picture>
@@ -415,3 +417,10 @@ Connector credentials are stored through the credential vault and referenced by 
 - `POST /api/model-provider/v1/chat/completions` exists only when `OPENBOT_MODEL_OAUTH_FILE` names a model credential file, which the desktop app sets and nothing else does. It answers a Chat Completions request using a stored Google or xAI OAuth grant. It does not use the session guard: the caller presents a separate local bearer taken from that file and compared in constant time, and the provider's own refresh token never leaves the server. The credential file is refused unless it is a regular file under 64KB with no group or other permission bits, and the upstream host, path and headers are fixed so a caller cannot redirect the request.
 - `AGENT_COMPUTER_ALLOW_PRIVATE_HOSTS=true` is for local development only, and a deployment running with `NODE_ENV=production` refuses to start while it is set.
 - Computer tokens and supervisor tokens must be long random values outside local development.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current execution alignment (29 November 2026)
+
+Candidate Data Fabric and Company Brain add authorized projections, not canonical stores. Accepted architecture remains binding; schema/provider/auth changes require accepted ADR and task scope.
+
+Related: [OWNER-EXECUTION-ALIGNMENT.md](project/OWNER-EXECUTION-ALIGNMENT.md), [EXPANSION-TRACEABILITY.md](project/EXPANSION-TRACEABILITY.md), [DATA-FABRIC.md](project/DATA-FABRIC.md), [COMPANY-BRAIN.md](project/COMPANY-BRAIN.md).

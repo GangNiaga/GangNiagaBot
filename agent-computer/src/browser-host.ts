@@ -13,7 +13,11 @@
  * Its own module, taking the browsers it acts on, so a test can serve these exact routes over a
  * person's browser launched headless, which the computer's own environment refuses for a native one.
  */
-import type { BrowserContext, Page } from "playwright";
+
+import { mkdtemp, rm, stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { BrowserContext, Download, Page } from "playwright";
 import {
   type BrowserOpenRequest,
   type BrowserState,
@@ -41,6 +45,10 @@ import {
   SENDING_WAIT_MS,
   untilSent,
 } from "./recorder-launcher";
+
+/** Paths added to the computer's browser routes for F76, not yet in shared/openbot-browser.ts. */
+const BROWSER_SCREENSHOT = "/browser/screenshot";
+const BROWSER_DOWNLOAD = "/browser/download";
 
 export type BrowserHostOptions = {
   profiles: Profiles;
@@ -144,11 +152,83 @@ type Opening = {
   newest?: NonNullable<BrowserOpenRequest["connection"]>;
 };
 
+/** How long a downloaded file is kept before it is reaped: five minutes. */
+const DOWNLOAD_KEEP_MS = 5 * 60_000;
+/** Most bytes one browser download may hold: 100 MiB. */
+const DOWNLOAD_MAX_BYTES = 100 * 1024 * 1024;
+
 export function createBrowserHost(options: BrowserHostOptions) {
   const { profiles } = options;
   const bar = createTabBar({
     navigationTimeoutMs: options.navigationTimeoutMs,
   });
+
+  /** Downloads this host has intercepted, by download id, until they are served or reaped. */
+  const downloads = new Map<
+    string,
+    { path: string; name: string; size: number; mimeType: string; at: number }
+  >();
+  /** Contexts already listening for downloads, so each is wired once. */
+  const downloadListening = new WeakSet<BrowserContext>();
+
+  /** Wire a browser context to stash every download it starts, so the server can serve it. */
+  const watchDownloads = (context: BrowserContext): void => {
+    if (downloadListening.has(context)) return;
+    downloadListening.add(context);
+    context.on("download", async (download: Download) => {
+      const id = download
+        .url()
+        .replace(/[^a-z0-9]+/gi, "-")
+        .slice(0, 80);
+      let filePath: string;
+      try {
+        const dir = await mkdtemp(join(tmpdir(), "openbot-download-"));
+        filePath = join(dir, download.suggestedFilename() || "download");
+        await download.saveAs(filePath);
+      } catch (error) {
+        console.warn(
+          JSON.stringify({
+            type: "browser-download-save-failed",
+            error: error instanceof Error ? error.message : String(error),
+          }),
+        );
+        return;
+      }
+      let size: number;
+      try {
+        size = (await stat(filePath)).size;
+      } catch {
+        await rm(filePath, { recursive: true, force: true }).catch(
+          () => undefined,
+        );
+        return;
+      }
+      if (size > DOWNLOAD_MAX_BYTES) {
+        await rm(filePath, { recursive: true, force: true }).catch(
+          () => undefined,
+        );
+        console.warn(
+          JSON.stringify({
+            type: "browser-download-too-large",
+            size,
+            limit: DOWNLOAD_MAX_BYTES,
+          }),
+        );
+        return;
+      }
+      downloads.set(id, {
+        path: filePath,
+        name: download.suggestedFilename() || "download",
+        size,
+        mimeType: "application/octet-stream",
+        at: Date.now(),
+      });
+      setTimeout(() => {
+        downloads.delete(id);
+        rm(filePath, { recursive: true, force: true }).catch(() => undefined);
+      }, DOWNLOAD_KEEP_MS);
+    });
+  };
 
   /**
    * In a native window the person changes tabs in the browser itself, which tells this process
@@ -346,6 +426,7 @@ export function createBrowserHost(options: BrowserHostOptions) {
     }
     const browser = profiles.person(botId);
     if (!browser) return failed("launch", 409, BROWSER_NOT_OPEN);
+    watchDownloads(browser.context);
     // Already open: the window comes to the front and nothing new opens.
     if (wasOpen && browser.window === "native")
       await bar.putInFront(browser, page);
@@ -590,6 +671,48 @@ export function createBrowserHost(options: BrowserHostOptions) {
         if (!done.ok) return json({ error: done.error }, done.status);
         return json(await stateOf(browser));
       }
+
+      if (pathname === BROWSER_SCREENSHOT) {
+        const page = browser.active();
+        let buffer: Buffer;
+        try {
+          buffer = await page.screenshot({ type: "png" });
+        } catch (error) {
+          return json(
+            {
+              error:
+                error instanceof Error ? error.message : "Screenshot failed.",
+            },
+            502,
+          );
+        }
+        const size = page.viewportSize() ?? { width: 1280, height: 800 };
+        return json({
+          base64: buffer.toString("base64"),
+          width: size.width,
+          height: size.height,
+          capturedAt: new Date().toISOString(),
+          url: page.url(),
+        });
+      }
+
+      if (pathname === BROWSER_DOWNLOAD) {
+        const { downloadId } = (body as { downloadId?: string } | null) ?? {};
+        if (typeof downloadId !== "string" || !downloadId)
+          return json({ error: "Name a download." }, 400);
+        const held = downloads.get(downloadId);
+        if (!held) return json({ error: "No such download." }, 404);
+        return new Response(Bun.file(held.path), {
+          status: 200,
+          headers: {
+            "content-type": held.mimeType,
+            "content-length": String(held.size),
+            "content-disposition": `attachment; filename="${held.name}"`,
+            "x-content-type-options": "nosniff",
+            "cache-control": "private, no-store",
+          },
+        });
+      }
     } catch (error) {
       if (error instanceof BrowserNotOpenError)
         return json({ error: error.message }, 409);
@@ -607,5 +730,9 @@ export type BrowserHost = ReturnType<typeof createBrowserHost>;
 
 /** Whether a path is one of these routes, so the dispatcher hands it over. */
 export function isBrowserPath(pathname: string): boolean {
-  return (Object.values(browserComputerPaths) as string[]).includes(pathname);
+  return (
+    (Object.values(browserComputerPaths) as string[]).includes(pathname) ||
+    pathname === BROWSER_SCREENSHOT ||
+    pathname === BROWSER_DOWNLOAD
+  );
 }

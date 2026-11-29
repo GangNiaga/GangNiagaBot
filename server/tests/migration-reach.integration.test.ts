@@ -54,7 +54,7 @@ afterAll(async () => {
   } finally {
     await admin.end({ timeout: 5 });
   }
-});
+}, 60_000); // serial DROP DATABASE WITH (FORCE) on Windows/WSL exceeds default 5s teardown; allow headroom
 
 type Entry = { tag: string; when: number; sql: string };
 

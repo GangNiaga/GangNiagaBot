@@ -59,6 +59,13 @@ import {
 } from "./computer-key";
 import { computerTokenOf } from "./computer-token";
 import { checkComputerAddress } from "./target";
+import {
+  ScriptCancelledError,
+  ScriptError,
+  createScriptEngine,
+  type ScriptResult,
+  type ScriptValue,
+} from "../automation/script-engine";
 
 export {
   ActionUnfinishedError,
@@ -75,6 +82,47 @@ export {
   WorkspaceTooLargeError,
 } from "./client";
 
+export { ScriptCancelledError };
+
+/** A per-seat TTL key-value store for sandboxed code cells. */
+export function createTtlKvStore<V = unknown>(options: {
+  now: () => number;
+  defaultTtlMs?: number;
+}) {
+  const { now, defaultTtlMs } = options;
+  const entries = new Map<
+    string,
+    { value: V; expiresAt: number | null }
+  >();
+
+  return {
+    get(key: string): V | undefined {
+      const entry = entries.get(key);
+      if (!entry) return undefined;
+      if (entry.expiresAt !== null && now() >= entry.expiresAt) {
+        entries.delete(key);
+        return undefined;
+      }
+      return entry.value;
+    },
+    set(
+      key: string,
+      value: V,
+      options?: { ttlMs?: number },
+    ): V | undefined {
+      const previous = this.get(key);
+      const ttlMs = options?.ttlMs ?? defaultTtlMs;
+      entries.set(key, {
+        value,
+        expiresAt: ttlMs === undefined || ttlMs === null ? null : now() + ttlMs,
+      });
+      return previous;
+    },
+  };
+}
+
+export { ScriptBudgetExceededError, ScriptError } from "../automation/script-engine";
+
 import type { PageFrameStore } from "./page-frames";
 import {
   type ActionPolicy,
@@ -83,6 +131,15 @@ import {
   type PolicyDecision,
   policyInitiator,
 } from "./policy";
+import {
+  type DeclaredSiteTool,
+  type SiteTool,
+  type SiteToolApprovalGate,
+  type SiteToolCallResult,
+  callSiteTool as callSiteToolFn,
+  discoverSiteTools as discoverSiteToolsFromDeclared,
+  UnknownSiteToolError,
+} from "./site-tools";
 import type {
   ComputerProvider,
   ComputerTarget,
@@ -103,6 +160,8 @@ import type {
   ReadFileInput,
   ReadFileResult,
   ReadResult,
+  RunCodeInput,
+  RunCodeResult,
   RunCommandInput,
   RunCommandResult,
   ScreenshotResult,
@@ -229,7 +288,11 @@ export interface ComputerGateway {
   locate(seat: ComputerSeat): Promise<string>;
   status(seat: ComputerSeat): Promise<ComputerStatus>;
   screenshot(seat: ComputerSeat): Promise<ScreenshotResult>;
-  snapshot(seat: ComputerSeat): Promise<SnapshotResult>;
+  snapshot(
+    seat: ComputerSeat,
+    pageSize?: number,
+    pageToken?: string,
+  ): Promise<SnapshotResult>;
   read(seat: ComputerSeat): Promise<ReadResult>;
   navigate(
     seat: ComputerSeat,
@@ -291,6 +354,12 @@ export interface ComputerGateway {
     actor: ActionActor,
     input: WriteFileInput,
   ): Promise<WriteFileResult>;
+  runCode(
+    seat: ComputerSeat,
+    actor: ActionActor,
+    input: RunCodeInput,
+    signal?: AbortSignal,
+  ): Promise<RunCodeResult>;
   control(seat: ComputerSeat, requestId?: string): Promise<ControlState>;
   /** `source` is `manual` for a person taking the wheel themselves; the Bot's own requests are `model`. */
   requestHelp(
@@ -338,6 +407,31 @@ export interface ComputerGateway {
     signal?: AbortSignal,
   ): Promise<SignInCodeResult>;
   humanInput(seat: ComputerSeat, input: HumanInput): Promise<HumanInputResult>;
+  /** Discover the site-provided tools for the page a seat's browser is on. */
+  discoverSiteTools(
+    seat: ComputerSeat,
+    pageUrl: string,
+  ): Promise<{ origin: string; tools: SiteTool[] }>;
+  /** Dispatch a call to a discovered site tool. */
+  callSiteTool(
+    seat: ComputerSeat,
+    actor: ActionActor,
+    input: { ref: string; args: unknown; toolCallId?: string },
+    signal?: AbortSignal,
+    options?: {
+      tools: ReadonlyMap<string, SiteTool>;
+      approvalGate?: SiteToolApprovalGate;
+      candidate?: {
+        actorId: string;
+        botId: string;
+        toolRef: string;
+        effect: string;
+        scope: string;
+        args: unknown;
+        target?: { pageUrl: string; origin: string };
+      };
+    },
+  ): Promise<SiteToolCallResult>;
   computers(): Promise<{
     isolation: "per-person" | "shared";
     computers: FleetComputer[];
@@ -404,6 +498,22 @@ export function createComputerGateway(
   const seats: ComputerSeatResolver = options.seats ?? {
     seatFor: async (botId, personId) => personSeat(personId, botId),
   };
+
+  /**
+   * One TTL key-value store per seat, so a Bot's code cells share scoped state
+   * across runs while entries expire on their time-to-live.
+   */
+  const codeKvStores = new Map<string, ReturnType<typeof createTtlKvStore<ScriptValue>>>();
+
+  function kvStoreForSeat(seat: ComputerSeat) {
+    const key = seatText(seat);
+    let store = codeKvStores.get(key);
+    if (!store) {
+      store = createTtlKvStore<ScriptValue>({ now: () => Date.now() });
+      codeKvStores.set(key, store);
+    }
+    return store;
+  }
 
   /**
    * What names a seat to the computer.
@@ -528,6 +638,100 @@ export function createComputerGateway(
     }
   }
 
+  /**
+   * Discover the site-provided tools for the page a seat's browser is on.
+   *
+   * The computer reports what its current page declares; this server validates the origin, the
+   * schemas and the readiness before the model is ever offered a tool.
+   */
+  async function discoverSiteTools(
+    seat: ComputerSeat,
+    pageUrl: string,
+  ): Promise<{ origin: string; tools: SiteTool[] }> {
+    const address = await locate(seat);
+    const raw = await transport.post<{
+      origin: string;
+      declared: DeclaredSiteTool[];
+      negotiated?: { ready: boolean; capabilities: readonly string[]; protocol: string };
+    }>(
+      at(seat, address),
+      addressOf(seat),
+      "/site-tools",
+      { method: "POST", body: JSON.stringify({ pageUrl }) },
+    );
+    const tools = await discoverSiteToolsFromDeclared({
+      pageUrl,
+      fetchDeclaredTools: async () => raw.declared,
+      ...(raw.negotiated
+        ? {
+            negotiateCapabilities: async () =>
+              raw.negotiated ?? {
+                ready: false,
+                capabilities: [],
+                protocol: "webmcp",
+              },
+          }
+        : {}),
+    });
+    return { origin: raw.origin, tools };
+  }
+
+  /**
+   * Dispatch a call to a discovered site tool.
+   *
+   * The ref must name a tool this page offered and that is ready; arguments are validated against
+   * the tool's schema; a write runs only with an approval permit; output is marked untrusted.
+   */
+  async function callSiteTool(
+    seat: ComputerSeat,
+    actor: ActionActor,
+    input: { ref: string; args: unknown; toolCallId?: string },
+    signal?: AbortSignal,
+    options?: {
+      /** The tools this page offered, keyed by ref. */
+      tools: ReadonlyMap<string, SiteTool>;
+      /** Required for a write effect: the person must approve before it runs. */
+      approvalGate?: SiteToolApprovalGate;
+      candidate?: {
+        actorId: string;
+        botId: string;
+        toolRef: string;
+        effect: string;
+        scope: string;
+        args: unknown;
+        target?: { pageUrl: string; origin: string };
+      };
+    },
+  ): Promise<SiteToolCallResult> {
+    const { tools, approvalGate, candidate } = options ?? {};
+    const tool = tools?.get(input.ref);
+    if (!tool) {
+      throw new UnknownSiteToolError(input.ref);
+    }
+    // Resolve the computer once so the decision and the attempt are the same trip.
+    const located = await locateForAction(seat);
+    if (located?.starting) throw located.starting;
+    const address = located?.address ?? (await locate(seat));
+    return callSiteToolFn({
+      tool,
+      args: input.args,
+      execution: { toolCallId: input.toolCallId, signal },
+      dispatch: async (
+        t: SiteTool,
+        args: Record<string, unknown>,
+      ) =>
+        transport.post<unknown>(
+          at(seat, address),
+          addressOf(seat),
+          "/site-tools/call",
+          { method: "POST", body: JSON.stringify({ ref: t.ref, args }) },
+          signal,
+        ),
+      approvalGate,
+      candidate,
+    });
+  }
+
   /*
    * The transport's deadline for a command, which is a backstop and not the limit.
    *
@@ -560,7 +764,11 @@ export function createComputerGateway(
    * the refs are returned, so the snapshot cannot be resolved against on one server before it exists
    * on the store.
    */
-  async function snapshot(seat: ComputerSeat): Promise<SnapshotResult> {
+  async function snapshot(
+    seat: ComputerSeat,
+    pageSize?: number,
+    pageToken?: string,
+  ): Promise<SnapshotResult> {
     const base = await locate(seat);
     /*
      * Which run this is, asked before the page is drawn rather than after it.
@@ -580,7 +788,18 @@ export function createComputerGateway(
       at(seat, base),
       addressOf(seat),
       "/snapshot",
-      { method: "POST" },
+      {
+        method: "POST",
+        ...(pageSize !== undefined || pageToken !== undefined
+          ? {
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({
+                ...(pageSize !== undefined ? { pageSize } : {}),
+                ...(pageToken !== undefined ? { pageToken } : {}),
+              }),
+            }
+          : {}),
+      },
     );
     await snapshots.save(seatText(seat), {
       snapshotId: result.snapshotId,
@@ -1030,6 +1249,8 @@ export function createComputerGateway(
     screenshot,
     snapshot,
     read,
+    discoverSiteTools,
+    callSiteTool,
 
     status(seat: ComputerSeat): Promise<ComputerStatus> {
       return provider.status(seat);
@@ -1667,6 +1888,61 @@ export function createComputerGateway(
         () => post<WriteFileResult>(seat, "/files/write", input),
       );
     },
+
+    /**
+     * A snippet of code, run in a sandboxed cell instead of on the computer.
+     *
+     * The cell is decided and recorded like any other computer action, but the
+     * work itself is the deterministic interpreter in script-engine.ts: no
+     * browser, no ambient file system, network or imports, only the injected
+     * TTL key-value store and log. The same `signal` that carries a person's
+     * Stop reaches the interpreter, so a running cell can be cancelled.
+     */
+    runCode(
+      seat: ComputerSeat,
+      actor: ActionActor,
+      input: RunCodeInput,
+      signal?: AbortSignal,
+    ): Promise<RunCodeResult> {
+      return govern(
+        "computer_run_code",
+        seat,
+        actor,
+        {},
+        async () => {
+          const engine = createScriptEngine({
+            scope: {
+              kv: kvStoreForSeat(seat),
+              read: async () => {
+                throw new ScriptError("read is not available in code cells.");
+              },
+              log: () => {},
+              emit: () => {
+                throw new ScriptError(
+                  "emit is not available in code cells.",
+                );
+              },
+            },
+            budget: input.budget,
+            now: () => new Date(),
+            id: () => crypto.randomUUID(),
+          });
+          const started = Date.now();
+          const result = await engine.run(input.code, new Map(), { signal });
+          return {
+            untrusted: undefined,
+            output: result.output,
+            steps: result.steps,
+            matched: result.matched,
+            events: result.events,
+            writes: result.writes,
+            logs: result.logs,
+            dryRun: result.dryRun,
+            elapsedMs: Date.now() - started,
+          };
+        },
+      );
+    },
   };
 }
 
@@ -1783,6 +2059,8 @@ export function intentOf(
       return "run_command";
     case "computer_list_files":
       return "list_files";
+    case "computer_run_code":
+      return "run_code";
     default:
       return undefined;
   }
@@ -1795,9 +2073,13 @@ export function intentOf(
 export function approvalEffectOf(
   intent: PolicyContext["intent"],
 ): "read" | "write" {
-  return ["activate", "type", "write_file", "run_command"].includes(
-    intent ?? "",
-  )
+  return [
+    "activate",
+    "type",
+    "write_file",
+    "run_command",
+    "run_code",
+  ].includes(intent ?? "")
     ? "write"
     : "read";
 }

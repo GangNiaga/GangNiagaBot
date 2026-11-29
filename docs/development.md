@@ -1,5 +1,7 @@
 # Development
 
+For the Windows NIAGA-HUB workspace, check the [preview and development profiles](configuration.md) before starting a service or selecting a database.
+
 ## Setup
 
 Install Docker, [Bun](https://bun.sh) 1.4+ (the tests need it), `lsof`, `openssl`, and `curl`. The
@@ -224,3 +226,10 @@ without `OPENBOT_LIVE_SCREEN=1` the files skip before importing anything, which 
 - Put sensitive behavior on the server, not only in the browser.
 - Update [configuration](configuration.md), [architecture](architecture.md), or the root [README](../README.md) when behavior changes.
 - Run the quality checks above and include the results in the pull request.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current execution alignment (29 November 2026)
+
+Owner preview is not a test fixture. Use authorized dev profiles and disposable DBs, scoped runner and exact revision tests.
+
+Related: [OWNER-EXECUTION-ALIGNMENT.md](project/OWNER-EXECUTION-ALIGNMENT.md), [EXPANSION-TRACEABILITY.md](project/EXPANSION-TRACEABILITY.md), [NIAGA-HUB-INFRASTRUCTURE.md](project/NIAGA-HUB-INFRASTRUCTURE.md).

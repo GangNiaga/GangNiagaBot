@@ -1,4 +1,4 @@
-import { afterAll, expect, test } from "bun:test";
+import { afterAll, beforeAll, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { createOrganizationAuth } from "../src/auth/organization";
@@ -13,8 +13,12 @@ import {
   users,
 } from "../src/db/schema";
 import { TEST_POOL, testDatabaseUrl } from "./support/database";
+import { ensureOrganizationTestSchema } from "./support/organization-database";
 
 const database = createDatabase(testDatabaseUrl(), TEST_POOL);
+beforeAll(async () => {
+  await ensureOrganizationTestSchema(database);
+});
 afterAll(async () => {
   await database.$client.close();
 });

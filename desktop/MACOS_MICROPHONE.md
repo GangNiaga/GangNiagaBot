@@ -68,3 +68,10 @@ notarization; repeat on the signed distribution artifact before release.
 
 References: [Tauri native configuration and entitlements](https://v2.tauri.app/distribute/macos-application-bundle/#native-configuration),
 [WebKit's usage-description requirement](https://bugs.webkit.org/show_bug.cgi?id=217104).
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Retain platform-specific microphone permission checks. Windows host candidate and new product workflows do not weaken native platform acceptance.
+
+Related: [NIAGA-HUB-INFRASTRUCTURE.md](../docs/project/NIAGA-HUB-INFRASTRUCTURE.md).

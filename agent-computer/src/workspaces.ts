@@ -20,10 +20,12 @@
  * computer each, which `computers.mode: sandbox` gives.
  */
 import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
 import { isUsableSeatId, UnusableBotIdError } from "./bot-id";
 import { createShell, type Shell } from "./shell";
 
 export type { Shell };
+
 import { createWorkspace } from "./workspace";
 
 export type Workspace = ReturnType<typeof createWorkspace>;
@@ -40,7 +42,7 @@ export function workspaceDirectoryFor(
 ): string {
   if (!separate) return root;
   if (!isUsableSeatId(seatId)) throw new UnusableBotIdError(seatId);
-  return `${root}/computers/${seatId}`;
+  return join(root, "computers", seatId);
 }
 
 export function createWorkspaces(

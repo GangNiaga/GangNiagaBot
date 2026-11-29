@@ -113,3 +113,10 @@ The output must be a new path outside the original checkout. The script creates 
 Conflicts keep the candidate's conflict markers and unmerged index for resolution. Failing checks keep command output (the last 64 KiB of each stream) and an unaccepted candidate. The CLI exits 2 in either case. Reports live at `<candidate>/.git/openbot-upgrade-report.json` and the requested report path. The workflow retains the report and a candidate archive, including `.git`, for 14 days, and a ready candidate's bundle beside them; it creates no PR for a conflicted or failed candidate. Resolve and verify that retained candidate deliberately. Never use an automatic reset, migration journal edit, data deletion, or key regeneration to make integration appear successful.
 
 The report says `accepted: false` even when checks pass. PR review must evaluate changed paths, configuration/schema changes, declared downtime, recovery class and actual customer workflows. A successful textual merge is preparation for a release; activation belongs to the desktop, explicit local-update, or customer Kubernetes deployment workflow.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Preserve existing legitimate parity, approved Manus expansion, license and regression gates. New candidate technologies do not justify replacing current engines.
+
+Related: [EXPANSION-TRACEABILITY.md](project/EXPANSION-TRACEABILITY.md).

@@ -49,7 +49,7 @@ import { Switch } from "@/components/ui/switch";
 import { grantRoster } from "@/lib/agents/grant-roster";
 import { grantSummary } from "@/lib/agents/grant-summary";
 import { agentListQueryOptions } from "@/lib/agents/queries";
-import { ALWAYS_ON_APP } from "@/lib/connections/rows";
+import { ALWAYS_ON_APP, isAlwaysOnApp } from "@/lib/connections/rows";
 import { storeMcpToken } from "@/lib/credentials/mutations";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
 import { atStart, useManagePaths } from "@/lib/manage-paths";
@@ -254,8 +254,8 @@ export function PluginPage({
   // One person: adding and connecting are one step, and nothing here is about other people.
   const personal =
     useQuery(deploymentCapabilitiesQueryOptions()).data?.edition === "personal";
-  // Routines is on for every Bot in every edition and has no off switch. See personal-defaults.ts.
-  const alwaysOn = key === ALWAYS_ON_APP;
+  // Always-on builtin apps (Routines, Commerce & Marketing, GangNiaga Finance) cannot be switched off.
+  const alwaysOn = isAlwaysOnApp(key);
   const queryClient = useQueryClient();
   const plugins = useQuery(pluginsPageQueryOptions());
   const provider = pluginsProvider(plugins.data);
@@ -682,7 +682,9 @@ export function PluginPage({
               <ItemContent>
                 <ItemTitle>Always on</ItemTitle>
                 <ItemDescription>
-                  Every Bot can use it to schedule its own work.
+                  {key === ALWAYS_ON_APP
+                    ? "Every Bot can use it to schedule its own work."
+                    : "Built in and auto-loaded. Every Bot can use its tools."}
                 </ItemDescription>
               </ItemContent>
             </Item>
@@ -1576,13 +1578,24 @@ export function PluginPage({
               Cancel
             </Button>
             <Button
+              disabled={
+                addCurated.isPending || registerClient.isPending
+              }
               onClick={() => {
-                if (!server) {
+                if (dialog === "token" || dialog === "instance" || !server) {
                   void add();
                   return;
                 }
                 if (dialog === "client") {
-                  registerClient.mutate({ serverId: key, ...client });
+                  setError(null);
+                  void registerClient
+                    .mutateAsync({ serverId: key, ...client })
+                    .then(() => {
+                      setClient({ clientId: "", clientSecret: "" });
+                      setDialog(null);
+                    })
+                    .catch(() => {});
+                  return;
                 }
                 setDialog(null);
               }}

@@ -41,6 +41,11 @@ import {
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
 import { useConnectApp } from "@/lib/connections/connect-app";
+import { DiscoverConnectors } from "@/components/connections/discover-connectors";
+import { ConnectionTile } from "@/components/connections/connection-tile";
+import { ConnectorBrandLogo, connectorLogo } from "@/components/connections/connector-brand-logo";
+import { appConfig } from "@/lib/generated/application-config";
+import { currentUserQueryOptions } from "@/lib/auth/queries";
 import {
   type ConnectionRow,
   connectionRows,
@@ -291,7 +296,9 @@ function RouteComponent() {
     });
   }, [outcome, authorized, linked, navigate]);
   const [search, setSearch] = React.useState("");
+  const unified = appConfig.brand.tenantId === "gangniaga";
   const plugins = useQuery(pluginsPageQueryOptions());
+  const currentUser = useQuery(currentUserQueryOptions());
   const connections = useQuery(connectionsQueryOptions());
 
   /*
@@ -453,7 +460,12 @@ function RouteComponent() {
        * One section, so it carries no heading of its own: "Your connections" under "Connections"
        * said the same thing twice, 48px apart, and the description now sits under the page title.
        */}
-      <PageSection>
+      {unified ? <DiscoverConnectors configured={plugins.data?.composioConfigured === true} provider={provider}
+        admin={currentUser.data?.role === "admin"} installed={[...added]} rows={rows}
+        native={plugins.data?.catalogue ?? []} ready={!loading&&!plugins.error&&!connections.error&&!links.error&&!providers.error}
+        renderRow={row=><ConnectionItem row={row} pending={connectApp.pending===row.key}
+          onPress={row.state==="available"&&(row.action==="connect"||row.action==="add")?()=>void connectApp.run(row.key,row.action as "connect"|"add"):undefined}/>}/>
+      : <PageSection>
         {/*
          * BOTH APP READS DECIDE THIS. A `/api/plugins` that succeeded beside a
          * `/api/plugins/connections` that failed would leave the `connected` set empty and every row
@@ -558,7 +570,7 @@ function RouteComponent() {
             page.
           </p>
         ) : null}
-      </PageSection>
+      </PageSection>}
       {/*
        * The rest of what a Bot signs in with. Saved logins and keys live under Settings; these rows
        * are a way in from beside the apps that use them, in the personal edition.
@@ -616,37 +628,13 @@ function ConnectionItem({
   pending?: boolean;
 }) {
   return (
-    <Item
-      className="min-h-14 min-w-0 flex-nowrap gap-3 bg-card px-3 py-1.5 text-left"
-      data-testid={`account-${row.key}`}
-      render={
-        onPress ? (
-          <button disabled={pending} onClick={onPress} type="button" />
-        ) : (
-          <Link params={{ key: row.key }} to="/connections/$key" />
-        )
-      }
-      size="sm"
-      variant="outline"
-    >
-      <RowMark className="size-9">
-        <ConnectionMark mark={row.mark} name={row.title} />
-      </RowMark>
-      <ItemContent className="min-w-0 gap-0.5">
-        <ItemTitle className="block w-auto truncate">{row.title}</ItemTitle>
-        {row.summary ? (
-          <ItemDescription
-            className="line-clamp-1 break-all text-xs"
-            title={row.summary}
-          >
-            {row.summary}
-          </ItemDescription>
-        ) : null}
-      </ItemContent>
-      <ItemActions className="shrink-0">
-        <ConnectionStateLabel pending={pending} row={row} />
-      </ItemActions>
-    </Item>
+    <ConnectionTile testId={"account-"+row.key} title={row.title} summary={row.summary}
+      render={onPress ? <button disabled={pending} onClick={onPress} type="button" /> : <Link params={{ key: row.key }} to="/connections/$key" />}
+      mark={appConfig.brand.tenantId === "gangniaga" && (connectorLogo(row.key,row.title) || (row.mark.kind==="logo" && row.mark.logo)) ?
+        <ConnectorBrandLogo logo={connectorLogo(row.key,row.title) ?? (row.mark.kind==="logo"?row.mark.logo:undefined)}/> :
+        <ConnectionMark mark={row.mark} name={row.title}/>}
+      action={<ConnectionStateLabel pending={pending} row={row}/>}
+    />
   );
 }
 

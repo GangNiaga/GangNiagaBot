@@ -47,6 +47,8 @@ export type RecorderExtensionDeps = Omit<
   onRefused: RecorderRefusalSink;
   /** Ends a person's Recorders when their sign-in here ends (recorder/sign-out.ts): what every such path calls. */
   signOut: SignOutRecorders;
+  procedureDatabase?: Database;
+  isAccessRevoked?: (actorId: string) => Promise<boolean>;
 };
 
 /** How long the Recorder's popup waits for the person's Learning space: the capture pass's own budget. */
@@ -239,6 +241,11 @@ export function createRecorderExtension(deps: {
       connections,
       auditStore: deps.auditStore,
     }),
+    procedureDatabase: database,
+    isAccessRevoked: async (actorId: string) => {
+      const row = await userRow(actorId);
+      return row ? deps.peopleStore.isRevoked(row.email) : false;
+    },
     trajectoryCapture: {
       gate: createTrajectoryConnectHook({
         resolveRecorder: resolve,

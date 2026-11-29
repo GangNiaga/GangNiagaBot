@@ -1,0 +1,483 @@
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("./assets/brand/schibsted-grotesk-latin.ttf") format("truetype");
+}
+
+/* Skins retain their layouts; shared controls and skin chrome use one brand palette. */
+:root[data-brand="gangniaga"],
+:root[data-brand="gangniaga"][data-skin] {
+  color-scheme: light;
+  --brand-orange: #ff7a00;
+  --brand-link: #a94700;
+  --brand-link-foreground: #ffffff;
+  --font-heading: "Schibsted Grotesk", "Inter Variable", sans-serif;
+  --background: #f5f5f5;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #ff7a00;
+  --primary-foreground: #0a0a0a;
+  --secondary: #eceae7;
+  --secondary-foreground: #0a0a0a;
+  --muted: #eceae7;
+  --muted-foreground: #5e5c59;
+  --accent: #fff0e1;
+  --accent-foreground: #0a0a0a;
+  --border: #d9d9d9;
+  --input: #858585;
+  --ring: #a94700;
+  --sidebar: #eeece9;
+  --sidebar-foreground: #0a0a0a;
+  --sidebar-primary: #ff7a00;
+  --sidebar-primary-foreground: #0a0a0a;
+  --sidebar-accent: #ff7a0020;
+  --sidebar-accent-foreground: #0a0a0a;
+  --sidebar-border: #d9d9d9;
+  --sidebar-ring: #a94700;
+  --chart-1: #ff7a00;
+  --chart-2: #ffb347;
+  --chart-3: #8f4800;
+  --chart-4: #68686d;
+  --chart-5: #3a3a3d;
+  --empty-pattern-color: #ff7a00;
+  --empty-pattern-opacity: 0.12;
+  --radius: 0.75rem;
+  accent-color: var(--primary);
+
+
+}
+
+:root[data-brand="gangniaga"].dark {
+  color-scheme: dark;
+  --brand-link: #ffb347;
+  --brand-link-foreground: #0a0a0a;
+  --primary: #ff7a00;
+  --primary-foreground: #0a0a0a;
+  --background: #0a0a0a;
+  --foreground: #f5f5f5;
+  --card: #161616;
+  --card-foreground: #f5f5f5;
+  --popover: #1c1c1c;
+  --popover-foreground: #f5f5f5;
+  --secondary: #252525;
+  --secondary-foreground: #f5f5f5;
+  --muted: #252525;
+  --muted-foreground: #b3b1ae;
+  --accent: #352418;
+  --accent-foreground: #f5f5f5;
+  --border: #3a3a3a;
+  --input: #777777;
+  --ring: #ff7a00;
+  --sidebar: #101010;
+  --sidebar-foreground: #f5f5f5;
+  --sidebar-primary: #ff7a00;
+  --sidebar-primary-foreground: #0a0a0a;
+  --sidebar-accent: #ff7a0026;
+  --sidebar-accent-foreground: #f5f5f5;
+  --sidebar-border: #333333;
+  --sidebar-ring: #ff7a00;
+  --chart-1: #ff7a00;
+  --chart-2: #ffb347;
+  --chart-3: #ffd19b;
+  --chart-4: #aaa9ad;
+  --chart-5: #85858a;
+  --empty-pattern-opacity: 0.08;
+}
+
+/* Match dark skin specificity so layout-specific tokens cannot restore old hues. */
+:root[data-brand="gangniaga"][data-skin],
+:root[data-brand="gangniaga"][data-skin].dark {
+  --openduet-surface: var(--background);
+  --openduet-card: var(--card);
+  --openduet-bubble: var(--muted);
+  --openduet-ink: var(--foreground);
+  --openduet-ink-2: var(--muted-foreground);
+  --openduet-ink-3: var(--muted-foreground);
+  --openduet-hair: var(--border);
+  --openduet-hair-2: var(--border);
+  --openduet-tile: var(--muted);
+  --openduet-accent: var(--brand-link);
+  --openduet-accent-soft: var(--accent);
+  --openduet-on-accent: var(--brand-link-foreground);
+  --openduet-black: var(--primary);
+  --openduet-on-black: var(--primary-foreground);
+  --openduet-fade: linear-gradient(var(--background) 55%, transparent);
+  --openduet-glass: color-mix(in srgb, var(--card) 85%, transparent);
+  --openduet-veil: color-mix(in srgb, var(--background) 75%, transparent);
+
+  --opendots-rail: var(--sidebar);
+  --opendots-sidebar: var(--sidebar);
+  --opendots-topbar: var(--card);
+  --opendots-pane: var(--background);
+  --opendots-active: var(--accent);
+  --opendots-active-ink: var(--accent-foreground);
+  --opendots-hover: var(--muted);
+  --opendots-line: var(--border);
+  --opendots-teal: var(--brand-link);
+  --opendots-user-bubble: var(--primary);
+  --opendots-user-bubble-ink: var(--primary-foreground);
+  --opendots-assistant-ink: var(--foreground);
+  --opendots-tag: var(--accent);
+  --opendots-tag-ink: var(--brand-link);
+  --opendots-crumb: var(--muted-foreground);
+  --opendots-crumb-ink: var(--foreground);
+  --opendots-composer-line: var(--input);
+  --opendots-composer-focus: var(--ring);
+
+  --openmuse-accent: var(--brand-link);
+  --openmuse-blue: var(--accent);
+  --openmuse-sky: var(--accent);
+  --openmuse-green: var(--muted);
+  --openmuse-lavender: var(--muted);
+  --openmuse-orange: var(--accent);
+  --openmuse-chip: var(--muted);
+  --openmuse-pressed: var(--muted);
+  --openmuse-primary-hover: var(--accent);
+  --openmuse-task: var(--muted);
+  --openmuse-tab-active: var(--accent);
+  --openmuse-tab-hover: var(--muted);
+  --openmuse-pill: var(--card);
+  --openmuse-pill-border: var(--border);
+  --openmuse-group: var(--card);
+  --openmuse-group-line: var(--border);
+  --openmuse-group-soft: var(--muted);
+  --openmuse-focus: var(--ring);
+  --openmuse-user-bubble: var(--accent);
+  --openmuse-bot-bubble: var(--muted);
+  --openmuse-composer: var(--card);
+  --openmuse-composer-border: var(--input);
+}
+
+:root[data-brand="gangniaga"] :where(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-heading);
+}
+
+/* Orange fills use black labels; small links need a darker orange on light surfaces. */
+:root[data-brand="gangniaga"] :where(.text-primary) {
+  color: var(--brand-link);
+}
+
+:root[data-brand="gangniaga"] ::selection {
+  background: #ff7a00;
+  color: #0a0a0a;
+}
+
+.gangniaga-mark {
+  flex: none;
+  overflow: hidden;
+  display: block;
+  color: var(--brand-orange, #ff7a00);
+}
+
+.gangniaga-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  max-width: 100%;
+}
+
+.gangniaga-lockup .gangniaga-mark {
+  width: 2rem;
+  height: 2rem;
+}
+
+.gangniaga-wordmark {
+  display: block;
+  width: 8.25rem;
+  height: auto;
+  flex: none;
+  aspect-ratio: 2092 / 250;
+  transform: translateY(0.5px);
+}
+
+.gangniaga-version-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.4375rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 122, 0, 0.35);
+  background: rgba(255, 122, 0, 0.12);
+  color: var(--brand-link);
+  font-family: var(--font-heading);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.gangniaga-home-brand .gangniaga-version-pill {
+  color: var(--brand-link);
+}
+
+.dark .gangniaga-wordmark {
+  filter: brightness(0) invert(1);
+}
+
+.gangniaga-home-brand {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  max-width: 42rem;
+  margin-bottom: 2rem;
+  padding: 1.5rem 1.75rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--foreground);
+  box-shadow: none;
+}
+
+.gangniaga-home-brand-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.gangniaga-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--muted-foreground);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+}
+
+.gangniaga-status-dot {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 9999px;
+  background: #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+}
+
+:root[data-brand="gangniaga"] button:active,
+:root[data-brand="gangniaga"] [role="button"]:active {
+  transform: scale(0.97);
+  transition: transform 100ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gangniaga-bento-card {
+    transition:
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .gangniaga-bento-card:hover {
+    transform: translateY(-1px);
+    border-color: rgba(255, 122, 0, 0.45);
+    box-shadow: 0 12px 28px -16px rgba(255, 122, 0, 0.25);
+  }
+}
+
+/* Brand Guidelines §07: original monochrome pattern as a half-page field.
+ * Keep the artwork scale constant and repeat across the available region. */
+:root[data-brand="gangniaga"] .gangniaga-home-surface {
+  position: relative;
+  isolation: isolate;
+}
+:root[data-brand="gangniaga"] .gangniaga-home-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 50%;
+  pointer-events: none;
+  z-index: -1;
+  background: url("./assets/brand/gangniaga-pattern-monochrome.png") right top / 340px auto repeat;
+  mask-image: linear-gradient(to right, transparent, #000 44%);
+  opacity: var(--empty-pattern-opacity);
+}
+
+.gangniaga-home-brand-content {
+  position: relative;
+}
+
+.gangniaga-home-brand .gangniaga-wordmark {
+  width: 10rem;
+}
+
+.gangniaga-eyebrow {
+  margin-top: 0.875rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.16em;
+  color: var(--brand-link);
+}
+
+.gangniaga-tagline {
+  margin-top: 0.25rem;
+  max-width: 30rem;
+  font-family: var(--font-heading);
+  font-size: clamp(0.875rem, 2.4vw, 1.125rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.gangniaga-tagline strong {
+  color: var(--brand-link);
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .gangniaga-home-brand {
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  :root[data-brand="gangniaga"] .gangniaga-home-surface::before {
+    background-size: 220px auto;
+  }
+}
+
+@media (forced-colors: active) {
+  :root[data-brand="gangniaga"] {
+    --ring: Highlight;
+    --input: ButtonText;
+    --border: CanvasText;
+    --sidebar-ring: Highlight;
+  }
+
+  .gangniaga-home-brand {
+    border-color: CanvasText;
+  }
+
+  :root[data-brand="gangniaga"] .gangniaga-home-surface::before {
+    display: none;
+  }
+}
+
+/* One sidebar panel and matching layout spacer; no overlap with page controls. */
+@media (min-width: 768px) {
+  [data-hover-sidebar][data-hover-peek] > [data-slot="sidebar-gap"] {
+    width: var(--sidebar-width);
+  }
+  [data-hover-sidebar][data-hover-peek] > [data-slot="sidebar-container"] {
+    z-index: 10;
+  }
+  [data-hover-sidebar][data-hover-peek] [data-slot="sidebar-inner"] {
+    box-shadow: 8px 0 28px -12px rgb(0 0 0 / 0.28);
+    border-radius: 0.75rem;
+  }
+  [data-hover-sidebar][data-collapsible="icon"] .gangniaga-sidebar-history,
+  [data-hover-sidebar][data-collapsible="icon"] .gangniaga-sidebar-new,
+  [data-hover-sidebar][data-collapsible="icon"] [data-sidebar="group-label"] {
+    display: none;
+  }
+  [data-hover-sidebar][data-collapsible="icon"] [data-sidebar="header"] {
+    padding-inline: 0;
+  }
+  [data-hover-sidebar][data-collapsible="icon"] [data-sidebar="header"] [data-sidebar="menu-item"] {
+    justify-content: center;
+  }
+  [data-hover-sidebar][data-collapsible="icon"] [data-sidebar="menu-button"] {
+    margin-inline: auto;
+    justify-content: center;
+    gap: 0;
+    padding: 0 !important;
+  }
+  [data-hover-sidebar][data-collapsible="icon"] [data-sidebar="menu-button"] > span:not(.gangniaga-lockup),
+  [data-hover-sidebar][data-collapsible="icon"] .gangniaga-lockup .gangniaga-wordmark {
+    display: none;
+  }
+  [data-hover-sidebar][data-collapsible="icon"] .gangniaga-lockup {
+    flex: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-hover-sidebar] > [data-slot="sidebar-gap"],
+  [data-hover-sidebar] > [data-slot="sidebar-container"] {
+    transition: none;
+  }
+}
+
+@media (min-width: 768px) {
+  [data-hover-sidebar] > [data-slot="sidebar-container"] {
+    transition-property: width;
+  }
+  [data-hover-sidebar] > [data-slot="sidebar-gap"] {
+    transition-property: width;
+  }
+  [data-hover-sidebar] [data-sidebar="header"] [data-sidebar="menu-button"] {
+    min-width: 0;
+  }
+  [data-hover-sidebar][data-collapsible="icon"] [data-sidebar="header"] [data-sidebar="menu-button"] {
+    width: 40px !important;
+    height: 40px !important;
+  }
+  [data-hover-sidebar] [data-sidebar="header"] {
+    flex: 0 0 56px;
+    overflow: hidden;
+  }
+  [data-hover-sidebar] [data-sidebar="header"] [data-sidebar="menu-item"] {
+    align-items: center;
+    height: 40px;
+    min-width: 0;
+    gap: 4px;
+  }
+  [data-hover-sidebar] [data-sidebar="header"] [data-sidebar="menu-button"] {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 40px;
+    overflow: hidden;
+  }
+  [data-hover-sidebar] [data-sidebar="header"] .gangniaga-lockup {
+    min-width: 0;
+    overflow: hidden;
+    gap: 8px;
+  }
+  [data-hover-sidebar] [data-sidebar="header"] .gangniaga-mark {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    display: block;
+  }
+  [data-hover-sidebar] [data-sidebar="header"] .gangniaga-wordmark {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 132px;
+  }
+  [data-hover-sidebar] [data-sidebar="header"] .gangniaga-sidebar-new {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+  }
+  [data-hover-sidebar][data-collapsible="icon"] [data-sidebar="header"] [data-sidebar="menu-button"] {
+    flex: 0 0 40px;
+  }
+  [data-hover-sidebar][data-collapsible="icon"] [data-sidebar="header"] .gangniaga-lockup {
+    flex: 0 0 32px;
+  }
+}
+
+/* Cursor-owned preview: geometry changes together, without a moving hit boundary.
+   Pinning is the only mode with a resize handle. */
+@media (min-width: 768px) {
+  [data-hover-sidebar]:not([data-hover-pinned]) > [data-slot="sidebar-gap"],
+  [data-hover-sidebar]:not([data-hover-pinned]) > [data-slot="sidebar-container"] {
+    transition: none;
+  }
+  [data-hover-sidebar]:not([data-hover-pinned]) [data-slot="sidebar-rail"] {
+    display: none;
+  }
+  [data-hover-sidebar][data-collapsible="icon"][data-variant="inset"] > [data-slot="sidebar-gap"],
+  [data-hover-sidebar][data-collapsible="icon"][data-variant="floating"] > [data-slot="sidebar-gap"] {
+    width: calc(var(--sidebar-width-icon) + 1rem + 2px);
+  }
+}

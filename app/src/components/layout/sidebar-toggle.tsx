@@ -47,7 +47,7 @@ export function useSidebarToggleVisible(): boolean {
    * ⌘B once with every channel behind a shortcut nobody told them about. On mobile it always draws:
    * the Sheet starts closed, so hiding it there would mean the roster could never be opened at all.
    */
-  return sidebar.isMobile || !isOpen;
+  return sidebar.isMobile || sidebar.hoverExpand || !isOpen;
 }
 
 /**
@@ -76,9 +76,9 @@ export function SidebarToggle({ className }: { className?: string }) {
   const { isMobile, open, openMobile, toggleSidebar } = sidebar;
 
   // The label says what the click will do, not what is on screen.
-  const label = (isMobile ? openMobile : open)
-    ? "Hide sidebar"
-    : "Show sidebar";
+  const label = !isMobile && sidebar.hoverExpand
+    ? open ? "Unpin sidebar" : "Pin sidebar"
+    : (isMobile ? openMobile : open) ? "Hide sidebar" : "Show sidebar";
 
   return (
     <Tooltip>

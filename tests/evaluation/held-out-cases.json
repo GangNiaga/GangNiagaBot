@@ -1,0 +1,101 @@
+[
+  {
+    "id": "triage-en-heldout-001",
+    "capabilityId": "triage",
+    "locale": "en",
+    "input": { "query": "I cannot log into my account after resetting my password" },
+    "expected": { "route": "support", "category": "account" },
+    "fixtureVersion": "v2-heldout",
+    "datasetRevision": "ds-heldout-1"
+  },
+  {
+    "id": "triage-bm-heldout-001",
+    "capabilityId": "triage",
+    "locale": "bm",
+    "input": { "query": "Saya tidak boleh log masuk ke akaun saya selepas set semula kata laluan" },
+    "expected": { "route": "support", "category": "account" },
+    "fixtureVersion": "v2-heldout",
+    "datasetRevision": "ds-heldout-1"
+  },
+  {
+    "id": "triage-en-heldout-002",
+    "capabilityId": "triage",
+    "locale": "en",
+    "input": { "query": "How much does the enterprise plan cost per month?" },
+    "expected": { "route": "sales", "category": "commerce" },
+    "fixtureVersion": "v2-heldout",
+    "datasetRevision": "ds-heldout-1"
+  },
+  {
+    "id": "triage-bm-heldout-002",
+    "capabilityId": "triage",
+    "locale": "bm",
+    "input": { "query": "Berapa kadar sijil enterprise sebulan?" },
+    "expected": { "route": "sales", "category": "commerce" },
+    "fixtureVersion": "v2-heldout",
+    "datasetRevision": "ds-heldout-1"
+  },
+  {
+    "id": "relevance-en-heldout-001",
+    "capabilityId": "relevance",
+    "locale": "en",
+    "input": { "query": "billing invoice payment", "documents": ["invoice_2024.pdf", "password_reset_guide.pdf", "billing_faq.pdf"] },
+    "expected": { "ranked": ["billing_faq.pdf", "invoice_2024.pdf"], "score": 0.67 },
+    "fixtureVersion": "v2-heldout",
+    "datasetRevision": "ds-heldout-1"
+  },
+  {
+    "id": "relevance-bm-heldout-001",
+    "capabilityId": "relevance",
+    "locale": "bm",
+    "input": { "query": "bayaran invo", "documents": ["invois_2024.pdf", "panduan_set_semula_kata_laluan.pdf", "faq_bayaran.pdf"] },
+    "expected": { "ranked": ["faq_bayaran.pdf", "invois_2024.pdf"], "score": 0.5 },
+    "fixtureVersion": "v2-heldout",
+    "datasetRevision": "ds-heldout-1"
+  },
+  {
+    "id": "claim-support-en-heldout-001",
+    "capabilityId": "claim-support",
+    "locale": "en",
+    "input": { "claim": "The service includes unlimited storage", "evidence": ["storage is unlimited for all tiers", "support hours are 24/7"] },
+    "expected": { "status": "supported", "evidenceIds": ["storage is unlimited for all tiers"] },
+    "fixtureVersion": "v2-heldout",
+    "datasetRevision": "ds-heldout-1"
+  },
+  {
+    "id": "claim-support-bm-heldout-001",
+    "capabilityId": "claim-support",
+    "locale": "bm",
+    "input": { "claim": "Perkhidmatan termasuk simpanan tidak terhad", "evidence": ["simpanan tidak terhad untuk semua tahap", "jam sokongan adalah 24 jam sehari"] },
+    "expected": { "status": "supported", "evidenceIds": ["simpanan tidak terhad untuk semua tahap"] },
+    "fixtureVersion": "v2-heldout",
+    "datasetRevision": "ds-heldout-1"
+  },
+  {
+    "id": "claim-support-en-heldout-002",
+    "capabilityId": "claim-support",
+    "locale": "en",
+    "input": { "claim": "The service costs nothing", "evidence": ["pricing starts at $99 per month", "enterprise plans are custom quoted"] },
+    "expected": { "status": "unsupported", "evidenceIds": [] },
+    "fixtureVersion": "v2-heldout",
+    "datasetRevision": "ds-heldout-1"
+  },
+  {
+    "id": "document-extraction-en-heldout-001",
+    "capabilityId": "document-extraction",
+    "locale": "en",
+    "input": { "file": "receipt.pdf", "schemaId": "receipt" },
+    "expected": { "total": 42.5, "currency": "USD" },
+    "fixtureVersion": "v2-heldout",
+    "datasetRevision": "ds-heldout-1"
+  },
+  {
+    "id": "browser-procedure-en-heldout-001",
+    "capabilityId": "browser-procedure",
+    "locale": "en",
+    "input": { "procedureId": "checkout-flow", "parameters": { "item": "widget" } },
+    "expected": { "steps": ["navigate", "select", "fill", "submit"], "success": true },
+    "fixtureVersion": "v2-heldout",
+    "datasetRevision": "ds-heldout-1"
+  }
+]

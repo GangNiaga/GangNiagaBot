@@ -1,13 +1,19 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { setEdition } from "../src/edition";
 import {
+  ALWAYS_ON_APP,
+  ALWAYS_ON_BUILTIN_APPS,
+  type DefaultAppsMemory,
   ensureAlwaysOnApp,
+  ensurePackageDefaultApps,
   ensurePersonalSkills,
+  ensureTeamDefaultServers,
   isAlwaysOn,
+  PERSONAL_DEFAULT_APPS,
   withPersonalDefaults,
 } from "../src/plugins/personal-defaults";
 
-type Tool = { ref: string };
+type Tool = { ref: string; effect?: string | null };
 
 const ROUTINES: Tool[] = [
   { ref: "routines/list_routines" },
@@ -34,8 +40,8 @@ function fakeStore(
   const added: string[] = [];
   /** The skills written so far, by slug. */
   const skills = new Set<string>(existingSkills);
-  /** The Bots given every skill once. */
-  const given = new Set<string>();
+  /** The Bots given every skill once (JSON array or legacy `"1"`). */
+  const given = new Map<string, Set<string> | "legacy">();
   const store = {
     async refreshTools(serverId: string, _actorId = "") {
       listed.set(serverId, vendors[serverId] ?? []);
@@ -98,13 +104,14 @@ function fakeStore(
           .filter((ref) => skills.has(ref)),
       ),
     skillsGiven: async (agentId: string) => given.has(agentId),
-    rememberSkillsGiven: async (agentId: string) => {
-      given.add(agentId);
+    rememberedSkillSlugs: async (agentId: string) => given.get(agentId) ?? null,
+    rememberSkillsGiven: async (agentId: string, slugs?: readonly string[]) => {
+      given.set(agentId, slugs ? new Set(slugs) : "legacy");
     },
     includeEveryBotInLearning: async () => [] as string[],
   };
   const wrapped = withPersonalDefaults(store, deps);
-  return { store: wrapped, grants, grantedBy, added, deps };
+  return { store: wrapped, grants, grantedBy, added, deps, given, skills };
 }
 
 afterEach(() => setEdition("team"));
@@ -169,12 +176,12 @@ test("the team edition gives nothing for an app an admin adds", async () => {
   expect(await store.listForAgent("assistant")).toEqual([]);
 });
 
-describe("Routines, in every edition", () => {
+describe("Routines and always-on builtins, in every edition", () => {
   test("is added at startup and every Bot gets all its tools, including ones that change things", async () => {
     setEdition("personal");
     const { store, grants, added, deps } = fakeStore({ routines: ROUTINES });
     await ensureAlwaysOnApp(store, deps);
-    expect(added).toEqual(["routines"]);
+    expect(added).toEqual([...ALWAYS_ON_BUILTIN_APPS]);
     expect(grants.sort()).toEqual([
       "assistant:routines/create_routine",
       "assistant:routines/list_routines",
@@ -189,25 +196,62 @@ describe("Routines, in every edition", () => {
     await ensureAlwaysOnApp(store, deps);
     const before = grants.length;
     await ensureAlwaysOnApp(store, deps);
-    expect(added).toEqual(["routines"]);
+    expect(added).toEqual([...ALWAYS_ON_BUILTIN_APPS]);
     expect(grants).toHaveLength(before);
   });
 
   test("cannot be turned off or taken from a Bot", () => {
     setEdition("personal");
+    expect(ALWAYS_ON_APP).toBe("routines");
+    expect(ALWAYS_ON_BUILTIN_APPS).toEqual([
+      "routines",
+      "commerce-marketing",
+      "gangniaga-finance",
+      "gangniaga-shopping",
+    ]);
     expect(isAlwaysOn("routines")).toBe(true);
     expect(isAlwaysOn("routines/create_routine")).toBe(true);
+    expect(isAlwaysOn("commerce-marketing")).toBe(true);
+    expect(isAlwaysOn("commerce-marketing/commerce_analyze_margin")).toBe(true);
+    expect(isAlwaysOn("gangniaga-finance")).toBe(true);
+    expect(isAlwaysOn("gangniaga-finance/finance_generate_duitnow_qr")).toBe(
+      true,
+    );
     expect(isAlwaysOn("notion")).toBe(false);
     setEdition("team");
     expect(isAlwaysOn("routines")).toBe(true);
+    expect(isAlwaysOn("commerce-marketing")).toBe(true);
+    expect(isAlwaysOn("gangniaga-finance")).toBe(true);
   });
 
-  test("the team edition adds it and gives every Bot all its tools too", async () => {
-    const { store, grants, added, deps } = fakeStore({ routines: ROUTINES });
+  test("the team edition adds all always-on builtins and gives every Bot all their tools", async () => {
+    const { store, grants, added, deps } = fakeStore({
+      routines: ROUTINES,
+      "commerce-marketing": [
+        { ref: "commerce-marketing/commerce_analyze_margin" },
+      ],
+      "gangniaga-finance": [
+        { ref: "gangniaga-finance/finance_generate_duitnow_qr" },
+      ],
+    });
     await ensureAlwaysOnApp(store, deps);
-    expect(added).toEqual(["routines"]);
-    expect(grants).toHaveLength(4);
-    expect(await store.listForAgent("travel")).toHaveLength(2);
+    expect(added).toEqual([...ALWAYS_ON_BUILTIN_APPS]);
+    expect(grants.sort()).toEqual([
+      "assistant:commerce-marketing/commerce_analyze_margin",
+      "assistant:gangniaga-finance/finance_generate_duitnow_qr",
+      "assistant:routines/create_routine",
+      "assistant:routines/list_routines",
+      "researcher:commerce-marketing/commerce_analyze_margin",
+      "researcher:gangniaga-finance/finance_generate_duitnow_qr",
+      "researcher:routines/create_routine",
+      "researcher:routines/list_routines",
+    ]);
+    expect((await store.listForAgent("travel")).sort()).toEqual([
+      "travel:commerce-marketing/commerce_analyze_margin",
+      "travel:gangniaga-finance/finance_generate_duitnow_qr",
+      "travel:routines/create_routine",
+      "travel:routines/list_routines",
+    ]);
   });
 });
 
@@ -277,5 +321,107 @@ describe("the skills there are, in the personal edition", () => {
     await ensurePersonalSkills(store, deps);
     await store.listForAgent("assistant");
     expect(grants.filter((grant) => grant.endsWith(":standup"))).toEqual([]);
+  });
+
+  test("a newly added skill after startup reaches existing Bots while switched-off skills stay off", async () => {
+    setEdition("personal");
+    const { store, grants, deps, skills } = fakeStore({}, [
+      "standup",
+      "triage",
+    ]);
+    await ensurePersonalSkills(store, deps);
+    // User switches off triage for researcher.
+    grants.splice(grants.indexOf("researcher:triage"), 1);
+
+    // Package upgrade seeds a new skill directly into the skills table.
+    skills.add("commerce-unit-economics");
+    await ensurePersonalSkills(store, deps);
+
+    expect(grants.sort()).toEqual([
+      "assistant:commerce-unit-economics",
+      "assistant:standup",
+      "assistant:triage",
+      "researcher:commerce-unit-economics",
+      "researcher:standup",
+    ]);
+  });
+
+  test("upgrades a legacy '1' / boolean skills-given row to a JSON array when new skills arrive", async () => {
+    setEdition("personal");
+    const { store, grants, deps, given, skills } = fakeStore({}, [
+      "standup",
+      "commerce-unit-economics",
+    ]);
+    grants.push("assistant:standup", "researcher:standup");
+    given.set("assistant", "legacy");
+    given.set("researcher", "legacy");
+    expect(await deps.skillsGiven("assistant")).toBe(true);
+
+    await ensurePersonalSkills(store, deps);
+
+    expect(grants.sort()).toEqual([
+      "assistant:commerce-unit-economics",
+      "assistant:standup",
+      "researcher:commerce-unit-economics",
+      "researcher:standup",
+    ]);
+    expect(await deps.rememberedSkillSlugs("assistant")).toEqual(
+      new Set(["standup", "commerce-unit-economics"]),
+    );
+
+    // Switching off stays off on subsequent runs.
+    grants.splice(grants.indexOf("assistant:commerce-unit-economics"), 1);
+    skills.add("campaign-staging");
+    await ensurePersonalSkills(store, deps);
+    expect(grants).not.toContain("assistant:commerce-unit-economics");
+    expect(grants).toContain("assistant:campaign-staging");
+  });
+});
+
+describe("default keyless search servers in team and personal editions", () => {
+  test("PERSONAL_DEFAULT_APPS includes all three keyless search servers", () => {
+    expect(PERSONAL_DEFAULT_APPS).toEqual(["parallel", "exa", "firecrawl"]);
+  });
+
+  test("team edition installs keyless servers once, grants only read tools, and respects removal", async () => {
+    setEdition("team");
+    const { store, grants, added, deps } = fakeStore({
+      parallel: [{ ref: "parallel/web_search" }, { ref: "parallel/web_fetch" }],
+      exa: [
+        { ref: "exa/web_search_exa" },
+        { ref: "exa/deep_researcher_start" },
+      ],
+      firecrawl: [
+        { ref: "firecrawl/firecrawl_search" },
+        { ref: "firecrawl/firecrawl_crawl" },
+      ],
+    });
+    const remembered = new Set<string>();
+    const memory: DefaultAppsMemory = {
+      added: async () => new Set(remembered),
+      remember: async (app) => {
+        remembered.add(app);
+      },
+    };
+
+    const waiting = await ensureTeamDefaultServers(store, deps, memory);
+    expect(waiting).toEqual([]);
+    expect(added).toEqual(["parallel", "exa", "firecrawl"]);
+    // Only reviewed read tools are granted in team edition; write tools stay excluded.
+    expect(grants.sort()).toEqual([
+      "assistant:exa/web_search_exa",
+      "assistant:firecrawl/firecrawl_search",
+      "assistant:parallel/web_fetch",
+      "assistant:parallel/web_search",
+      "researcher:exa/web_search_exa",
+      "researcher:firecrawl/firecrawl_search",
+      "researcher:parallel/web_fetch",
+      "researcher:parallel/web_search",
+    ]);
+
+    // Simulate admin removing exa from mcp_servers: memory keeps it off on restart.
+    added.splice(added.indexOf("exa"), 1);
+    await ensurePackageDefaultApps(store, deps, memory);
+    expect(added).toEqual(["parallel", "firecrawl"]);
   });
 });

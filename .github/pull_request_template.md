@@ -41,3 +41,10 @@ conditional update, `LISTEN`/`NOTIFY` for fan-out.
 ## Proof
 
 <!-- What you ran, and what you saw. Screenshots or a recording for anything with a surface. -->
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Keep scope and required gates; distinguish proposed, implemented and independently verified. Record exact revision, acceptance and lock integrity.
+
+Related: [VERIFICATION.md](../docs/project/VERIFICATION.md).

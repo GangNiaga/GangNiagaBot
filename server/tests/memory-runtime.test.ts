@@ -130,3 +130,54 @@ test("memory database failures stop the AGUI run visibly", async () => {
     }),
   ).rejects.toThrow("memory read failed");
 });
+
+import {
+  createMemoryRuntime,
+  createUiaElementCache,
+} from "../src/memory/runtime";
+import { createHookPerformanceTracker } from "../src/telemetry/product";
+
+test("memory runtime instruments hooks and hosts bounded UIA element cache", async () => {
+  let clock = 1_000;
+  const hookTracker = createHookPerformanceTracker({ now: () => clock });
+  const uiaCache = createUiaElementCache({
+    maxEntries: 16,
+    ttlMs: 5_000,
+    now: () => clock,
+    hookTracker,
+  });
+  const runtime = createMemoryRuntime({
+    edition: "team",
+    defaults: { botTurn: () => {} },
+    ingestion: {
+      contextFor: async () => "remembered",
+      syncDue: async () => {},
+    },
+    store: { mirrorPending: async () => 0 },
+    hookTracker,
+    uiaCache,
+  });
+  expect(await runtime.loadForActor!("user-1")("bot-1")).toBe("remembered");
+  await runtime.sweep();
+
+  uiaCache.set("AutoCount", "btnSave", {
+    controlName: "Save",
+    automationId: "btnSave",
+  });
+  expect(uiaCache.get("AutoCount", "btnSave")?.controlName).toBe("Save");
+  expect(uiaCache.get("AutoCount", "missing")).toBeUndefined();
+  expect(uiaCache.stats()).toMatchObject({ entries: 1, hits: 1, misses: 1 });
+  expect(uiaCache.invalidateWindow("AutoCount")).toBe(1);
+  expect(uiaCache.get("AutoCount", "btnSave")).toBeUndefined();
+
+  clock += 10_000;
+  uiaCache.set("Excel", "cellA1", { controlName: "A1" }, 1_000);
+  clock += 1_500;
+  expect(uiaCache.get("Excel", "cellA1")).toBeUndefined();
+
+  const names = hookTracker.stats().hooks.map((h) => h.hookName);
+  expect(names).toContain("memory.load_for_actor");
+  expect(names).toContain("memory.sweep.syncDue");
+  expect(names).toContain("memory.sweep.mirrorPending");
+  expect(names).toContain("uia.element_cache.get");
+});

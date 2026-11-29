@@ -238,3 +238,10 @@ that it turned it on (`personal_default_apps` in `enterprise_settings`) and neve
 Starting offline doesn't stop the server. Parallel is turned on without its tools, and the server
 asks for them again in the background, and on every start, until Parallel answers, so nobody has to
 press Refresh. See `ensurePersonalDefaultApps` in `server/src/plugins/personal-defaults.ts`.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Personal runtime and company authority remain separate. Hermes and private memory must not be promoted to shared company scope without actor and isolation tests.
+
+Related: [CEO-ORCHESTRATION-PLAN.md](project/CEO-ORCHESTRATION-PLAN.md), [COMPANY-BRAIN.md](project/COMPANY-BRAIN.md).

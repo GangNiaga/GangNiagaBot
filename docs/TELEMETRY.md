@@ -49,3 +49,10 @@ Sending is best effort through the existing transport. There is no local event j
 [PostHog query definitions](telemetry-queries.sql) cover receipt/identity coverage, run outcomes, first observed success, capability use and message-to-terminal consumption joins. They are versioned examples, not installed dashboards or proof of received events. Set their coverage dates to the verified rollout and validate counts against actual destination records before publishing metrics. Keep unknown identity, missing joins, missing terminals, opt-out and surface exclusions visible. No internal/external customer classification is inferred.
 
 The OpenBot maintainer owns producer investigation; the existing sink owner owns forwarding and destination receipt. Actual new-contract receipt, Intelligence context validation/export and live dashboard validation remain external completion dependencies. Website acquisition-to-activation linkage is unavailable without a verified handoff. No receipt canary is claimed for this corrected implementation.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current execution alignment (29 November 2026)
+
+Diagnostic metrics differ from required transactional audit. Candidate redacted JSONL/Parquet/DuckDB must preserve provenance and retention; no secrets or unrestricted prompts.
+
+Related: [DATA-FABRIC.md](project/DATA-FABRIC.md).

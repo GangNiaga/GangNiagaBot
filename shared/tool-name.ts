@@ -34,11 +34,13 @@ export function readToolName(name: string, running = false): ToolName {
   if (parts.length < 3 || parts[0] !== "mcp")
     return {
       label:
-        wordsOf(name).length > 0
-          ? humanise(name)
-          : running
-            ? "Using a tool"
-            : "Used a tool",
+        name === "web_search"
+          ? "Web search"
+          : wordsOf(name).length > 0
+            ? nameInWords(humanise(name))
+            : running
+              ? "Using a tool"
+              : "Used a tool",
     };
 
   const [, rawServer, ...rest] = parts;
@@ -91,15 +93,26 @@ export function appToolName(server: string, tool: string): ToolName {
   /*
    * A vendor that leads its own tool names with its name (`notion-fetch`) is named once, as the
    * app, beside the action, the way a brokered app is: "Fetch" on Notion, not "Notion fetch notion".
+   * Builtin apps whose tool prefix is one of the server's words (`commerce-marketing` -> `commerce_*`,
+   * `gangniaga-finance` -> `finance_*`) drop that prefix too.
    */
   const serverLead = wordsOf(server);
   const toolLead = wordsOf(tool);
-  if (
+  const explicitLead = Object.hasOwn(SERVER_TOOL_PREFIXES, server)
+    ? SERVER_TOOL_PREFIXES[server]
+    : undefined;
+  const prefixWords =
     toolLead.length > serverLead.length &&
     serverLead.every((word, index) => toolLead[index] === word)
-  )
+      ? serverLead
+      : explicitLead &&
+          toolLead.length > explicitLead.length &&
+          explicitLead.every((word, index) => toolLead[index] === word)
+        ? explicitLead
+        : null;
+  if (prefixWords)
     return {
-      label: nameInWords(humanise(toolLead.slice(serverLead.length).join(" "))),
+      label: nameInWords(humanise(toolLead.slice(prefixWords.length).join(" "))),
       detail: connectorName(server),
     };
   const label = humanise(tool);
@@ -134,12 +147,28 @@ export function appToolName(server: string, tool: string): ToolName {
   return named ? { label: said } : { label: said, detail: server };
 }
 
+/** Builtin connector display names that do not derive verbatim from `wordsOf`. */
+const CONNECTOR_NAMES: Readonly<Record<string, string>> = {
+  "commerce-marketing": "Commerce & Marketing",
+  "gangniaga-finance": "GangNiaga Finance",
+};
+
+/** Builtin server tool-name prefixes shorter than the server slug. */
+const SERVER_TOOL_PREFIXES: Readonly<Record<string, readonly string[]>> = {
+  "commerce-marketing": ["commerce"],
+  "gangniaga-finance": ["finance"],
+};
+
 /**
  * The connector a server key names, the way a person would say it: "google-drive" as "Google
  * Drive", and a broker's "composio-airtable" or "arcade-Gmail" as the app alone.
  */
 export function connectorName(server: string): string {
-  return wordsOf(brokeredApp(server) ?? server)
+  const key = brokeredApp(server) ?? server;
+  if (Object.hasOwn(CONNECTOR_NAMES, key)) {
+    return CONNECTOR_NAMES[key] as string;
+  }
+  return wordsOf(key)
     .map((word) => word[0]?.toUpperCase() + word.slice(1))
     .join(" ");
 }

@@ -5670,12 +5670,12 @@ fn show_setup<R: tauri::Runtime>(app: tauri::AppHandle<R>) -> Result<(), String>
         .map_err(|error| format!("could not go back to setup: {error}"))
 }
 
-/// The setup screens' background in light and in dark, which the macOS title bar takes while they
-/// show. The same values as `--surface-main` in styles.css (OpenBot's `--sidebar`, in sRGB).
+/// The setup screens' background in light and in dark, which the macOS/Windows title bar takes while they
+/// show. The same values as `--surface-main` in styles.css (`--sidebar` `#eeece9` / `#101010` in sRGB).
 #[cfg(any(target_os = "macos", target_os = "windows"))]
-const SETUP_BACKGROUND: tauri::window::Color = tauri::window::Color(0xed, 0xed, 0xf5, 0xff);
+const SETUP_BACKGROUND: tauri::window::Color = tauri::window::Color(0xee, 0xec, 0xe9, 0xff);
 #[cfg(any(target_os = "macos", target_os = "windows"))]
-const SETUP_BACKGROUND_DARK: tauri::window::Color = tauri::window::Color(0x0d, 0x0b, 0x13, 0xff);
+const SETUP_BACKGROUND_DARK: tauri::window::Color = tauri::window::Color(0x10, 0x10, 0x10, 0xff);
 
 /// Whether `url` is the setup page rather than OpenBot.
 fn on_setup_page<R: tauri::Runtime>(app: &tauri::AppHandle<R>, url: &tauri::Url) -> bool {
@@ -9139,20 +9139,27 @@ fn show_notice<R: tauri::Runtime>(
     body: &str,
     path: Option<&str>,
     tag: Option<&str>,
+    reply: bool,
 ) -> Result<(), String> {
     #[cfg(windows)]
     let shown = {
         let link = path.map_or_else(|| format!("{}://open", notice::SCHEME), notice::open_link);
+        let xml = if reply {
+            notice::toast_reply_xml(title, body, &link)
+        } else {
+            notice::toast_xml(title, body, &link)
+        };
         notice::show_toast(
             &app.config().identifier,
-            &notice::toast_xml(title, body, &link),
+            &xml,
             tag.map(notice::toast_tag).as_deref(),
         )
     };
     #[cfg(not(windows))]
     let shown = {
         // The plugin has no tag to replace a notice by: the page sends one notice per moment.
-        let _ = tag;
+        // Inline reply input is a Windows toast affordance; elsewhere the tap still opens the path.
+        let _ = (tag, reply);
         use tauri_plugin_notification::NotificationExt;
         let mut builder = app.notification().builder().title(title).body(body);
         if let Some(path) = path {

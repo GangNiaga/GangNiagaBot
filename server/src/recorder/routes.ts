@@ -17,12 +17,23 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { type AuditStore, DEPLOYMENT_INITIATOR } from "../audit";
 import type { AppVariables, AuthenticatedActor } from "../auth/guards";
+import type { ComputerGateway } from "../computer/gateway";
+import type { Database } from "../db/client";
 import { reasonWithoutStatement } from "../db/query-failure";
 import { recorderAudit, recorderConnected } from "./connected";
 import type {
   RecorderConnectionStore,
   SealedOrganizationSession,
 } from "./connections";
+import {
+  ProcedureApprovalRequiredError,
+  ProcedureDriftError,
+  type ProcedureParameterSpec,
+  persistProcedureFromRecording,
+  previewProcedure,
+  type RawTrajectoryStep,
+  runProcedure,
+} from "./procedure";
 import { InvalidCursorError } from "./trajectory-bindings";
 import type { RecorderVariables } from "./variables";
 
@@ -49,10 +60,17 @@ export type RecorderRouteDeps = {
   recordings?: {
     list(userId: string, cursor: string | null): Promise<RecordingsPage>;
   };
+  procedures?: {
+    database: Database;
+    computerGateway?: ComputerGateway;
+    isAccessRevoked?: (actorId: string) => Promise<boolean> | boolean;
+    credentialVault?: Map<string, string>;
+  };
   auditStore?: AuditStore;
 };
 
 const BODY_LIMIT_BYTES = 2 * 1024;
+const PROCEDURE_BODY_LIMIT_BYTES = 64 * 1024;
 
 /** A cross-site form can only send these three content types, so requiring JSON stops one. */
 const jsonOnly: MiddlewareHandler = async (context, next) => {
@@ -66,6 +84,12 @@ const smallBody = bodyLimit({
   maxSize: BODY_LIMIT_BYTES,
   onError: (context) =>
     context.json({ error: "That request is too large." }, 413),
+});
+
+const procedureBody = bodyLimit({
+  maxSize: PROCEDURE_BODY_LIMIT_BYTES,
+  onError: (context) =>
+    context.json({ error: "That procedure payload is too large." }, 413),
 });
 
 export function createRecorderRoutes(deps: RecorderRouteDeps) {
@@ -376,6 +400,205 @@ export function createRecorderRoutes(deps: RecorderRouteDeps) {
         );
       }
       return context.body(null, 204);
+    },
+  );
+
+  routes.post(
+    "/procedures",
+    deps.requireUser,
+    jsonOnly,
+    procedureBody,
+    async (context) => {
+      if (!deps.procedures) {
+        return context.json(
+          { error: "Recorded procedures are not available here." },
+          503,
+        );
+      }
+      const raw = (await context.req.json().catch(() => null)) as Record<
+        string,
+        unknown
+      > | null;
+      if (
+        !raw ||
+        typeof raw.recordingId !== "string" ||
+        typeof raw.name !== "string" ||
+        !Array.isArray(raw.allowedOrigins) ||
+        !Array.isArray(raw.rawSteps)
+      ) {
+        return context.json(
+          {
+            error:
+              "Provide recordingId, name, allowedOrigins, and rawSteps to save a procedure.",
+          },
+          400,
+        );
+      }
+      try {
+        const saved = await persistProcedureFromRecording(
+          {
+            database: deps.procedures.database,
+            auditStore: deps.auditStore,
+          },
+          {
+            ...(typeof raw.id === "string" ? { id: raw.id } : {}),
+            recordingId: raw.recordingId,
+            ownerUserId: context.var.actor.id,
+            ...(typeof raw.revision === "number"
+              ? { revision: raw.revision }
+              : {}),
+            name: raw.name,
+            parameters: Array.isArray(raw.parameters)
+              ? (raw.parameters as ProcedureParameterSpec[])
+              : [],
+            allowedOrigins: raw.allowedOrigins.filter(
+              (item): item is string => typeof item === "string",
+            ),
+            preconditions: Array.isArray(raw.preconditions)
+              ? raw.preconditions.filter(
+                  (item): item is string => typeof item === "string",
+                )
+              : [],
+            rawSteps: raw.rawSteps as RawTrajectoryStep[],
+          },
+        );
+        return context.json({ procedure: saved }, 201);
+      } catch (error) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Could not save recorded procedure.";
+        const status = message.includes("belongs to another recording")
+          ? 403
+          : 400;
+        return context.json({ error: message }, status);
+      }
+    },
+  );
+
+  routes.post(
+    "/procedures/:id/preview",
+    deps.requireUser,
+    jsonOnly,
+    procedureBody,
+    async (context) => {
+      if (!deps.procedures?.computerGateway || !deps.auditStore) {
+        return context.json(
+          { error: "Recorded procedures are not available here." },
+          503,
+        );
+      }
+      const raw = (await context.req.json().catch(() => ({}))) as Record<
+        string,
+        unknown
+      > | null;
+      const parameters =
+        raw && typeof raw.parameters === "object" && raw.parameters !== null
+          ? (raw.parameters as Record<string, string | number>)
+          : undefined;
+      try {
+        const preview = await previewProcedure(
+          {
+            database: deps.procedures.database,
+            auditStore: deps.auditStore,
+            computerGateway: deps.procedures.computerGateway,
+          },
+          {
+            procedureId: context.req.param("id"),
+            parameters,
+            actorUserId: context.var.actor.id,
+          },
+        );
+        return context.json({ preview }, 200);
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : "Could not preview procedure.";
+        const status = message.includes("not found")
+          ? 404
+          : message.includes("belongs to another")
+            ? 403
+            : 400;
+        return context.json({ error: message }, status);
+      }
+    },
+  );
+
+  routes.post(
+    "/procedures/:id/run",
+    deps.requireUser,
+    jsonOnly,
+    procedureBody,
+    async (context) => {
+      if (!deps.procedures?.computerGateway || !deps.auditStore) {
+        return context.json(
+          { error: "Recorded procedures are not available here." },
+          503,
+        );
+      }
+      const raw = (await context.req.json().catch(() => null)) as Record<
+        string,
+        unknown
+      > | null;
+      if (!raw || typeof raw.expectedRevision !== "number") {
+        return context.json(
+          { error: "expectedRevision is required to run a procedure." },
+          400,
+        );
+      }
+      const parameters =
+        typeof raw.parameters === "object" && raw.parameters !== null
+          ? (raw.parameters as Record<string, string | number>)
+          : {};
+      const approvedMutatingSteps = raw.approvedMutatingSteps === true;
+      try {
+        const result = await runProcedure(
+          {
+            database: deps.procedures.database,
+            auditStore: deps.auditStore,
+            computerGateway: deps.procedures.computerGateway,
+            credentialVault: deps.procedures.credentialVault,
+            isAccessRevoked: deps.procedures.isAccessRevoked,
+            approveStep: () => approvedMutatingSteps,
+          },
+          {
+            procedureId: context.req.param("id"),
+            expectedRevision: raw.expectedRevision,
+            parameters,
+            actor: {
+              id: context.var.actor.id,
+              userId: context.var.actor.id,
+            },
+            ...(typeof raw.botId === "string" ? { botId: raw.botId } : {}),
+          },
+          context.req.raw.signal,
+        );
+        return context.json({ result }, 200);
+      } catch (error) {
+        if (error instanceof ProcedureApprovalRequiredError) {
+          return context.json({ error: error.message }, 403);
+        }
+        if (error instanceof ProcedureDriftError) {
+          return context.json(
+            {
+              error: error.message,
+              stepIndex: error.stepIndex,
+              screenshotCaptured: error.screenshotCaptured,
+            },
+            409,
+          );
+        }
+        const message =
+          error instanceof Error ? error.message : "Procedure execution failed.";
+        const status = message.includes("not found")
+          ? 404
+          : message.includes("revision mismatch")
+            ? 409
+            : message.includes("belongs to another") ||
+                message.includes("revoked")
+              ? 403
+              : 400;
+        return context.json({ error: message }, status);
+      }
     },
   );
 

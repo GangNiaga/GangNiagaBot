@@ -16,8 +16,9 @@ import {
   skills,
 } from "../db/schema/plugins";
 import { currentEdition } from "../edition";
+import { catalogueEntry, classifyTool } from "./catalogue";
 
-type ListedTool = { ref: string };
+type ListedTool = { ref: string; effect?: string | null };
 
 type Store = {
   refreshTools(serverId: string, actorId?: string): Promise<{ tools: number }>;
@@ -55,8 +56,18 @@ export type PersonalDefaultsDeps = {
   heldSkills(agentId: string): Promise<Set<string>>;
   /** Whether this Bot has been given every skill once already. */
   skillsGiven(agentId: string): Promise<boolean>;
-  /** Writes down that it has, so a skill switched off for it stays off. */
-  rememberSkillsGiven(agentId: string): Promise<void>;
+  /**
+   * The slugs of skills this Bot has already been offered once, `"legacy"` for an older boolean/
+   * `"1"` row, or `null` when no row has been written yet.
+   */
+  rememberedSkillSlugs?(
+    agentId: string,
+  ): Promise<Set<string> | "legacy" | null>;
+  /** Writes down the skill slugs offered to this Bot, so a skill switched off for it stays off. */
+  rememberSkillsGiven(
+    agentId: string,
+    slugs?: readonly string[],
+  ): Promise<void>;
   /**
    * Takes every Bot left out of Automatic Learning (a per-Bot mapping of null) back in, so it
    * follows the default container like every other Bot. Answers the Bots it took back in.
@@ -74,12 +85,25 @@ const GRANTED_BY = "openbot:personal-defaults";
  */
 export const ALWAYS_ON_APP = "routines";
 
+/**
+ * All first-party in-process builtin apps that are always on in every edition and given to every
+ * Bot so core scheduling, commerce intelligence, and finance ledger tools are immediately usable.
+ */
+export const ALWAYS_ON_BUILTIN_APPS: readonly string[] = Object.freeze([
+  "routines",
+  "commerce-marketing",
+  "gangniaga-finance",
+  "gangniaga-shopping",
+]);
+
 /** Who the trail names for an always-on grant. */
 const ALWAYS_ON_BY = "openbot:always-on";
 
-/** Whether an app, or one of its tools (`app/tool`), is the one that is always on. */
+/** Whether an app, or one of its tools (`app/tool`), is one of the always-on builtin apps. */
 export function isAlwaysOn(ref: string): boolean {
-  return ref === ALWAYS_ON_APP || ref.startsWith(`${ALWAYS_ON_APP}/`);
+  return ALWAYS_ON_BUILTIN_APPS.some(
+    (app) => ref === app || ref.startsWith(`${app}/`),
+  );
 }
 
 /** What the server answers when somebody tries to turn it off or take it from a Bot. */
@@ -143,12 +167,35 @@ async function giveEverySkillOnce(
   bots: string[],
 ): Promise<void> {
   if (currentEdition() !== "personal") return;
+  if (bots.length === 0) return;
+  const allSkills = await deps.skills();
   for (const bot of bots) {
+    if (deps.rememberedSkillSlugs) {
+      const remembered = await deps.rememberedSkillSlugs(bot);
+      if (remembered === null || remembered === "legacy") {
+        const held = await deps.heldSkills(bot);
+        for (const slug of allSkills) {
+          if (!held.has(slug))
+            await store.grant("skill", slug, bot, GRANTED_BY);
+        }
+        await deps.rememberSkillsGiven(bot, allSkills);
+        continue;
+      }
+      const unseen = allSkills.filter((slug) => !remembered.has(slug));
+      if (unseen.length === 0) continue;
+      const held = await deps.heldSkills(bot);
+      for (const slug of unseen) {
+        if (!held.has(slug)) await store.grant("skill", slug, bot, GRANTED_BY);
+      }
+      await deps.rememberSkillsGiven(bot, [...remembered, ...unseen]);
+      continue;
+    }
     if (await deps.skillsGiven(bot)) continue;
     const held = await deps.heldSkills(bot);
-    for (const slug of await deps.skills())
+    for (const slug of allSkills) {
       if (!held.has(slug)) await store.grant("skill", slug, bot, GRANTED_BY);
-    await deps.rememberSkillsGiven(bot);
+    }
+    await deps.rememberSkillsGiven(bot, allSkills);
   }
 }
 
@@ -233,21 +280,22 @@ export async function ensurePersonalLearning(
   return included;
 }
 
-/** The apps every Bot holds every tool of: all of them in the personal edition, else Routines. */
+/** The apps every Bot holds every tool of: all of them in the personal edition, else all always-on builtin apps. */
 async function everyBotApps(deps: PersonalDefaultsDeps): Promise<string[]> {
   return currentEdition() === "personal"
     ? await deps.servers()
-    : [ALWAYS_ON_APP];
+    : [...ALWAYS_ON_BUILTIN_APPS];
 }
 
 /**
- * At startup, in every edition: add Routines if it isn't added, bring the saved tools of every app
- * whose tools are OpenBot's own code up to date with this build (see `refreshOwnListings`), and give
- * every Bot all of Routines' tools. The ones that change things too, because scheduling is the point;
- * a Bot still asks before each one runs while Extra vigilant is on.
+ * At startup, in every edition: add every always-on builtin app if it isn't added, bring the saved
+ * tools of every app whose tools are OpenBot's own code up to date with this build (see
+ * `refreshOwnListings`), and give every Bot all of every always-on app's tools. The ones that
+ * change things too, because scheduling, commerce analysis, and finance tools are core capabilities;
+ * a Bot still asks before each write runs while Extra vigilant / policy rules apply.
  *
- * Brought up to date before the grants, so a tool this build adds to Routines is given to every Bot
- * at the same start rather than the one after.
+ * Brought up to date before the grants, so a tool this build adds to a builtin app is given to
+ * every Bot at the same start rather than the one after.
  */
 export async function ensureAlwaysOnApp(
   store: Pick<Store, "grantTools"> & {
@@ -257,8 +305,10 @@ export async function ensureAlwaysOnApp(
   },
   deps: PersonalDefaultsDeps,
 ): Promise<void> {
-  if (!(await store.serverAddress(ALWAYS_ON_APP)))
-    await store.addServer({ key: ALWAYS_ON_APP, by: ALWAYS_ON_BY });
+  for (const app of ALWAYS_ON_BUILTIN_APPS) {
+    if (!(await store.serverAddress(app)))
+      await store.addServer({ key: app, by: ALWAYS_ON_BY });
+  }
   await store.refreshOwnListings();
   await grantEveryTool(
     store,
@@ -270,12 +320,14 @@ export async function ensureAlwaysOnApp(
 }
 
 /**
- * The apps the personal edition turns on by itself, once, the first time it starts: Parallel's
- * keyless web search, so a Bot can look something up with nothing set up. Unlike Routines, the
- * person can turn one off, and it stays off.
+ * The keyless (`auth: "none"`) web search/scraping MCP servers the personal edition turns on by
+ * itself once, and that can also be auto-installed as defaults in team deployments.
+ * Unlike always-on builtins, an admin or person can turn one off, and it stays off.
  */
 export const PERSONAL_DEFAULT_APPS: readonly string[] = Object.freeze([
   "parallel",
+  "exa",
+  "firecrawl",
 ]);
 
 /** What the deployment remembers about its default apps. */
@@ -290,6 +342,181 @@ type DefaultAppsStore = Pick<Store, "refreshTools"> & {
   serverAddress(serverId: string): Promise<unknown>;
   addServer(input: { key: string; by: string }): Promise<unknown>;
 };
+
+export type PackageDefaultServer = {
+  key: string;
+  autoGrantReadTools?: boolean;
+  autoGrantTo?: readonly string[];
+};
+
+const DEFAULT_PACKAGE_SERVERS: readonly PackageDefaultServer[] = Object.freeze(
+  PERSONAL_DEFAULT_APPS.map((key) => ({ key, autoGrantReadTools: true })),
+);
+
+function shouldRetryToolListing(key: string): boolean {
+  const entry = catalogueEntry(key);
+  if (!entry) return false;
+  if (entry.auth.kind === "none") return true;
+  if (entry.auth.kind === "builtin") return true;
+  return entry.transport === "google-drive-rest";
+}
+
+function normalizeSkillSlugs(raw: unknown): Set<string> | "legacy" | null {
+  if (raw === undefined || raw === null) return null;
+  const unwrapped =
+    typeof raw === "object" && !Array.isArray(raw) && "value" in raw
+      ? (raw as { value?: unknown }).value
+      : raw;
+  if (Array.isArray(unwrapped)) {
+    return new Set(
+      unwrapped.filter((slug): slug is string => typeof slug === "string"),
+    );
+  }
+  if (unwrapped === true || unwrapped === "1" || unwrapped === 1) {
+    return "legacy";
+  }
+  return null;
+}
+
+/**
+ * Ensures declared package servers (and default keyless search servers) are added once (remembered
+ * in `DEFAULT_APPS_SETTING` so manual admin removal stays respected) in BOTH `team` and `personal`
+ * editions, refreshes empty tool listings for non-user-OAuth servers, and auto-grants `read` tools
+ * in `team` edition (all tools in `personal` edition via `withPersonalDefaults`).
+ *
+ * Returns the server keys still waiting for their remote tool lists (for background retry).
+ */
+export async function ensurePackageDefaultApps(
+  store: DefaultAppsStore & Partial<Pick<Store, "grantTools">>,
+  deps: PersonalDefaultsDeps,
+  memory: DefaultAppsMemory,
+  servers: readonly PackageDefaultServer[] = DEFAULT_PACKAGE_SERVERS,
+): Promise<string[]> {
+  const remembered = await memory.added();
+  const waiting: string[] = [];
+  const allBots = await deps.bots();
+  for (const spec of servers) {
+    const app = spec.key;
+    const entry = catalogueEntry(app);
+    if (!entry) continue;
+    if (entry.auth.kind === "deployment-bearer") continue;
+
+    let asked = false;
+    if (!remembered.has(app)) {
+      if (!(await store.serverAddress(app))) {
+        asked = true;
+        try {
+          await store.addServer({ key: app, by: GRANTED_BY });
+        } catch (error) {
+          if (!(await store.serverAddress(app))) throw error;
+        }
+      }
+      await memory.remember(app);
+    }
+
+    if (!(await store.serverAddress(app))) continue;
+    let tools = await deps.tools(app);
+    if (tools.length === 0 && shouldRetryToolListing(app)) {
+      if (!asked) {
+        await store.refreshTools(app);
+        tools = await deps.tools(app);
+      }
+      if (tools.length === 0 && entry.auth.kind === "none") {
+        waiting.push(app);
+      }
+    }
+
+    if (tools.length === 0 || !spec.autoGrantReadTools || !store.grantTools) {
+      continue;
+    }
+    const targetBots =
+      spec.autoGrantTo && spec.autoGrantTo.length > 0
+        ? spec.autoGrantTo.filter((id) => allBots.includes(id))
+        : allBots;
+    if (targetBots.length === 0) continue;
+
+    const grantedBy = isAlwaysOn(app) ? ALWAYS_ON_BY : GRANTED_BY;
+    const desiredRefs =
+      currentEdition() === "personal"
+        ? tools.map((tool) => tool.ref)
+        : tools
+            .filter((tool) => {
+              const name = tool.ref.slice(app.length + 1);
+              return classifyTool(entry, name, true, tool.effect) === "read";
+            })
+            .map((tool) => tool.ref);
+    if (desiredRefs.length === 0) continue;
+
+    for (const bot of targetBots) {
+      const held = await deps.granted(bot, app);
+      const missing = desiredRefs.filter((ref) => !held.has(ref)).sort();
+      if (missing.length > 0) {
+        await store.grantTools(app, missing, bot, grantedBy);
+      }
+    }
+  }
+  return waiting;
+}
+
+/**
+ * Ensures the default keyless search servers (`parallel`, `exa`, `firecrawl`) are installed once
+ * and their `read` tools are granted to bots in team (or personal) deployments.
+ */
+export async function ensureTeamDefaultServers(
+  store: DefaultAppsStore & Partial<Pick<Store, "grantTools">>,
+  deps: PersonalDefaultsDeps,
+  memory: DefaultAppsMemory,
+  servers: readonly PackageDefaultServer[] = DEFAULT_PACKAGE_SERVERS,
+): Promise<string[]> {
+  return ensurePackageDefaultApps(store, deps, memory, servers);
+}
+
+/**
+ * Runs {@link ensurePackageDefaultApps} without holding up startup in either edition, and retries on
+ * a timer while any keyless remote server still has no tools.
+ */
+export function startDefaultApps(
+  store: DefaultAppsStore & Partial<Pick<Store, "grantTools">>,
+  deps: PersonalDefaultsDeps,
+  memory: DefaultAppsMemory,
+  servers: readonly PackageDefaultServer[] = DEFAULT_PACKAGE_SERVERS,
+  retryMs: readonly number[] = DEFAULT_APPS_RETRY_MS,
+): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let stopped = false;
+  let warned = false;
+  const warnOnce = (sentence: string) => {
+    if (!warned) console.warn(sentence);
+    warned = true;
+  };
+  const attempt = async (retry: number) => {
+    try {
+      const waiting = await ensurePackageDefaultApps(
+        store,
+        deps,
+        memory,
+        servers,
+      );
+      if (waiting.length === 0) return;
+      warnOnce(
+        `${waiting.join(", ")} could not list its tools, so web search is not ready yet. OpenBot will keep trying.`,
+      );
+    } catch (error) {
+      warnOnce(
+        `OpenBot could not turn on its default apps (${reasonWithoutStatement(error)}). It will keep trying.`,
+      );
+    }
+    if (stopped) return;
+    const delay = retryMs[Math.min(retry, retryMs.length - 1)] ?? 300_000;
+    timer = setTimeout(() => void attempt(retry + 1), delay);
+    timer.unref?.();
+  };
+  void attempt(0);
+  return () => {
+    stopped = true;
+    if (timer) clearTimeout(timer);
+  };
+}
 
 /**
  * At startup, in the personal edition: turn each default app on the first time, and fetch the
@@ -446,9 +673,17 @@ export function withPersonalDefaults<S extends Store>(
     const fresh =
       currentEdition() === "personal" && !(await deps.skillExists(input.slug));
     await install.call(this, input);
-    if (fresh)
-      for (const bot of await deps.bots())
+    if (fresh) {
+      for (const bot of await deps.bots()) {
         await this.grant("skill", input.slug, bot, input.by || GRANTED_BY);
+        if (deps.rememberedSkillSlugs) {
+          const remembered = await deps.rememberedSkillSlugs(bot);
+          if (remembered instanceof Set) {
+            await deps.rememberSkillsGiven(bot, [...remembered, input.slug]);
+          }
+        }
+      }
+    }
   } as S["installSkill"];
   return store;
 }
@@ -458,10 +693,13 @@ export function personalDefaultsDeps(database: Database): PersonalDefaultsDeps {
   return {
     async tools(serverId) {
       const rows = await database
-        .select({ name: mcpTools.name })
+        .select({ name: mcpTools.name, effect: mcpTools.effect })
         .from(mcpTools)
         .where(eq(mcpTools.serverId, serverId));
-      return rows.map((row) => ({ ref: `${serverId}/${row.name}` }));
+      return rows.map((row) => ({
+        ref: `${serverId}/${row.name}`,
+        effect: row.effect,
+      }));
     },
     async bots() {
       const rows = await database
@@ -512,21 +750,35 @@ export function personalDefaultsDeps(database: Database): PersonalDefaultsDeps {
      */
     async skillsGiven(agentId) {
       const [row] = await database
-        .select({ key: enterpriseSettings.key })
+        .select({ value: enterpriseSettings.value })
         .from(enterpriseSettings)
         .where(eq(enterpriseSettings.key, skillsGivenSetting(agentId)))
         .limit(1);
-      return row !== undefined;
+      return normalizeSkillSlugs(row?.value) !== null;
     },
-    async rememberSkillsGiven(agentId) {
+    async rememberedSkillSlugs(agentId) {
+      const [row] = await database
+        .select({ value: enterpriseSettings.value })
+        .from(enterpriseSettings)
+        .where(eq(enterpriseSettings.key, skillsGivenSetting(agentId)))
+        .limit(1);
+      return normalizeSkillSlugs(row?.value);
+    },
+    async rememberSkillsGiven(agentId, slugs) {
+      const value = slugs
+        ? { value: [...new Set(slugs)].sort() }
+        : { value: true };
       await database
         .insert(enterpriseSettings)
         .values({
           key: skillsGivenSetting(agentId),
-          value: { value: true },
+          value,
           updatedBy: GRANTED_BY,
         })
-        .onConflictDoNothing();
+        .onConflictDoUpdate({
+          target: enterpriseSettings.key,
+          set: { value, updatedBy: GRANTED_BY, updatedAt: new Date() },
+        });
     },
     /*
      * One statement on the one settings row, so it cannot lose a change saved at the same moment and
@@ -607,17 +859,22 @@ export function personalDefaultAppsMemory(
         : [],
     );
   };
+  let pending = Promise.resolve();
   return {
     added,
-    async remember(app) {
-      const value = { value: [...new Set([...(await added()), app])].sort() };
-      await database
-        .insert(enterpriseSettings)
-        .values({ key: DEFAULT_APPS_SETTING, value, updatedBy: GRANTED_BY })
-        .onConflictDoUpdate({
-          target: enterpriseSettings.key,
-          set: { value, updatedBy: GRANTED_BY, updatedAt: new Date() },
-        });
+    remember(app) {
+      const run = pending.then(async () => {
+        const value = { value: [...new Set([...(await added()), app])].sort() };
+        await database
+          .insert(enterpriseSettings)
+          .values({ key: DEFAULT_APPS_SETTING, value, updatedBy: GRANTED_BY })
+          .onConflictDoUpdate({
+            target: enterpriseSettings.key,
+            set: { value, updatedBy: GRANTED_BY, updatedAt: new Date() },
+          });
+      });
+      pending = run.catch(() => {});
+      return run;
     },
   };
 }

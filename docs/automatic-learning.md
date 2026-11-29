@@ -107,3 +107,10 @@ These are optional defaults, not additional startup requirements. Once an admini
 Built-in agents receive published guidance through the CopilotKit runtime. OpenBot's shipped remote agents receive the server-selected, verified skill snapshot for each run; they do not require the Intelligence project key. Bring-your-own remote agents must consume that forwarded context (or configure the framework's supported native adapter) to use delivered guidance; evidence collection alone does not alter a third-party agent's prompt. Keep existing tool grants, boundaries, credentials, and manually authored slash skills in place: learned guidance does not grant tools or replace them.
 
 See the canonical [Automatic Learning guide](https://docs.copilotkit.ai/learning) and [skill delivery guide](https://docs.copilotkit.ai/intelligence/learned-skills) for current deployment requirements and review behavior.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current execution alignment (29 November 2026)
+
+Learning output is scoped memory or proposal, never approval or substitute for source evidence. Owner-only publication is proposed with ACL, provenance and revocation acceptance.
+
+Related: [COMPANY-BRAIN.md](project/COMPANY-BRAIN.md).

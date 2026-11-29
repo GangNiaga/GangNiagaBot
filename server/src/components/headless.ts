@@ -1,3 +1,4 @@
+import { CashForecastProps, CASH_FORECAST_DESCRIPTION } from "@openbot/shared/ceo-cash-forecast";
 import { NOT_SHOWN, NOT_SHOWN_TAIL } from "@openbot/shared/component-markers";
 import type { HeadlessTool } from "@openbot/toolkit/headless-tools";
 import type { ComponentCatalog } from "@openbot/toolkit/ports";
@@ -299,7 +300,73 @@ const saved = (what: string) =>
   `The ${what} is saved in this conversation and is drawn when the person opens it.`;
 
 /** Every display component a headless turn can record. Keyed by the same names the app registers. */
+const shortText = z.string().trim().min(1).max(1000);
+const cardTitle = z.string().trim().min(1).max(120);
+const evidenceItem = z.object({ label: shortText, reference: shortText,
+  status: z.enum(["verified", "reported", "unverified"]) });
+const BusinessProposalProps = z.object({
+  title: cardTitle, objective: shortText, recommendation: shortText,
+  alternatives: z.array(shortText).max(5), assumptions: z.array(shortText).max(8),
+  risks: z.array(shortText).max(8), decisionNeeded: shortText, evidence: z.array(evidenceItem).max(10),
+});
+const ProjectTimelineProps = z.object({
+  title: cardTitle, milestones: z.array(z.object({ label: shortText, owner: shortText, due: shortText,
+    status: z.enum(["planned", "in_progress", "blocked", "verified"]), reference: shortText.optional() })).min(1).max(16),
+});
+const OptionMatrixProps = z.object({
+  title: cardTitle, criteria: z.array(shortText).min(1).max(6),
+  options: z.array(z.object({ label: shortText, assessments: z.array(shortText).min(1).max(6) })).min(2).max(6),
+}).refine(v => v.options.every(o => o.assessments.length === v.criteria.length), "Each option needs one assessment per criterion");
+const RevenueSensitivityProps = z.object({
+  title: cardTitle, targetMyr: z.number().finite().positive().max(1000000000),
+  rateMyrPerThousand: z.number().finite().positive().max(1000000),
+  basis: z.enum(["assumption", "user_supplied", "source_reported"]), source: shortText.optional(),
+});
+const EvidenceLedgerProps = z.object({ title: cardTitle, entries: z.array(evidenceItem).min(1).max(16) });
+const UnitEconomicsProps = z.object({
+  title: cardTitle, priceMyr: z.number().finite().positive().max(100000000),
+  variableCostMyr: z.number().finite().nonnegative().max(100000000),
+  adSpendMyr: z.number().finite().nonnegative().max(100000000),
+  units: z.number().int().nonnegative().max(10000000),
+  basis: z.enum(["assumption", "user_supplied", "source_reported"]), source: shortText.optional(),
+});
+const ExecutiveBriefingProps = z.object({
+  title: cardTitle, period: shortText, findings: z.array(z.object({ area: shortText, finding: shortText,
+    reference: shortText, status: z.enum(["verified", "reported", "unverified"]) })).min(1).max(8),
+  decisions: z.array(shortText).max(5),
+});
+
 export const HEADLESS_COMPONENTS: readonly HeadlessComponentSpec[] = [
+  {name:"showCashForecast",title:"12-month cash forecast",buildDescription:CASH_FORECAST_DESCRIPTION,parameters:CashForecastProps,confirmation:saved("cash forecast")},
+  {
+    name: "showBusinessProposal", title: "Business proposal", buildDescription: "Show a compact proposal for a business decision requested in chat. Label evidence and assumptions honestly. This is not approval, a mandate or execution. Do not use for ordinary replies.",
+    parameters: BusinessProposalProps, confirmation: saved("business proposal"),
+  },
+  {
+    name: "showProjectTimeline", title: "Project timeline", buildDescription: "Show a project timeline when milestones and their dependencies matter. Mark verified only with genuine evidence; label planned owners and dates as such. This does not assign workers, create tasks or change status.",
+    parameters: ProjectTimelineProps, confirmation: saved("project timeline"),
+  },
+  {
+    name: "showOptionMatrix", title: "Option comparison", buildDescription: "Compare two to six options using aligned criteria when a tradeoff benefits from a table. Assessments are text, not invented rankings. Do not claim a decision has been approved.",
+    parameters: OptionMatrixProps, confirmation: saved("option comparison"),
+  },
+  {
+    name: "showRevenueSensitivity", title: "Revenue sensitivity", buildDescription: "Show an interactive calculator for advertising revenue targets when useful. Use effective creator advertising revenue per 1,000 views, not advertiser CPM. Label the rate basis; never invent verified earnings. No spending or financial action.",
+    parameters: RevenueSensitivityProps, confirmation: saved("revenue sensitivity"),
+  },
+  {
+    name: "showEvidenceLedger", title: "Evidence ledger", buildDescription: "Show an evidence ledger when a decision depends on several sources. References must be real or explicitly missing. Verification statuses are reported by the model, not independent proof from this component.",
+    parameters: EvidenceLedgerProps, confirmation: saved("evidence ledger"),
+  },
+  {
+    name: "showUnitEconomics", title: "SKU margin and ROAS", buildDescription: "Show SKU margin and ROAS sensitivity only when the person needs to compare financial inputs. Use MYR, variable cost per unit excluding ads, ad spend and units attributable to that spend. State input basis. This is a scenario, not a verified ledger, quote or purchase.",
+    parameters: UnitEconomicsProps, confirmation: saved("sku margin and roas"),
+  },
+  {
+    name: "showExecutiveBriefing", title: "Executive briefing", buildDescription: "Show a concise executive briefing only when asked for a multi-domain briefing. Read authorized data first or explicitly label missing evidence. Do not invent live collections, campaigns or routines. Never use for routine summaries.",
+    parameters: ExecutiveBriefingProps, confirmation: saved("executive briefing"),
+  },
+
   {
     name: "showAreaChart",
     title: "Area chart",

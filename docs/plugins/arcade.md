@@ -390,3 +390,10 @@ all is listed here.
   same way.
 - [Architecture](../architecture.md) — where plugins, grants, policy and audit sit.
 - [Configuration](../configuration.md) — the deployment's settings.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Existing connector authorization and provider terms remain binding. No candidate plugin research authorizes a new integration, grants or spend.
+
+Related: [TOOLS.md](../project/TOOLS.md).

@@ -161,3 +161,10 @@ References: [Tauri custom signing](https://v2.tauri.app/distribute/sign/windows/
 [Windows SignTool verification](https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool),
 [GitHub OIDC subjects](https://docs.github.com/en/actions/reference/security/oidc),
 [Entra federated credentials](https://learn.microsoft.com/en-us/entra/workload-id/workload-identity-federation-create-trust).
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Signed desktop acceptance remains separate from host provisioning and documentation. No keys in docs, receipts or worker context.
+
+Related: [NIAGA-HUB-INFRASTRUCTURE.md](project/NIAGA-HUB-INFRASTRUCTURE.md), [RELEASE-CHECKLIST.md](project/RELEASE-CHECKLIST.md).

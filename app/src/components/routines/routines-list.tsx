@@ -258,15 +258,72 @@ export function RoutinesList({
   const [historyId, setHistoryId] = useState<string | null>(null);
   /** The routine a delete is being confirmed for, or null. Its own dialog rather than one per row. */
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
-  const rows = (routines.data?.routines ?? []).filter(
+  const [botFilter, setBotFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "enabled" | "paused">("all");
+  const scopedRows = (routines.data?.routines ?? []).filter(
     (row) => agentId === undefined || row.agentId === agentId,
   );
+  const rows = scopedRows.filter((row) => {
+    if (agentId === undefined && botFilter !== "all" && row.agentId !== botFilter) {
+      return false;
+    }
+    if (statusFilter === "enabled" && !row.enabled) return false;
+    if (statusFilter === "paused" && row.enabled) return false;
+    return true;
+  });
   const sweep = routines.data?.sweep;
-  const noWorker = nothingIsFiring(sweep, rows.length);
-  const confirming = rows.find((row) => row.id === confirmingId) ?? null;
+  const noWorker = nothingIsFiring(sweep, scopedRows.length);
+  const confirming = scopedRows.find((row) => row.id === confirmingId) ?? null;
+  const botFilterOptions = [...new Set(scopedRows.map((row) => row.agentId))];
 
   return (
     <PageSection className={embedded ? "mt-0" : undefined}>
+      {agentId === undefined && scopedRows.length > 0 ? (
+        <section
+          aria-label="Filter routines"
+          className="mt-4 flex flex-wrap items-center justify-between gap-2"
+        >
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                { value: "all", label: "All statuses" },
+                { value: "enabled", label: "Enabled" },
+                { value: "paused", label: "Paused" },
+              ] as const
+            ).map((option) => (
+              <button
+                className={cn(
+                  "min-w-0 rounded-md px-2.5 py-1 text-xs transition-colors",
+                  statusFilter === option.value
+                    ? "bg-primary font-medium text-primary-foreground"
+                    : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground",
+                )}
+                key={option.value}
+                onClick={() => setStatusFilter(option.value)}
+                type="button"
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          {botFilterOptions.length > 1 ? (
+            <select
+              aria-label="Filter routines by Bot"
+              className="h-8 min-w-0 rounded-md border border-border bg-background px-2.5 text-xs text-foreground outline-none focus:border-ring"
+              onChange={(event) => setBotFilter(event.target.value)}
+              value={botFilter}
+            >
+              <option value="all">All Bots</option>
+              {botFilterOptions.map((id) => (
+                <option key={id} value={id}>
+                  {bots.get(id)?.name ?? id}
+                </option>
+              ))}
+            </select>
+          ) : null}
+        </section>
+      ) : null}
+
       {setEnabled.error || runNow.error ? (
         <p className="mt-4 text-destructive text-sm" role="alert">
           {setEnabled.error?.message ?? runNow.error?.message}
@@ -290,7 +347,7 @@ export function RoutinesList({
         <p className="mt-4 text-destructive text-sm" role="alert">
           Couldn't load your routines. Reload the page.
         </p>
-      ) : rows.length === 0 ? (
+      ) : scopedRows.length === 0 ? (
         <PageEmpty
           action={<NewRoutineButton agentId={agentId} variant="outline" />}
           icon={IconClock}
@@ -299,6 +356,26 @@ export function RoutinesList({
           {agentId
             ? 'Set one up with New routine, or ask it something like "every weekday at 9, send me…".'
             : 'Set one up with New routine, or ask a Bot something like "every weekday at 9, send me…".'}
+        </PageEmpty>
+      ) : rows.length === 0 ? (
+        <PageEmpty
+          action={
+            <Button
+              onClick={() => {
+                setBotFilter("all");
+                setStatusFilter("all");
+              }}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              Clear filters
+            </Button>
+          }
+          icon={IconClock}
+          title="No routines match these filters"
+        >
+          Change or clear the Bot and status filters to see your routines.
         </PageEmpty>
       ) : (
         <PageRows>

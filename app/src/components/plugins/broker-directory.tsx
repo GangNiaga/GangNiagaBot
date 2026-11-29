@@ -1,6 +1,6 @@
 import { IconKey, IconPlug, IconSearch } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, type LinkOptions, useNavigate } from "@tanstack/react-router";
+import { Link, type LinkOptions, useNavigate, useSearch } from "@tanstack/react-router";
 import * as React from "react";
 import {
   PageEmpty,
@@ -81,7 +81,8 @@ export function BrokerDirectory({ provider }: { provider: PluginsProvider }) {
   const queryClient = useQueryClient();
   const paths = useManagePaths();
   const { directoryLabel } = providerVocabulary(provider);
-  const [search, setSearch] = React.useState("");
+  const requested = useSearch({ strict: false, select: value => (value as {q?: unknown}).q });
+  const [search, setSearch] = React.useState(typeof requested === "string" ? requested : "");
   /*
    * Debounced, as on People, and for a stronger reason: every distinct term is a cache key of its
    * own and a request to the vendor, so typing a name un-debounced is a round trip per keystroke

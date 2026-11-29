@@ -76,6 +76,8 @@ const ACTING_PATHS = new Set([
   // Typing a person's login into the page. Refused while they hold the wheel, like any other typing.
   "/sign-in/fill",
   "/sign-in/code",
+  // Dispatching a call to a site-provided WebMCP tool on the page.
+  "/site-tools/call",
 ]);
 
 export function actsOnTheComputer(pathname: string): boolean {

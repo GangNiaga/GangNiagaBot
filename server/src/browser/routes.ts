@@ -33,7 +33,8 @@ import {
 } from "@openbot/shared/recorder-extension";
 import { Hono, type MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import type { z } from "zod";
+import type { ContentfulStatusCode } from "hono/utils/http-status";
+import { z } from "zod";
 import { type AuditStore, recordAuditEvent } from "../audit";
 import type { AppVariables, AuthenticatedActor } from "../auth/guards";
 import { type SeatAddress, seatHeaders } from "../computer/client";
@@ -110,6 +111,18 @@ const STORE_OF: Record<RealBrowser, "chrome" | "edge"> = {
   chrome: "chrome",
   msedge: "edge",
 };
+
+/** Paths added to the computer's browser routes for F76, not yet in shared/openbot-browser.ts. */
+const BROWSER_SCREENSHOT = "/browser/screenshot";
+const BROWSER_DOWNLOAD = "/browser/download";
+
+/** A download the person started in the browser and wants back. */
+const browserDownloadRequestSchema = z
+  .object({ downloadId: z.string().min(1) })
+  .strict();
+export type BrowserDownloadRequest = z.infer<
+  typeof browserDownloadRequestSchema
+>;
 
 /** How much of the computer's sentence a failure's log line keeps: every sentence it says, and never a page of text. */
 const ERROR_LOG_CHARS = 500;
@@ -1464,6 +1477,102 @@ export function createBrowserRoutes(deps: BrowserRouteDeps) {
       if ("url" in body && !isWebAddress(body.url))
         return context.json({ error: SENTENCES.notWeb }, 400);
       return forward(context.var.actor.id, browserComputerPaths.navigate, body);
+    },
+  );
+
+  routes.post(
+    "/screenshot",
+    callBudget,
+    deps.requireUser,
+    jsonOnly,
+    smallBody,
+    async (context) => {
+      const computerId = personBrowserId(context.var.actor.id);
+      const computers = deps.computers;
+      if (!computers)
+        return context.json({ error: unavailable }, { status: 503 });
+      let taken: { status: number; body: unknown };
+      try {
+        const base = await inBudget(computers.locate(computerId), "locate");
+        taken = await ask(base, computerId, BROWSER_SCREENSHOT, {
+          body: {},
+        });
+      } catch (error) {
+        return unreachable(error);
+      }
+      if (taken.status < 200 || taken.status >= 300) return refused(taken);
+      return context.json(taken.body);
+    },
+  );
+
+  routes.post(
+    "/download",
+    callBudget,
+    deps.requireUser,
+    jsonOnly,
+    smallBody,
+    async (context) => {
+      const body = await parsed(context.req.raw, browserDownloadRequestSchema);
+      if (!body)
+        return context.json({ error: "Name a download." }, { status: 400 });
+      const computerId = personBrowserId(context.var.actor.id);
+      const computers = deps.computers;
+      if (!computers)
+        return context.json({ error: unavailable }, { status: 503 });
+      let base: string;
+      try {
+        base = await inBudget(computers.locate(computerId), "locate");
+      } catch (error) {
+        return unreachable(error);
+      }
+      const token = computers.tokenFor(computerId);
+      const headers: Record<string, string> = {
+        ...seatHeaders(computerId),
+        ...(token ? { "x-openbot-computer-token": token } : {}),
+        "content-type": "application/json",
+      };
+      let response: Response;
+      try {
+        response = await (deps.fetchImpl ?? fetch)(
+          `${base.replace(/\/$/, "")}${BROWSER_DOWNLOAD}`,
+          {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ downloadId: body.downloadId }),
+          },
+        );
+      } catch (error) {
+        return unreachable(error);
+      }
+      if (!response.ok) {
+        const said = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        return context.json(
+          { error: said?.error ?? SENTENCES.unreachable },
+          { status: response.status as ContentfulStatusCode },
+        );
+      }
+      const bytes = await response.arrayBuffer();
+      return new Response(bytes, {
+        status: response.status,
+        headers: {
+          "content-type":
+            response.headers.get("content-type") ?? "application/octet-stream",
+          ...(response.headers.get("content-length")
+            ? { "content-length": response.headers.get("content-length")! }
+            : {}),
+          ...(response.headers.get("content-disposition")
+            ? {
+                "content-disposition": response.headers.get(
+                  "content-disposition",
+                )!,
+              }
+            : {}),
+          "x-content-type-options": "nosniff",
+          "cache-control": "private, no-store",
+        },
+      });
     },
   );
 

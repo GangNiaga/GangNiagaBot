@@ -5,8 +5,11 @@ import {
   IconChevronRight,
   IconCircleCheck,
   IconPlug,
+  IconRefresh,
+  IconSearch,
+  IconX,
 } from "@tabler/icons-react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 import {
@@ -21,6 +24,7 @@ import {
   usePendingRequestCounts,
 } from "@/components/plugins/access-requests";
 import { PluginLogo } from "@/components/plugins/plugin-logo";
+import { Button } from "@/components/ui/button";
 import {
   Item,
   ItemActions,
@@ -29,7 +33,16 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
+import {
+  ALWAYS_ON_BUILTIN_APPS,
+  isAlwaysOnApp,
+  KEYLESS_DEFAULT_APPS,
+} from "@/lib/connections/rows";
 import { useManagePaths } from "@/lib/manage-paths";
+import {
+  refreshAllPluginServersMutationOptions,
+  syncPackageDefaultsMutationOptions,
+} from "@/lib/plugins/mutations";
 import {
   moreAppsRow,
   moreAppsSectionDescription,
@@ -43,6 +56,7 @@ import {
   pluginsProvider,
 } from "@/lib/plugins/queries";
 import { toolsListError } from "@/lib/plugins/tools-error";
+import { cn } from "@/lib/utils";
 
 /**
  * What this deployment can reach, as one list per state.
@@ -126,8 +140,15 @@ export function PluginsListPage({
   children?: React.ReactNode;
 } = {}) {
   const paths = useManagePaths();
+  const queryClient = useQueryClient();
   const plugins = useQuery(pluginsPageQueryOptions());
   const connections = useQuery(connectionsQueryOptions());
+  const refreshAll = useMutation(
+    refreshAllPluginServersMutationOptions(queryClient),
+  );
+  const syncDefaults = useMutation(
+    syncPackageDefaultsMutationOptions(queryClient),
+  );
   /*
    * Requests waiting per app, so an administrator sees which app somebody is asking about from the
    * list, without opening each one. Every request is also listed in full above the lists.
@@ -150,14 +171,50 @@ export function PluginsListPage({
       (row) => row.serverId,
     ),
   );
-  const added = new Set((plugins.data?.servers ?? []).map((s) => s.id));
-  const explore = (plugins.data?.catalogue ?? []).filter(
-    (entry) => !added.has(entry.key),
-  );
+  const [pluginFilter, setPluginFilter] = React.useState("");
+  const query = pluginFilter.trim().toLowerCase();
+  const servers = plugins.data?.servers ?? [];
+  const catalogue = plugins.data?.catalogue ?? [];
+  const added = new Set(servers.map((s) => s.id));
+  const explore = catalogue.filter((entry) => !added.has(entry.key));
   /** Keyed by catalogue key, which is also the server id, so a row can ask how it is reached. */
-  const authByKey = new Map(
-    (plugins.data?.catalogue ?? []).map((entry) => [entry.key, entry.auth]),
+  const authByKey = new Map(catalogue.map((entry) => [entry.key, entry.auth]));
+
+  const filteredServers = query
+    ? servers.filter(
+        (s) =>
+          s.title.toLowerCase().includes(query) ||
+          s.id.toLowerCase().includes(query) ||
+          s.summary.toLowerCase().includes(query),
+      )
+    : servers;
+  const filteredExplore = query
+    ? explore.filter(
+        (entry) =>
+          entry.title.toLowerCase().includes(query) ||
+          entry.key.toLowerCase().includes(query) ||
+          entry.summary.toLowerCase().includes(query),
+      )
+    : explore;
+
+  const totalTools = servers.reduce((sum, s) => sum + s.tools.length, 0);
+  const autoLoadedCount = servers.filter((server) => {
+    const auth = authByKey.get(server.id);
+    return (
+      auth === "builtin" ||
+      isAlwaysOnApp(server.id) ||
+      (auth === "none" && KEYLESS_DEFAULT_APPS.includes(server.id))
+    );
+  }).length;
+
+  const defaultKeys = [...ALWAYS_ON_BUILTIN_APPS, ...KEYLESS_DEFAULT_APPS];
+  const catalogueKeys = new Set(catalogue.map((entry) => entry.key));
+  const missingDefaults = defaultKeys.filter(
+    (key) => catalogueKeys.has(key) && !added.has(key),
   );
+  const connectedDefaultIds = defaultKeys.filter((key) => added.has(key));
+  const busy = refreshAll.isPending || syncDefaults.isPending;
+  const actionError = refreshAll.error ?? syncDefaults.error;
 
   return (
     <PageShell
@@ -171,23 +228,128 @@ export function PluginsListPage({
         </p>
       ) : (
         <>
+          {actionError ? (
+            <p className="mt-4 text-destructive text-sm" role="alert">
+              {actionError.message}
+            </p>
+          ) : null}
+
           {/*
            * First, because each one is somebody waiting. All of them, not only those about an app
            * that is connected: an app nobody has switched on has no page of its own to list them on.
            */}
           <AccessRequestsSection />
 
+          {servers.length + explore.length > 0 ? (
+            <div
+              className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/80 bg-card px-3.5 py-2.5"
+              data-slot="plugins-telemetry-bar"
+            >
+              <div className="flex flex-wrap items-center gap-3 text-xs tabular-nums">
+                <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                  <span className="size-1.5 rounded-full bg-emerald-500" />
+                  {servers.length} Connected
+                </span>
+                <span className="text-border">•</span>
+                <span className="text-muted-foreground">
+                  {totalTools} {totalTools === 1 ? "tool" : "tools"} loaded
+                </span>
+                <span className="text-border">•</span>
+                <span className="text-muted-foreground">
+                  {autoLoadedCount} auto-loaded
+                </span>
+              </div>
+
+              <div className="relative w-full sm:w-64">
+                <IconSearch className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  aria-label="Filter plugins"
+                  className="h-8 w-full rounded-md border border-border bg-background pr-7 pl-8 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring"
+                  onChange={(e) => setPluginFilter(e.target.value)}
+                  placeholder="Filter plugins or capabilities…"
+                  type="search"
+                  value={pluginFilter}
+                />
+                {pluginFilter ? (
+                  <button
+                    aria-label="Clear plugin filter"
+                    className="absolute right-1.5 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    onClick={() => setPluginFilter("")}
+                    type="button"
+                  >
+                    <IconX className="size-3" />
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
+
           <PageSection
+            action={
+              servers.length > 0 || missingDefaults.length > 0 ? (
+                <div className="flex items-center gap-1.5">
+                  {missingDefaults.length > 0 ? (
+                    <Button
+                      disabled={busy}
+                      onClick={() => {
+                        refreshAll.reset();
+                        syncDefaults.mutate({
+                          missingKeys: missingDefaults,
+                          refreshIds: connectedDefaultIds,
+                        });
+                      }}
+                      size="sm"
+                      type="button"
+                      variant="outline"
+                    >
+                      {syncDefaults.isPending
+                        ? "Syncing defaults…"
+                        : "Sync package defaults"}
+                    </Button>
+                  ) : null}
+                  {servers.length > 0 ? (
+                    <Button
+                      disabled={busy}
+                      onClick={() => {
+                        syncDefaults.reset();
+                        refreshAll.mutate(servers.map((s) => s.id));
+                      }}
+                      size="sm"
+                      type="button"
+                      variant="ghost"
+                    >
+                      <IconRefresh
+                        className={cn(
+                          "size-3.5",
+                          refreshAll.isPending && "motion-safe:animate-spin",
+                        )}
+                      />
+                      {refreshAll.isPending ? "Refreshing…" : "Refresh all"}
+                    </Button>
+                  ) : null}
+                </div>
+              ) : undefined
+            }
             description="Added for everybody. Open one to set it up and choose which Bots get its tools."
             title="Connected"
           >
-            {plugins.data?.servers.length === 0 ? (
+            {servers.length === 0 ? (
               <PageEmpty icon={IconPlug} title="Nothing connected yet">
                 Pick one from the list below.
               </PageEmpty>
+            ) : filteredServers.length === 0 ? (
+              <PageEmpty icon={IconSearch} title="No matching connected plugins">
+                Clear the filter to see all {servers.length} connected plugins.
+              </PageEmpty>
             ) : (
               <PageRows>
-                {plugins.data?.servers.map((server, index) => {
+                {filteredServers.map((server, index) => {
+                  const auth = authByKey.get(server.id);
+                  const autoLoaded =
+                    auth === "builtin" ||
+                    isAlwaysOnApp(server.id) ||
+                    (auth === "none" &&
+                      KEYLESS_DEFAULT_APPS.includes(server.id));
                   return (
                     <React.Fragment key={server.id}>
                       {/*
@@ -225,23 +387,30 @@ export function PluginsListPage({
                             }) ?? server.summary}
                           </ItemDescription>
                         </ItemContent>
-                        <ItemActions>
+                        <ItemActions className="shrink-0 flex-wrap justify-end gap-2">
                           <PendingRequests
                             count={requestCounts?.byApp[server.id] ?? 0}
                           />
-                          <span className="text-muted-foreground text-xs">
+                          {autoLoaded ? (
+                            <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 font-medium text-[11px] text-emerald-700 dark:text-emerald-400">
+                              Auto-loaded
+                            </span>
+                          ) : auth === "none" ? (
+                            <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-[11px] text-muted-foreground">
+                              Keyless
+                            </span>
+                          ) : null}
+                          <span className="text-muted-foreground text-xs tabular-nums">
                             {summaryFor(
                               server,
-                              authByKey.get(server.id),
+                              auth,
                               connected.has(server.id),
                             )}
                           </span>
                           <IconChevronRight className="size-4 shrink-0 text-muted-foreground" />
                         </ItemActions>
                       </Item>
-                      {index !== (plugins.data?.servers.length ?? 0) - 1 && (
-                        <Separator />
-                      )}
+                      {index !== filteredServers.length - 1 && <Separator />}
                     </React.Fragment>
                   );
                 })}
@@ -257,9 +426,13 @@ export function PluginsListPage({
               <PageEmpty icon={IconCircleCheck} title="All connected">
                 Every plugin in the catalogue is connected.
               </PageEmpty>
+            ) : filteredExplore.length === 0 ? (
+              <PageEmpty icon={IconSearch} title="No matching plugins in catalogue">
+                Clear the filter to see all {explore.length} catalogue plugins.
+              </PageEmpty>
             ) : (
               <PageRows>
-                {explore.map((entry: CatalogueItem, index) => {
+                {filteredExplore.map((entry: CatalogueItem, index) => {
                   return (
                     <React.Fragment key={entry.key}>
                       <Item
@@ -274,17 +447,26 @@ export function PluginsListPage({
                           <ItemTitle>{entry.title}</ItemTitle>
                           <ItemDescription>{entry.summary}</ItemDescription>
                         </ItemContent>
-                        <ItemActions>
+                        <ItemActions className="shrink-0 flex-wrap justify-end gap-2">
                           <PendingRequests
                             count={requestCounts?.byApp[entry.key] ?? 0}
                           />
+                          {entry.auth === "none" ? (
+                            <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-[11px] text-muted-foreground">
+                              Keyless
+                            </span>
+                          ) : entry.auth === "builtin" ? (
+                            <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-[11px] text-muted-foreground">
+                              Built-in
+                            </span>
+                          ) : null}
                           <span className="text-muted-foreground text-xs">
                             Not added
                           </span>
                           <IconChevronRight className="size-4 shrink-0 text-muted-foreground" />
                         </ItemActions>
                       </Item>
-                      {index !== explore.length - 1 && <Separator />}
+                      {index !== filteredExplore.length - 1 && <Separator />}
                     </React.Fragment>
                   );
                 })}

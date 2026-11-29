@@ -1,25 +1,48 @@
 import type { Icon, IconProps } from "@tabler/icons-react";
-import { forwardRef } from "react";
-import logo from "@/assets/openbot-logo.png";
+import { forwardRef, useId } from "react";
+import logo from "@/assets/brand/gangniaga-mark.png";
 
 /**
- * OpenBot's own mark, the orb the desktop app and the extension use, drawn where a navigation icon
- * goes. An SVG around the picture, so every frame sizes it with the same rules it sizes its Tabler
- * icons by; `stroke` is accepted and ignored, because there is no line to draw.
+ * The deployment's monogram keeps the existing Icon contract used by navigation and skins.
+ * An alpha mask preserves the supplied silhouette while giving every placement one flat brand color.
  */
 export const OpenBotLogo = forwardRef<SVGSVGElement, IconProps>(
-  ({ size = 24, stroke: _stroke, ...props }, ref) => (
-    <svg
-      aria-hidden="true"
-      height={size}
-      ref={ref}
-      viewBox="0 0 24 24"
-      width={size}
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}
-    >
-      <image height="24" href={logo} width="24" />
-    </svg>
-  ),
+  ({ size = 24, stroke: _stroke, className, ...props }, ref) => {
+    const maskId = useId();
+    return (
+      <svg
+        aria-hidden="true"
+        className={`gangniaga-mark ${className ?? ""}`}
+        height={size}
+        ref={ref}
+        viewBox="180 220 840 840"
+        width={size}
+        xmlns="http://www.w3.org/2000/svg"
+        {...props}
+      >
+        <defs>
+          <mask
+            height="1254"
+            id={maskId}
+            maskUnits="userSpaceOnUse"
+            width="1254"
+            x="0"
+            y="0"
+            style={{ maskType: "alpha" }}
+          >
+            <image height="1254" href={logo} width="1254" />
+          </mask>
+        </defs>
+        <rect
+          fill="currentColor"
+          x="180"
+          y="220"
+          height="840"
+          mask={`url(#${maskId})`}
+          width="840"
+        />
+      </svg>
+    );
+  },
 ) as unknown as Icon;
 OpenBotLogo.displayName = "OpenBotLogo";

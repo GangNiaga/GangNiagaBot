@@ -128,3 +128,23 @@ test("limits simultaneous requests and releases the slot after failure", async (
   expect((await first).status).toBe(502);
   expect((await app.request("/transcriptions", recording())).status).toBe(502);
 });
+
+test("forwards optional bounded language and prompt hints to transcription provider", async () => {
+  let receivedOptions: { language?: string; prompt?: string } | undefined;
+  const app = createDictationRoutes(user, {
+    transcribe: async (_file, _signal, options) => {
+      receivedOptions = options;
+      return "Laporan jualan siap.";
+    },
+  });
+  const req = recording();
+  req.body.set("language", "ms");
+  req.body.set("prompt", "AutoCount ringgit invoice");
+  const res = await app.request("/transcriptions", req);
+  expect(res.status).toBe(200);
+  expect(await res.json()).toEqual({ text: "Laporan jualan siap." });
+  expect(receivedOptions).toEqual({
+    language: "ms",
+    prompt: "AutoCount ringgit invoice",
+  });
+});

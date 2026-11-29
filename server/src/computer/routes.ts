@@ -28,13 +28,21 @@ import {
   HandoffRequestError,
   HumanHasControlError,
   NavigationRefusedError,
+  ScriptBudgetExceededError,
+  ScriptCancelledError,
   StaleSnapshotError,
   WorkspaceNotFoundError,
   WorkspaceRefusedError,
   WorkspaceRequestError,
   WorkspaceTooLargeError,
 } from "./gateway";
+import {
+  SiteToolRefusedError,
+  type SiteTool,
+} from "./site-tools";
 import type { PageFrameStore } from "./page-frames";
+import type { ProgramNode, ScriptBudget } from "../automation/script-engine";
+import { ScriptError } from "../automation/script-engine";
 import { uncheckableRule } from "./policy";
 import {
   dryRunAgainstHistory,
@@ -42,11 +50,30 @@ import {
   REPLAYABLE_TARGET_TYPES,
 } from "./policy-dry-run";
 import {
+  buildProject,
+  exportProject,
+  findAsset,
+  importAsset,
+  isGameEngine,
+  LICENSED_ASSETS,
+  searchAssets,
+  scaffoldProject,
+  type BuildProjectInput,
+  type ExportProjectInput,
+  type GameAsset,
+  type GameEngine,
+  type ImportAssetInput,
+  type ScaffoldProjectInput,
+  SUPPORTED_ENGINES,
+} from "./assets";
+import {
   type PolicyStore,
   parseActionPolicy,
   parsePolicyAuthoring,
   policyChange,
 } from "./policy-store";
+import { TuningBridge } from "./tuning";
+import { getDiagnostics, supportedLanguages } from "./lsp-diagnostics";
 
 /**
  * The Bot computer's surface, behind the same session guard as every other API route.
@@ -85,12 +112,19 @@ export function createComputerRoutes(
    */
   botBrowser?: BotBrowser,
   /**
-   * Where a saved boundary is recorded (`computer.policy_changed`). Optional the way `auditReader`
+   * Where a saved boundary is recorded (`computer.policy_changed`). Optional the way `auditStore`
    * is: a deployment wired without a trail still saves its boundary, and has nowhere to record it.
    */
   auditStore?: AuditStore,
+  /**
+   * The preview-only authenticated tuning bridge for game tweak diagnostics.
+   * Optional: a deployment that does not mount it still governs every computer action, and the
+   * tuning endpoints simply are not reachable. Never injected into production export.
+   */
+  tuningBridge?: TuningBridge,
 ) {
   const routes = new Hono<{ Variables: AppVariables }>();
+  const tuning = tuningBridge ?? new TuningBridge();
 
   // A phrase's arrival, noted before the guard below signs the person in and asks about the Bot, which can take any
   // time: the narration's times are moved onto this server's clock from it (browser/routes.ts).
@@ -168,6 +202,36 @@ export function createComputerRoutes(
 
   routes.get("/:botId/status", async (context) => {
     return context.json(await gateway.status(await seatOf(context)));
+  });
+
+  /**
+   * Session configuration and context for one Bot: the current run/session, the computer it acts
+   * on, and the access scope the caller holds on it. This is the canonical surface a client reads
+   * before acting on a computer, so it always sees the session the action would run against.
+   */
+  routes.get("/:botId/session", async (context) => {
+    const seat = await seatOf(context);
+    try {
+      const status = await gateway.status(seat);
+      return context.json({
+        botId: seat.botId,
+        actorId: context.var.actor.id,
+        seat: {
+          kind: seat.key.kind,
+          ...(seat.key.kind === "person"
+            ? { personId: seat.key.personId }
+            : {}),
+        },
+        computer: {
+          running: status.state === "ready",
+          state: status.state,
+          ...(status.reason ? { reason: status.reason } : {}),
+        },
+        isolation: gateway.provider.isolation,
+      });
+    } catch (error) {
+      return context.json(errorBody(error), statusFor(error));
+    }
   });
 
   /**
@@ -377,7 +441,19 @@ export function createComputerRoutes(
 
   routes.post("/:botId/snapshot", async (context) => {
     try {
-      return context.json(await gateway.snapshot(await seatOf(context)));
+      const body = (await context.req.json().catch(() => null)) as {
+        pageSize?: unknown;
+        pageToken?: unknown;
+      } | null;
+      const pageSize =
+        typeof body?.pageSize === "number" && Number.isFinite(body.pageSize)
+          ? body.pageSize
+          : undefined;
+      const pageToken =
+        typeof body?.pageToken === "string" ? body.pageToken : undefined;
+      return context.json(
+        await gateway.snapshot(await seatOf(context), pageSize, pageToken),
+      );
     } catch (error) {
       return context.json(errorBody(error), statusFor(error));
     }
@@ -885,6 +961,26 @@ export function createComputerRoutes(
     }),
   );
 
+  routes.post("/:botId/code", (context) =>
+    act(context, gateway.seatFor, (seat, actor, body, signal) => {
+      const cell = asCodeCell(body);
+      if (!cell) return { error: "A code cell is required." };
+      const budget = asCodeBudget(body);
+      if (budget === null) {
+        return {
+          error:
+            "Each budget cap must be a finite number of steps, milliseconds or bytes.",
+        };
+      }
+      return gateway.runCode(
+        seat,
+        actor,
+        { code: cell, ...(budget ? { budget } : {}) },
+        signal,
+      );
+    }),
+  );
+
   routes.post("/:botId/files/write", (context) =>
     act(context, gateway.seatFor, (seat, actor, body) => {
       if (typeof body?.path !== "string" || !body.path.trim()) {
@@ -898,6 +994,220 @@ export function createComputerRoutes(
         contents: body.contents,
         append: body.append === true,
       });
+    }),
+  );
+
+  /**
+   * Game asset discovery and development engines (F91).
+   *
+   * Only Three.js and Godot are scaffolded; every other engine name is
+   * refused, so this surface never claims support it does not have.
+   * Imports and scaffolds fail when the target already exists, preserving
+   * the person's files. Builds and exports run through `computer_run_command`
+   * on the gateway, so each is policy-decided, approval-gated and audited.
+   */
+
+  routes.get("/:botId/assets/search", async (context) => {
+    const rawQuery = context.req.query("q") ?? "";
+    const trimmed = rawQuery.trim();
+    if (!trimmed) {
+      return context.json(
+        { error: "A search query is required.", hits: [] },
+        400,
+      );
+    }
+    if (trimmed.length > 512) {
+      return context.json(
+        { error: "Query exceeds 512 characters.", hits: [] },
+        400,
+      );
+    }
+    return context.json(searchAssets(trimmed));
+  });
+
+  routes.get("/:botId/assets/catalogue", async (context) => {
+    return context.json({ assets: LICENSED_ASSETS, engines: SUPPORTED_ENGINES });
+  });
+
+  routes.post("/:botId/assets/import", (context) =>
+    act(context, gateway.seatFor, async (seat, actor, body) => {
+      if (!body || typeof body.assetId !== "string" || !body.assetId.trim()) {
+        return { error: "An asset id is required." };
+      }
+      if (typeof body.targetPath !== "string" || !body.targetPath.trim()) {
+        return { error: "A target path is required." };
+      }
+      try {
+        const result = await importAsset(gateway, seat, actor, {
+          assetId: body.assetId,
+          targetPath: body.targetPath.trim(),
+        } satisfies ImportAssetInput);
+        return { asset: findAsset(body.assetId), ...result };
+      } catch (error) {
+        if (error instanceof Error && (error as { code?: string }).code === "ASSET_NOT_FOUND") {
+          return { error: error.message, code: "ASSET_NOT_FOUND" };
+        }
+        if (error instanceof Error && (error as { code?: string }).code === "ASSET_NOT_READY") {
+          return { error: error.message, code: "ASSET_NOT_READY" };
+        }
+        if (error instanceof Error && (error as { code?: string }).code === "TARGET_EXISTS") {
+          return { error: error.message, code: "TARGET_EXISTS" };
+        }
+        if (error instanceof Error && (error as { code?: string }).code === "INVALID_TARGET") {
+          return { error: error.message, code: "INVALID_TARGET" };
+        }
+        throw error;
+      }
+    }),
+  );
+
+  routes.post("/:botId/projects/scaffold", (context) =>
+    act(context, gateway.seatFor, async (seat, actor, body) => {
+      if (!body || typeof body.engine !== "string" || !isGameEngine(body.engine)) {
+        return {
+          error: `Engine must be one of: ${SUPPORTED_ENGINES.join(", ")}.`,
+        };
+      }
+      if (typeof body.targetPath !== "string" || !body.targetPath.trim()) {
+        return { error: "A target path is required." };
+      }
+      try {
+        return await scaffoldProject(gateway, seat, actor, {
+          engine: body.engine,
+          targetPath: body.targetPath.trim(),
+        } satisfies ScaffoldProjectInput);
+      } catch (error) {
+        if (error instanceof Error && (error as { code?: string }).code === "TARGET_EXISTS") {
+          return { error: error.message, code: "TARGET_EXISTS" };
+        }
+        if (error instanceof Error && (error as { code?: string }).code === "INVALID_TARGET") {
+          return { error: error.message, code: "INVALID_TARGET" };
+        }
+        throw error;
+      }
+    }),
+  );
+
+  routes.post("/:botId/build", (context) =>
+    act(context, gateway.seatFor, async (seat, actor, body) => {
+      if (!body || typeof body.command !== "string" || !body.command.trim()) {
+        return { error: "A build command is required." };
+      }
+      if (typeof body.targetPath !== "string" || !body.targetPath.trim()) {
+        return { error: "A target path is required." };
+      }
+      try {
+        return await buildProject(gateway, seat, actor, {
+          command: body.command.trim(),
+          targetPath: body.targetPath.trim(),
+        } satisfies BuildProjectInput);
+      } catch (error) {
+        if (error instanceof Error && (error as { code?: string }).code === "INVALID_TARGET") {
+          return { error: error.message, code: "INVALID_TARGET" };
+        }
+        if (error instanceof Error && (error as { code?: string }).code === "INVALID_COMMAND") {
+          return { error: error.message, code: "INVALID_COMMAND" };
+        }
+        throw error;
+      }
+    }),
+  );
+
+  routes.post("/:botId/export", (context) =>
+    act(context, gateway.seatFor, async (seat, actor, body) => {
+      if (!body || typeof body.command !== "string" || !body.command.trim()) {
+        return { error: "An export command is required." };
+      }
+      if (typeof body.targetPath !== "string" || !body.targetPath.trim()) {
+        return { error: "A target path is required." };
+      }
+      try {
+        return await exportProject(gateway, seat, actor, {
+          command: body.command.trim(),
+          targetPath: body.targetPath.trim(),
+        } satisfies ExportProjectInput);
+      } catch (error) {
+        if (error instanceof Error && (error as { code?: string }).code === "INVALID_TARGET") {
+          return { error: error.message, code: "INVALID_TARGET" };
+        }
+        if (error instanceof Error && (error as { code?: string }).code === "INVALID_COMMAND") {
+          return { error: error.message, code: "INVALID_COMMAND" };
+        }
+        throw error;
+      }
+    }),
+  );
+
+  /**
+   * The site-provided tools the page a Bot is on offers through WebMCP.
+   *
+   * Discovered from the computer (the page itself declares them), then validated here: origin must
+   * match the page, schemas must be readable, descriptions are carried untrusted, and a tool the
+   * site did not classify as read-only is a consequential write.
+   */
+  routes.post("/:botId/site-tools", async (context) => {
+    const botId = context.req.param("botId") ?? "default";
+    const body = (await context.req.json().catch(() => null)) as {
+      pageUrl?: unknown;
+    } | null;
+    if (typeof body?.pageUrl !== "string" || !body.pageUrl.trim()) {
+      return context.json({ error: "A page address is required." }, 400);
+    }
+    try {
+      return context.json(
+        await gateway.discoverSiteTools(
+          await gateway.seatFor(botId, context.var.actor.id),
+          body.pageUrl.trim(),
+        ),
+      );
+    } catch (error) {
+      if (error instanceof SiteToolRefusedError) {
+        return context.json({ error: error.message }, 403);
+      }
+      return actionFailure(context, error);
+    }
+  });
+
+  /**
+   * Dispatch a call to a site tool the page offered.
+   *
+   * Re-discovering on every call keeps the ref genuine: a caller cannot name a tool the page never
+   * offered. Arguments are validated against the tool's schema, and on this surface a consequential
+   * write is refused unless an approval gate is supplied (none is, so writes are refused here).
+   */
+  routes.post("/:botId/site-tools/call", (context) =>
+    act(context, gateway.seatFor, async (seat, actor, body, signal) => {
+      const input = (await context.req.json().catch(() => null)) as {
+        pageUrl?: unknown;
+        ref?: unknown;
+        args?: unknown;
+      } | null;
+      if (typeof input?.pageUrl !== "string" || !input.pageUrl.trim()) {
+        return { error: "A page address is required." };
+      }
+      if (typeof input.ref !== "string" || !input.ref) {
+        return { error: "A site tool ref is required." };
+      }
+      const { tools } = await gateway.discoverSiteTools(
+        seat,
+        input.pageUrl.trim(),
+      );
+      const toolMap = new Map<string, SiteTool>(
+        tools.map((tool) => [tool.ref, tool]),
+      );
+      return await gateway.callSiteTool(
+        seat,
+        actor,
+        { ref: input.ref, args: input.args },
+        signal,
+        {
+          tools: toolMap,
+          // This surface carries no conversation, so it cannot obtain an approval permit. A
+          // consequential (write) site action is therefore refused here; the runtime path that
+          // holds a conversation gates writes through the person's approval instead.
+          candidate: undefined,
+        },
+      );
     }),
   );
 
@@ -1079,6 +1389,112 @@ export function createComputerRoutes(
     });
   });
 
+  /**
+   * Structured LSP diagnostics per supported language.
+   *
+   * Read-only: diagnostics describe source text, never change anything. The caller's seat is still
+   * resolved (and thus access-checked) so diagnostics are scoped to the Bot the person may act on,
+   * but no file is read through this route — diagnostics are computed from content the caller
+   * supplies, and unsupported languages return an empty set rather than an error.
+   */
+  routes.get("/:botId/lsp/diagnostics", async (context) => {
+    const path = context.req.query("path");
+    if (!path?.trim()) {
+      return context.json({ error: "A file path is required." }, 400);
+    }
+    const { diagnostics, language } = getDiagnostics(path.trim(), "");
+    return context.json({
+      path: path.trim(),
+      language,
+      diagnostics,
+      count: diagnostics.length,
+    });
+  });
+
+  /**
+   * The languages this deployment can produce diagnostics for.
+   *
+   * Read-only inventory, no seat or file required. The count here is the actual source inventory,
+   * not a report figure: the Manus Studio reference report claims 20 LSP presets while enumerating
+   * 19, and that discrepancy belongs to the report, not to this implementation.
+   */
+  routes.get("/:botId/lsp/languages", async (context) => {
+    const languages = supportedLanguages();
+    return context.json({
+      languages,
+      count: languages.length,
+    });
+  });
+
+  /**
+   * Preview-only authenticated tuning bridge for game tweaks.
+   *
+   * These run under the same `:botId` session guard as every other computer route, so a caller can
+   * only tune a Bot they may act on. They never reach `/export`: a session holds tweaks and captured
+   * diagnostics in memory, and nothing here writes a file or changes a build command.
+   */
+
+  routes.get("/:botId/tuning/nonce", async (context) => {
+    return context.json({ nonce: tuning.issueNonce() });
+  });
+
+  routes.post("/:botId/tuning/connect", async (context) => {
+    const body = (await context.req.json().catch(() => null)) as {
+      sessionId?: unknown;
+      origin?: unknown;
+      nonce?: unknown;
+    } | null;
+    return context.json(
+      tuning.connect(
+        context.req.param("botId") ?? "default",
+        body?.sessionId,
+        body?.origin,
+        body?.nonce,
+      ),
+    );
+  });
+
+  routes.get("/:botId/tuning/describe", async (context) => {
+    const sessionId = context.req.query("sessionId");
+    return context.json(tuning.describe(sessionId));
+  });
+
+  routes.get("/:botId/tuning/read", async (context) => {
+    const sessionId = context.req.query("sessionId");
+    return context.json(tuning.read(sessionId));
+  });
+
+  routes.post("/:botId/tuning/apply", async (context) => {
+    const body = (await context.req.json().catch(() => null)) as {
+      sessionId?: unknown;
+      tweakId?: unknown;
+      value?: unknown;
+      files?: unknown;
+    } | null;
+    return context.json(
+      tuning.apply(
+        body?.sessionId,
+        body?.tweakId,
+        body?.value,
+        typeof body?.files === "object" && body?.files !== null
+          ? (body.files as Record<string, string>)
+          : undefined,
+      ),
+    );
+  });
+
+  routes.post("/:botId/tuning/disconnect", async (context) => {
+    const body = (await context.req.json().catch(() => null)) as {
+      sessionId?: unknown;
+    } | null;
+    return context.json(tuning.disconnect(body?.sessionId));
+  });
+
+  routes.get("/:botId/tuning/captures", async (context) => {
+    const sessionId = context.req.query("sessionId");
+    return context.json(tuning.captures(sessionId));
+  });
+
   return routes;
 }
 
@@ -1108,6 +1524,56 @@ const badDeltaY: BadRequest = {
  */
 function usableDeltaY(value: unknown): boolean {
   return value === undefined || Number.isFinite(value);
+}
+
+/** A code cell is a ProgramNode AST: only what the cell is, never what the caller says it is. */
+function isProgramNode(value: unknown): value is ProgramNode {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    (value as { kind?: unknown }).kind === "program" &&
+    Array.isArray((value as { body?: unknown }).body)
+  );
+}
+
+function asCodeCell(body: unknown): ProgramNode | null {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return null;
+  return isProgramNode((body as Record<string, unknown>).code)
+    ? ((body as Record<string, unknown>).code as ProgramNode)
+    : null;
+}
+
+/** A budget is optional, but every cap it names must actually be enforced, so each cap is a finite number, zero or greater. */
+function isBudgetCap(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0;
+}
+
+function asCodeBudget(
+  body: unknown,
+): ScriptBudget | null | undefined {
+  if (!body || typeof body !== "object" || Array.isArray(body))
+    return undefined;
+  const record = body as Record<string, unknown>;
+  const budget = record.budget;
+  if (budget === undefined) return undefined;
+  if (!budget || typeof budget !== "object" || Array.isArray(budget))
+    return null;
+  const caps = budget as Record<string, unknown>;
+  const out: ScriptBudget = {};
+  if (caps.maxSteps !== undefined) {
+    if (!isBudgetCap(caps.maxSteps)) return null;
+    out.maxSteps = caps.maxSteps;
+  }
+  if (caps.maxTimeMs !== undefined) {
+    if (!isBudgetCap(caps.maxTimeMs)) return null;
+    out.maxTimeMs = caps.maxTimeMs;
+  }
+  if (caps.maxPayloadBytes !== undefined) {
+    if (!isBudgetCap(caps.maxPayloadBytes)) return null;
+    out.maxPayloadBytes = caps.maxPayloadBytes;
+  }
+  return out;
 }
 
 /**
@@ -1192,6 +1658,9 @@ export function actorOf(record: AppVariables["actor"]): ActionActor {
 function actionFailure(context: ComputerContext, error: unknown) {
   if (error instanceof ActionRefusedError) {
     return context.json({ error: error.message, rule: error.rule }, 403);
+  }
+  if (error instanceof SiteToolRefusedError) {
+    return context.json({ error: error.message }, 403);
   }
   return context.json(errorBody(error), statusFor(error));
 }
@@ -1282,6 +1751,10 @@ function errorBody(error: unknown): Record<string, unknown> {
     ...(error instanceof ApprovalNeedsConversationError
       ? { needsConversation: true, notPerformed: true }
       : {}),
+    // A person stopped the running cell before it finished.
+    ...(error instanceof ScriptCancelledError
+      ? { stopped: true, notPerformed: true }
+      : {}),
   };
 }
 
@@ -1298,9 +1771,15 @@ function handoffId(body: Record<string, unknown> | null): string {
 function statusFor(error: unknown): 400 | 403 | 404 | 409 | 413 | 500 | 503 {
   if (error instanceof HandoffRequestError) return error.status;
   if (error instanceof StaleSnapshotError) return 409;
+  // A script that breached its budget asked for more than the cell allows.
+  if (error instanceof ScriptBudgetExceededError) return 400;
+  // A cell whose script names a capability it was not given is a bad request, not a server failure.
+  if (error instanceof ScriptError) return 400;
   // Same status as a stale snapshot and for the same reason: nothing is broken, the caller has to do
   // something else first. What differs is what that something is, which the body carries.
   if (error instanceof HumanHasControlError) return 409;
+  // A person stopped the running cell. Nothing is broken; the call was not performed.
+  if (error instanceof ScriptCancelledError) return 409;
   // The same answer as a stale snapshot, because it is the same instruction: the refs are wrong, take
   // another snapshot. Not 503, which says the computer is unavailable and sends an operator hunting a
   // container that is running perfectly.

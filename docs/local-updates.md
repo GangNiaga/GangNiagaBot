@@ -52,3 +52,10 @@ After migration begins, failure never automatically resets source or restores SQ
 Before durable mutation, restore/restart the accepted source only after verifying HEAD and backup match the journal. After potential schema mutation, decide whether previous code is compatible with the resulting schema; otherwise restore a matching database/configuration/key backup or perform forward recovery under operator control. Archive the failed journal and clear a stale lock only after that decision and verification. Removing a journal is not database recovery.
 
 These commands implement lifecycle execution and tested failure boundaries. A populated previous-release database migration/restore rehearsal and the signed-in browser-plus-graph user workflow are separate deployment acceptance checks. Active runs may be interrupted after acknowledgement; a generalized run-drain API and automatic backup restoration are not implemented.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Separate Owner preview from dev/test. Verify identity, recovery and rollback before any local update; no blind database migrations.
+
+Related: [NIAGA-HUB-INFRASTRUCTURE.md](project/NIAGA-HUB-INFRASTRUCTURE.md), [DATA-FABRIC.md](project/DATA-FABRIC.md).

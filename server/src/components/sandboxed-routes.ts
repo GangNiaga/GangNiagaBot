@@ -5,6 +5,7 @@ import { requireAdmin } from "../auth/guards";
 import {
   SandboxedNameRefusedError,
   SandboxedNotFoundError,
+  SandboxedPublicationRefusedError,
   type SandboxedStore,
 } from "./sandboxed";
 
@@ -158,6 +159,9 @@ export function createSandboxedRoutes(
       );
       return context.json({ component });
     } catch (error) {
+      if (error instanceof SandboxedPublicationRefusedError) {
+        return context.json({ error: error.message }, 400);
+      }
       if (error instanceof SandboxedNotFoundError) {
         return context.json({ error: error.message }, 404);
       }

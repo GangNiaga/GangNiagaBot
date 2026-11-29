@@ -130,7 +130,11 @@ test("consumption accepts existing actions and refuses identity/content injectio
 
 import { EventType } from "@ag-ui/client";
 import type { LambdaSendOptions } from "@copilotkit/shared";
-import { createProductTelemetry } from "../src/telemetry/product";
+import {
+  createHookPerformanceTracker,
+  createProductTelemetry,
+} from "../src/telemetry/product";
+import { createProductTelemetryRoutes } from "../src/telemetry/product-routes";
 
 async function adapter(
   env: Record<string, string | undefined> = { OPENBOT_PRODUCT_TELEMETRY: "1" },
@@ -309,4 +313,49 @@ test("adapter has no database, persistence, signing or outbox dependency", async
     "first_human_success",
   ])
     expect(source).not.toContain(forbidden);
+});
+
+test("tracks bounded hook latencies and serves GET /hook-performance without customer content", async () => {
+  const tracker = createHookPerformanceTracker({ slowThresholdMs: 20 });
+  tracker.record({
+    hookName: "memory.load_for_actor",
+    phase: "memory",
+    durationMs: 4.5,
+    ok: true,
+  });
+  tracker.record({
+    hookName: "uia.observe_window",
+    phase: "uia",
+    durationMs: 45.2,
+    ok: false,
+    cacheHit: false,
+    error: new Error("sensitive customer path C:\\secret"),
+  });
+  const telemetry = await createProductTelemetry({
+    privacyKey: "synthetic-key",
+    env: { OPENBOT_PRODUCT_TELEMETRY: "1" },
+    hookTracker: tracker,
+    send: async () => {},
+  });
+  const stats = telemetry.hookPerformanceStats();
+  expect(stats.hooks).toHaveLength(2);
+  expect(stats.recent[1]).toMatchObject({
+    hookName: "uia.observe_window",
+    phase: "uia",
+    ok: false,
+    slow: true,
+    cacheHit: false,
+    errorName: "Error",
+  });
+  expect(JSON.stringify(stats)).not.toContain("sensitive customer");
+
+  const routes = createProductTelemetryRoutes(async (c, next) => {
+    c.set("actor", { id: "user-1", email: "a@b.test", role: "user" });
+    await next();
+  }, telemetry);
+  const res = await routes.request("/hook-performance");
+  expect(res.status).toBe(200);
+  expect(res.headers.get("cache-control")).toBe("no-store");
+  const json = await res.json();
+  expect(json.hooks).toHaveLength(2);
 });

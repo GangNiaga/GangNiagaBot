@@ -1,0 +1,2578 @@
+{
+  "version": 1,
+  "target": "OpenBot 0.73.0",
+  "artifactSha256": "033a2c9f83489ede4e22d0d520a49c891d5080d4a74ebd5d5d0bc09994571361",
+  "scope": "initial 60 domain candidates; REA static coverage partial; not exhaustive",
+  "features": [
+    {
+      "id": "F01",
+      "title": "Agent management",
+      "classification": "expand",
+      "anchors": "server/src/agents; app/src/components/bot-profile",
+      "acceptance": "Create/update/archive and reopen Bot; verify actor ownership and existing defaults",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/agt-01-01-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F02",
+      "title": "Agent marketplace",
+      "classification": "expand",
+      "anchors": "app/src/components/manage; registry inventory",
+      "acceptance": "Discover, preview, install scoped agent; validate version and denied install",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/agt-01-02-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F03",
+      "title": "Agent templates",
+      "classification": "expand",
+      "anchors": "shared/organization-templates.ts",
+      "acceptance": "Install template twice without duplicate records; preserve configured rights",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/agt-01-03-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F04",
+      "title": "Custom runtime",
+      "classification": "alternative",
+      "anchors": "server/src/agents; custom-provider-host-state renderer",
+      "acceptance": "Register authorized runtime; select and exercise valid and unavailable paths",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/agt-01-04-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F05",
+      "title": "ACP runtime",
+      "classification": "alternative",
+      "anchors": "server/src/agents/acp",
+      "acceptance": "Select ACP or built-in/AG-UI; execute, cancel and persist result; verify process isolation",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/agt-01-05-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F06",
+      "title": "Hermes import",
+      "classification": "gap-candidate",
+      "anchors": "resources/agent-import/hermes-agent/SKILL.md",
+      "acceptance": "Validate portable archive; preview persona, skills, memories, routines; reject secrets and invalid paths; import once",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/agt-01-06-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F07",
+      "title": "Grok import",
+      "classification": "gap-candidate",
+      "anchors": "resources/agent-import/grok-bot/SKILL.md",
+      "acceptance": "Preview agents and channels; map owners and routines; reject invalid archives; verify import",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/agt-01-07-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F08",
+      "title": "Multi-agent group chat",
+      "classification": "expand",
+      "anchors": "server/src/channels",
+      "acceptance": "Handoff to permitted members; lead, persisted messages, cancellation and audit",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/agt-01-08-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F09",
+      "title": "Provider accounts",
+      "classification": "expand",
+      "anchors": "server/src/routing/model-policy.ts; ProviderAccountList renderer",
+      "acceptance": "Select scoped provider account; revoke and deny cross-account access",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/sec-01-model-policy-2026-11-25.md",
+        "docs/project/evidence/mod-01-09-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F10",
+      "title": "Backup models",
+      "classification": "alternative",
+      "anchors": "server/src/routing/resilient-router.ts; BackupModels renderer",
+      "acceptance": "Ordered allowlisted fallback; no unauthorized paid fallback; no unsafe replay; prove cost cap",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/sec-01-model-policy-2026-11-25.md",
+        "docs/project/evidence/mod-01-10-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F11",
+      "title": "Model usage analytics",
+      "classification": "expand",
+      "anchors": "server/src/telemetry; AgentUsagePanel renderer",
+      "acceptance": "Measure actual usage/cost/latency with provider scope; unknown remains unknown",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mod-01-11-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F12",
+      "title": "Browser automation",
+      "classification": "alternative",
+      "anchors": "server/src/computer; agent-computer",
+      "acceptance": "Select supported engine; perform authorized fixture navigation and interaction; prove egress and cancellation",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/cmp-01-12-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F13",
+      "title": "Browser dock",
+      "classification": "expand",
+      "anchors": "BrowserDock renderer",
+      "acceptance": "Dock and reopen same session; verify navigation and keyboard",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/cmp-01-13-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F14",
+      "title": "Browser picture-in-picture",
+      "classification": "alternative",
+      "anchors": "browserPip renderer",
+      "acceptance": "Open/close PiP, preserve session, deny unauthorized view",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/cmp-01-14-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F15",
+      "title": "Browser live view",
+      "classification": "expand",
+      "anchors": "BrowserLiveView renderer; app/src/components/studio",
+      "acceptance": "Stream authorized session and handle disconnect/takeover",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/cmp-01-15-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F16",
+      "title": "Browser profiles",
+      "classification": "expand",
+      "anchors": "server/src/computer; BrowserProfileColor renderer",
+      "acceptance": "Separate profiles; persisted chosen identity; no cookie/token leak",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/cmp-01-16-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F17",
+      "title": "Native computer use",
+      "classification": "alternative",
+      "anchors": "resources/cua-driver; server/src/computer/desktop-uia.ts",
+      "acceptance": "Select native vs sandbox; consent, scoped action fixture, cancel and audit",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/cmp-01-17-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F18",
+      "title": "Remote desktop",
+      "classification": "alternative",
+      "anchors": "resources/remote-desktop-runtime; RemoteDesktopWorkspace renderer",
+      "acceptance": "Authorize remote session and stream, disconnect/reconnect; deny foreign desktop",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/cmp-01-18-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F19",
+      "title": "Sunshine/Moonlight",
+      "classification": "alternative",
+      "anchors": "resources/remote-desktop-runtime/source-manifest.json",
+      "acceptance": "License review; optional independently configured backend, no public default ports; test stream and takeover",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/cmp-01-19-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F20",
+      "title": "Local scripts API",
+      "classification": "alternative",
+      "anchors": "resources/cli/openbot-cli.mjs",
+      "acceptance": "Explicit enrollment; loopback or secured transport; scoped token, retry key, status and revoke",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-20-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F21",
+      "title": "Automation CLI",
+      "classification": "gap-candidate",
+      "anchors": "resources/cli/openbot-cli.mjs",
+      "acceptance": "List authorized agents, run/status/wait, approval exit and idempotent retry against fixtures",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-21-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F22",
+      "title": "Workflow canvas",
+      "classification": "expand",
+      "anchors": "server/src/automation; app/src/components/automation",
+      "acceptance": "Create DAG, validate edges, execute actual graph, persist results",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-22-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F23",
+      "title": "Workflow versioning",
+      "classification": "expand",
+      "anchors": "server/tests/workflow-versions.integration.test.ts; WorkflowsCanvas renderer",
+      "acceptance": "Save, restore and pin version per run; old run unaffected",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-23-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F24",
+      "title": "Workflow step recovery",
+      "classification": "expand",
+      "anchors": "WorkflowsCanvas renderer; server/src/automation",
+      "acceptance": "Retry safe failed step, cancel, pause/approve; unknown effects require reconciliation",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-24-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F25",
+      "title": "Webhook triggers",
+      "classification": "expand",
+      "anchors": "RoutineWebhookEndpoint renderer",
+      "acceptance": "Authenticate webhook, dedupe replay, route to correct owner, revoke",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-25-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F26",
+      "title": "Scheduled routines",
+      "classification": "expand",
+      "anchors": "server/src/routines; worker/src",
+      "acceptance": "Timezone, enable/disable, persisted run leases; two replicas do not duplicate",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-26-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F27",
+      "title": "Routine analytics",
+      "classification": "expand",
+      "anchors": "routine-analytics renderer",
+      "acceptance": "Display actual scoped outcome, schedule and next run; unavailable and missed states",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-27-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F28",
+      "title": "Shared agent database",
+      "classification": "gap-candidate",
+      "anchors": "resources/managed-skills/openbot-data/SKILL.md",
+      "acceptance": "Scoped list/query/write; parameterization/ownership/bounds, concurrency, no app DB access",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/data-01-28-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F29",
+      "title": "Global search",
+      "classification": "expand",
+      "anchors": "server/src/search; app/src/lib/search",
+      "acceptance": "Paginate scoped messages/files, open originals, deny inaccessible results before pagination",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/data-01-29-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F30",
+      "title": "File library",
+      "classification": "expand",
+      "anchors": "server/src/library",
+      "acceptance": "Create/move/undo, favorites/recent; cycle/path and ownership regression",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/data-01-30-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F31",
+      "title": "File preview",
+      "classification": "expand",
+      "anchors": "FilePreviewPanel renderer; app/src/components/library",
+      "acceptance": "Render safe supported types and errors; block unsafe content and unauthorized file",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/data-01-31-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F32",
+      "title": "Agent workspace files",
+      "classification": "expand",
+      "anchors": "server/src/library; ChatFilesPanel renderer",
+      "acceptance": "Attach/reopen files with per-agent grants; no duplication or foreign user access",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/data-01-32-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F33",
+      "title": "Customer CRM",
+      "classification": "expand",
+      "anchors": "server/src/customers; CrmPage renderer",
+      "acceptance": "CRUD tags/status and merge review; tenant isolation; no duplicate customer",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/crm-01-33-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F34",
+      "title": "Payments/customer sync",
+      "classification": "expand",
+      "anchors": "server/drizzle; PILOTKIT; CrmPage renderer",
+      "acceptance": "Sync test provider, dedupe/reorder, reconcile canonical ledger and scoped customer",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/crm-01-34-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F35",
+      "title": "Password vault",
+      "classification": "expand",
+      "anchors": "server/src/passwords; VaultPanel renderer",
+      "acceptance": "Save/use/revoke credential without exposing value in output or audit; ownership",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/crm-01-35-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F36",
+      "title": "TOTP and CSV",
+      "classification": "expand",
+      "anchors": "server/src/passwords/import.ts; totp.ts",
+      "acceptance": "Validate CSV conflict policy, scoped OTP, no secret logs; reject invalid input",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/crm-01-36-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F37",
+      "title": "Password manager integration",
+      "classification": "alternative",
+      "anchors": "VaultPanel renderer; server/src/plugins",
+      "acceptance": "Connect approved vault, scoped retrieval/lock/revoke without key exfiltration",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/crm-01-37-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F38",
+      "title": "Plugin marketplace",
+      "classification": "expand",
+      "anchors": "resources/plugin-catalog/catalog.json; server/src/plugins",
+      "acceptance": "Preview manifest/version/grants; install/disable/revoke; no fake connection",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/con-01-38-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F39",
+      "title": "254 plugin entries",
+      "classification": "expand",
+      "anchors": "resources/plugin-catalog/catalog.json",
+      "acceptance": "Every indexed slug classified/license reviewed, manifest hash/transport checked; per-entry readiness and acceptance, no count inflation",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/con-01-39-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F40",
+      "title": "MCP management",
+      "classification": "expand",
+      "anchors": "server/src/plugins; ipc-mcp-servers renderer",
+      "acceptance": "Register version/transport, discover schemas, scoped OAuth, revoke and deny acting tools",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/con-01-40-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F41",
+      "title": "Skill creator",
+      "classification": "expand",
+      "anchors": "resources/managed-skills/openbot-skill-creator/SKILL.md",
+      "acceptance": "Create safe bundle from one workflow; validate before registration, no implicit action",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/skl-01-41-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F42",
+      "title": "Skill revision/installation",
+      "classification": "expand",
+      "anchors": "resources/managed-skills/openbot-skill-creator/SKILL.md",
+      "acceptance": "Optimistic revision, immutable old version, explicit install, conflict and secret checks",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/skl-01-42-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F43",
+      "title": "Static site hosting",
+      "classification": "gap-candidate",
+      "anchors": "resources/managed-skills/openbot-site-hosting/SKILL.md",
+      "acceptance": "Preview, explicit publish/replace/delete in disposable provider, file limits and expiry; independent hosting",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/pub-01-43-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F44",
+      "title": "Local speech recognition",
+      "classification": "alternative",
+      "anchors": "resources/voice/runtime; voice-transcription-host.js",
+      "acceptance": "Explicit local/cloud choice; verify installed model weights and EN/BM sample; cancel and redact",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/vce-01-44-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F45",
+      "title": "Local text-to-speech",
+      "classification": "alternative",
+      "anchors": "resources/voice/runtime; voice-speech-host.js",
+      "acceptance": "Select ready voice engine; playback/stop; local data boundary; missing model state",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/vce-01-45-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F46",
+      "title": "WhatsApp messaging",
+      "classification": "expand",
+      "anchors": "ipc-messaging renderer; whatsapp-working-message-v1 renderer",
+      "acceptance": "Authorized pairing/test incoming delivery/outgoing approval; dedupe and revoke",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/msg-01-46-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F47",
+      "title": "Telegram messaging",
+      "classification": "expand",
+      "anchors": "prior 0.72 report G09; ipc-messaging renderer",
+      "acceptance": "Scoped channel adapter; test signed update, attachment, delivery, revoke",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/msg-01-47-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F48",
+      "title": "Discord messaging",
+      "classification": "expand",
+      "anchors": "prior 0.72 report G09; ipc-messaging renderer",
+      "acceptance": "Scoped channel adapter; test interaction/delivery, duplicate and revoke",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/msg-01-48-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F49",
+      "title": "Multi-server management",
+      "classification": "alternative",
+      "anchors": "AddServerDialog renderer; ServerSettingsModal renderer",
+      "acceptance": "Register distinct authorities, select server, negotiate capability, deny cross-server leakage",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/srv-01-49-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F50",
+      "title": "Local/remote server selection",
+      "classification": "alternative",
+      "anchors": "CreateLocalServerDialog renderer; JoinServerDialog renderer",
+      "acceptance": "Explicit server choice, scoped auth and reconnect; no identity conflation",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/srv-01-50-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F51",
+      "title": "Hosted server management",
+      "classification": "conditional",
+      "anchors": "HostedPricingPage renderer; hosted-servers renderer",
+      "acceptance": "Inspect provisioning contract; independent licensed provider/mock; explicit approval for billing and actual deployment",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/srv-01-51-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F52",
+      "title": "Context recovery",
+      "classification": "expand",
+      "anchors": "conversation-runtime renderer; prior report G14",
+      "acceptance": "Resume lost session or rebuild context safely; no duplicate writes; visible recovery mode",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/ux-01-52-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F53",
+      "title": "Message queue editing",
+      "classification": "expand",
+      "anchors": "queue-edit-v1 renderer; queue-reconciliation renderer",
+      "acceptance": "Edit queued-only message, handle claim race and cancel; preserve executed history",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/ux-01-53-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F54",
+      "title": "Dynamic island/agent dock",
+      "classification": "alternative",
+      "anchors": "OpenBotDynamicIsland renderer",
+      "acceptance": "Optional desktop dock shows real status/approval; keyboard and off switch",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/ux-01-54-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F55",
+      "title": "Appearance/chat customization",
+      "classification": "expand",
+      "anchors": "appearance-choice renderer; ChatColorSetting renderer; app/src/brand.css",
+      "acceptance": "Persist per-user preferences while preserving themes/brand and contrast",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/ux-01-55-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F56",
+      "title": "Multilingual interface",
+      "classification": "expand",
+      "anchors": "languages renderer; app/PRODUCT.md",
+      "acceptance": "EN/BM complete key coverage, locale/time handling and no untranslated fake support",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/ux-01-56-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F57",
+      "title": "Onboarding",
+      "classification": "expand",
+      "anchors": "FirstRunFlow renderer; InitialSetup renderer",
+      "acceptance": "Setup actual account/Bot/engine and readiness; recover/reopen; no hardcoded green",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/ux-01-57-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F58",
+      "title": "Generated UI blocks",
+      "classification": "expand",
+      "anchors": "UiBlockPrompt renderer; server/src/components",
+      "acceptance": "Render safe validated UI, publish lifecycle, permissions and untrusted payload containment",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/ux-01-58-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F59",
+      "title": "Media generation",
+      "classification": "expand",
+      "anchors": "prior 0.72 report G13; WorkflowsCanvas renderer",
+      "acceptance": "Typed media step with scoped provider/cost; output artifact persists; explicit failed state",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/pub-01-59-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F60",
+      "title": "Update/release management",
+      "classification": "expand",
+      "anchors": "resources/app-update.yml; docs/releasing.md",
+      "acceptance": "Build/sign/verify update channel and recovery; no forced update or unverified binary",
+      "status": "unverified",
+      "evidence": []
+    },
+    {
+      "id": "F61",
+      "title": "Device enrollment and revocation",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?4.1 OperatorManager; ?2.2; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Enroll explicit device and scoped key, rotate/revoke on sign-out, reject stolen or cross-tenant grants, status and reconnect; no vendor token reuse.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mop-01-1-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MOP-01.1",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F62",
+      "title": "Local operator lifecycle and permission modes",
+      "classification": "alternative",
+      "anchors": "Manus Studio report v2.1.5.0 ?4.1 operator, safe modes, sidecar; ?8.2; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Selectable sandbox and native execution; setup/readiness/preflight, separate read/write/network grants, interactive approval and admin deny; clean orphan processes without killing unrelated jobs; no unrestricted default.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mop-01-2-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MOP-01.2",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F63",
+      "title": "Authenticated local IPC and utility service",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?3.3; ?4.1?4.2; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Versioned request schemas, OS-scoped transport, sender and resource validation, cancellation, limits, dedupe by run/request, reconnect and unknown-effect receipts; unauthorized origin denied.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mop-01-3-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MOP-01.3",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F64",
+      "title": "Local workspace roots and terminal sessions",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?4.1 file/workspace; ?3.3 terminal; ?4.2; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Explicit root and writable/terminal permissions, file watch/search and bounded terminal create/attach/resize/write/close; path traversal and symlink denial; no ambient secrets or production shell by default.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mop-01-4-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MOP-01.4",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F65",
+      "title": "Operator health and maintenance",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?4.1 activity and maintenance; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Real connection/activity/inflight/terminal state, safe pause/drain/update, cancel maintenance, recover lost worker, audit cleanup; no false ready.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mop-01-5-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MOP-01.5",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F66",
+      "title": "Sandboxed Code-as-Action",
+      "classification": "alternative",
+      "anchors": "Manus Studio report v2.1.5.0 ?5.1; ?6.1; ?8.3.1; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Optional bounded JS or equivalent cell runtime, no ambient FS/network/imports; explicit capability bridge, per-action auth/approval, time/memory/call/output budgets; scoped state TTL, cancellation, adversarial sandbox tests; compare latency/cost to standard tool calls.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mop-01-6-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MOP-01.6",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F67",
+      "title": "Utility document and image rendering",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?4.2 render_pdf/render_png; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Render HTML/document to PDF/PNG using isolated worker, local assets and restricted network; safe Mermaid/KaTeX/code rendering if licensed; bounds, persisted artifacts, export/reopen and denial.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mop-01-7-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MOP-01.7",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F68",
+      "title": "Utility cloud/local media processing",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?4.2 speech_to_text/upload_file/analyze_video; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Local or authorized cloud transcription/analysis, explicit data egress, bounded uploads and resumable results; actual artifacts and provenance, safe cancel.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mop-01-8-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MOP-01.8",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F69",
+      "title": "Utility communication and session configuration",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?4.2 email/TouchPoint/config/schedule; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Scoped mail draft/send and attachments, read authorized call/SMS histories if provider exists, session/agent/group/connector/schedule context via canonical API; approvals for sends and changes; never disclose vault values.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mop-01-9-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MOP-01.9",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F70",
+      "title": "Accessibility automation and delta snapshots",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?6.1 layer 1; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "AX state/screenshot, paginated snapshots, delta revision and semantic actions; validate stale references and accessible target; test browser fixtures.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mbr-01-1-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MBR-01.1",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F71",
+      "title": "Playwright semantic locator adapter",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?6.1 layer 2; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Role/text/label/filter/frame locator, events/navigation/download/filechoose and element snapshots; explicit file grants and policy; fixtures for nested frames and stale targets.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mbr-01-2-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MBR-01.2",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F72",
+      "title": "WebMCP discovery and tool dispatch",
+      "classification": "alternative",
+      "anchors": "Manus Studio report v2.1.5.0 ?6.1 layer 3; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Discover site-provided tools with origin, schema, capability negotiation and readiness; treat descriptions untrusted, enforce consequential action approval, output validation, deny cross-origin spoofing and unsafe fallback.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mbr-01-3-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MBR-01.3",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F73",
+      "title": "Restricted CDP diagnostics and safe reconnect",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?6.1 layer 4; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Allowlisted CDP methods only; typed missing/stale/ambiguous/changed/unknown-effect errors; content revisions and reconnection without duplicate consequential actions.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mbr-01-4-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MBR-01.4",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F74",
+      "title": "Browser protected input and passkeys",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?6.2 secrets/passkeys; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Opaque secret handles with origin-scoped fill, no reveal via DOM/AX/evaluate/logs; user-approved passkey ceremony using official APIs and safe failure, no key extraction.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mbr-01-5-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MBR-01.5",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F75",
+      "title": "Browser profile migration",
+      "classification": "conditional",
+      "anchors": "Manus Studio report v2.1.5.0 ?6.2 browser data import; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "User-selected official export/import or authorized browser sync; preview data categories, consent, scoped profiles, redaction and cancellation; no cookie/session decryption, OS protection bypass or silent transfer; record unsupported options honestly.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mbr-01-6-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MBR-01.6",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F76",
+      "title": "In-app browser tabs, preview and downloads",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?3.3 browser and file grants; ?6.1; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Persistent authorized tabs, inspect/screenshot, download PDF/media to Library with scoped grants; certificate errors fail closed by default; clear data and revoke access; no raw renderer privilege.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mbr-01-7-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MBR-01.7",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F77",
+      "title": "Deterministic code-defined workflow frontend",
+      "classification": "alternative",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.3 workflow; ?8.3.3; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Compile validated code/DSL to same canonical workflow journal, no direct I/O/time/random; deterministic replay with recorded results; visual and code options preserve original graph executor; version pin and no duplicate effects.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mwf-01-1-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MWF-01.1",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F78",
+      "title": "Parallel tasks and structured Map/Reduce",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.3 agent/parallel/log; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Schema-validated agent input/output/files, bounded fan-out and concurrency, shared/isolated modes with safe default, collect/fail-fast, cancel and resume, aggregate per-item errors and evidence into real results.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mwf-01-2-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MWF-01.2",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F79",
+      "title": "Budget, approval and resumable workflow pause",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.3 max_agent_calls, confirmation; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Hard caps on calls, tokens, concurrency and cost, atomic reservations and approval before expansion; persistent pause/continue, restart/replay and failure policies; never assume reference 2,000-call cap is production capacity.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mwf-01-3-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MWF-01.3",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F80",
+      "title": "Event rules and webhook triggers",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.4 event/webhook; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Typed OR/AND rule groups, signed webhooks and polling, cursor/dedupe, event options/preview/test, enable/disable and scoped execution history.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mwf-01-4-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MWF-01.4",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F81",
+      "title": "Scheduled script triggers and dry-run",
+      "classification": "alternative",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.4 scheduled script; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Sandboxed script with scoped KV/read APIs, bounded schedule/rate/time and payload; dry-run no writes, versioned state, preview and explicit external effects approval.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mwf-01-5-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MWF-01.5",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F82",
+      "title": "Connector Data API read-only registry",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.4 14 builtin connectors; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Implement or map scoped read tools for each 14 named provider families via official APIs; paginate, normalize, revoke, deny mutation despite annotations, per-provider acceptance receipts and unavailable states.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mwf-01-6-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MWF-01.6",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F83",
+      "title": "Versioned capability package SDK",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?7 managed addons; ?8.3.2; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "One existing Connections registry: signed or verified package manifest, skills, schemas, permissions, compatibility, scoped local/remote/native execution, install/update/disable/remove/rollback and readiness; atomic upgrade while jobs pinned.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mad-01-1-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MAD-01.1",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F84",
+      "title": "Add-on runtime isolation and lifecycle",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?3.3 addonLocal; ?7 update modes; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Separate constrained process/service, host tool visibility, version-pinned jobs, hot reload only when safe, restart path, crash cleanup, signature/hash validation, limits and revoked capability denial.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mad-01-2-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MAD-01.2",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F85",
+      "title": "Sandboxed add-on widgets and artifact grants",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?3.3 addonLocal; ?7.1 widgets/chat card; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Validated widget/card contracts in isolated origin/sandbox; scoped message bridge, open/preview/resource resolution/file pick/drop grants; no direct secrets, arbitrary privileged IPC or external navigation.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mad-01-3-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MAD-01.3",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F86",
+      "title": "Task and project management tools",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.5 manus-tasks; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Create/update/list projects and tasks, scoped messages and attachments; reuse canonical task/run/approval authority; check actor ownership, dedupe and durable results.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mad-01-4-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MAD-01.4",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F87",
+      "title": "Cross-device artifact handoff",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.5 manus-storage; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Explicit sender and recipient device/tenant, create/inspect/receive temporary encrypted artifact, expiring grant, checksum, quota and revoke; no hidden cloud copy or duplicated bytes.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mad-01-5-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MAD-01.5",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F88",
+      "title": "Local developer project lifecycle",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.2 webdev init/attach/config; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Initialize/attach project with explicit folder choice, nonempty-folder consent, project identity, scoped secrets requests, local-only preview, typed status and recover; preserve user repo.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mdv-01-1-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MDV-01.1",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F89",
+      "title": "Isolated project checkpoints and Git tooling",
+      "classification": "alternative",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.2 Dual-Git; ?4.1 worktree retention; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Choose Git worktree or approved separate checkpoint storage; show diff, snapshot/restore, retention preview and confirmed cleanup; preserve original .git, untracked files and nested repos; no agent force push.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mdv-01-2-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MDV-01.2",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F90",
+      "title": "Local preview and code diagnostics",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.2 diagnostics; ?3.3 Git/PR; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Loopback session preview, port/grant isolation, safe Git branch/PR read tools, structured LSP diagnostics per supported language; record report 19 listed vs 20 claimed, verify actual inventory.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mdv-01-3-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MDV-01.3",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F91",
+      "title": "Game asset discovery and development engines",
+      "classification": "gap-candidate",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.2 search_game_assets/access_game_assets; Three.js/Godot; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Search/import licensed assets, scaffold optional Three.js/Godot projects, approved downloads, runnable local build and web export; preserve user files; no unsupported engine claim.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mdv-01-4-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MDV-01.4",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F92",
+      "title": "Game tweak panel and preview diagnostics",
+      "classification": "gap-candidate",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.2 game tuning; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Preview-only authenticated tuning bridge, describe/read/apply/connect/disconnect, nonce/session/origin and payload validation, captured diagnostics; never inject into production export.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mdv-01-5-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MDV-01.5",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F93",
+      "title": "Mobile project and Shopify development",
+      "classification": "conditional",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.2 mobile and webdev.shopify; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Explicit local vs authorized cloud build, no forced transfer; Shopify authorized dev-store operations, preview and publish approval, scoped tokens, real outputs and unavailable states.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mdv-01-6-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MDV-01.6",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F94",
+      "title": "Video projects and media library",
+      "classification": "gap-candidate",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.1 manage_projects/import_media/get_media/inspect; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Create/list/update project, ingest/inspect media with provenance and file grants, persisted canonical Library references, reject unsupported files and stale versions.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mcr-01-1-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MCR-01.1",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F95",
+      "title": "Multi-track video timeline editor",
+      "classification": "gap-candidate",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.1 timeline tools and edit_timeline; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Versioned multi-track timeline create/list/rename/delete and atomic edit batch, add/trim/move/lift/ripple, titles, volume/fades/keyframes, dry-run, conflict/undo and real preview; no fake edits.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mcr-01-2-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MCR-01.2",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F96",
+      "title": "Transcripts, subtitles and scene analysis",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.1 transcribe/import_transcripts; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Word/segment timecodes, import/edit transcripts, subtitles from transcript, scene/contact sheet and bounded jobs; sensitive audio consent and real timestamped outputs.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mcr-01-3-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MCR-01.3",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F97",
+      "title": "Local video export and motion graphics",
+      "classification": "alternative",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.1 export/cut-renderer/Hyperframes-compatible; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Approved local FFmpeg or other renderer plus optional browser GPU/WebCodecs, resumable export/cancel, persisted playable file and actual metadata; test fallback without GPU; evaluate license and don't copy renderer.",
+      "status": "unverified",
+      "evidence": [],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MCR-01.4",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F98",
+      "title": "Creative templates and generative media routing",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.1 nine creative workflows and model routing; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Versioned marketing/product/narration/talking-head/long-to-short/slides-to-video/UGC/motion/shorts templates; choose verified provider models, cost and quality, no assumed model IDs or availability; output actual artifacts.",
+      "status": "unverified",
+      "evidence": [],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MCR-01.5",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F99",
+      "title": "Presentations and slide artifacts",
+      "classification": "gap-candidate",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.5 manus-slides; ?3.4 presenter; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Templates/init/arrange slides, images, speaker notes, presenter view, editable PPTX export and attach Library; test text overflow, accessible reading order and real open/export.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mcr-01-6-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MCR-01.6",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F100",
+      "title": "Native recorder and demonstration-to-skill",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?5.2 skill recorder; ?7.1 host skills; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Explicit opt-in visible recording, scoped UI actions/screenshots/voice, stop/cancel/redact/preview, safe package to versioned skill and governed replay; never hidden capture or credential recording.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mob-01-1-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MOB-01.1",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F101",
+      "title": "Global voice dictation",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?5.3 voice input; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "User-configured shortcut, visible mic indicator/live levels, EN/BM transcription, confirmation before insert to unchanged authorized foreground target; preserve clipboard or avoid it, deny password fields, stop/revoke.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mob-01-2-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MOB-01.2",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F102",
+      "title": "Optional remote screen streaming",
+      "classification": "alternative",
+      "anchors": "Manus Studio report v2.1.5.0 ?5.4 WebRTC and privacy; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Selectable authorized WebRTC backend alongside existing streaming; explicit sharing with privacy state, authenticated signaling, encryption, stop and reconnect; no public default ports or hidden capture.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mob-01-3-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MOB-01.3",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F103",
+      "title": "Mobile remote control and takeover",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?5.4 remote control; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "User-initiated pairing, scoped session and visible takeover; pointer/keyboard/clipboard opt-ins, revoke and emergency stop, target validation; Windows physical cursor interference explained and tested.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mob-01-4-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MOB-01.4",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F104",
+      "title": "Native task notifications and task panel",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?5.4 Windows AppTaskProvider; ?3.3; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Optional OS task cards/overlay/status, toast deep link and inline reply only after authenticated task/actor validation; graceful fallback on unsupported OS, no unauthorized action.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mob-01-5-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MOB-01.5",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F105",
+      "title": "Multi-window presenter and activity UX",
+      "classification": "expand",
+      "anchors": "Manus Studio report v2.1.5.0 ?3.4 windows; ?5.4 keep awake; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Main/task/presenter/live viewer/drag preview and activity indicator as optional views of same state, pin/focus/keyboard, safe keep-awake while active and reset; existing web/skins preserved.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mob-01-6-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MOB-01.6",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F106",
+      "title": "Shopping and product comparison connector",
+      "classification": "conditional",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.5 manus-shopping; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Authorized catalog/search/get/compare/offer/checkout-preview tools via independent providers; real prices and availability, no purchase without separate approval; no new payment ledger or private provider API.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mbs-01-1-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MBS-01.1",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F107",
+      "title": "Travel search connector",
+      "classification": "conditional",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.5 manus-trip; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Authorized flight/hotel/attraction search and result presentation; source/time/currency, real provider availability; link to supported booking and no automatic purchase.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mbs-01-2-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MBS-01.2",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F108",
+      "title": "Service booking connector",
+      "classification": "conditional",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.5 manus-homemaster; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Find services/area/slots/quote/status and explicit authorized request/cancel/move from supported providers; region availability stated, idempotency and approval; no assumption Singapore provider works in Malaysia.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mbs-01-3-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MBS-01.3",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F109",
+      "title": "Unsupported platform add-on assessment",
+      "classification": "conditional",
+      "anchors": "Manus Studio report v2.1.5.0 ?7.6 12 unsupported Windows add-ons; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
+      "acceptance": "Individually assess nine health/fitness and three finance/marketplace add-ons as outside installed Windows capability; document consent, geography, provider/license, privacy, risk and owner disposition; no automatic install, sensitive data collection or readiness claim.",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mbs-01-4-kilo-fleet-2026-11-26.md"
+      ],
+      "source": "manus-studio-v2.1.5",
+      "owningCard": "MBS-01.4",
+      "delivery": "delta-only"
+    },
+    {
+      "id": "F01.01",
+      "parentId": "F01",
+      "title": "Agent management — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "server/src/agents; app/src/components/bot-profile",
+      "acceptance": "Create/update/archive and reopen Bot; verify actor ownership and existing defaults (Agent management — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/agt-01-01-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F01.02",
+      "parentId": "F01",
+      "title": "Agent management — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "server/src/agents; app/src/components/bot-profile",
+      "acceptance": "Create/update/archive and reopen Bot; verify actor ownership and existing defaults (Agent management — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/agt-01-01-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F02.01",
+      "parentId": "F02",
+      "title": "Agent marketplace — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "app/src/components/manage; registry inventory",
+      "acceptance": "Discover, preview, install scoped agent; validate version and denied install (Agent marketplace — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/agt-01-02-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F02.02",
+      "parentId": "F02",
+      "title": "Agent marketplace — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "app/src/components/manage; registry inventory",
+      "acceptance": "Discover, preview, install scoped agent; validate version and denied install (Agent marketplace — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/agt-01-02-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F03.01",
+      "parentId": "F03",
+      "title": "Agent templates — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "shared/organization-templates.ts",
+      "acceptance": "Install template twice without duplicate records; preserve configured rights (Agent templates — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/agt-01-03-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F03.02",
+      "parentId": "F03",
+      "title": "Agent templates — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "shared/organization-templates.ts",
+      "acceptance": "Install template twice without duplicate records; preserve configured rights (Agent templates — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/agt-01-03-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F04.01",
+      "parentId": "F04",
+      "title": "Custom runtime — selectable contract, readiness and boundary verification",
+      "classification": "alternative",
+      "anchors": "server/src/agents; custom-provider-host-state renderer",
+      "acceptance": "Register authorized runtime; select and exercise valid and unavailable paths (Custom runtime — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/agt-01-04-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F05.01",
+      "parentId": "F05",
+      "title": "ACP runtime — selectable contract, readiness and boundary verification",
+      "classification": "alternative",
+      "anchors": "server/src/agents/acp",
+      "acceptance": "Select ACP or built-in/AG-UI; execute, cancel and persist result; verify process isolation (ACP runtime — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/agt-01-05-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F06.01",
+      "parentId": "F06",
+      "title": "Hermes import — selectable contract, readiness and boundary verification",
+      "classification": "gap-candidate",
+      "anchors": "resources/agent-import/hermes-agent/SKILL.md",
+      "acceptance": "Validate portable archive; preview persona, skills, memories, routines; reject secrets and invalid paths; import once (Hermes import — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/agt-01-06-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F07.01",
+      "parentId": "F07",
+      "title": "Grok import — selectable contract, readiness and boundary verification",
+      "classification": "gap-candidate",
+      "anchors": "resources/agent-import/grok-bot/SKILL.md",
+      "acceptance": "Preview agents and channels; map owners and routines; reject invalid archives; verify import (Grok import — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/agt-01-07-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F08.01",
+      "parentId": "F08",
+      "title": "Multi-agent group chat — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "server/src/channels",
+      "acceptance": "Handoff to permitted members; lead, persisted messages, cancellation and audit (Multi-agent group chat — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/agt-01-08-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F08.02",
+      "parentId": "F08",
+      "title": "Multi-agent group chat — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "server/src/channels",
+      "acceptance": "Handoff to permitted members; lead, persisted messages, cancellation and audit (Multi-agent group chat — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/agt-01-08-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F09.01",
+      "parentId": "F09",
+      "title": "Provider accounts — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "server/src/routing/model-policy.ts; ProviderAccountList renderer",
+      "acceptance": "Select scoped provider account; revoke and deny cross-account access (Provider accounts — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/sec-01-model-policy-2026-11-25.md"
+      ]
+    },
+    {
+      "id": "F09.02",
+      "parentId": "F09",
+      "title": "Provider accounts — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "server/src/routing/model-policy.ts; ProviderAccountList renderer",
+      "acceptance": "Select scoped provider account; revoke and deny cross-account access (Provider accounts — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/sec-01-model-policy-2026-11-25.md"
+      ]
+    },
+    {
+      "id": "F10.01",
+      "parentId": "F10",
+      "title": "Backup models — selectable contract, readiness and boundary verification",
+      "classification": "alternative",
+      "anchors": "server/src/routing/resilient-router.ts; BackupModels renderer",
+      "acceptance": "Ordered allowlisted fallback; no unauthorized paid fallback; no unsafe replay; prove cost cap (Backup models — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/sec-01-model-policy-2026-11-25.md"
+      ]
+    },
+    {
+      "id": "F11.01",
+      "parentId": "F11",
+      "title": "Model usage analytics — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "server/src/telemetry; AgentUsagePanel renderer",
+      "acceptance": "Measure actual usage/cost/latency with provider scope; unknown remains unknown (Model usage analytics — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mod-01-11-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F11.02",
+      "parentId": "F11",
+      "title": "Model usage analytics — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "server/src/telemetry; AgentUsagePanel renderer",
+      "acceptance": "Measure actual usage/cost/latency with provider scope; unknown remains unknown (Model usage analytics — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/mod-01-11-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F12.01",
+      "parentId": "F12",
+      "title": "Browser automation — selectable contract, readiness and boundary verification",
+      "classification": "alternative",
+      "anchors": "server/src/computer; agent-computer",
+      "acceptance": "Select supported engine; perform authorized fixture navigation and interaction; prove egress and cancellation (Browser automation — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/cmp-01-12-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F13.01",
+      "parentId": "F13",
+      "title": "Browser dock — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "BrowserDock renderer",
+      "acceptance": "Dock and reopen same session; verify navigation and keyboard (Browser dock — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/cmp-01-13-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F13.02",
+      "parentId": "F13",
+      "title": "Browser dock — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "BrowserDock renderer",
+      "acceptance": "Dock and reopen same session; verify navigation and keyboard (Browser dock — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/cmp-01-13-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F14.01",
+      "parentId": "F14",
+      "title": "Browser picture-in-picture — selectable contract, readiness and boundary verification",
+      "classification": "alternative",
+      "anchors": "browserPip renderer",
+      "acceptance": "Open/close PiP, preserve session, deny unauthorized view (Browser picture-in-picture — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/cmp-01-14-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F15.01",
+      "parentId": "F15",
+      "title": "Browser live view — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "BrowserLiveView renderer; app/src/components/studio",
+      "acceptance": "Stream authorized session and handle disconnect/takeover (Browser live view — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/cmp-01-15-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F15.02",
+      "parentId": "F15",
+      "title": "Browser live view — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "BrowserLiveView renderer; app/src/components/studio",
+      "acceptance": "Stream authorized session and handle disconnect/takeover (Browser live view — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/cmp-01-15-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F16.01",
+      "parentId": "F16",
+      "title": "Browser profiles — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "server/src/computer; BrowserProfileColor renderer",
+      "acceptance": "Separate profiles; persisted chosen identity; no cookie/token leak (Browser profiles — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/cmp-01-16-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F16.02",
+      "parentId": "F16",
+      "title": "Browser profiles — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "server/src/computer; BrowserProfileColor renderer",
+      "acceptance": "Separate profiles; persisted chosen identity; no cookie/token leak (Browser profiles — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/cmp-01-16-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F17.01",
+      "parentId": "F17",
+      "title": "Native computer use — selectable contract, readiness and boundary verification",
+      "classification": "alternative",
+      "anchors": "resources/cua-driver; server/src/computer/desktop-uia.ts",
+      "acceptance": "Select native vs sandbox; consent, scoped action fixture, cancel and audit (Native computer use — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/cmp-01-17-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F18.01",
+      "parentId": "F18",
+      "title": "Remote desktop — selectable contract, readiness and boundary verification",
+      "classification": "alternative",
+      "anchors": "resources/remote-desktop-runtime; RemoteDesktopWorkspace renderer",
+      "acceptance": "Authorize remote session and stream, disconnect/reconnect; deny foreign desktop (Remote desktop — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/cmp-01-18-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F19.01",
+      "parentId": "F19",
+      "title": "Sunshine/Moonlight — selectable contract, readiness and boundary verification",
+      "classification": "alternative",
+      "anchors": "resources/remote-desktop-runtime/source-manifest.json",
+      "acceptance": "License review; optional independently configured backend, no public default ports; test stream and takeover (Sunshine/Moonlight — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/cmp-01-19-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F20.01",
+      "parentId": "F20",
+      "title": "Local scripts API — selectable contract, readiness and boundary verification",
+      "classification": "alternative",
+      "anchors": "resources/cli/openbot-cli.mjs",
+      "acceptance": "Explicit enrollment; loopback or secured transport; scoped token, retry key, status and revoke (Local scripts API — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-20-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F21.01",
+      "parentId": "F21",
+      "title": "Automation CLI — selectable contract, readiness and boundary verification",
+      "classification": "gap-candidate",
+      "anchors": "resources/cli/openbot-cli.mjs",
+      "acceptance": "List authorized agents, run/status/wait, approval exit and idempotent retry against fixtures (Automation CLI — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-21-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F22.01",
+      "parentId": "F22",
+      "title": "Workflow canvas — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "server/src/automation; app/src/components/automation",
+      "acceptance": "Create DAG, validate edges, execute actual graph, persist results (Workflow canvas — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-22-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F22.02",
+      "parentId": "F22",
+      "title": "Workflow canvas — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "server/src/automation; app/src/components/automation",
+      "acceptance": "Create DAG, validate edges, execute actual graph, persist results (Workflow canvas — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-22-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F23.01",
+      "parentId": "F23",
+      "title": "Workflow versioning — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "server/tests/workflow-versions.integration.test.ts; WorkflowsCanvas renderer",
+      "acceptance": "Save, restore and pin version per run; old run unaffected (Workflow versioning — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-23-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F23.02",
+      "parentId": "F23",
+      "title": "Workflow versioning — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "server/tests/workflow-versions.integration.test.ts; WorkflowsCanvas renderer",
+      "acceptance": "Save, restore and pin version per run; old run unaffected (Workflow versioning — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-23-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F24.01",
+      "parentId": "F24",
+      "title": "Workflow step recovery — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "WorkflowsCanvas renderer; server/src/automation",
+      "acceptance": "Retry safe failed step, cancel, pause/approve; unknown effects require reconciliation (Workflow step recovery — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-24-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F24.02",
+      "parentId": "F24",
+      "title": "Workflow step recovery — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "WorkflowsCanvas renderer; server/src/automation",
+      "acceptance": "Retry safe failed step, cancel, pause/approve; unknown effects require reconciliation (Workflow step recovery — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-24-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F25.01",
+      "parentId": "F25",
+      "title": "Webhook triggers — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "RoutineWebhookEndpoint renderer",
+      "acceptance": "Authenticate webhook, dedupe replay, route to correct owner, revoke (Webhook triggers — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-25-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F25.02",
+      "parentId": "F25",
+      "title": "Webhook triggers — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "RoutineWebhookEndpoint renderer",
+      "acceptance": "Authenticate webhook, dedupe replay, route to correct owner, revoke (Webhook triggers — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-25-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F26.01",
+      "parentId": "F26",
+      "title": "Scheduled routines — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "server/src/routines; worker/src",
+      "acceptance": "Timezone, enable/disable, persisted run leases; two replicas do not duplicate (Scheduled routines — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-26-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F26.02",
+      "parentId": "F26",
+      "title": "Scheduled routines — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "server/src/routines; worker/src",
+      "acceptance": "Timezone, enable/disable, persisted run leases; two replicas do not duplicate (Scheduled routines — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-26-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F27.01",
+      "parentId": "F27",
+      "title": "Routine analytics — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "routine-analytics renderer",
+      "acceptance": "Display actual scoped outcome, schedule and next run; unavailable and missed states (Routine analytics — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-27-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F27.02",
+      "parentId": "F27",
+      "title": "Routine analytics — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "routine-analytics renderer",
+      "acceptance": "Display actual scoped outcome, schedule and next run; unavailable and missed states (Routine analytics — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/aut-01-27-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F28.01",
+      "parentId": "F28",
+      "title": "Shared agent database — selectable contract, readiness and boundary verification",
+      "classification": "gap-candidate",
+      "anchors": "resources/managed-skills/openbot-data/SKILL.md",
+      "acceptance": "Scoped list/query/write; parameterization/ownership/bounds, concurrency, no app DB access (Shared agent database — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/data-01-28-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F29.01",
+      "parentId": "F29",
+      "title": "Global search — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "server/src/search; app/src/lib/search",
+      "acceptance": "Paginate scoped messages/files, open originals, deny inaccessible results before pagination (Global search — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/data-01-29-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F29.02",
+      "parentId": "F29",
+      "title": "Global search — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "server/src/search; app/src/lib/search",
+      "acceptance": "Paginate scoped messages/files, open originals, deny inaccessible results before pagination (Global search — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/data-01-29-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F30.01",
+      "parentId": "F30",
+      "title": "File library — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "server/src/library",
+      "acceptance": "Create/move/undo, favorites/recent; cycle/path and ownership regression (File library — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/data-01-30-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F30.02",
+      "parentId": "F30",
+      "title": "File library — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "server/src/library",
+      "acceptance": "Create/move/undo, favorites/recent; cycle/path and ownership regression (File library — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/data-01-30-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F31.01",
+      "parentId": "F31",
+      "title": "File preview — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "FilePreviewPanel renderer; app/src/components/library",
+      "acceptance": "Render safe supported types and errors; block unsafe content and unauthorized file (File preview — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/data-01-31-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F31.02",
+      "parentId": "F31",
+      "title": "File preview — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "FilePreviewPanel renderer; app/src/components/library",
+      "acceptance": "Render safe supported types and errors; block unsafe content and unauthorized file (File preview — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/data-01-31-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F32.01",
+      "parentId": "F32",
+      "title": "Agent workspace files — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "server/src/library; ChatFilesPanel renderer",
+      "acceptance": "Attach/reopen files with per-agent grants; no duplication or foreign user access (Agent workspace files — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/data-01-32-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F32.02",
+      "parentId": "F32",
+      "title": "Agent workspace files — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "server/src/library; ChatFilesPanel renderer",
+      "acceptance": "Attach/reopen files with per-agent grants; no duplication or foreign user access (Agent workspace files — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/data-01-32-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F33.01",
+      "parentId": "F33",
+      "title": "Customer CRM — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "server/src/customers; CrmPage renderer",
+      "acceptance": "CRUD tags/status and merge review; tenant isolation; no duplicate customer (Customer CRM — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/crm-01-33-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F33.02",
+      "parentId": "F33",
+      "title": "Customer CRM — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "server/src/customers; CrmPage renderer",
+      "acceptance": "CRUD tags/status and merge review; tenant isolation; no duplicate customer (Customer CRM — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/crm-01-33-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F34.01",
+      "parentId": "F34",
+      "title": "Payments/customer sync — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "server/drizzle; PILOTKIT; CrmPage renderer",
+      "acceptance": "Sync test provider, dedupe/reorder, reconcile canonical ledger and scoped customer (Payments/customer sync — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/crm-01-34-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F34.02",
+      "parentId": "F34",
+      "title": "Payments/customer sync — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "server/drizzle; PILOTKIT; CrmPage renderer",
+      "acceptance": "Sync test provider, dedupe/reorder, reconcile canonical ledger and scoped customer (Payments/customer sync — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/crm-01-34-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F35.01",
+      "parentId": "F35",
+      "title": "Password vault — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "server/src/passwords; VaultPanel renderer",
+      "acceptance": "Save/use/revoke credential without exposing value in output or audit; ownership (Password vault — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/crm-01-35-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F35.02",
+      "parentId": "F35",
+      "title": "Password vault — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "server/src/passwords; VaultPanel renderer",
+      "acceptance": "Save/use/revoke credential without exposing value in output or audit; ownership (Password vault — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/crm-01-35-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F36.01",
+      "parentId": "F36",
+      "title": "TOTP and CSV — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "server/src/passwords/import.ts; totp.ts",
+      "acceptance": "Validate CSV conflict policy, scoped OTP, no secret logs; reject invalid input (TOTP and CSV — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/crm-01-36-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F36.02",
+      "parentId": "F36",
+      "title": "TOTP and CSV — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "server/src/passwords/import.ts; totp.ts",
+      "acceptance": "Validate CSV conflict policy, scoped OTP, no secret logs; reject invalid input (TOTP and CSV — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/crm-01-36-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F37.01",
+      "parentId": "F37",
+      "title": "Password manager integration — selectable contract, readiness and boundary verification",
+      "classification": "alternative",
+      "anchors": "VaultPanel renderer; server/src/plugins",
+      "acceptance": "Connect approved vault, scoped retrieval/lock/revoke without key exfiltration (Password manager integration — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/crm-01-37-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F38.01",
+      "parentId": "F38",
+      "title": "Plugin marketplace — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "resources/plugin-catalog/catalog.json; server/src/plugins",
+      "acceptance": "Preview manifest/version/grants; install/disable/revoke; no fake connection (Plugin marketplace — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/con-01-38-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F38.02",
+      "parentId": "F38",
+      "title": "Plugin marketplace — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "resources/plugin-catalog/catalog.json; server/src/plugins",
+      "acceptance": "Preview manifest/version/grants; install/disable/revoke; no fake connection (Plugin marketplace — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/con-01-38-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F39.01",
+      "parentId": "F39",
+      "title": "254 plugin entries — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "resources/plugin-catalog/catalog.json",
+      "acceptance": "Every indexed slug classified/license reviewed, manifest hash/transport checked; per-entry readiness and acceptance, no count inflation (254 plugin entries — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/con-01-39-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F39.02",
+      "parentId": "F39",
+      "title": "254 plugin entries — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "resources/plugin-catalog/catalog.json",
+      "acceptance": "Every indexed slug classified/license reviewed, manifest hash/transport checked; per-entry readiness and acceptance, no count inflation (254 plugin entries — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/con-01-39-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F40.01",
+      "parentId": "F40",
+      "title": "MCP management — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "server/src/plugins; ipc-mcp-servers renderer",
+      "acceptance": "Register version/transport, discover schemas, scoped OAuth, revoke and deny acting tools (MCP management — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/con-01-40-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F40.02",
+      "parentId": "F40",
+      "title": "MCP management — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "server/src/plugins; ipc-mcp-servers renderer",
+      "acceptance": "Register version/transport, discover schemas, scoped OAuth, revoke and deny acting tools (MCP management — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/con-01-40-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F41.01",
+      "parentId": "F41",
+      "title": "Skill creator — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "resources/managed-skills/openbot-skill-creator/SKILL.md",
+      "acceptance": "Create safe bundle from one workflow; validate before registration, no implicit action (Skill creator — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/skl-01-41-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F41.02",
+      "parentId": "F41",
+      "title": "Skill creator — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "resources/managed-skills/openbot-skill-creator/SKILL.md",
+      "acceptance": "Create safe bundle from one workflow; validate before registration, no implicit action (Skill creator — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/skl-01-41-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F42.01",
+      "parentId": "F42",
+      "title": "Skill revision/installation — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "resources/managed-skills/openbot-skill-creator/SKILL.md",
+      "acceptance": "Optimistic revision, immutable old version, explicit install, conflict and secret checks (Skill revision/installation — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/skl-01-42-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F42.02",
+      "parentId": "F42",
+      "title": "Skill revision/installation — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "resources/managed-skills/openbot-skill-creator/SKILL.md",
+      "acceptance": "Optimistic revision, immutable old version, explicit install, conflict and secret checks (Skill revision/installation — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/skl-01-42-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F43.01",
+      "parentId": "F43",
+      "title": "Static site hosting — selectable contract, readiness and boundary verification",
+      "classification": "gap-candidate",
+      "anchors": "resources/managed-skills/openbot-site-hosting/SKILL.md",
+      "acceptance": "Preview, explicit publish/replace/delete in disposable provider, file limits and expiry; independent hosting (Static site hosting — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/pub-01-43-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F44.01",
+      "parentId": "F44",
+      "title": "Local speech recognition — selectable contract, readiness and boundary verification",
+      "classification": "alternative",
+      "anchors": "resources/voice/runtime; voice-transcription-host.js",
+      "acceptance": "Explicit local/cloud choice; verify installed model weights and EN/BM sample; cancel and redact (Local speech recognition — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/vce-01-44-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F45.01",
+      "parentId": "F45",
+      "title": "Local text-to-speech — selectable contract, readiness and boundary verification",
+      "classification": "alternative",
+      "anchors": "resources/voice/runtime; voice-speech-host.js",
+      "acceptance": "Select ready voice engine; playback/stop; local data boundary; missing model state (Local text-to-speech — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/vce-01-45-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F46.01",
+      "parentId": "F46",
+      "title": "WhatsApp messaging — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "ipc-messaging renderer; whatsapp-working-message-v1 renderer",
+      "acceptance": "Authorized pairing/test incoming delivery/outgoing approval; dedupe and revoke (WhatsApp messaging — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/msg-01-46-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F46.02",
+      "parentId": "F46",
+      "title": "WhatsApp messaging — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "ipc-messaging renderer; whatsapp-working-message-v1 renderer",
+      "acceptance": "Authorized pairing/test incoming delivery/outgoing approval; dedupe and revoke (WhatsApp messaging — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/msg-01-46-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F47.01",
+      "parentId": "F47",
+      "title": "Telegram messaging — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "prior 0.72 report G09; ipc-messaging renderer",
+      "acceptance": "Scoped channel adapter; test signed update, attachment, delivery, revoke (Telegram messaging — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/msg-01-47-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F47.02",
+      "parentId": "F47",
+      "title": "Telegram messaging — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "prior 0.72 report G09; ipc-messaging renderer",
+      "acceptance": "Scoped channel adapter; test signed update, attachment, delivery, revoke (Telegram messaging — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/msg-01-47-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F48.01",
+      "parentId": "F48",
+      "title": "Discord messaging — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "prior 0.72 report G09; ipc-messaging renderer",
+      "acceptance": "Scoped channel adapter; test interaction/delivery, duplicate and revoke (Discord messaging — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/msg-01-48-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F48.02",
+      "parentId": "F48",
+      "title": "Discord messaging — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "prior 0.72 report G09; ipc-messaging renderer",
+      "acceptance": "Scoped channel adapter; test interaction/delivery, duplicate and revoke (Discord messaging — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/msg-01-48-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F49.01",
+      "parentId": "F49",
+      "title": "Multi-server management — selectable contract, readiness and boundary verification",
+      "classification": "alternative",
+      "anchors": "AddServerDialog renderer; ServerSettingsModal renderer",
+      "acceptance": "Register distinct authorities, select server, negotiate capability, deny cross-server leakage (Multi-server management — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/srv-01-49-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F50.01",
+      "parentId": "F50",
+      "title": "Local/remote server selection — selectable contract, readiness and boundary verification",
+      "classification": "alternative",
+      "anchors": "CreateLocalServerDialog renderer; JoinServerDialog renderer",
+      "acceptance": "Explicit server choice, scoped auth and reconnect; no identity conflation (Local/remote server selection — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/srv-01-50-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F51.01",
+      "parentId": "F51",
+      "title": "Hosted server management — selectable contract, readiness and boundary verification",
+      "classification": "conditional",
+      "anchors": "HostedPricingPage renderer; hosted-servers renderer",
+      "acceptance": "Inspect provisioning contract; independent licensed provider/mock; explicit approval for billing and actual deployment (Hosted server management — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/srv-01-51-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F52.01",
+      "parentId": "F52",
+      "title": "Context recovery — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "conversation-runtime renderer; prior report G14",
+      "acceptance": "Resume lost session or rebuild context safely; no duplicate writes; visible recovery mode (Context recovery — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/ux-01-52-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F52.02",
+      "parentId": "F52",
+      "title": "Context recovery — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "conversation-runtime renderer; prior report G14",
+      "acceptance": "Resume lost session or rebuild context safely; no duplicate writes; visible recovery mode (Context recovery — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/ux-01-52-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F53.01",
+      "parentId": "F53",
+      "title": "Message queue editing — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "queue-edit-v1 renderer; queue-reconciliation renderer",
+      "acceptance": "Edit queued-only message, handle claim race and cancel; preserve executed history (Message queue editing — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/ux-01-53-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F53.02",
+      "parentId": "F53",
+      "title": "Message queue editing — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "queue-edit-v1 renderer; queue-reconciliation renderer",
+      "acceptance": "Edit queued-only message, handle claim race and cancel; preserve executed history (Message queue editing — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/ux-01-53-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F54.01",
+      "parentId": "F54",
+      "title": "Dynamic island/agent dock — selectable contract, readiness and boundary verification",
+      "classification": "alternative",
+      "anchors": "OpenBotDynamicIsland renderer",
+      "acceptance": "Optional desktop dock shows real status/approval; keyboard and off switch (Dynamic island/agent dock — selectable contract, readiness and boundary verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/ux-01-54-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F55.01",
+      "parentId": "F55",
+      "title": "Appearance/chat customization — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "appearance-choice renderer; ChatColorSetting renderer; app/src/brand.css",
+      "acceptance": "Persist per-user preferences while preserving themes/brand and contrast (Appearance/chat customization — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/ux-01-55-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F55.02",
+      "parentId": "F55",
+      "title": "Appearance/chat customization — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "appearance-choice renderer; ChatColorSetting renderer; app/src/brand.css",
+      "acceptance": "Persist per-user preferences while preserving themes/brand and contrast (Appearance/chat customization — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/ux-01-55-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F56.01",
+      "parentId": "F56",
+      "title": "Multilingual interface — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "languages renderer; app/PRODUCT.md",
+      "acceptance": "EN/BM complete key coverage, locale/time handling and no untranslated fake support (Multilingual interface — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/ux-01-56-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F56.02",
+      "parentId": "F56",
+      "title": "Multilingual interface — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "languages renderer; app/PRODUCT.md",
+      "acceptance": "EN/BM complete key coverage, locale/time handling and no untranslated fake support (Multilingual interface — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/ux-01-56-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F57.01",
+      "parentId": "F57",
+      "title": "Onboarding — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "FirstRunFlow renderer; InitialSetup renderer",
+      "acceptance": "Setup actual account/Bot/engine and readiness; recover/reopen; no hardcoded green (Onboarding — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/ux-01-57-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F57.02",
+      "parentId": "F57",
+      "title": "Onboarding — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "FirstRunFlow renderer; InitialSetup renderer",
+      "acceptance": "Setup actual account/Bot/engine and readiness; recover/reopen; no hardcoded green (Onboarding — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/ux-01-57-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F58.01",
+      "parentId": "F58",
+      "title": "Generated UI blocks — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "UiBlockPrompt renderer; server/src/components",
+      "acceptance": "Render safe validated UI, publish lifecycle, permissions and untrusted payload containment (Generated UI blocks — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/ux-01-58-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F58.02",
+      "parentId": "F58",
+      "title": "Generated UI blocks — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "UiBlockPrompt renderer; server/src/components",
+      "acceptance": "Render safe validated UI, publish lifecycle, permissions and untrusted payload containment (Generated UI blocks — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/ux-01-58-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F59.01",
+      "parentId": "F59",
+      "title": "Media generation — authorized contract, persistence and boundary guards",
+      "classification": "expand",
+      "anchors": "prior 0.72 report G13; WorkflowsCanvas renderer",
+      "acceptance": "Typed media step with scoped provider/cost; output artifact persists; explicit failed state (Media generation — authorized contract, persistence and boundary guards)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/pub-01-59-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F59.02",
+      "parentId": "F59",
+      "title": "Media generation — UI/runtime integration and negative-path verification",
+      "classification": "expand",
+      "anchors": "prior 0.72 report G13; WorkflowsCanvas renderer",
+      "acceptance": "Typed media step with scoped provider/cost; output artifact persists; explicit failed state (Media generation — UI/runtime integration and negative-path verification)",
+      "status": "verified",
+      "evidence": [
+        "docs/project/evidence/pub-01-59-kilo-fleet-2026-11-26.md"
+      ]
+    },
+    {
+      "id": "F60.01",
+      "parentId": "F60",
+      "title": "Update/release management — selectable contract, readiness and boundary verification",
+      "classification": "expand",
+      "anchors": "resources/app-update.yml; docs/releasing.md",
+      "acceptance": "Build/sign/verify update channel and recovery; no forced update or unverified binary (Update/release management — selectable contract, readiness and boundary verification)",
+      "status": "unverified",
+      "evidence": []
+    }
+  ],
+  "expansion": {
+    "source": "Manus Studio 2.1.5.0",
+    "reportSha256": "348dc5e3434857cb8e7285f4f9d5914917cc57f3523c17d4c24b1869493d6806",
+    "scope": "All reported applicable installed capability families, independent equivalent or approved provider; not exhaustive runtime verification",
+    "firstId": "F61",
+    "lastId": "F109",
+    "featureCount": 49,
+    "discoveryCard": "MEX-01",
+    "baselineGate": "MEX-02",
+    "bundledAddons": [
+      "manus-computer-use",
+      "skill-recorder",
+      "manus-video-editor",
+      "manus-webdev",
+      "manus-workflow",
+      "manus-triggers",
+      "manus-slides",
+      "manus-tasks",
+      "manus-storage",
+      "manus-trip",
+      "manus-shopping",
+      "manus-homemaster"
+    ],
+    "dataApiFamilies": [
+      "Figma",
+      "GitHub",
+      "Gmail",
+      "Google Ads",
+      "Google Calendar",
+      "Google Drive",
+      "Instagram",
+      "Meta Creators",
+      "Meta Marketing",
+      "Microsoft Calendar",
+      "Microsoft Outlook",
+      "OneDrive Business",
+      "OneDrive Personal",
+      "Shopify"
+    ],
+    "unsupportedWindowsAddons": [
+      "manus-google-health",
+      "manus-oura",
+      "manus-peloton",
+      "manus-polar",
+      "manus-trainingpeaks",
+      "manus-withings",
+      "manus-myfitnesspal",
+      "manus-cronometer",
+      "manus-clue",
+      "manus-plaid",
+      "manus-agents-payment",
+      "manus-carousell"
+    ]
+  }
+}

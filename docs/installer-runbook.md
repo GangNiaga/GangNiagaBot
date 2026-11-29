@@ -336,3 +336,10 @@ results in the PR or the issue for the build.
 | A step shows **Retry** | Select it once. If it fails again, open **Technical details** and copy them into the issue. |
 | Web search does not work | Add a Composio key to `~/OpenBot/.env`. See [Install and test](#3-install-and-test). |
 | `copilotkit local delete` says the CLI is busy | The reset script tries again for up to 90 seconds. If it still fails, quit OpenBot and run the reset again. |
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Verify target environment and owned process before start, update or recovery. Do not reseed Owner DB or bypass auth.
+
+Related: [NIAGA-HUB-INFRASTRUCTURE.md](project/NIAGA-HUB-INFRASTRUCTURE.md).

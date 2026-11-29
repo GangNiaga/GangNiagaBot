@@ -1,0 +1,302 @@
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  test,
+} from "bun:test";
+import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, render, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { AutomationPage } from "@/components/automation/automation-page";
+import { WorkflowEditor } from "@/components/automation/workflow-editor";
+
+const originalFetch = globalThis.fetch;
+
+beforeAll(() => {
+  GlobalRegistrator.register({ url: "http://localhost:3010/" });
+});
+
+afterEach(() => {
+  cleanup();
+  globalThis.localStorage?.clear();
+  globalThis.fetch = originalFetch;
+});
+
+afterAll(() => {
+  GlobalRegistrator.unregister();
+});
+
+function createClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: { retry: false },
+      mutations: { retry: false },
+    },
+  });
+}
+
+describe("WorkflowEditor behavioral suite", () => {
+  const requests: Array<{ url: string; method: string; body: unknown }> = [];
+
+  beforeEach(() => {
+    requests.length = 0;
+    globalThis.localStorage?.clear();
+    globalThis.fetch = Object.assign(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = typeof input === "string" ? input : input.toString();
+        const method = init?.method ?? "GET";
+        const body =
+          typeof init?.body === "string"
+            ? (() => {
+                try {
+                  return JSON.parse(init.body);
+                } catch {
+                  return init.body;
+                }
+              })()
+            : null;
+        requests.push({ url, method, body });
+
+        if (url === "/api/automation/workflows") {
+          return Response.json({
+            workflows: [
+              {
+                id: "wf-1",
+                name: "Invoice Approval",
+                description: "Approve supplier invoices",
+                currentRevision: 2,
+                status: "active",
+                createdAt: "2026-01-01T00:00:00.000Z",
+                updatedAt: "2026-01-02T00:00:00.000Z",
+              },
+            ],
+          });
+        }
+        if (url === "/api/automation/workflows/wf-1") {
+          return Response.json({
+            workflow: {
+              id: "wf-1",
+              name: "Invoice Approval",
+              description: "Approve supplier invoices",
+              currentRevision: 2,
+              status: "active",
+              createdAt: "2026-01-01T00:00:00.000Z",
+              updatedAt: "2026-01-02T00:00:00.000Z",
+            },
+          });
+        }
+        if (url === "/api/automation/workflows/wf-1/revisions") {
+          return Response.json({
+            versions: [
+              {
+                id: "ver-2",
+                workflowId: "wf-1",
+                version: 2,
+                graph: JSON.stringify({ nodes: [], edges: [] }),
+                createdBy: "u1",
+                createdAt: "2026-01-02T00:00:00.000Z",
+              },
+              {
+                id: "ver-1",
+                workflowId: "wf-1",
+                version: 1,
+                graph: JSON.stringify({ nodes: [], edges: [] }),
+                createdBy: "u1",
+                createdAt: "2026-01-01T00:00:00.000Z",
+              },
+            ],
+          });
+        }
+        if (url.endsWith("/restore")) {
+          return Response.json({
+            graph: { nodes: [], edges: [] },
+            versionId: "ver-3",
+            revision: 3,
+          });
+        }
+        if (url.endsWith("/delete")) {
+          return Response.json({ success: true });
+        }
+        if (url === "/api/automation/validate") {
+          return Response.json(
+            {
+              ok: false,
+              errors: [{ nodeId: "n1", code: "disconnected_node" }],
+            },
+            { status: 400 },
+          );
+        }
+        return Response.json({ error: "not found" }, { status: 404 });
+      },
+      { preconnect: originalFetch.preconnect },
+    );
+  });
+
+  test("renders with dir=ltr, switches to Bahasa Melayu copy, and never flips to RTL", async () => {
+    const user = userEvent.setup({ document });
+    const client = createClient();
+
+    const view = render(
+      <QueryClientProvider client={client}>
+        <WorkflowEditor workflowId="wf-1" />
+      </QueryClientProvider>,
+    );
+
+    const heading = await view.findByRole("heading", {
+      name: "Workflow Definition Editor",
+    });
+    const rootDirEl = heading.closest("[dir]");
+    expect(rootDirEl?.getAttribute("dir")).toBe("ltr");
+
+    await user.click(
+      view.getByRole("button", { name: "Switch to Bahasa Malaysia" }),
+    );
+
+    expect(
+      view.getByRole("heading", { name: "Editor Aliran Kerja" }),
+    ).toBeTruthy();
+    expect(
+      view.getByText("Reka bentuk aliran kerja visual dengan sejarah versi"),
+    ).toBeTruthy();
+    expect(view.getByText("Syarat")).toBeTruthy();
+    expect(view.getByText("Kelulusan")).toBeTruthy();
+    expect(view.getByText("Pencetus")).toBeTruthy();
+    await user.click(view.getByRole("button", {name:"Sejarah"}));
+    expect(view.container.textContent).toContain("tidak boleh diubah");
+    expect(rootDirEl?.getAttribute("dir")).toBe("ltr");
+  });
+
+  test("adds keyboard-accessible positioned nodes and connects them via Connect Node inspector", async () => {
+    const user = userEvent.setup({ document });
+    const client = createClient();
+
+    const view = render(
+      <QueryClientProvider client={client}>
+        <WorkflowEditor workflowId="wf-1" />
+      </QueryClientProvider>,
+    );
+
+    await view.findByRole("heading", { name: "Workflow Definition Editor" });
+
+    await user.click(view.getByRole("button", { name: "Add Tool" }));
+    await user.click(view.getByRole("button", { name: "Add Condition" }));
+
+    const canvas = view.getByRole("grid", { name: "Workflow graph canvas" });
+    const nodeButtons = Array.from(
+      canvas.querySelectorAll<HTMLElement>('[role="button"][tabindex="0"]'),
+    );
+    expect(nodeButtons).toHaveLength(2);
+    expect(nodeButtons[0]?.className).toContain("absolute");
+
+    const targetSelect = view.getByRole("combobox", {
+      name: "Select target node",
+    }) as HTMLSelectElement;
+    const firstTargetOption = Array.from(targetSelect.options).find(
+      (opt) => opt.value.length > 0,
+    );
+    expect(firstTargetOption).toBeDefined();
+
+    await user.selectOptions(targetSelect, firstTargetOption!.value);
+    await user.click(view.getByRole("button", { name: "Connect Node" }));
+
+    const edgeLines = canvas.querySelectorAll("line[role='presentation']");
+    expect(edgeLines.length).toBe(1);
+
+    const validateButton = view.getByRole("button", {
+      name: "Validate workflow graph",
+    }) as HTMLButtonElement;
+    expect(validateButton.disabled).toBe(false);
+  });
+
+  test("restores and deletes a specific version from the version history list", async () => {
+    const user = userEvent.setup({ document });
+    const client = createClient();
+
+    const view = render(
+      <QueryClientProvider client={client}>
+        <WorkflowEditor workflowId="wf-1" />
+      </QueryClientProvider>,
+    );
+
+    await view.findByRole("heading", { name: "Workflow Definition Editor" });
+
+    await user.click(view.getByRole("button", {name:"History"}));
+    const restoreV1 = await view.findByRole("button", {
+      name: "Restore version 1",
+    });
+    const deleteV1 = view.getByRole("button", { name: "Delete version 1" });
+    const restoreV2 = view.getByRole("button", {
+      name: "Restore version 2",
+    }) as HTMLButtonElement;
+    expect(restoreV2.disabled).toBe(true);
+
+    await user.click(restoreV1);
+    await waitFor(() => {
+      expect(
+        requests.some(
+          (req) =>
+            req.method === "POST" &&
+            req.url === "/api/automation/workflows/wf-1/revisions/1/restore",
+        ),
+      ).toBe(true);
+    });
+
+    await user.click(deleteV1);
+    await user.click(view.getByRole("button",{name:"Confirm delete"}));
+    await waitFor(() => {
+      expect(
+        requests.some(
+          (req) =>
+            req.method === "POST" &&
+            req.url === "/api/automation/workflows/wf-1/revisions/1/delete",
+        ),
+      ).toBe(true);
+    });
+  });
+
+  test("AutomationPage renders semantic section (no nested main), 3-tab Automation Hub, and shows HTTP 400 graph validation errors", async () => {
+    const user = userEvent.setup({ document });
+    const client = createClient();
+
+    const view = render(
+      <QueryClientProvider client={client}>
+        <AutomationPage />
+      </QueryClientProvider>,
+    );
+
+    expect(await view.findByText("Invoice Approval")).toBeTruthy();
+    expect(view.container.querySelector("main")).toBeNull();
+    expect(view.container.querySelector("section")).not.toBeNull();
+
+    expect(view.queryByRole("heading",{name:"Workflow Definition Editor"})).toBeNull();
+    expect(requests.some(req=>req.url.endsWith("/validate"))).toBe(false);
+
+    const tablist = view.getByRole("tablist", {
+      name: "Automation Hub sections",
+    });
+    expect(tablist).toBeTruthy();
+    expect(
+      view.getByRole("tab", { name: "Workflows", selected: true }),
+    ).toBeTruthy();
+    expect(
+      view.getByRole("tab", { name: "Scheduled Routines", selected: false }),
+    ).toBeTruthy();
+    expect(
+      view.getByRole("tab", { name: "Bot Goals", selected: false }),
+    ).toBeTruthy();
+
+    await user.click(view.getByRole("button", { name: /Invoice Approval/ }));
+    expect(
+      await view.findByRole("heading", { name: "Workflow Definition Editor" }),
+    ).toBeTruthy();
+    await user.click(view.getByRole("button",{name:"Add Tool"}));
+    await user.click(view.getByRole("button",{name:"Validate workflow graph"}));
+    expect(await view.findByText(/disconnected_node/)).toBeTruthy();
+    const validated=requests.find(req=>req.url==="/api/automation/validate");
+    expect((validated?.body as {graph:{nodes:unknown[]}}).graph.nodes.length).toBe(1);
+  });
+});

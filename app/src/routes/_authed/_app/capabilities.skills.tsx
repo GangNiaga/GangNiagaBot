@@ -9,6 +9,8 @@ import { PageRows, PageSection } from "@/components/layout/page-shell";
 import { StaggerItem } from "@/components/layout/stagger";
 import { EditSkill } from "@/components/skills/edit-skill";
 import { NewSkill } from "@/components/skills/new-skill";
+import { SkillCatalogue, skillTemplates } from "@/components/skills/skill-catalogue";
+import { appConfig } from "@/lib/generated/application-config";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -42,6 +44,7 @@ import { pluginsPageQueryOptions } from "@/lib/plugins/queries";
  */
 const skillsSearchSchema = z.object({
   new: z.boolean().optional(),
+  template: z.string().optional(),
   /** The slug being edited. Absent means nothing is. */
   edit: z.string().optional(),
 });
@@ -53,7 +56,7 @@ export const Route = createFileRoute("/_authed/_app/capabilities/skills")({
 
 function SkillsPage() {
   const queryClient = useQueryClient();
-  const { new: isCreating, edit: editingSlug } = Route.useSearch();
+  const { new: isCreating, edit: editingSlug, template } = Route.useSearch();
   const navigate = Route.useNavigate();
   // Creating wins if both are somehow set: it is the more recent intent, the same rule the agents
   // roster uses when `new` and `agent` arrive together.
@@ -95,7 +98,7 @@ function SkillsPage() {
     <DetailPanel
       detail={
         showCreate ? (
-          <NewSkill />
+          <NewSkill key={template ?? "new"} template={skillTemplates.find(t=>t.slug===template)} />
         ) : editingSlug ? (
           <EditSkill slug={editingSlug} />
         ) : null
@@ -104,6 +107,7 @@ function SkillsPage() {
       open={showCreate || showEdit}
     >
       <CapabilitiesShell>
+        {appConfig.brand.tenantId==="gangniaga" && <SkillCatalogue installed={skills.map(s=>s.slug)} onSelect={slug=>navigate({search:{new:true,template:slug}})}/>}
         {error ? (
           <p className="mt-4 text-sm text-destructive" role="alert">
             {error}

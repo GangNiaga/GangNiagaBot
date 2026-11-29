@@ -311,3 +311,10 @@ deployment from another release; see [Releasing](releasing.md) once that change 
   `openbot-desktop` project, the local Intelligence stack the app created (`copilotkit local
   delete`), `~/OpenBot`, and the CLI sign-in (`copilotkit logout`). Otherwise the app resumes
   instead of starting fresh.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Install behavior is separate from release certification. Preserve actual runtime and signing gates; host setup proposals require measured compatibility and approved scope.
+
+Related: [NIAGA-HUB-INFRASTRUCTURE.md](project/NIAGA-HUB-INFRASTRUCTURE.md), [RELEASE-CHECKLIST.md](project/RELEASE-CHECKLIST.md).

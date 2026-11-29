@@ -13,6 +13,7 @@
  * Protocol.
  */
 import type { CDPSession, Page } from "playwright";
+import { restrict } from "./cdp";
 
 /** What the surface sends us. */
 export type InputMessage =
@@ -55,6 +56,8 @@ export type FrameMessage = {
   data: string;
   width: number;
   height: number;
+  /** Content revision: increments on every frame, so a reconnecting viewer can say what it has seen. */
+  revision: number;
 };
 
 /**
@@ -146,8 +149,10 @@ export async function startScreencast(
   onFrame: (frame: FrameMessage) => void,
   options: { maxWidth?: number; maxHeight?: number; quality?: number } = {},
 ): Promise<Screencast> {
-  const client: CDPSession = await page.context().newCDPSession(page);
+  const client: CDPSession = restrict(await page.context().newCDPSession(page));
   let stopped = false;
+  /** Content revision: one per frame, so a reconnecting viewer can say what it has seen. */
+  let revision = 0;
 
   type ScreencastFrame = {
     data: string;
@@ -175,11 +180,13 @@ export async function startScreencast(
       .send("Page.screencastFrameAck", { sessionId })
       .catch(() => undefined);
     if (stopped) return;
+    revision += 1;
     onFrame({
       type: "frame",
       data,
       width: metadata.deviceWidth,
       height: metadata.deviceHeight,
+      revision,
     });
   });
 

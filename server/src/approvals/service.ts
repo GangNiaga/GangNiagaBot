@@ -22,9 +22,9 @@ import {
 } from "./policy";
 import type { ApprovalQuestions } from "./questions";
 import {
+  APPROVAL_DECISIONS,
   type ApprovalAction,
   ApprovalAlreadyAnsweredError,
-  APPROVAL_DECISIONS,
   type ApprovalCandidate,
   type ApprovalContinuation,
   type ApprovalConversationGrant,

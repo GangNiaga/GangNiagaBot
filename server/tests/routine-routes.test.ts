@@ -205,6 +205,44 @@ describe("GET /", () => {
     });
   });
 
+  test("a failed last run carries its outcome and finished time", async () => {
+    const store = fakeStore({
+      listFor: async () => [
+        summary({
+          lastRun: {
+            status: "failed",
+            finishedAt: new Date("2026-08-26T09:00:00.000Z"),
+          },
+        }),
+      ],
+    });
+    const response = await appFor(store).request("http://openbot.test/");
+
+    expect((await json(response)).routines[0].lastRun).toEqual({
+      status: "failed",
+      at: "2026-08-26T09:00:00.000Z",
+    });
+  });
+
+  test("a skipped last run carries its outcome and finished time", async () => {
+    const store = fakeStore({
+      listFor: async () => [
+        summary({
+          lastRun: {
+            status: "skipped",
+            finishedAt: new Date("2026-08-26T09:00:00.000Z"),
+          },
+        }),
+      ],
+    });
+    const response = await appFor(store).request("http://openbot.test/");
+
+    expect((await json(response)).routines[0].lastRun).toEqual({
+      status: "skipped",
+      at: "2026-08-26T09:00:00.000Z",
+    });
+  });
+
   test("the DTO carries the schedule as words and never a cron field", async () => {
     const store = fakeStore();
     const response = await appFor(store).request("http://openbot.test/");

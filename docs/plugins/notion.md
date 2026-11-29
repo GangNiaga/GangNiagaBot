@@ -77,3 +77,10 @@ expires.
 - [Configuration](../configuration.md) — `OPENBOT_PUBLIC_URL`, `OPENBOT_APP_URL`, `KEY_ENCRYPTION_KEY`.
 - [Notion's own guide](https://developers.notion.com/guides/mcp/build-mcp-client) to building an MCP
   client against its hosted server.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Notion remains a connector, not a second canonical Company Brain or approval store. No automatic cross-vault export.
+
+Related: [COMPANY-BRAIN.md](../project/COMPANY-BRAIN.md).

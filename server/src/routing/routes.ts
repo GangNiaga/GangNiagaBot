@@ -1,6 +1,6 @@
 import type { MiddlewareHandler } from "hono";
 import { Hono } from "hono";
-import type { AppVariables } from "../auth/guards";
+import { type AppVariables, requireAdmin } from "../auth/guards";
 import {
   type HttpCoworkerRoutingService,
   MAX_ROUTING_TEXT_LENGTH,
@@ -96,6 +96,21 @@ export function createRoutingRoutes(
     return context.json(
       agentId ? response : { ...response, undecided: detail.undecided },
     );
+  });
+
+  routes.get("/resilient-telemetry", requireUser, async (context) => {
+    const denied = requireAdmin(context);
+    if (denied) return denied;
+    const { globalResilientRouter } = await import("./resilient-router");
+    return context.json(globalResilientRouter.getRouterTelemetry());
+  });
+
+  routes.post("/refresh-models", requireUser, async (context) => {
+    const denied = requireAdmin(context);
+    if (denied) return denied;
+    const { globalResilientRouter } = await import("./resilient-router");
+    const result = await globalResilientRouter.refreshDailyCatalog();
+    return context.json({ ok: true, result });
   });
 
   return routes;

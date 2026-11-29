@@ -67,3 +67,10 @@ agents:
   `pydantic_ai.ui.ag_ui` module, upgrade it.
 - Only tool-calling models can drive the computer. A model without tool calling will chat but never
   open a page.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Preserve existing AG-UI adapter contract and permission boundaries. Example external endpoint is not verified live deployment or permission to share workspace data.
+
+Related: [OWNER-EXECUTION-ALIGNMENT.md](../../docs/project/OWNER-EXECUTION-ALIGNMENT.md).

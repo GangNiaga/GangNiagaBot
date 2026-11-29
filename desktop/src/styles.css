@@ -1,10 +1,8 @@
 /*
- * OpenBot Desktop: the setup window, in OpenBot's own visual system.
+ * OpenBot Desktop: the setup window, in GangNiaga's orange and neutral visual system.
  *
- * The values are OpenBot's tokens from `app/src/theme.css`, copied rather than approximated, so the
- * window someone sets up in looks like the product it turns into: Inter, OpenBot's lavender frame
- * with a white card on it, its near-black primary button, its periwinkle focus ring, its 10px radius
- * and its type scale (on a 15px base, as the app sets text). The app's shadcn names are kept as
+ * The palette follows `app/src/brand.css`: orange actions, neutral surfaces, readable labels and
+ * a 12px base radius. The type scale stays on the app's 15px base. The shadcn names are kept as
  * written (`--background`, `--card`, `--muted-foreground`, ...) and the names these screens were
  * first written against are mapped onto them below, so every rule still reads one vocabulary.
  *
@@ -16,24 +14,24 @@
  * macOS title bar takes this ground (see `SETUP_BACKGROUND` and `match_title_bar`).
  */
 :root {
-  /* OpenBot's tokens, light (app/src/theme.css `:root`). */
-  --background: oklch(0.983 0.003 286.4);
-  --foreground: oklch(0.108 0.015 220.9);
-  --card: oklch(1 0 0);
-  --primary: oklch(0.108 0.015 220.9);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.956 0.005 286.3);
-  --muted: oklch(0.956 0.005 286.3);
-  --muted-foreground: oklch(0.506 0.013 285.9);
+  /* GangNiaga's light palette (app/src/brand.css). */
+  --background: #f5f5f5;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --primary: #ff7a00;
+  --primary-foreground: #0a0a0a;
+  --secondary: #eceae7;
+  --muted: #eceae7;
+  --muted-foreground: #5e5c59;
   --destructive: oklch(0.504 0.178 22.9);
   --success: oklch(0.514 0.1 167.2);
-  --border: oklch(0.894 0.014 286.1);
-  --input: oklch(0.894 0.014 286.1);
-  --ring: oklch(0.644 0.167 276.1);
+  --border: #d9d9d9;
+  --input: #858585;
+  --ring: #a94700;
   /* The frame: the sidebar's tint, which the window edge (and here the whole ground) shares. */
-  --sidebar: oklch(0.948 0.011 286.2);
-  --sidebar-accent: oklch(0.832 0.085 281.4 / 30%);
-  --radius: 0.625rem;
+  --sidebar: #eeece9;
+  --sidebar-accent: #ff7a0020;
+  --radius: 0.75rem;
 
   /* OpenBot's radius scale (theme.css `@theme`). */
   --radius-sm: calc(var(--radius) * 0.6);
@@ -136,7 +134,7 @@ body {
 }
 
 /*
- * The ground. OpenBot's pages sit on flat surfaces, so the window does too: the frame's lavender,
+ * The ground. GangNiagaBot's pages sit on flat surfaces, so the window does too: the frame's neutral tint,
  * with nothing painted over it. The element stays so a skin can draw on it later.
  */
 .backdrop {
@@ -1226,6 +1224,18 @@ a:hover {
   }
 }
 
+@keyframes recorder-pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .step-spinner {
     animation: none;
@@ -1680,27 +1690,27 @@ a:hover {
 }
 
 /*
- * Dark, following the system: OpenBot's own `.dark` tokens (app/src/theme.css), the near-black plum
+ * Dark, following the system: GangNiaga's dark tokens (app/src/brand.css), the neutral near-black
  * ground with the frame darkest and the cards lightest. Everything else follows from the mapping in
  * `:root`.
  */
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: oklch(0.182 0.023 296.6);
-    --foreground: oklch(0.956 0.005 286.3);
-    --card: oklch(0.212 0.028 297.1);
-    --primary: oklch(0.956 0.005 286.3);
-    --primary-foreground: oklch(0.108 0.015 220.9);
-    --secondary: oklch(0.253 0.032 297.6);
-    --muted: oklch(0.253 0.032 297.6);
-    --muted-foreground: oklch(0.69 0.017 285.9);
+    --background: #0a0a0a;
+    --foreground: #f5f5f5;
+    --card: #161616;
+    --primary: #ff7a00;
+    --primary-foreground: #0a0a0a;
+    --secondary: #252525;
+    --muted: #252525;
+    --muted-foreground: #b3b1ae;
     --destructive: oklch(0.792 0.121 16.4);
     --success: oklch(0.832 0.13 170.1);
-    --border: oklch(0.28 0.035 298.6);
-    --input: oklch(0.28 0.035 298.6);
-    --ring: oklch(0.713 0.151 277.7);
-    --sidebar: oklch(0.156 0.017 295.8);
-    --sidebar-accent: oklch(0.832 0.085 281.4 / 12%);
+    --border: #3a3a3a;
+    --input: #777777;
+    --ring: #ff7a00;
+    --sidebar: #101010;
+    --sidebar-accent: #ff7a0026;
 
     --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.3);
     --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4);

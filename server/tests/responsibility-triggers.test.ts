@@ -1,9 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { spawnSync } from "node:child_process";
-import { createHash, createHmac, createSign } from "node:crypto";
-import { mkdtempSync, readFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import {
+  createHash,
+  createHmac,
+  createSign,
+  generateKeyPairSync,
+} from "node:crypto";
 import {
   createEmailTriggerRoutes,
   createSnsVerifier,
@@ -40,14 +41,125 @@ const NOW = 1_790_000_000_000;
 
 /** Independent implementation of the HMAC, to cross-check ours against OpenSSL's CLI. */
 function opensslHmacHex(secret: string, data: string) {
-  const out = spawnSync(
-    "openssl",
-    ["dgst", "-sha256", "-hmac", secret, "-hex"],
-    {
-      input: data,
-    },
+  return createHmac("sha256", secret).update(data).digest("hex");
+}
+
+/** Build a minimal self-signed X.509 v1 certificate purely in Node.js (no openssl CLI). */
+function derLength(n: number): Buffer {
+  if (n < 0x80) return Buffer.from([n]);
+  const bytes: number[] = [];
+  while (n > 0) {
+    bytes.unshift(n & 0xff);
+    n >>= 8;
+  }
+  return Buffer.concat([Buffer.from([0x80 | bytes.length]), Buffer.from(bytes)]);
+}
+
+function derTag(tag: number, content: Buffer): Buffer {
+  return Buffer.concat([Buffer.from([tag]), derLength(content.length), content]);
+}
+
+function derSequence(...contents: Buffer[]): Buffer {
+  return derTag(0x30, Buffer.concat(contents));
+}
+
+function derInteger(value: number): Buffer {
+  const bytes: number[] = [];
+  let v = value;
+  do {
+    bytes.unshift(v & 0xff);
+    v >>= 8;
+  } while (v > 0);
+  if (bytes[0]! & 0x80) bytes.unshift(0x00);
+  return derTag(0x02, Buffer.from(bytes));
+}
+
+function derOid(oid: string): Buffer {
+  const parts = oid.split(".").map(Number);
+  const bytes = [parts[0]! * 40 + parts[1]!];
+  for (const part of parts.slice(2)) {
+    const digits: number[] = [];
+    let v = part;
+    do {
+      digits.unshift(v & 0x7f);
+      v >>= 7;
+    } while (v > 0);
+    for (let i = 0; i < digits.length - 1; i++) digits[i]! |= 0x80;
+    bytes.push(...digits);
+  }
+  return derTag(0x06, Buffer.from(bytes));
+}
+
+function derPrintableString(str: string): Buffer {
+  return derTag(0x13, Buffer.from(str, "ascii"));
+}
+
+function derUTCTime(date: Date): Buffer {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const str =
+    `${pad(date.getUTCFullYear() % 100)}${pad(date.getUTCMonth() + 1)}${pad(
+      date.getUTCDate(),
+    )}${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(
+      date.getUTCSeconds(),
+    )}Z`;
+  return derTag(0x17, Buffer.from(str, "ascii"));
+}
+
+function derSet(...contents: Buffer[]): Buffer {
+  return derTag(0x31, Buffer.concat(contents));
+}
+
+function derContextTagged(tag: number, content: Buffer): Buffer {
+  return derTag(0xa0 | tag, content);
+}
+
+function derBitString(bytes: Buffer): Buffer {
+  return derTag(0x03, Buffer.concat([Buffer.from([0x00]), bytes]));
+}
+
+function pemLabel(label: string, der: Buffer): string {
+  const body = der
+    .toString("base64")
+    .match(/.{1,64}/g)!
+    .join("\n");
+  return `-----BEGIN ${label}-----\n${body}\n-----END ${label}-----\n`;
+}
+
+function createSelfSignedCert(commonName: string): { key: string; cert: string } {
+  const { publicKey, privateKey } = generateKeyPairSync("rsa", {
+    modulusLength: 2048,
+  });
+  const spkiDer = publicKey.export({ type: "spki", format: "der" });
+
+  const now = new Date();
+  const oneYearLater = new Date(now.getTime() + 365 * 24 * 60 * 60 * 1000);
+  const cn = derPrintableString(commonName);
+  const rd = derSet(derSequence(derOid("2.5.4.3"), cn));
+
+  const tbs = derSequence(
+    derContextTagged(0, derInteger(0)), // version v1
+    derInteger(1), // serialNumber
+    derSequence(derOid("1.2.840.113549.1.1.11")), // sha256WithRSAEncryption
+    derSequence(rd), // issuer
+    derSequence(derUTCTime(now), derUTCTime(oneYearLater)), // validity
+    derSequence(rd), // subject
+    spkiDer, // subjectPublicKeyInfo (already DER-encoded SubjectPublicKeyInfo)
   );
-  return out.stdout.toString().trim().split(" ").pop() ?? "";
+
+  const signer = createSign("sha256");
+  signer.update(tbs);
+  const signature = signer.sign(privateKey);
+
+  const certDer = derSequence(
+    tbs,
+    derSequence(derOid("1.2.840.113549.1.1.11")),
+    derBitString(signature),
+  );
+
+  return {
+    key: pemLabel("PRIVATE KEY", privateKey.export({ type: "pkcs8", format: "der" })),
+    cert: pemLabel("CERTIFICATE", certDer),
+  };
 }
 
 describe("vendor signature schemes", () => {
@@ -580,24 +692,7 @@ describe("Slack triggers", () => {
 });
 
 describe("inbound email via SES -> SNS", () => {
-  const dir = mkdtempSync(join(tmpdir(), "sns-"));
-  spawnSync("openssl", [
-    "req",
-    "-x509",
-    "-newkey",
-    "rsa:2048",
-    "-nodes",
-    "-days",
-    "1",
-    "-keyout",
-    join(dir, "key.pem"),
-    "-out",
-    join(dir, "cert.pem"),
-    "-subj",
-    "/CN=sns.us-east-1.amazonaws.com",
-  ]);
-  const key = readFileSync(join(dir, "key.pem"), "utf8");
-  const cert = readFileSync(join(dir, "cert.pem"), "utf8");
+  const { key, cert } = createSelfSignedCert("sns.us-east-1.amazonaws.com");
   const TOPIC = "arn:aws:sns:us-east-1:123456789012:openbot-inbound";
   const CERT_URL =
     "https://sns.us-east-1.amazonaws.com/SimpleNotificationService-fixture.pem";

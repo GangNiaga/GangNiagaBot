@@ -977,4 +977,40 @@ describe("group conversations in PostgreSQL", () => {
         GroupNotFoundError,
       );
   });
+
+  test("creating a group with the same Bot twice is refused", async () => {
+    const owner = await person();
+    const ada = await bot(owner, "Ada");
+    const { conversations } = service({ replies: { [ada]: () => "hi" } });
+    await expect(
+      conversations.create(owner.id, { agentIds: [ada, ada] }),
+    ).rejects.toThrow(GroupRefusedError);
+  });
+
+  test("creating a group with one Bot is refused", async () => {
+    const owner = await person();
+    const ada = await bot(owner, "Ada");
+    const { conversations } = service({ replies: { [ada]: () => "hi" } });
+    await expect(
+      conversations.create(owner.id, { agentIds: [ada] }),
+    ).rejects.toThrow();
+  });
+
+  test("sending an empty message to a group is refused", async () => {
+    const owner = await person();
+    const ada = await bot(owner, "Ada");
+    const grace = await bot(owner, "Grace");
+    const { conversations } = service({
+      replies: { [ada]: () => "hi", [grace]: () => "g" },
+    });
+    const channel = await conversations.create(owner.id, {
+      agentIds: [ada, grace],
+    });
+    await expect(
+      conversations.send(owner.id, channel.id, {
+        id: `${prefix}-empty`,
+        text: "",
+      }),
+    ).rejects.toThrow();
+  });
 });

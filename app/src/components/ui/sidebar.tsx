@@ -33,6 +33,7 @@ const SIDEBAR_KEYBOARD_SHORTCUT = "b";
 
 type SidebarContextProps = {
   state: "expanded" | "collapsed";
+  hoverExpand: boolean;
   open: boolean;
   setOpen: (open: boolean) => void;
   openMobile: boolean;
@@ -94,6 +95,7 @@ function followsLinkHere(event: React.MouseEvent): boolean {
  */
 function SidebarProvider({
   defaultOpen = true,
+  hoverExpand = false,
   open: openProp,
   onOpenChange: setOpenProp,
   className,
@@ -102,6 +104,7 @@ function SidebarProvider({
   ...props
 }: React.ComponentProps<"div"> & {
   defaultOpen?: boolean;
+  hoverExpand?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
@@ -154,6 +157,7 @@ function SidebarProvider({
   const contextValue = React.useMemo<SidebarContextProps>(
     () => ({
       state,
+      hoverExpand,
       open,
       setOpen,
       isMobile,
@@ -161,7 +165,7 @@ function SidebarProvider({
       setOpenMobile,
       toggleSidebar,
     }),
-    [state, open, setOpen, isMobile, openMobile, toggleSidebar],
+    [state, hoverExpand, open, setOpen, isMobile, openMobile, toggleSidebar],
   );
 
   return (
@@ -200,7 +204,49 @@ function Sidebar({
   variant?: "sidebar" | "floating" | "inset";
   collapsible?: "offcanvas" | "icon" | "none";
 }) {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+  const { isMobile, state, openMobile, setOpenMobile, hoverExpand } = useSidebar();
+  const panelRef = React.useRef<HTMLDivElement>(null);
+  const [hovered, setHovered] = React.useState(false);
+  const [keyboardFocus, setKeyboardFocus] = React.useState(false);
+  const hoverMode = hoverExpand && collapsible !== "none";
+  const peek = hoverMode && !isMobile && state === "collapsed" && (hovered || keyboardFocus);
+  const displayedState = peek ? "expanded" : state;
+  const collapseMode = hoverMode ? "icon" : collapsible;
+  // Track actual mouse coordinates, not synthetic enter/leave events bubbling
+  // through SVG children, portals, tooltips or a changing sidebar width.
+  React.useEffect(() => {
+    if (!hoverMode || isMobile) {
+      setHovered(false);
+      setKeyboardFocus(false);
+      return;
+    }
+    const clear = () => { setHovered(false); setKeyboardFocus(false); };
+    const track = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      const panel = panelRef.current;
+      if (!panel) return;
+      const bounds = panel.getBoundingClientRect();
+      const inside = event.clientX >= bounds.left && event.clientX < bounds.right &&
+        event.clientY >= bounds.top && event.clientY < bounds.bottom;
+      setHovered(inside);
+      // A mouse interaction ends keyboard-only peeking, including after navigation.
+      setKeyboardFocus(false);
+    };
+    const exit = (event: PointerEvent) => { if (!event.relatedTarget) clear(); };
+    const visibility = () => { if (document.hidden) clear(); };
+    window.addEventListener("pointermove", track, true);
+    window.addEventListener("pointerdown", track, true);
+    window.addEventListener("pointerout", exit, true);
+    window.addEventListener("blur", clear);
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      window.removeEventListener("pointermove", track, true);
+      window.removeEventListener("pointerdown", track, true);
+      window.removeEventListener("pointerout", exit, true);
+      window.removeEventListener("blur", clear);
+      document.removeEventListener("visibilitychange", visibility);
+    };
+  }, [hoverMode, isMobile]);
 
   if (collapsible === "none") {
     return (
@@ -254,8 +300,11 @@ function Sidebar({
   return (
     <div
       className="group peer hidden text-sidebar-foreground md:block"
-      data-state={state}
-      data-collapsible={state === "collapsed" ? collapsible : ""}
+      data-state={displayedState}
+      data-collapsible={displayedState === "collapsed" ? collapseMode : ""}
+      data-hover-sidebar={hoverMode ? "" : undefined}
+      data-hover-peek={peek ? "" : undefined}
+      data-hover-pinned={hoverMode && state === "expanded" ? "" : undefined}
       data-variant={variant}
       data-side={side}
       data-slot="sidebar"
@@ -275,6 +324,13 @@ function Sidebar({
       <div
         data-slot="sidebar-container"
         data-side={side}
+        ref={panelRef}
+        onFocusCapture={event => {
+          if (hoverMode && event.target instanceof Element && event.target.matches(":focus-visible")) setKeyboardFocus(true);
+        }}
+        onBlurCapture={event => {
+          if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setKeyboardFocus(false);
+        }}
         className={cn(
           "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] md:flex",
           // Adjust the padding for floating and inset variants.

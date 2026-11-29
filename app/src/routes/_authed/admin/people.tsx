@@ -30,6 +30,7 @@ import { Switch } from "@/components/ui/switch";
 import { currentUserQueryOptions } from "@/lib/auth/queries";
 import { terminateMemberComputersMutationOptions } from "@/lib/enterprise/mutations";
 import {
+  PersonAccessPartialError,
   setPersonAccessMutationOptions,
   setPersonRoleMutationOptions,
 } from "@/lib/people/mutations";
@@ -194,6 +195,23 @@ function PeoplePage() {
                       >
                         {person.revoked ? "Restore" : "Remove"}
                       </Button>
+                      {setAccess.error instanceof PersonAccessPartialError &&
+                      setAccess.variables?.userId === person.id ? (
+                        <Button
+                          disabled={busy || isSelf || person.configuredAdmin}
+                          onClick={() =>
+                            setAccess.mutate({
+                              userId: person.id,
+                              revoked: true,
+                            })
+                          }
+                          size="sm"
+                          type="button"
+                          variant="outline"
+                        >
+                          Retry cleanup
+                        </Button>
+                      ) : null}
                       <Switch
                         aria-label={`Admin: ${person.email}`}
                         checked={person.role === "admin"}

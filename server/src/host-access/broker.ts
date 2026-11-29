@@ -5,20 +5,27 @@ import {
   type HostCommandPolicy,
 } from "../approvals/types";
 import {
+  HOST_ACCESS_DEFAULT_COLS,
+  HOST_ACCESS_DEFAULT_ROWS,
   HOST_ACCESS_DESKTOP_LEASE_MS,
+  HOST_ACCESS_MAX_TERMINALS,
+  HOST_ACCESS_REQUEST_VERSION,
+  HOST_ACCESS_TERMINAL_TTL_MS,
+  type HostAccessCallRequest,
+  type HostAccessRequestVersion,
   type HostAccessDesktopOperation,
   type HostAccessDesktopPollResponse,
   type HostAccessDesktopResult,
+  type HostAccessDevice,
+  type HostAccessDeviceEnrollment,
+  type HostAccessDeviceStatus,
   type HostAccessGrant,
+  HostAccessRefusedError,
   type HostAccessStatus,
+  type HostAccessTerminal,
+  validateHostRelativePath,
 } from "./schema";
-
-export class HostAccessRefusedError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "HostAccessRefusedError";
-  }
-}
+export { HostAccessRefusedError } from "./schema";
 
 type TimerHandle = ReturnType<typeof setTimeout>;
 
@@ -33,6 +40,19 @@ type OperationState = {
   resolve: (value: unknown) => void;
   reject: (error: Error) => void;
   settled: boolean;
+};
+
+type TerminalState = {
+  id: string;
+  grantId: string;
+  botId: string;
+  actorId: string;
+  rows: number;
+  cols: number;
+  status: "open" | "closed";
+  createdAt: number;
+  closedAt: number | null;
+  expiryTimer: TimerHandle | null;
 };
 
 type HostAccessBrokerOptions = {
@@ -60,6 +80,84 @@ export function createHostAccessBroker(
   const operations = new Map<string, OperationState>();
   let desktopConnectedUntil: number | null = null;
   let desktopLeaseTimer: TimerHandle | null = null;
+  const devices = new Map<string, HostAccessDevice>();
+  const deviceKeys = new Map<string, string>();
+  /** In-flight requests keyed by `requestId`, so a replay returns the same pending operation. */
+  const inflight = new Map<string, Promise<unknown>>();
+  /** Settled requests keyed by `requestId`, so a replay after completion returns its cached result. */
+  const settled = new Map<string, { ok: boolean; value?: unknown; error?: Error }>();
+  /** Live terminal sessions, keyed by the opaque id the server hands to callers. */
+  const terminals = new Map<string, TerminalState>();
+
+  function publicTerminal(state: TerminalState): HostAccessTerminal {
+    return {
+      id: state.id,
+      grantId: state.grantId,
+      botId: state.botId,
+      actorId: state.actorId,
+      rows: state.rows,
+      cols: state.cols,
+      status: state.status,
+      createdAt: state.createdAt,
+      closedAt: state.closedAt,
+    };
+  }
+
+  function expireStaleTerminals() {
+    const current = now();
+    for (const state of terminals.values()) {
+      if (
+        state.status === "open" &&
+        current - state.createdAt >= HOST_ACCESS_TERMINAL_TTL_MS
+      ) {
+        expireTerminal(state.id);
+      }
+    }
+  }
+
+  function openTerminalsForGrant(grantId: string): TerminalState[] {
+    expireStaleTerminals();
+    return [...terminals.values()].filter(
+      (state) => state.grantId === grantId && state.status === "open",
+    );
+  }
+
+  function terminalFor(terminalId: string): TerminalState | undefined {
+    expireStaleTerminals();
+    const state = terminals.get(terminalId);
+    if (!state || state.status === "closed") return undefined;
+    return state;
+  }
+
+  function scheduleTerminalExpiry(state: TerminalState) {
+    state.expiryTimer = setTimeout(() => {
+      expireTerminal(state.id);
+    }, HOST_ACCESS_TERMINAL_TTL_MS);
+    unrefTimer(state.expiryTimer);
+  }
+
+  /** Mark a terminal closed and stop its expiry timer. Pending operations fail on their own clock. */
+  function expireTerminal(terminalId: string) {
+    const state = terminals.get(terminalId);
+    if (!state || state.status === "closed") return;
+    state.status = "closed";
+    state.closedAt = now();
+    if (state.expiryTimer) {
+      clearTimeout(state.expiryTimer);
+      state.expiryTimer = null;
+    }
+  }
+
+  function closeTerminalState(terminalId: string) {
+    const state = terminals.get(terminalId);
+    if (!state || state.status === "closed") return;
+    state.status = "closed";
+    state.closedAt = now();
+    if (state.expiryTimer) {
+      clearTimeout(state.expiryTimer);
+      state.expiryTimer = null;
+    }
+  }
 
   function unrefTimer(timer: TimerHandle) {
     if (typeof timer === "object" && "unref" in timer) {
@@ -263,7 +361,7 @@ export function createHostAccessBroker(
 
     async callHost(
       input: {
-        kind: "list_files" | "read_file" | "write_file" | "run_command";
+        kind: HostAccessCallRequest["kind"];
         botId: string;
         actorId: string;
         grantId: string;
@@ -271,6 +369,23 @@ export function createHostAccessBroker(
         content?: string;
         command?: string;
         writable?: boolean;
+        /** Terminal session being created, attached to, resized, written to, or closed. */
+        terminalId?: string;
+        /** Terminal viewport size, in rows and columns. */
+        rows?: number;
+        cols?: number;
+        /** Input sent to a terminal session. */
+        data?: string;
+        /** Directory or glob a watch operation observes. */
+        watch?: string;
+        /** Pattern a search operation looks for inside the granted folder. */
+        query?: string;
+        version?: HostAccessRequestVersion;
+        requestId?: string;
+        to?: string;
+        subject?: string;
+        body?: string;
+        attachments?: string[];
       },
       hooks?: {
         /**
@@ -282,16 +397,65 @@ export function createHostAccessBroker(
       },
     ): Promise<unknown> {
       expireDesktopLeaseIfNeeded();
-      try {
-        requireGrant({
-          grantId: input.grantId,
-          botId: input.botId,
-          actorId: input.actorId,
-        });
-      } catch (error) {
-        return Promise.reject(error);
+      // Versioned request schema: refuse any schema this service does not speak.
+      if (
+        input.version !== undefined &&
+        input.version !== HOST_ACCESS_REQUEST_VERSION
+      ) {
+        throw new HostAccessRefusedError(
+          `Unsupported request schema version ${String(
+            input.version,
+          )}. This service speaks ${HOST_ACCESS_REQUEST_VERSION}.`,
+        );
       }
+      // Dedupe by run/request: a replay of an in-flight request returns the same pending operation,
+      // and a replay of a settled request returns its cached result, without queuing a second
+      // native operation for the same run/request.
+      if (input.requestId) {
+        const inFlight = inflight.get(input.requestId);
+        if (inFlight) return inFlight;
+        const before = settled.get(input.requestId);
+        if (before) {
+          if (before.ok) return before.value;
+          throw before.error;
+        }
+      }
+      requireGrant({
+        grantId: input.grantId,
+        botId: input.botId,
+        actorId: input.actorId,
+      });
       const grant = requireGrant(input);
+      // Kind-specific required fields, refused here so nothing reaches the desktop without them.
+      if (input.kind === "send_mail") {
+        if (
+          typeof input.to !== "string" ||
+          !input.to.trim() ||
+          typeof input.subject !== "string" ||
+          !input.subject.trim() ||
+          typeof input.body !== "string" ||
+          !input.body.trim()
+        ) {
+          throw new HostAccessRefusedError(
+            "A mail send needs a recipient, subject and body.",
+          );
+        }
+      }
+      // Every path sent to the native host is relative to the granted folder: reject traversal,
+      // absolute paths and null bytes before anything is queued.
+      if (input.relativePath !== undefined) {
+        validateHostRelativePath(input.relativePath);
+      }
+      // When a grant explicitly marks the folder read-only (`writable: false`), writes and writable
+      // commands are refused before reaching the desktop.
+      if (
+        (input.kind === "write_file" || (input.kind === "run_command" && input.writable === true)) &&
+        grant.writable === false
+      ) {
+        throw new HostAccessRefusedError(
+          "This folder was not granted write access. Choose the folder again with write access allowed.",
+        );
+      }
       // No await unless something is configured: the operation is then queued synchronously, which
       // is what a desktop poll racing this call relies on.
       const commandPolicy =
@@ -312,7 +476,9 @@ export function createHostAccessBroker(
           botId: input.botId,
           toolRef: `host/${input.kind}`,
           effect:
-            input.kind === "write_file" || input.kind === "run_command"
+            ["write_file", "run_command", "send_mail", "write_terminal"].includes(
+              input.kind,
+            )
               ? "write"
               : "read",
           scope: input.grantId,
@@ -342,11 +508,40 @@ export function createHostAccessBroker(
         ...(input.content !== undefined ? { content: input.content } : {}),
         ...(input.command ? { command: input.command } : {}),
         ...(input.writable === true ? { writable: true } : {}),
+        ...(input.to ? { to: input.to } : {}),
+        ...(input.subject ? { subject: input.subject } : {}),
+        ...(input.body ? { body: input.body } : {}),
+        ...(input.attachments ? { attachments: input.attachments } : {}),
+        ...(input.terminalId ? { terminalId: input.terminalId } : {}),
+        ...(input.rows !== undefined ? { rows: input.rows } : {}),
+        ...(input.cols !== undefined ? { cols: input.cols } : {}),
+        ...(input.data !== undefined ? { data: input.data } : {}),
+        ...(input.watch !== undefined ? { watch: input.watch } : {}),
+        ...(input.query !== undefined ? { query: input.query } : {}),
         ...(commandPolicy ? { commandPolicy } : {}),
       });
-      const [result] = await Promise.all([queued, dispatched]);
-      await approval?.complete(result);
-      return result;
+      const promise = (async () => {
+        const [result] = await Promise.all([queued, dispatched]);
+        await approval?.complete(result);
+        return result;
+      })();
+      if (input.requestId) inflight.set(input.requestId, promise);
+      try {
+        const result = await promise;
+        if (input.requestId)
+          settled.set(input.requestId, { ok: true, value: result });
+        return result;
+      } catch (error) {
+        if (input.requestId)
+          settled.set(input.requestId, {
+            ok: false,
+            error:
+              error instanceof Error ? error : new Error(String(error)),
+          });
+        throw error;
+      } finally {
+        if (input.requestId) inflight.delete(input.requestId);
+      }
     },
 
     nextDesktopOperation(): HostAccessDesktopPollResponse | null {
@@ -455,6 +650,273 @@ export function createHostAccessBroker(
         connected:
           desktopConnectedUntil !== null && desktopConnectedUntil > now(),
       };
+    },
+
+    /** Enroll a device and issue it a scoped key. The key is shown once. */
+    enrollDevice(input: {
+      actorId: string;
+      deviceId: string;
+    }): HostAccessDeviceEnrollment {
+      expireDesktopLeaseIfNeeded();
+      const id = randomUUID();
+      const key = randomUUID();
+      const device: HostAccessDevice = {
+        id,
+        actorId: input.actorId,
+        deviceId: input.deviceId,
+        key,
+        enrolledAt: now(),
+        revokedAt: null,
+      };
+      devices.set(id, device);
+      deviceKeys.set(key, id);
+      return { device: { ...device, key: "" }, key };
+    },
+
+    /** Look up an enrolled device by its scoped key, or undefined when unknown or revoked. */
+    deviceForKey(key: string): HostAccessDevice | undefined {
+      expireDesktopLeaseIfNeeded();
+      const id = deviceKeys.get(key);
+      if (!id) return undefined;
+      const device = devices.get(id);
+      if (!device || device.revokedAt !== null) return undefined;
+      return { ...device };
+    },
+
+    /** Every enrolled device for one actor, without their secret keys. */
+    devicesForActor(actorId: string): HostAccessDeviceStatus[] {
+      expireDesktopLeaseIfNeeded();
+      return [...devices.values()]
+        .filter((device) => device.actorId === actorId)
+        .map((device) => ({
+          id: device.id,
+          deviceId: device.deviceId,
+          enrolledAt: device.enrolledAt,
+          revokedAt: device.revokedAt,
+        }));
+    },
+
+    /** Revoke a device: its key no longer works, and every grant it holds ends. */
+    revokeDevice(deviceId: string, actorId: string): HostAccessDevice {
+      expireDesktopLeaseIfNeeded();
+      const device = [...devices.values()].find(
+        (d) => d.id === deviceId && d.actorId === actorId,
+      );
+      if (!device) {
+        throw new HostAccessRefusedError(
+          "That device is not enrolled for this person.",
+        );
+      }
+      device.revokedAt = now();
+      deviceKeys.delete(device.key);
+      for (const grant of grants.values()) {
+        if (grant.actorId === actorId) grant.revoked = true;
+      }
+      const affected = [...operations.values()].filter(
+        (state) =>
+          state.actorId === actorId &&
+          state.operation.kind !== "cancel" &&
+          state.operation.kind !== "stop",
+      );
+      for (const state of affected) {
+        failOperation(
+          state,
+          "That device was revoked before the operation finished.",
+        );
+      }
+      return { ...device, key: "" };
+    },
+
+    /** Create a bounded terminal session inside a granted folder. Requires the terminal permission. */
+    async createTerminal(input: {
+      grantId: string;
+      botId: string;
+      actorId: string;
+      cwd?: string;
+      rows?: number;
+      cols?: number;
+    }): Promise<HostAccessTerminal> {
+      expireDesktopLeaseIfNeeded();
+      const grant = requireGrant({
+        grantId: input.grantId,
+        botId: input.botId,
+        actorId: input.actorId,
+      });
+      if (grant.terminal !== true) {
+        throw new HostAccessRefusedError(
+          "This folder was not granted terminal access. Choose the folder again with terminal access allowed.",
+        );
+      }
+      const cwd =
+        input.cwd === undefined || input.cwd === ""
+          ? "."
+          : validateHostRelativePath(input.cwd);
+      const rows = input.rows ?? HOST_ACCESS_DEFAULT_ROWS;
+      const cols = input.cols ?? HOST_ACCESS_DEFAULT_COLS;
+      if (openTerminalsForGrant(input.grantId).length >= HOST_ACCESS_MAX_TERMINALS) {
+        throw new HostAccessRefusedError(
+          "This folder already has the maximum number of open terminals.",
+        );
+      }
+      const id = randomUUID();
+      const createdAt = now();
+      const state: TerminalState = {
+        id,
+        grantId: input.grantId,
+        botId: input.botId,
+        actorId: input.actorId,
+        rows,
+        cols,
+        status: "open",
+        createdAt,
+        closedAt: null,
+        expiryTimer: null,
+      };
+      terminals.set(id, state);
+      scheduleTerminalExpiry(state);
+      const queued = enqueue<{ terminalId: string }>({
+        operationId: randomUUID(),
+        kind: "create_terminal",
+        botId: input.botId,
+        actorId: input.actorId,
+        grantId: input.grantId,
+        terminalId: id,
+        ...(cwd !== "." ? { relativePath: cwd } : {}),
+        rows,
+        cols,
+      });
+      try {
+        await queued;
+      } catch (error) {
+        // The desktop refused to create the session: retract it so nothing is left open.
+        expireTerminal(id);
+        throw error;
+      }
+      return publicTerminal(state);
+    },
+
+    /** Attach to an open terminal and receive its current output. */
+    async attachTerminal(input: { terminalId: string }): Promise<{
+      output?: string;
+    }> {
+      expireDesktopLeaseIfNeeded();
+      const state = terminalFor(input.terminalId);
+      if (!state) {
+        throw new HostAccessRefusedError("That terminal session is not open.");
+      }
+      requireGrant({
+        grantId: state.grantId,
+        botId: state.botId,
+        actorId: state.actorId,
+      });
+      return enqueue<{ output?: string }>({
+        operationId: randomUUID(),
+        kind: "attach_terminal",
+        botId: state.botId,
+        actorId: state.actorId,
+        grantId: state.grantId,
+        terminalId: state.id,
+      });
+    },
+
+    /** Resize an open terminal's viewport, bounded to a sane maximum. */
+    async resizeTerminal(input: {
+      terminalId: string;
+      rows?: number;
+      cols?: number;
+    }): Promise<void> {
+      expireDesktopLeaseIfNeeded();
+      const state = terminalFor(input.terminalId);
+      if (!state) {
+        throw new HostAccessRefusedError("That terminal session is not open.");
+      }
+      requireGrant({
+        grantId: state.grantId,
+        botId: state.botId,
+        actorId: state.actorId,
+      });
+      const rows = Math.max(
+        1,
+        Math.min(input.rows ?? HOST_ACCESS_DEFAULT_ROWS, 200),
+      );
+      const cols = Math.max(
+        1,
+        Math.min(input.cols ?? HOST_ACCESS_DEFAULT_COLS, 400),
+      );
+      state.rows = rows;
+      state.cols = cols;
+      await enqueue<void>({
+        operationId: randomUUID(),
+        kind: "resize_terminal",
+        botId: state.botId,
+        actorId: state.actorId,
+        grantId: state.grantId,
+        terminalId: state.id,
+        rows,
+        cols,
+      });
+    },
+
+    /** Send input to an open terminal. Requires the writable permission. */
+    async writeTerminal(input: { terminalId: string; data: string }): Promise<
+      void
+    > {
+      expireDesktopLeaseIfNeeded();
+      const state = terminalFor(input.terminalId);
+      if (!state) {
+        throw new HostAccessRefusedError("That terminal session is not open.");
+      }
+      const grant = requireGrant({
+        grantId: state.grantId,
+        botId: state.botId,
+        actorId: state.actorId,
+      });
+      if (grant.writable !== true) {
+        throw new HostAccessRefusedError(
+          "This folder was not granted write access, so the terminal cannot send input.",
+        );
+      }
+      if (typeof input.data !== "string" || input.data.length === 0) {
+        throw new HostAccessRefusedError("Terminal input is required.");
+      }
+      await enqueue<void>({
+        operationId: randomUUID(),
+        kind: "write_terminal",
+        botId: state.botId,
+        actorId: state.actorId,
+        grantId: state.grantId,
+        terminalId: state.id,
+        data: input.data,
+      });
+    },
+
+    /** Close an open terminal session. */
+    async closeTerminal(input: { terminalId: string }): Promise<void> {
+      expireDesktopLeaseIfNeeded();
+      const state = terminalFor(input.terminalId);
+      if (!state) {
+        throw new HostAccessRefusedError("That terminal session is not open.");
+      }
+      requireGrant({
+        grantId: state.grantId,
+        botId: state.botId,
+        actorId: state.actorId,
+      });
+      await enqueue<void>({
+        operationId: randomUUID(),
+        kind: "close_terminal",
+        botId: state.botId,
+        actorId: state.actorId,
+        grantId: state.grantId,
+        terminalId: state.id,
+      });
+      closeTerminalState(state.id);
+    },
+
+    /** Every open terminal for one grant. */
+    terminalsForGrant(grantId: string): HostAccessTerminal[] {
+      expireDesktopLeaseIfNeeded();
+      return openTerminalsForGrant(grantId).map(publicTerminal);
     },
   };
 }

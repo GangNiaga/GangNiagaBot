@@ -128,6 +128,12 @@ const browsers = new Map<string, Opened>();
  */
 const recorderKeeps = new Map<string, LauncherConnection>();
 const policies = new Map<string, unknown>();
+/** Downloads the stand-in computer has intercepted, by download id. */
+const standInDownloads = new Map<string, { stub: Uint8Array; name: string }>();
+standInDownloads.set("stub-pdf", {
+  stub: new Uint8Array([0x25, 0x50, 0x44, 0x46]),
+  name: "stub.pdf",
+});
 /** Every request the computer took, as `<method> <path> <browser>`. */
 const asked: string[] = [];
 /** How the computer answers the next open instead of opening, when a test says so. */
@@ -396,6 +402,53 @@ const computer = Bun.serve<{ bot: string }>({
         browsers.delete(id);
         recorderKeeps.delete(id);
         return Response.json(closed);
+      case "/browser/screenshot": {
+        if (!opened)
+          return Response.json(
+            { error: "This browser is not open. Open it first." },
+            { status: 409 },
+          );
+        // A stand-in screenshot: a valid PNG header with the active tab's address, so a test can
+        // verify the route returns image data without rendering anything.
+        const png = new Uint8Array([
+          0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+        ]);
+        const active = opened.state.tabs.find((tab) => tab.active);
+        return Response.json({
+          base64: Buffer.from(png).toString("base64"),
+          width: 1280,
+          height: 800,
+          capturedAt: new Date().toISOString(),
+          url: active?.url ?? "about:blank",
+        });
+      }
+      case "/browser/download": {
+        if (!opened)
+          return Response.json(
+            { error: "This browser is not open. Open it first." },
+            { status: 409 },
+          );
+        let downloadId: string | undefined;
+        try {
+          downloadId = (JSON.parse(sent || "{}") as { downloadId?: string })
+            .downloadId;
+        } catch {
+          downloadId = undefined;
+        }
+        if (typeof downloadId !== "string" || !downloadId)
+          return Response.json({ error: "Bad request." }, { status: 400 });
+        const held = standInDownloads.get(downloadId);
+        if (!held)
+          return Response.json({ error: "No such download." }, { status: 404 });
+        return new Response(held.stub, {
+          status: 200,
+          headers: {
+            "content-type": "application/pdf",
+            "content-length": String(held.stub.byteLength),
+            "content-disposition": `attachment; filename="${held.name}"`,
+          },
+        });
+      }
     }
     return Response.json({ error: "Not found." }, { status: 404 });
   },
@@ -1090,6 +1143,35 @@ describe("opening a person's own browser", () => {
     expect(
       (await post("/api/browser/navigate", { url: "127.0.0.1:8080" })).status,
     ).toBe(200);
+
+    // Screenshot: the computer takes one and the server passes it through.
+    const shot = await post("/api/browser/screenshot", {});
+    expect(shot.status).toBe(200);
+    const shotJson = await shot.json();
+    expect(typeof shotJson.base64).toBe("string");
+    expect(shotJson.base64.length).toBeGreaterThan(0);
+    expect(shotJson.width).toBe(1280);
+    expect(shotJson.height).toBe(800);
+    expect(typeof shotJson.url).toBe("string");
+
+    // Download: a download started in the browser is served back by id.
+    const downloaded = await post("/api/browser/download", {
+      downloadId: "stub-pdf",
+    });
+    expect(downloaded.status).toBe(200);
+    const bytes = await downloaded.arrayBuffer();
+    expect(bytes.byteLength).toBe(4);
+    expect(new Uint8Array(bytes).slice(0, 4)).toEqual(
+      new Uint8Array([0x25, 0x50, 0x44, 0x46]),
+    );
+    expect(downloaded.headers.get("content-type")).toBe("application/pdf");
+    expect(downloaded.headers.get("content-disposition")).toContain("stub.pdf");
+
+    // A download that does not exist is refused.
+    const missing = await post("/api/browser/download", {
+      downloadId: "does-not-exist",
+    });
+    expect(missing.status).toBe(404);
 
     const stopped = await post("/api/browser/recording", { action: "stop" });
     expect(((await stopped.json()) as BrowserApiState).recorder?.phase).toBe(

@@ -38,3 +38,10 @@ The provider receives model-selected objectives, search queries, requested publi
 A provider is a catalogue entry in `server/src/plugins/catalogue.ts`, plus its two tools in `RESEARCH_TOOLS` in `shared/research.ts` (`{ search, fetch, notes? }`, keyed by the entry's key). The table is shared because the app labels these tools too. Add `readTools` to the entry when its write tools cannot be listed exhaustively. A vendor that reads its key from its own header names it in `auth: { kind: "deployment-bearer", header }`. The Bot guidance, the skill roles and the transcript labels pick the new entry up with no other change.
 
 Provider documentation: [Parallel](https://docs.parallel.ai/integrations/mcp/search-mcp), [Exa](https://exa.ai/docs/reference/exa-mcp), [Firecrawl](https://docs.firecrawl.dev/mcp-server).
+
+<!-- gn-alignment-20261129-v2 -->
+## Current execution alignment (29 November 2026)
+
+Capture URLs, dates, evidence and independent verification. Research does not authorize policy, payments, publication or plugin installation.
+
+Related: [COMPANY-BRAIN.md](project/COMPANY-BRAIN.md), [OBSIDIAN-CAPABILITY-REGISTRY.md](project/OBSIDIAN-CAPABILITY-REGISTRY.md).

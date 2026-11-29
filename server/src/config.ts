@@ -24,6 +24,7 @@ import {
   type TranscriptionConfig,
   transcriptionConfig,
 } from "./dictation/config";
+import { assertLocalPreviewDatabaseUrl } from "./db/local-preview-guard";
 import { type Edition, parseEdition } from "./edition";
 import { proxiedClientSocketUrl } from "./intelligence-gateway-proxy";
 import type { BrokerProvider } from "./plugins/access";
@@ -226,6 +227,11 @@ export type SingleUserAccess = {
   hosts: string[];
 };
 
+export type OrganizationCompanyBinding = {
+  authorityUrl: string;
+  companyId: string;
+};
+
 export type DeploymentConfig = {
   /**
    * Browser extension ids OpenBot trusts as the Recorder besides its own fixed id, for a fork or a
@@ -392,6 +398,13 @@ export type DeploymentConfig = {
   auth?: AuthConfig;
   /** Customer OpenBot authority for employee desktop sessions, separate from Intelligence. */
   organizationAuthUrl?: string;
+  /** Single ledger company pinned to {@link organizationAuthUrl} for company-scoped access. */
+  organizationCompany?: OrganizationCompanyBinding;
+  /**
+   * Local preview company scope, valid ONLY in non-production single-user mode when
+   * `DATABASE_URL` strictly targets `postgresql://127.0.0.1:55439/gn_local_preview`.
+   */
+  localPreviewCompanyId?: string;
   /**
    * Admit everybody as one fixed administrator instead of requiring sign-in.
    *
@@ -1770,6 +1783,11 @@ export function loadConfig(
   )?.replace(/\/+$/, "");
 
   const edition = parseEdition(optional(environment, "OPENBOT_EDITION"));
+  const organizationCompany = organizationCompanyBinding(
+    environment,
+    organizationAuthUrl,
+    edition,
+  );
 
   // Built first and checked after, so every refusal the team edition gives keeps its order.
   const loaded = {
@@ -1811,6 +1829,7 @@ export function loadConfig(
     oauth: { google },
     auth,
     ...(organizationAuthUrl ? { organizationAuthUrl } : {}),
+    ...(organizationCompany ? { organizationCompany } : {}),
     /*
      * The authority short-circuits this, and that ordering is load-bearing: a white-label
      * deployment naming an external authority lets it win, and `singleUserAllowed` is never
@@ -1839,9 +1858,18 @@ export function loadConfig(
    */
   refusePublishedSecrets(environment);
 
+  const localPreviewCompanyId = localPreviewCompanyBinding(environment, {
+    databaseUrl: loaded.databaseUrl,
+    singleUser: loaded.singleUser,
+    organizationAuthUrl,
+    organizationCompany,
+    edition,
+  });
+
   // Read once the rest has been, so a deployment missing something more basic is told that first.
   const config: DeploymentConfig = {
     ...loaded,
+    ...(localPreviewCompanyId ? { localPreviewCompanyId } : {}),
     ...(loaded.singleUser
       ? { singleUserAccess: singleUserAccess(environment) }
       : {}),
@@ -1869,17 +1897,114 @@ const PROVIDER_VARIABLE: Record<AuthProviderId, string> = {
  * deployment's `.env` copied across carries a provider, and that would otherwise read as "single-user
  * mode is off", which is true and not the fix.
  */
+function organizationCompanyBinding(
+  environment: Environment,
+  organizationAuthUrl: string | undefined,
+  edition: Edition,
+): OrganizationCompanyBinding | undefined {
+  const raw = environment.OPENBOT_ORGANIZATION_COMPANY_ID;
+  if (raw === undefined || raw === "") return undefined;
+
+  if (edition === "personal") {
+    throw new Error(
+      "OPENBOT_EDITION=personal has no company scope, so remove OPENBOT_ORGANIZATION_COMPANY_ID.",
+    );
+  }
+  if (!organizationAuthUrl) {
+    throw new Error(
+      "OPENBOT_ORGANIZATION_COMPANY_ID requires OPENBOT_ORGANIZATION_AUTH_URL.",
+    );
+  }
+
+  const trimmed = raw.trim();
+  if (
+    !trimmed ||
+    trimmed.includes(",") ||
+    /\s/.test(trimmed) ||
+    !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(trimmed)
+  ) {
+    throw new Error(
+      "Multi-company binding under one authority is unavailable; configure a single valid OPENBOT_ORGANIZATION_COMPANY_ID.",
+    );
+  }
+
+  return {
+    authorityUrl: organizationAuthUrl,
+    companyId: trimmed,
+  };
+}
+
+function localPreviewCompanyBinding(
+  environment: Environment,
+  context: {
+    databaseUrl: string;
+    singleUser: boolean;
+    organizationAuthUrl: string | undefined;
+    organizationCompany: OrganizationCompanyBinding | undefined;
+    edition: Edition;
+  },
+): string | undefined {
+  const raw = environment.OPENBOT_LOCAL_PREVIEW_COMPANY_ID;
+  if (raw === undefined || raw === "") return undefined;
+
+  if (environment.NODE_ENV === "production") {
+    throw new Error(
+      "OPENBOT_LOCAL_PREVIEW_COMPANY_ID is forbidden in production.",
+    );
+  }
+  if (context.edition === "personal") {
+    throw new Error(
+      "OPENBOT_EDITION=personal has no company scope, so remove OPENBOT_LOCAL_PREVIEW_COMPANY_ID.",
+    );
+  }
+  if (context.organizationAuthUrl || context.organizationCompany) {
+    throw new Error(
+      "OPENBOT_LOCAL_PREVIEW_COMPANY_ID cannot be combined with OPENBOT_ORGANIZATION_AUTH_URL or OPENBOT_ORGANIZATION_COMPANY_ID.",
+    );
+  }
+  if (!context.singleUser) {
+    throw new Error(
+      "OPENBOT_LOCAL_PREVIEW_COMPANY_ID requires single-user mode (OPENBOT_SINGLE_USER=true without external auth providers).",
+    );
+  }
+
+  assertLocalPreviewDatabaseUrl(context.databaseUrl, "DATABASE_URL");
+
+  const trimmed = raw.trim();
+  if (
+    !trimmed ||
+    trimmed.includes(",") ||
+    /\s/.test(trimmed) ||
+    !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(trimmed)
+  ) {
+    throw new Error(
+      "OPENBOT_LOCAL_PREVIEW_COMPANY_ID must be a single valid company identifier.",
+    );
+  }
+
+  return trimmed;
+}
+
 function personalEditionRequirements(
   environment: Environment,
   resolved: Pick<
     DeploymentConfig,
-    "auth" | "organizationAuthUrl" | "singleUser" | "computer"
+    | "auth"
+    | "organizationAuthUrl"
+    | "organizationCompany"
+    | "singleUser"
+    | "computer"
   >,
 ): void {
   const providers = configuredAuthProviders(resolved.auth);
   if (providers.length > 0) {
     throw new Error(
       `OPENBOT_EDITION=personal has nobody signing in, so remove ${providers.map((provider) => PROVIDER_VARIABLE[provider]).join(", ")} and the rest of that provider's settings.`,
+    );
+  }
+  if (resolved.organizationCompany) {
+    throw new Error(
+      "OPENBOT_EDITION=personal has no company scope, so remove OPENBOT_ORGANIZATION_COMPANY_ID.",
     );
   }
   if (resolved.organizationAuthUrl) {

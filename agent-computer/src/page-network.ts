@@ -72,11 +72,74 @@ type BrowserNetwork = {
   /** The words a headless browser sends that a headed one does not, and what to send instead. */
   wire?: { userAgent: string; dropBrand: string };
   intercepting: boolean;
+  allowedOrigins?: ReadonlySet<string>;
+  originRefused: boolean;
   /** Switches are applied in order, so a quick on-off-on cannot leave the browser in the wrong state. */
   chain: Promise<void>;
 };
 
 const browsers = new Set<BrowserNetwork>();
+const contextNetworks = new WeakMap<BrowserContext, BrowserNetwork>();
+
+/** Retained until the next explicit browser action, including delayed requests and redirects. */
+export async function setBrowserAllowedOrigins(
+  context: BrowserContext,
+  value: unknown,
+): Promise<void> {
+  let origins: Set<string> | undefined;
+  if (value !== undefined) {
+    if (!Array.isArray(value) || value.length === 0 || value.length > 100) {
+      throw new Error("allowedOrigins must contain between 1 and 100 web origins.");
+    }
+    origins = new Set<string>();
+    for (const item of value) {
+      if (typeof item !== "string" || item.length > 2048) {
+        throw new Error("allowedOrigins contains an invalid web origin.");
+      }
+      let url: URL;
+      try {
+        url = new URL(item);
+      } catch {
+        throw new Error("allowedOrigins contains an invalid web origin.");
+      }
+      if (!/^https?:$/.test(url.protocol) || url.origin !== item) {
+        throw new Error("allowedOrigins must contain exact HTTP or HTTPS origins.");
+      }
+      origins.add(url.origin);
+    }
+  }
+  const browser = contextNetworks.get(context);
+  if (!browser) {
+    if (origins) {
+      throw new Error("This browser cannot enforce procedure origin restrictions.");
+    }
+    return;
+  }
+  browser.allowedOrigins = origins;
+  browser.originRefused = false;
+  follow(browser);
+  await browser.chain;
+  if (origins && !browser.intercepting) {
+    throw new Error("Procedure origin restrictions could not be installed.");
+  }
+}
+
+export function assertBrowserOriginAllowed(
+  context: BrowserContext,
+  address: string,
+): void {
+  const browser = contextNetworks.get(context);
+  if (!browser?.allowedOrigins) return;
+  let allowed = false;
+  try {
+    allowed = browser.allowedOrigins.has(new URL(address).origin);
+  } catch {
+    // Invalid destinations are refused before any browser action.
+  }
+  if (!allowed || browser.originRefused) {
+    throw new Error("Procedure attempted a request outside its allowed origins.");
+  }
+}
 
 onWebBotAuthChange(() => {
   for (const browser of browsers) follow(browser);
@@ -85,9 +148,11 @@ onWebBotAuthChange(() => {
 /** Intercept while there is something to change: always when headless, and while signing is on. */
 function follow(browser: BrowserNetwork) {
   browser.chain = browser.chain.then(async () => {
-    const want = browser.headless || (browser.signs && webBotAuthEnabled());
+    const want =
+      browser.allowedOrigins !== undefined ||
+      browser.headless ||
+      (browser.signs && webBotAuthEnabled());
     if (want === browser.intercepting) return;
-    browser.intercepting = want;
     try {
       if (want) {
         await browser.target.send("Fetch.enable", {
@@ -96,6 +161,7 @@ function follow(browser: BrowserNetwork) {
       } else {
         await browser.target.send("Fetch.disable");
       }
+      browser.intercepting = want;
     } catch {
       // The browser closed between the switch and the command, which leaves nothing to switch.
     }
@@ -137,6 +203,25 @@ type RequestPaused = {
 };
 
 async function continueRequest(browser: BrowserNetwork, event: RequestPaused) {
+  const refuseOutsideOrigins = async (): Promise<boolean> => {
+    if (!browser.allowedOrigins) return false;
+    let allowed = false;
+    try {
+      allowed = browser.allowedOrigins.has(new URL(event.request.url).origin);
+    } catch {
+      // A non-web destination cannot match an explicitly allowed web origin.
+    }
+    if (allowed) return false;
+    browser.originRefused = true;
+    await browser.target
+      .send("Fetch.failRequest", {
+        requestId: event.requestId,
+        errorReason: "BlockedByClient",
+      })
+      .catch(() => undefined);
+    return true;
+  };
+  if (await refuseOutsideOrigins()) return;
   const original = event.request.headers;
   const fixed = headedHeaders(original, browser.wire);
   let headers: { name: string; value: string }[] | undefined;
@@ -162,6 +247,8 @@ async function continueRequest(browser: BrowserNetwork, event: RequestPaused) {
   if (!headers && fixed !== original) {
     headers = Object.entries(fixed).map(([name, value]) => ({ name, value }));
   }
+  // Signing awaits I/O; a new procedure may have tightened the boundary meanwhile.
+  if (await refuseOutsideOrigins()) return;
   await browser.target
     .send("Fetch.continueRequest", {
       requestId: event.requestId,
@@ -196,6 +283,7 @@ export async function attachBrowserNetwork(
     headless: options.headless,
     signs: options.signs ?? true,
     intercepting: false,
+    originRefused: false,
     chain: Promise.resolve(),
   };
   if (options.headless) {
@@ -215,7 +303,11 @@ export async function attachBrowserNetwork(
     void continueRequest(browser, event);
   });
   browsers.add(browser);
-  context.once("close", () => browsers.delete(browser));
+  contextNetworks.set(context, browser);
+  context.once("close", () => {
+    browsers.delete(browser);
+    contextNetworks.delete(context);
+  });
   follow(browser);
   await browser.chain;
   const page = context.pages()[0];

@@ -108,7 +108,13 @@ describe("which servers this deployment will talk to", () => {
         // First-party and in-process: there is no host outside this process to reach, so the
         // https requirement below does not apply. Asserted positively instead, so this branch
         // cannot quietly become a loophole for a future entry that DOES dial a real host.
-        expect(entry.host).toBe("builtin://routines");
+        expect([
+          "builtin://routines",
+          "builtin://commerce-marketing",
+          "builtin://gangniaga-finance",
+          "builtin://gangniaga-shopping",
+          "builtin://gangniaga-travel",
+        ]).toContain(entry.host);
       } else {
         expect(entry.host.startsWith("https://")).toBe(true);
       }
@@ -761,4 +767,188 @@ test("a recorded read cannot take an action off a curated entry's write list", (
   // And the empty string is a recorded value rather than a silence, so it does not fall through to
   // the write list and read as a read for an action the list omits.
   expect(classifyTool(notion, "notion-fetch", true, "")).toBe("write");
+});
+
+describe("Commerce & Marketing builtin catalogue entry", () => {
+  test("resolves in-process builtin transport with read/write classification and actor-gated execution", async () => {
+    const commerce = await import("../src/plugins/builtin-commerce");
+    const resolved = resolveServerUrl("commerce-marketing");
+    expect(resolved).not.toBeNull();
+    expect(resolved?.url).toBe("builtin://commerce-marketing");
+    expect(resolved?.entry.transport).toBe("builtin-commerce");
+    expect(resolved?.entry.auth.kind).toBe("builtin");
+    expect(serverCredentialKind(resolved!.entry)).toBeNull();
+
+    const listed = await commerce.listTools();
+    expect(listed.length).toBe(7);
+    expect(
+      listed.filter((tool) => tool.effect === "read").map((tool) => tool.name),
+    ).toEqual([...(resolved!.entry.readTools ?? [])]);
+    expect(
+      listed.filter((tool) => tool.effect === "write").map((tool) => tool.name),
+    ).toEqual([...resolved!.entry.writeTools]);
+
+    // Reads classify as read; staged pricing/campaign mutations classify as write.
+    expect(classifyTool(resolved!.entry, "commerce_analyze_margin", true)).toBe(
+      "read",
+    );
+    expect(classifyTool(resolved!.entry, "commerce_calculate_roas", true)).toBe(
+      "read",
+    );
+    expect(classifyTool(resolved!.entry, "commerce_audit_utm", true)).toBe(
+      "read",
+    );
+    expect(classifyTool(resolved!.entry, "commerce_segment_rfm", true)).toBe(
+      "read",
+    );
+    expect(classifyTool(resolved!.entry, "commerce_list_staged", true)).toBe(
+      "read",
+    );
+    expect(
+      classifyTool(resolved!.entry, "commerce_stage_pricing_rule", true),
+    ).toBe("write");
+    expect(
+      classifyTool(resolved!.entry, "commerce_stage_campaign_brief", true),
+    ).toBe("write");
+
+    // Actor + bot attribution are required.
+    const noActor = await commerce.callTool(
+      { url: "builtin://commerce-marketing" },
+      "commerce_analyze_margin",
+      { sellingPrice: 100, cogs: 40 },
+    );
+    expect(noActor.isError).toBe(true);
+
+    // Margin guardrail blocks below-floor discounts.
+    commerce.clearCommerceStagingForTests();
+    const blockedDiscount = await commerce.callTool(
+      {
+        url: "builtin://commerce-marketing",
+        actorId: "user-1",
+        botId: "bot-1",
+      },
+      "commerce_stage_pricing_rule",
+      {
+        sku: "SKU-1",
+        basePrice: 100,
+        cogs: 70,
+        discountPct: 25,
+        minMarginFloorPct: 15,
+      },
+    );
+    expect(blockedDiscount.isError).toBe(true);
+
+    const allowedDiscount = await commerce.callTool(
+      {
+        url: "builtin://commerce-marketing",
+        actorId: "user-1",
+        botId: "bot-1",
+      },
+      "commerce_stage_pricing_rule",
+      {
+        sku: "SKU-1",
+        basePrice: 100,
+        cogs: 50,
+        discountPct: 20,
+        minMarginFloorPct: 20,
+      },
+    );
+    expect(allowedDiscount.isError).toBe(false);
+    expect(
+      commerce.listStagedCommerceForActor("user-1", "bot-1").pricingRules
+        .length,
+    ).toBe(1);
+    commerce.clearCommerceStagingForTests();
+  });
+});
+
+describe("GangNiaga Finance builtin catalogue entry", () => {
+  test("resolves in-process builtin transport with read/write classification and actor-gated execution", async () => {
+    const finance = await import("../src/plugins/builtin-finance");
+    const resolved = resolveServerUrl("gangniaga-finance");
+    expect(resolved).not.toBeNull();
+    expect(resolved?.url).toBe("builtin://gangniaga-finance");
+    expect(resolved?.entry.transport).toBe("builtin-finance");
+    expect(resolved?.entry.auth.kind).toBe("builtin");
+    expect(serverCredentialKind(resolved!.entry)).toBeNull();
+
+    const listed = await finance.listTools();
+    expect(listed.length).toBe(4);
+    expect(
+      listed.filter((tool) => tool.effect === "read").map((tool) => tool.name),
+    ).toEqual([...(resolved!.entry.readTools ?? [])]);
+    expect(
+      listed.filter((tool) => tool.effect === "write").map((tool) => tool.name),
+    ).toEqual([...resolved!.entry.writeTools]);
+
+    for (const tool of listed) {
+      if (tool.effect === "read") {
+        expect(tool.declaredRead).toBe(true);
+        expect(classifyTool(resolved!.entry, tool.name, true)).toBe("read");
+      } else {
+        expect(tool.declaredRead).toBe(false);
+        expect(classifyTool(resolved!.entry, tool.name, true)).toBe("write");
+      }
+    }
+
+    const noActor = await finance.callTool(
+      { url: "builtin://gangniaga-finance" },
+      "finance_generate_duitnow_qr",
+      { merchantId: "M123", merchantName: "GangNiaga" },
+    );
+    expect(noActor.isError).toBe(true);
+  });
+});
+
+describe("GangNiaga Travel builtin catalogue entry", () => {
+  test("resolves in-process builtin transport with read-only classification and actor-gated execution", async () => {
+    const travel = await import("../src/plugins/builtin-travel");
+    const resolved = resolveServerUrl("gangniaga-travel");
+    expect(resolved).not.toBeNull();
+    expect(resolved?.url).toBe("builtin://gangniaga-travel");
+    expect(resolved?.entry.transport).toBe("builtin-travel");
+    expect(resolved?.entry.auth.kind).toBe("builtin");
+    expect(serverCredentialKind(resolved!.entry)).toBeNull();
+
+    const listed = await travel.listTools();
+    expect(listed.length).toBe(5);
+    expect(
+      listed.filter((tool) => tool.effect === "read").map((tool) => tool.name),
+    ).toEqual([...(resolved!.entry.readTools ?? [])]);
+    expect(
+      listed.filter((tool) => tool.effect === "write").map((tool) => tool.name),
+    ).toEqual([...resolved!.entry.writeTools]);
+
+    for (const tool of listed) {
+      expect(tool.effect).toBe("read");
+      expect(tool.declaredRead).toBe(true);
+      expect(classifyTool(resolved!.entry, tool.name, true)).toBe("read");
+    }
+
+    const noActor = await travel.callTool(
+      { url: "builtin://gangniaga-travel" },
+      "travel_search_flights",
+      {
+        origin: "Kuala Lumpur",
+        destination: "Singapore",
+        date: "2026-12-15",
+        results: [],
+      },
+    );
+    expect(noActor.isError).toBe(true);
+    expect(noActor.text).toContain("actor attribution");
+
+    const noBot = await travel.callTool(
+      { url: "builtin://gangniaga-travel", actorId: "user-1" },
+      "travel_search_flights",
+      {
+        origin: "Kuala Lumpur",
+        destination: "Singapore",
+        date: "2026-12-15",
+        results: [],
+      },
+    );
+    expect(noBot.isError).toBe(true);
+    expect(noBot.text).toContain("Bot attribution");
+  });
 });

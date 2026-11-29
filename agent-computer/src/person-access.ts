@@ -21,6 +21,7 @@ import {
   PEOPLE_ONLY_ENV,
   realBrowserComputerPaths,
 } from "../../shared/openbot-browser";
+import { profileMigrationComputerPaths } from "./profile-migration";
 
 /** Why a Bot route is refused for a person's browser id. */
 export const PERSONS_OWN_BROWSER =
@@ -39,6 +40,7 @@ export class BrowserNotOpenError extends Error {
 
 const PERSON_PATHS = new Set<string>([
   ...Object.values(browserComputerPaths),
+  ...Object.values(profileMigrationComputerPaths),
   // The person's own everyday browser, on OpenBot Desktop: brought forward, or shown the
   // Recorder's store page. Nothing in it is read or driven (see real-browser.ts).
   ...Object.values(realBrowserComputerPaths),

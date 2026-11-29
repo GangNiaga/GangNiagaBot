@@ -1,7 +1,8 @@
-import { IconSettings } from "@tabler/icons-react";
+import { IconLayoutSidebarRight, IconSettings } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "motion/react";
+import { lazy, Suspense } from "react";
 import { z } from "zod";
 import { AgentProfile } from "@/components/agents/agent-profile";
 import { ConversationApprovals } from "@/components/approvals/inline-approval";
@@ -19,10 +20,17 @@ import { useMarkOpenChannelRead } from "@/lib/channels/mark-read";
 import { type AgentChannel, channelQueryOptions } from "@/lib/channels/queries";
 import { useOpenComputerOnRequest } from "@/lib/computers/panel-view";
 
+const WorkspacePanel = lazy(() =>
+  import("@/components/studio/studio-stage").then(({ StudioStage }) => ({
+    default: StudioStage,
+  })),
+);
+
 const chatSearchSchema = z.object({
   settings: z.boolean().optional(),
   /** Opens the Bot's screen in the shared detail pane. */
   watch: z.boolean().optional(),
+  workspace: z.boolean().optional(),
 });
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
@@ -43,12 +51,13 @@ export const Route = createFileRoute("/_authed/_app/channel/$channelId")({
 
 function RouteComponent() {
   const { channelId } = Route.useParams();
-  const { settings, watch } = Route.useSearch();
+  const { settings, watch, workspace } = Route.useSearch();
   const channel = useQuery(channelQueryOptions(channelId));
   const navigate = Route.useNavigate();
-  const isSettingsOpen = settings === true;
+  const isWorkspaceOpen = workspace === true;
+  const isSettingsOpen = !isWorkspaceOpen && settings === true;
   const prefersReducedMotion = useReducedMotion();
-  const isWatching = watch === true;
+  const isWatching = !isWorkspaceOpen && watch === true;
   /** Channel routing currently supports one coworker. */
   const agentId = channel.data?.agentIds[0];
 
@@ -58,7 +67,7 @@ function RouteComponent() {
   const autoWatch = useAutoWatchScreen({
     botId: agentId,
     watching: isWatching,
-    busy: isSettingsOpen,
+    busy: isSettingsOpen || isWorkspaceOpen,
     open: () =>
       navigate({
         search: (previous) => ({
@@ -75,7 +84,7 @@ function RouteComponent() {
   useOpenComputerOnRequest(agentId, () => show("watch"));
 
   // Settings and watch share one pane; opening either clears the other URL flag.
-  const show = (next: "settings" | "watch" | null) => {
+  const show = (next: "settings" | "watch" | "workspace" | null) => {
     // Dismissal applies only to the current browser-activity run.
     if (next !== "watch" && isWatching) autoWatch.dismiss();
     return navigate({
@@ -83,6 +92,7 @@ function RouteComponent() {
         ...previous,
         settings: next === "settings" ? true : undefined,
         watch: next === "watch" ? true : undefined,
+        workspace: next === "workspace" ? true : undefined,
       }),
     });
   };
@@ -90,16 +100,37 @@ function RouteComponent() {
   return (
     <DetailPanel
       onClose={() => show(null)}
-      open={(isSettingsOpen || isWatching) && agentId !== undefined}
-      detailWidth={isWatching ? SCREEN_PANEL_WIDTH : undefined}
-      title={isWatching ? "Computer" : undefined}
+      open={
+        (isWorkspaceOpen || isSettingsOpen || isWatching) &&
+        agentId !== undefined
+      }
+      detailWidth={
+        isWorkspaceOpen ? 460 : isWatching ? SCREEN_PANEL_WIDTH : undefined
+      }
+      title={
+        isWorkspaceOpen ? "Workspace" : isWatching ? "Computer" : undefined
+      }
       waiting={
         channel.data ? (
           <ConversationApprovals threadId={channel.data.threadId} />
         ) : null
       }
       detail={
-        agentId === undefined ? null : isWatching ? (
+        agentId === undefined ? null : isWorkspaceOpen ? (
+          <Suspense
+            fallback={
+              <p className="p-4 text-sm" role="status">
+                Opening workspace…
+              </p>
+            }
+          >
+            <WorkspacePanel
+              key={channelId}
+              agentId={agentId}
+              parentChannelId={channelId}
+            />
+          </Suspense>
+        ) : isWatching ? (
           // Manual watch remains active even when there is no current browser action.
           <ComputerViewPanel agentId={agentId} name={channel?.data?.name} />
         ) : (
@@ -163,6 +194,16 @@ function RouteComponent() {
             </motion.span>
           </div>
           <div className="flex flex-row gap-1.5">
+            <Button
+              aria-expanded={isWorkspaceOpen}
+              disabled={channel.data?.agentIds.length !== 1}
+              onClick={() => show(isWorkspaceOpen ? null : "workspace")}
+              variant="ghost"
+              size="sm"
+            >
+              <IconLayoutSidebarRight aria-hidden="true" />
+              Workspace
+            </Button>
             <ComputerChatControls
               computerId={agentId}
               open={isWatching}

@@ -1,5 +1,7 @@
 # Approvals
 
+**Boardroom boundary:** [Owner execution alignment](project/OWNER-EXECUTION-ALIGNMENT.md) proposes a decision view over existing human approval authority. Tie approvals to exact proposal revision, actor, scope and expiry. Reject stale, replayed or revoked decisions. No duplicate approval ledger.
+
 A Bot asks you before some actions. What asks is decided in this order, in
 `server/src/approvals/policy.ts`, and the first answer wins:
 
@@ -115,3 +117,10 @@ can refuse commands there altogether. Settings → Approvals says this above its
 - **An app tool that names none of the words above and that its app doesn't mark destructive**, such
   as one that trashes mail by changing its labels (`GMAIL_BATCH_MODIFY_MESSAGES` with the `TRASH`
   label). Turn on Auto-review or Extra vigilant, or add a rule, to cover it.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current execution alignment (29 November 2026)
+
+Boardroom and Company Brain reuse approval authority. Bind approval to exact revision, actor, scope and expiry. Exported files are not approvals. Verify denial and revocation.
+
+Related: [CEO-ORCHESTRATION-PLAN.md](project/CEO-ORCHESTRATION-PLAN.md), [COMPANY-BRAIN.md](project/COMPANY-BRAIN.md).

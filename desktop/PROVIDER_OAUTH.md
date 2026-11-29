@@ -96,3 +96,10 @@ requires signing in again.
 Do not commit deployment credential files or include their contents in support
 reports. OAuth validation must include a real model call, refresh and restart,
 and a Bot using its browser tool and rendering a graphical component.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Preserve user-scoped credentials and provider OAuth. Proposed CEO or knowledge workflows do not authorize additional provider grants or new paid models.
+
+Related: [TOOLS.md](../docs/project/TOOLS.md), [OWNER-EXECUTION-ALIGNMENT.md](../docs/project/OWNER-EXECUTION-ALIGNMENT.md).

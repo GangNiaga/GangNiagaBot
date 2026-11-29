@@ -3,6 +3,30 @@ import type { ModelChoice } from "./ProviderPicker";
 
 export type SetupStep = "welcome" | "install" | "account" | "model" | "connect";
 
+export type SetupStage =
+  | "runtime"
+  | "setup"
+  | "connect"
+  | "wait"
+  | "start"
+  | "provider"
+  | "running";
+
+export type SetupStageOutcome =
+  | "started"
+  | "ready"
+  | "blocked"
+  | "approved"
+  | "declined";
+
+export type SetupApprovalGate =
+  | "eula"
+  | "signin"
+  | "runtime_action"
+  | "provider_cost";
+
+export type SetupApprovalDecision = "allowed" | "declined";
+
 const HARNESSES = {
   crewai: "crewai",
   llamaindex: "llamaindex",
@@ -35,7 +59,72 @@ export type SetupEvent =
         | "none";
       credential_path: "subscription" | "api_key" | "oauth" | "none";
       custom_base_url: boolean;
+    }
+  | {
+      kind: "stage_updated";
+      stage: SetupStage;
+      outcome: SetupStageOutcome;
+    }
+  | {
+      kind: "approval_gate_decided";
+      gate: SetupApprovalGate;
+      decision: SetupApprovalDecision;
     };
+
+const VALID_STAGES = new Set<string>([
+  "runtime",
+  "setup",
+  "connect",
+  "wait",
+  "start",
+  "provider",
+  "running",
+]);
+const VALID_STAGE_OUTCOMES = new Set<string>([
+  "started",
+  "ready",
+  "blocked",
+  "approved",
+  "declined",
+]);
+const VALID_APPROVAL_GATES = new Set<string>([
+  "eula",
+  "signin",
+  "runtime_action",
+  "provider_cost",
+]);
+const VALID_APPROVAL_DECISIONS = new Set<string>(["allowed", "declined"]);
+
+export function stageEvent(
+  stage: string,
+  outcome: string,
+): SetupEvent | null {
+  if (!VALID_STAGES.has(stage) || !VALID_STAGE_OUTCOMES.has(outcome)) {
+    return null;
+  }
+  return {
+    kind: "stage_updated",
+    stage: stage as SetupStage,
+    outcome: outcome as SetupStageOutcome,
+  };
+}
+
+export function approvalGateEvent(
+  gate: string,
+  decision: string,
+): SetupEvent | null {
+  if (
+    !VALID_APPROVAL_GATES.has(gate) ||
+    !VALID_APPROVAL_DECISIONS.has(decision)
+  ) {
+    return null;
+  }
+  return {
+    kind: "approval_gate_decided",
+    gate: gate as SetupApprovalGate,
+    decision: decision as SetupApprovalDecision,
+  };
+}
 
 export function harnessChoiceEvent(id: string): SetupEvent | null {
   // Match values rather than indexing with an arbitrary string, including prototype keys.

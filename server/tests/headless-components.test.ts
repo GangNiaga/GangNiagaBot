@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { NOT_SHOWN } from "@openbot/shared/component-markers";
 import { z } from "zod";
 import { GALLERY as ACTIVITY } from "../../app/src/components/gallery/activity";
+import { GALLERY as BUSINESS } from "../../app/src/components/gallery/business";
 import { GALLERY as CARDS } from "../../app/src/components/gallery/cards";
 import { GALLERY as CHARTS } from "../../app/src/components/gallery/charts";
 import { GALLERY as DECISIONS } from "../../app/src/components/gallery/decisions";
@@ -27,6 +28,7 @@ import type {
 /** Every gallery module. A new file under components/gallery must be added here. */
 const GALLERY = [
   ...ACTIVITY,
+  ...BUSINESS,
   ...CARDS,
   ...CHARTS,
   ...DECISIONS,
@@ -51,6 +53,7 @@ describe("headless components mirror the compiled gallery", () => {
     }
     expect(declaring.sort()).toEqual([
       "activity.tsx",
+      "business.tsx",
       "cards.tsx",
       "charts.tsx",
       "decisions.tsx",
@@ -315,4 +318,17 @@ describe("headless component tools", () => {
     expect(result).toContain("can't use the function auditSummary");
     expect(result.startsWith(NOT_SHOWN)).toBeTrue();
   });
+});
+
+
+test("business gallery previews validate and reject unsafe scenario inputs", () => {
+  for (const entry of BUSINESS) {
+    const spec = HEADLESS_COMPONENTS.find(item => item.name === entry.name)!;
+    expect(spec.parameters.safeParse(entry.preview).success).toBe(true);
+    expect(spec.parameters.safeParse({}).success).toBe(false);
+  }
+  const revenue = HEADLESS_COMPONENTS.find(x => x.name === "showRevenueSensitivity")!;
+  expect(revenue.parameters.safeParse({ title:"T",targetMyr:5000,rateMyrPerThousand:0,basis:"assumption" }).success).toBe(false);
+  const matrix = HEADLESS_COMPONENTS.find(x => x.name === "showOptionMatrix")!;
+  expect(matrix.parameters.safeParse({ title:"T",criteria:["a","b"],options:[{label:"a",assessments:["a"]},{label:"b",assessments:["b"]}] }).success).toBe(false);
 });

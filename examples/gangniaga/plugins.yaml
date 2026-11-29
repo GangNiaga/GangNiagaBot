@@ -1,0 +1,16 @@
+# Default plugins & connectors for GangNiagaBot deployment
+servers:
+  - key: routines
+    auto_grant_read_tools: true
+  - key: commerce-marketing
+    auto_grant_read_tools: true
+  - key: gangniaga-finance
+    auto_grant_read_tools: true
+  - key: parallel
+    auto_grant_read_tools: true
+  - key: exa
+    auto_grant_read_tools: true
+  - key: firecrawl
+    auto_grant_read_tools: true
+  - key: google-drive
+    auto_grant_read_tools: false

@@ -19,7 +19,12 @@ import {
   toAgentOptions,
 } from "@/components/channels/composer";
 import { WorkingNow } from "@/components/channels/working-now";
-import { BusinessLink } from "@/components/edition/business-link";
+import {
+  BentoCommandDeck,
+  LiveSystemTelemetryPill,
+} from "@/components/dashboard/bento-command-deck";
+import { DashboardBrand } from "@/components/edition/gangniaga-brand";
+import { CEO_AGENT_ID } from "@/lib/ceo-planning";
 import { SidebarToggleBar } from "@/components/layout/sidebar-toggle";
 import { StarterSuggestions } from "@/components/starter-tour/starter-suggestions";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
@@ -45,6 +50,7 @@ import {
 import { useStartChannel } from "@/lib/channels/start";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
 import { editionOf } from "@/lib/edition-guard";
+import { appConfig } from "@/lib/generated/application-config";
 import { fastLaneReceiptMessage, tryFastLane } from "@/lib/fast-lane";
 import { newId } from "@/lib/new-id";
 import { useAnyBotSkillCommands } from "@/lib/plugins/skill-commands";
@@ -82,6 +88,8 @@ function RouteComponent() {
    * not true of it. A Bots list that fails to load is said under the composer already.
    */
   const personal = capabilities.data?.edition === "personal";
+  const chatFirst = appConfig.brand.tenantId === "gangniaga";
+  const ceo = chatFirst ? agents?.find(agent => agent.id === CEO_AGENT_ID && !agent.hidden) : undefined;
   const { start, startChosen, pending } = useStartChannel();
   const router = useRouter();
   const navigate = useNavigate();
@@ -94,6 +102,7 @@ function RouteComponent() {
   const ask = useSearch({ strict: false }).ask;
   const [asked] = useState(ask);
   const [restores, setRestores] = useState(0);
+  const [spotlightOpen, setSpotlightOpen] = useState(false);
   const [error, setError] = useState<string | null>(restored?.error ?? null);
   /*
    * Whether the person has typed in the box since it was last filled. A start that fails while they
@@ -149,6 +158,10 @@ function RouteComponent() {
         await startChosen(draft.agentId, draft.text, undefined, pendingId);
         return;
       }
+      if (ceo && draft.commandIds.length === 0) {
+        await startChosen(ceo.id, draft.text, undefined, pendingId);
+        return;
+      }
       let agentId: string | undefined;
       try {
         agentId = (await routeMessage(draft.text, undefined, draft.commandIds))
@@ -179,14 +192,45 @@ function RouteComponent() {
     }
   };
 
+  const dispatchPrompt = async (text: string, agentId?: string) => {
+    setError(null);
+    const pendingId = newId();
+    const normalizedAgentId = agentId ?? null;
+    beginPendingStart(pendingId, { text, agentId: normalizedAgentId });
+    await navigate({
+      params: { startId: pendingId },
+      to: "/start/$startId",
+    });
+    void startBehind(pendingId, {
+      text,
+      agentId: normalizedAgentId,
+      commandIds: [],
+      isEmpty: text.trim().length === 0,
+      attachments: [],
+    });
+  };
+
   return (
     <>
       <SidebarToggleBar>
-        <BusinessLink />
+        <div className="flex items-center gap-2">
+          <span className="hidden text-xs text-muted-foreground md:inline">
+            GangNiaga workspace
+          </span>
+          <Link
+            to="/studio"
+            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border/80 bg-card/90 px-2.5 font-mono text-[11px] text-foreground transition hover:border-emerald-500/50 hover:bg-muted/70"
+          >
+            <span className="size-1.5 rounded-full bg-emerald-500" />
+            <span>Studio</span>
+          </Link>
+          {!chatFirst && <LiveSystemTelemetryPill
+            onOpenSpotlight={() => setSpotlightOpen(true)}
+          />}
+        </div>
       </SidebarToggleBar>
-      <div className="flex-1 flex flex-col items-center justify-center w-full p-4 mt-8">
-        {/* No product-name label above the greeting: the sidebar already names the product, and a
-            second heading over the first made the page open on a word that says nothing. */}
+      <div className="gangniaga-home-surface flex-1 min-h-0 overflow-y-auto flex flex-col items-center w-full p-4 pt-6 pb-10">
+        <DashboardBrand />
         <div className="flex flex-col items-center">
           <h1 className="text-2xl font-semibold tracking-tight text-center">
             {firstConversationGreeting(
@@ -204,14 +248,14 @@ function RouteComponent() {
             typed.current = true;
           }}
         >
-          <StarterSuggestions
+          {!chatFirst && <StarterSuggestions
             agentId={fallback?.id}
             disabled={pending}
             onSelect={async (message) => {
               if (!fallback) return;
               await startChosen(fallback.id, message);
             }}
-          />
+          />}
           <Composer
             agents={toAgentOptions(agents)}
             commands={skillCommands}
@@ -228,7 +272,7 @@ function RouteComponent() {
             onSubmit={async (draft) => {
               setError(null);
               try {
-                const fastLane = await tryFastLane(draft.text);
+                const fastLane = ceo && !draft.agentId && !draft.commandIds.length ? null : await tryFastLane(draft.text);
                 if (fastLane) {
                   toast.add({
                     title: fastLaneReceiptMessage(fastLane.receipt),
@@ -274,7 +318,8 @@ function RouteComponent() {
             // Said out loud: a message that silently reaches somebody you did not choose is the
             // kind of surprise that costs trust the first time it happens.
             <p className="mt-2 w-full max-w-2xl text-xs text-muted-foreground text-center">
-              OpenBot picks the right Bot. Type <code>@</code> to choose one.
+              {ceo ? "Chat with CEO. Components appear when useful." : appConfig.brand.productName + " picks the right Bot."} Type{" "}
+              <code>@</code> to choose one.
             </p>
           ) : null}
           {error ? (
@@ -301,13 +346,19 @@ function RouteComponent() {
             </p>
           ) : null}
         </div>
+        {!chatFirst && <BentoCommandDeck
+          onOpenStudio={() => void navigate({ to: "/studio" })}
+          onRunPrompt={(text, agentId) => void dispatchPrompt(text, agentId)}
+          onSpotlightOpenChange={setSpotlightOpen}
+          spotlightOpen={spotlightOpen}
+        />}
         {/*
          * Up to four Bots, two to a row, as compact cards that fill the column. A teaser under the
          * composer, not the place to browse: more than four would push the composer up every time
          * somebody shared another Bot, so the rest are one "All Bots" away. Every state below
          * reserves the same two rows, so the composer above it does not move when the list settles.
          */}
-        <div className="mt-10 w-full max-w-2xl">
+        {!chatFirst && <div className="mt-10 w-full max-w-2xl">
           {loading || capabilities.isPending ? (
             <>
               <h2 className="font-semibold text-base">Explore Bots</h2>
@@ -378,7 +429,7 @@ function RouteComponent() {
               </Empty>
             </>
           )}
-        </div>
+        </div>}
       </div>
       {/* A Bot already working somewhere, and the way to it. Nothing while every Bot is idle. */}
       <WorkingNow channels={channels.data} />

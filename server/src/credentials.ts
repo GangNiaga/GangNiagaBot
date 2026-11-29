@@ -1,5 +1,9 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
-import { type AuditStore, recordAuditEvent } from "./audit";
+import {
+  type AuditEventInput,
+  type AuditStore,
+  recordAuditEvent,
+} from "./audit";
 import type { Database } from "./db/client";
 import { reasonWithoutStatement } from "./db/query-failure";
 import { type credentialKind, credentials } from "./db/schema";
@@ -237,6 +241,42 @@ export class CredentialRefusedError extends Error {
     super(message);
     this.name = "CredentialRefusedError";
     this.status = status;
+  }
+}
+
+/** The vault committed; repeating the mutation would change the secret a second time. */
+export class CredentialAuditError extends Error {
+  readonly code = "CREDENTIAL_AUDIT_UNRECORDED";
+  readonly committed = true;
+
+  constructor(
+    readonly credentialId: string,
+    operation: "saved" | "revoked",
+  ) {
+    super(
+      `The credential was ${operation}, but Audit couldn't record the change. Refresh before making another change.`,
+    );
+    this.name = "CredentialAuditError";
+  }
+}
+
+async function recordCommittedCredential(
+  service: CredentialService,
+  event: AuditEventInput,
+  credentialId: string,
+  operation: "saved" | "revoked",
+) {
+  try {
+    await recordAuditEvent(service.auditStore, event);
+  } catch {
+    console.error(
+      JSON.stringify({
+        event: "credential_audit_unrecorded",
+        credentialId,
+        operation,
+      }),
+    );
+    throw new CredentialAuditError(credentialId, operation);
   }
 }
 
@@ -575,17 +615,22 @@ export async function createCredential(
 
   const credential = await persistCredential(service, input);
 
-  await recordAuditEvent(service.auditStore, {
-    eventType: "credential.created",
-    targetType: "credential",
-    targetId: credential.id,
-    actorUserId: input.actorUserId,
-    payload: {
-      kind: input.kind,
-      provider: input.provider,
-      keyId: input.keyId,
+  await recordCommittedCredential(
+    service,
+    {
+      eventType: "credential.created",
+      targetType: "credential",
+      targetId: credential.id,
+      actorUserId: input.actorUserId,
+      payload: {
+        kind: input.kind,
+        provider: input.provider,
+        keyId: input.keyId,
+      },
     },
-  });
+    credential.id,
+    "saved",
+  );
 
   return credential;
 }
@@ -649,18 +694,23 @@ export async function rotateCredential(
     throw error;
   }
 
-  await recordAuditEvent(service.auditStore, {
-    eventType: "credential.rotated",
-    targetType: "credential",
-    targetId: stored.id,
-    actorUserId: input.actorUserId,
-    payload: {
-      previousCredentialId: input.previousCredentialId,
-      kind: input.kind,
-      provider: input.provider,
-      keyId: input.keyId,
+  await recordCommittedCredential(
+    service,
+    {
+      eventType: "credential.rotated",
+      targetType: "credential",
+      targetId: stored.id,
+      actorUserId: input.actorUserId,
+      payload: {
+        previousCredentialId: input.previousCredentialId,
+        kind: input.kind,
+        provider: input.provider,
+        keyId: input.keyId,
+      },
     },
-  });
+    stored.id,
+    "saved",
+  );
 
   return {
     id: stored.id,
@@ -679,13 +729,18 @@ export async function revokeCredential(
 ) {
   const revokedAt = await service.store.revoke(credentialId);
 
-  await recordAuditEvent(service.auditStore, {
-    eventType: "credential.revoked",
-    targetType: "credential",
-    targetId: credentialId,
-    actorUserId,
-    payload: {},
-  });
+  await recordCommittedCredential(
+    service,
+    {
+      eventType: "credential.revoked",
+      targetType: "credential",
+      targetId: credentialId,
+      actorUserId,
+      payload: {},
+    },
+    credentialId,
+    "revoked",
+  );
 
   return { id: credentialId, revokedAt };
 }

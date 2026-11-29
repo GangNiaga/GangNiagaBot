@@ -1065,6 +1065,11 @@ export function ProviderPicker({
               </a>
             </p>
           )}
+          <p className="footnote" data-testid="provider-approval-gate">
+            {ready
+              ? "Ready to continue with this AI choice."
+              : "Finish signing in or enter the details above to continue."}
+          </p>
         </div>
       )}
 

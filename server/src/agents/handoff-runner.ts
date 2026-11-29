@@ -17,6 +17,7 @@ import {
 } from "../audit";
 import { cutAtCodeUnits } from "../channels/text";
 import { DEFAULT_MAX_ATTEMPTS, type WorkQueue } from "../work/queue";
+import { readOrigin } from "./callback-token";
 import { isEndpointRefusal } from "./endpoint";
 import { HANDOFF_KIND } from "./handoff";
 import { ThreadBusyError } from "./handoff-delivery";
@@ -56,6 +57,97 @@ export type HandoffWork = {
    */
   answer?: string;
 };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Narrow an unknown value to `AuditInitiator`.
+ *
+ * `AuditInitiator` is a discriminated union, so `initiator !== undefined` proves only that a key
+ * is present, not that its value is one of the six kinds. A hop carrying a malformed initiator
+ * is refused here rather than handed to the audit trail as if it were real.
+ */
+function asAuditInitiator(value: unknown): AuditInitiator | undefined {
+  if (!isRecord(value)) return undefined;
+  const { kind, id } = value;
+  switch (kind) {
+    case "person":
+    case "deployment":
+      return { kind };
+    case "routine":
+    case "responsibility":
+    case "memory":
+      return typeof id === "string" && id ? { kind, id } : undefined;
+    case "handoff": {
+      if (typeof id !== "string" || !id) return undefined;
+      // The root cannot itself be a handoff.
+      const origin = readOrigin(value.origin);
+      if (value.origin !== undefined && origin === undefined) return undefined;
+      return { kind, id, ...(origin ? { origin } : {}) };
+    }
+    default:
+      return undefined;
+  }
+}
+
+/** Narrow a queue payload to `HandoffWork` at the boundary instead of an unchecked cast. */
+function asHandoffWork(value: unknown): HandoffWork | null {
+  if (!isRecord(value)) return null;
+  const {
+    fromBotId,
+    toBotId,
+    actorId,
+    threadId,
+    runId,
+    depth,
+    task,
+    initiator,
+    constraints,
+    expecting,
+    fromName,
+    toName,
+    answerIn,
+    answer,
+  } = value;
+  if (
+    typeof fromBotId !== "string" ||
+    typeof toBotId !== "string" ||
+    typeof actorId !== "string" ||
+    typeof threadId !== "string" ||
+    typeof runId !== "string" ||
+    typeof depth !== "number" ||
+    typeof task !== "string"
+  )
+    return null;
+  const parsedInitiator = asAuditInitiator(initiator);
+  if (initiator !== undefined && !parsedInitiator) return null;
+  if (
+    (constraints !== undefined && typeof constraints !== "string") ||
+    (expecting !== undefined && typeof expecting !== "string") ||
+    (fromName !== undefined && typeof fromName !== "string") ||
+    (toName !== undefined && typeof toName !== "string") ||
+    (answerIn !== undefined && typeof answerIn !== "string") ||
+    (answer !== undefined && typeof answer !== "string")
+  ) return null;
+  return {
+    fromBotId,
+    toBotId,
+    actorId,
+    threadId,
+    runId,
+    depth,
+    task,
+    ...(parsedInitiator ? { initiator: parsedInitiator } : {}),
+    ...(constraints !== undefined ? { constraints } : {}),
+    ...(expecting !== undefined ? { expecting } : {}),
+    ...(fromName !== undefined ? { fromName } : {}),
+    ...(toName !== undefined ? { toName } : {}),
+    ...(answerIn !== undefined ? { answerIn } : {}),
+    ...(answer !== undefined ? { answer } : {}),
+  };
+}
 
 export type HandoffDelivery = {
   /**
@@ -269,7 +361,7 @@ export function createHandoffRunner(options: {
         answerIn: work.threadId,
         answer: clip(answer),
         task: `You asked ${work.toName ?? work.toBotId} to help with this: ${work.task}\n\nIt answered:\n\n${clip(answer)}\n\nGive the person the outcome. Keep what matters, drop the pleasantries, and say it came from ${work.toName ?? work.toBotId}.`,
-      } as unknown as Record<string, unknown>,
+      },
     });
 
   const tell = (work: HandoffWork, key: string, reason: string) =>
@@ -300,7 +392,7 @@ export function createHandoffRunner(options: {
         ...(work.initiator ? { initiator: work.initiator } : {}),
         answerIn: work.threadId,
         task: `You asked ${work.toBotId} to help with this and it never answered: ${forThePerson(reason)}. Tell the person plainly that it did not come back, say what you had asked it for, and offer what you can do yourself.`,
-      } as unknown as Record<string, unknown>,
+      },
     });
 
   return {
@@ -368,13 +460,16 @@ export function createHandoffRunner(options: {
               // loop below knows not to spend a model call on work it no longer holds.
               if (!kept) ours.delete(key);
             })
-            .catch((error) => {
+            .catch(() => {
+              // A renewal that could not be attempted or refused means the
+              // batch item is no longer held; the set mutation below drops
+              // it rather than spending a model call on lost work. Static
+              // fields only — no raw error text in observability output.
               console.error(
                 JSON.stringify({
                   type: "handoff-lease-renew-failed",
                   key,
                   owner,
-                  error: error instanceof Error ? error.message : String(error),
                 }),
               );
             });
@@ -383,7 +478,7 @@ export function createHandoffRunner(options: {
 
       try {
         for (const item of claimed) {
-          const work = item.payload as unknown as HandoffWork;
+          const work = asHandoffWork(item.payload);
           if (!work?.toBotId || !work.threadId) {
             /*
              * A hop nothing can be done with. Finished rather than released, because releasing it puts

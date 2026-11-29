@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { findBash } from "../src/live-shell";
 import { createShell, type ShellResult } from "../src/shell";
 
 /**
@@ -57,10 +58,21 @@ beforeEach(async () => {
 afterEach(async () => {
   for (const made of shells) made.dispose();
   shells = [];
-  await rm(root, { recursive: true, force: true });
+  /*
+   * The shell may still be letting go of its working directory, and on Windows a directory that is
+   * in use cannot be removed. The directory is under the system's temporary directory and goes away
+   * with it, so a failure here is not the test's business.
+   */
+  try {
+    await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 });
+  } catch {
+    // Left to the system's temporary directory.
+  }
 });
 
-describe("the Bot's commands in its live shell", () => {
+describe.skipIf(process.platform === "win32")(
+  "the Bot's commands in its live shell",
+  () => {
   test("each command's output and exit code come back from one shell that keeps going", async () => {
     const live = shell();
     const first = await live.run({
@@ -190,7 +202,9 @@ describe("the Bot's commands in its live shell", () => {
   }, 20_000);
 });
 
-describe("a person at the Bot's terminal", () => {
+describe.skipIf(process.platform === "win32")(
+  "a person at the Bot's terminal",
+  () => {
   test("what they type reaches the shell the Bot carries on in", async () => {
     const live = shell();
     const { seen } = watch(live);
@@ -228,5 +242,45 @@ describe("a person at the Bot's terminal", () => {
     expect(result.notRun).toBe(true);
     expect(result.stderr).toContain("still running something a person started");
     expect(seen.text).not.toContain("should-not-run");
+  }, 20_000);
+});
+
+describe("finding the computer's bash", () => {
+  test("a bash that is not there is skipped rather than ending the search", () => {
+    const missing = join(root, "not-here", "bash");
+    const onPath = Bun.which("bash");
+    expect(onPath).toBeString();
+
+    expect(findBash([missing, onPath as string])).toBe(onPath);
+  });
+
+  test("no bash at all is said plainly", () => {
+    expect(() => findBash([join(root, "not-here", "bash")])).toThrow(
+      "bash 4.4 or newer",
+    );
+  });
+});
+
+describe("the shell's own home and working directory", () => {
+  test("the shell starts in the Bot's workspace, with HOME pointing at it", async () => {
+    const live = shell();
+    const onWindows = process.platform === "win32";
+    const where = await live.run({
+      command: onWindows
+        ? 'Write-Output "PWD=$((Get-Location).Path)"; Write-Output "HOME=$env:HOME"'
+        : 'echo "PWD=$(pwd)"; echo "HOME=$HOME"',
+    });
+    const folder = root.split(/[\\/]/).pop() ?? "";
+    const lines = where.stdout.split("\n").map((line) => line.trim());
+    const pwd = lines.find(
+      (line) => line.startsWith("PWD=") && !line.includes("$("),
+    );
+    const home = lines.find(
+      (line) => line.startsWith("HOME=") && !line.includes("$("),
+    );
+
+    expect(where.exitCode).toBe(0);
+    expect(pwd).toContain(folder);
+    expect(home).toContain(folder);
   }, 20_000);
 });

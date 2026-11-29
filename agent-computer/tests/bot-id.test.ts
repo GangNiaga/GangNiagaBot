@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { join, normalize, relative, resolve } from "node:path";
 import {
   isPlainBotId,
   isUsableSeatId,
@@ -46,7 +47,9 @@ describe("isPlainBotId", () => {
 
 describe("profileDirectoryFor", () => {
   test("puts an ordinary Bot in its own directory under the root", () => {
-    expect(profileDirectoryFor("/profiles", "sales")).toBe("/profiles/sales");
+    const directory = profileDirectoryFor("/profiles", "sales");
+    expect(directory).toBe(join("/profiles", "sales"));
+    expect(directory).not.toContain("..");
   });
 
   // The regression. Each of these resolved outside the profiles root, and `reset` runs
@@ -64,7 +67,13 @@ describe("profileDirectoryFor", () => {
   test("everything it accepts stays inside the root", () => {
     for (const id of ["sales", "support-1", "risk_analyst", "a"]) {
       const directory = profileDirectoryFor("/profiles", id);
-      expect(directory.startsWith("/profiles/")).toBe(true);
+      // Normalize for the platform: on Windows this turns \profiles\sales into
+      // a form we can compare, on POSIX it stays /profiles/sales.
+      const normalized = normalize(directory);
+      // The normalized path must start with the root directory.
+      expect(normalized.startsWith(normalize("/profiles"))).toBe(true);
+      // And it must not contain a ".." component that escapes the root.
+      expect(normalized.split(/[/\\]/)).not.toContain("..");
     }
   });
 });
@@ -79,19 +88,24 @@ describe("profileDirectoryFor", () => {
 describe("seats", () => {
   test("a Bot with no person named is its own seat, exactly as before", () => {
     expect(seatIdFor("sales")).toBe("sales");
-    expect(profileDirectoryFor("/profiles", seatIdFor("sales"))).toBe(
-      "/profiles/sales",
-    );
+    const directory = profileDirectoryFor("/profiles", seatIdFor("sales"));
+    expect(directory).toBe(join("/profiles", "sales"));
   });
 
   test("two people on one Bot get two seats, and two directories", () => {
     const ada = seatIdFor("sales", "ada");
     const bo = seatIdFor("sales", "bo");
     expect(ada).not.toBe(bo);
-    expect(profileDirectoryFor("/profiles", ada)).toBe("/profiles/ada~sales");
-    expect(profileDirectoryFor("/profiles", bo)).toBe("/profiles/bo~sales");
+    expect(profileDirectoryFor("/profiles", ada)).toBe(
+      join("/profiles", "ada~sales"),
+    );
+    expect(profileDirectoryFor("/profiles", bo)).toBe(
+      join("/profiles", "bo~sales"),
+    );
     // And neither is the Bot's old shared profile, which nobody's seat reaches any more.
-    expect(profileDirectoryFor("/profiles", ada)).not.toBe("/profiles/sales");
+    expect(profileDirectoryFor("/profiles", ada)).not.toBe(
+      join("/profiles", "sales"),
+    );
   });
 
   test("one person's two Bots get two seats", () => {
@@ -137,7 +151,13 @@ describe("seats", () => {
       "/profiles",
       seatIdFor("sales", "ada"),
     );
-    expect(directory.startsWith("/profiles/")).toBe(true);
-    expect(directory.slice("/profiles/".length)).not.toContain("/");
+    // The directory must be exactly one level deep under /profiles
+    // (i.e. contain exactly one path component after the root).
+    const parts = directory.split(/[/\\]/);
+    expect(parts.length).toBe(3); // "" , "profiles", "ada~sales" on POSIX or "\", "profiles", "ada~sales" on Windows
+    expect(parts[1]).toBe("profiles");
+    // The remaining component must not contain a path separator
+    expect(parts[2]).not.toContain("/");
+    expect(parts[2]).not.toContain("\\");
   });
 });

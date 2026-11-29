@@ -47,3 +47,10 @@ The `gitops` action writes `release-values.json`, `proposed-release.json` and `O
 The ordering document requires a successful guarded migration phase before server replacement, then readiness/image/release verification and customer workflow acceptance. A controller that only renders Helm templates must implement that ordering: it cannot assume Helm's hook execution exists. No tested Argo CD or Flux synchronization integration is claimed by generated values alone. Reverting Git does not reverse a database migration.
 
 Unit/integration fixtures verify invocation order, identity refusal, chart integrity and failure evidence. Helm render checks cover both upgrade hooks and bundled-database first installation. A real populated database rollout/recovery and the configured agent actually using its browser tool and rendering a graphical component remain required before claiming a verified customer deployment.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Cloud infrastructure operations remain separately authorized. Local-first candidate does not replace accepted production deployment and recovery contracts.
+
+Related: [DATA-FABRIC.md](project/DATA-FABRIC.md), [RELEASE-CHECKLIST.md](project/RELEASE-CHECKLIST.md).

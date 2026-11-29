@@ -12,7 +12,7 @@ import {
   schemeKind,
 } from "../src/plugins/broker";
 import { catalogueEntry, summaryFor } from "../src/plugins/catalogue";
-import { EVERY_BOT_ASKS_REFUSAL } from "../src/plugins/personal-defaults";
+import { ALWAYS_ON_APP, ALWAYS_ON_REFUSAL, EVERY_BOT_ASKS_REFUSAL } from "../src/plugins/personal-defaults";
 import type { AccountRef } from "../src/plugins/shared-accounts";
 import {
   CatalogueEntryUnknownError,
@@ -522,6 +522,38 @@ describe("what the Plugins page says each app is", () => {
       "Pages and databases of whoever is asking.",
     );
   });
+});
+
+test("any signed-in person may read the Plugins page, not only an administrator", async () => {
+  // Reading what the deployment can reach, and which Bots hold which tools, is open to any
+  // signed-in person (the route is `requireUser`, not `requireAdmin`). The write half — add,
+  // remove, refresh, grant — stays an administrator's.
+  const app = createApp(
+    loadConfig(testEnvironment()),
+    {
+      handler: () => new Response(null, { status: 204 }),
+      api: { getSession: async () => ({ user: ADMIN }) },
+    } as never,
+    { rolesForUser: async () => ["user"] },
+    ...UP_TO_PLUGIN_STORE,
+    pluginStore({ listServers: async () => [], listSkills: async () => [] }),
+  );
+  const response = await app.request("http://openbot.test/api/plugins");
+  expect(response.status).toBe(200);
+  const body = (await response.json()) as {
+    catalogue: unknown[];
+    servers: unknown[];
+    provider: string;
+    botsMayCallBack: boolean;
+    composioConfigured: boolean;
+    authorizesPerAction: boolean;
+  };
+  expect(Array.isArray(body.catalogue)).toBe(true);
+  expect(Array.isArray(body.servers)).toBe(true);
+  expect(body.provider).toBe("composio");
+  expect(typeof body.botsMayCallBack).toBe("boolean");
+  expect(typeof body.composioConfigured).toBe("boolean");
+  expect(typeof body.authorizesPerAction).toBe("boolean");
 });
 
 describe("granting one Bot to another", () => {
@@ -3595,6 +3627,69 @@ describe("removing a server that could not be fully withdrawn", () => {
 
     expect(response.status).toBe(403);
     expect(asked).toBe(false);
+  });
+});
+
+/**
+ * Turning an always-on app off is not an administrator's to decide: Routines, Commerce & Marketing
+ * and GangNiaga Finance are on for every Bot, and the delete route refuses before the store is
+ * asked. This is the "disable" half of install/disable/revoke, and it is denied for exactly these
+ * three, whatever role is asking.
+ */
+describe("turning an always-on app off is refused", () => {
+  function removalAlwaysOnApp(
+    serverId: string,
+    role: "admin" | "user" = "admin",
+  ): { request: () => Promise<Response>; asked: () => boolean } {
+    let asked = false;
+    const store = pluginStore({
+      removeServer: async () => {
+        asked = true;
+        throw new Error("unreachable");
+      },
+      listServers: async () => [],
+      listSkills: async () => [],
+    });
+
+    const app = createApp(
+      loadConfig(testEnvironment()),
+      {
+        handler: () => new Response(null, { status: 204 }),
+        api: { getSession: async () => ({ user: ADMIN }) },
+      } as never,
+      { rolesForUser: async () => [role] },
+      ...UP_TO_PLUGIN_STORE,
+      store,
+    );
+
+    return {
+      request: () =>
+        app.request(`http://openbot.test/api/plugins/servers/${serverId}`, {
+          method: "DELETE",
+        }),
+      asked: () => asked,
+    };
+  }
+
+  test.each([
+    ["routines", ALWAYS_ON_APP],
+    ["commerce-marketing", "commerce-marketing"],
+    ["gangniaga-finance", "gangniaga-finance"],
+  ])("refuses to remove %s with 403 and never reaches the store", async (_n, serverId) => {
+    const removal = removalAlwaysOnApp(serverId);
+    const response = await removal.request();
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: ALWAYS_ON_REFUSAL });
+    expect(removal.asked()).toBe(false);
+  });
+
+  test("a non-administrator is refused before the guard is even reached", async () => {
+    const removal = removalAlwaysOnApp(ALWAYS_ON_APP, "user");
+    const response = await removal.request();
+
+    expect(response.status).toBe(403);
+    expect(removal.asked()).toBe(false);
   });
 });
 

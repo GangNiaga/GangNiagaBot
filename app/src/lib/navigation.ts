@@ -1,16 +1,26 @@
 import {
   type Icon,
   IconBolt,
+  IconBook,
   IconBox,
+  IconBuildingStore,
+  IconChalkboardTeacher,
+  IconCheckbox,
   IconClock,
+  IconHierarchy2,
+  IconLayoutColumns,
   IconPlug,
   IconSettings,
   IconShieldLock,
+  IconSparkles,
+  IconUsers,
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { OpenBotLogo } from "@/components/edition/openbot-logo";
 import { currentUserQueryOptions } from "@/lib/auth/queries";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
+
+export type NavigationGroup = "work" | "capabilities" | "account";
 
 /**
  * Where a person can go in OpenBot, in one list.
@@ -48,6 +58,7 @@ export type NavigationItem =
         | "/settings";
       icon: Icon;
       section: "primary" | "account";
+      group: NavigationGroup;
       /** Admin routes are guarded on the server; the entry is hidden from people who cannot open them. */
       adminOnly?: boolean;
     }
@@ -62,7 +73,126 @@ export type NavigationItem =
       label: string;
       icon: Icon;
       section: "account";
+      group: "account";
     };
+
+export type StudioNavigationItem = {
+  id: "studio";
+  label: string;
+  to: "/studio";
+  icon: Icon;
+  group: "work";
+};
+
+export const STUDIO_NAV_ITEM: StudioNavigationItem = {
+  id: "studio",
+  label: "Studio",
+  to: "/studio",
+  icon: IconLayoutColumns,
+  group: "work",
+};
+
+export type WorkspaceNavigationItem = {
+  id:
+    | "studio"
+    | "library"
+    | "automation"
+    | "components-gallery"
+    | "customers"
+    | "marketplace"
+    | "browser-teach"
+    | "skills-catalog"
+    | "approvals-hub"
+    | "admin-console";
+  label: string;
+  to:
+    | "/studio"
+    | "/library"
+    | "/automation"
+    | "/settings/components-gallery"
+    | "/customers"
+    | "/bots"
+    | "/browser"
+    | "/capabilities/skills"
+    | "/settings/approvals"
+    | "/admin";
+  search?: { tab?: "marketplace" };
+  icon: Icon;
+  group: "work";
+  adminOnly?: boolean;
+};
+
+export const WORKSPACE_NAV_ITEMS: readonly WorkspaceNavigationItem[] = [
+  STUDIO_NAV_ITEM,
+  {
+    id: "library",
+    label: "Library",
+    to: "/library",
+    icon: IconBook,
+    group: "work",
+  },
+  {
+    id: "automation",
+    label: "Workflows",
+    to: "/automation",
+    icon: IconHierarchy2,
+    group: "work",
+  },
+  {
+    id: "components-gallery",
+    label: "Components",
+    to: "/settings/components-gallery",
+    icon: IconBox,
+    group: "work",
+  },
+  {
+    id: "customers",
+    label: "Customers",
+    to: "/customers",
+    icon: IconUsers,
+    group: "work",
+  },
+  {
+    id: "marketplace",
+    label: "Agent Marketplace",
+    to: "/bots",
+    search: { tab: "marketplace" },
+    icon: IconBuildingStore,
+    group: "work",
+  },
+];
+
+export const OPERATIONS_NAV_ITEMS: readonly WorkspaceNavigationItem[] = [
+  {
+    id: "browser-teach",
+    label: "Browser & Recorder",
+    to: "/browser",
+    icon: IconChalkboardTeacher,
+    group: "work",
+  },
+  {
+    id: "skills-catalog",
+    label: "Skills & SOPs",
+    to: "/capabilities/skills",
+    icon: IconSparkles,
+    group: "work",
+  },
+  {
+    id: "approvals-hub",
+    label: "Approval Rules",
+    to: "/settings/approvals",
+    icon: IconCheckbox,
+    group: "work",
+  },
+  {
+    id: "admin-console",
+    label: "Admin & Audit",
+    to: "/admin",
+    icon: IconShieldLock,
+    group: "work",
+    adminOnly: true,
+  },
+];
 
 /** An entry that is a page. Bots, Capabilities, Connections and Settings always are. */
 export type NavigationLink = Extract<NavigationItem, { to: string }>;
@@ -77,6 +207,7 @@ const TEAM_FEATURES_ITEM: NavigationItem = {
   label: "OpenBot for Business",
   icon: OpenBotLogo,
   section: "account",
+  group: "account",
 };
 
 export const NAVIGATION: readonly NavigationItem[] = [
@@ -86,6 +217,7 @@ export const NAVIGATION: readonly NavigationItem[] = [
     to: "/bots",
     icon: IconBolt,
     section: "primary",
+    group: "work",
   },
   {
     id: "routines",
@@ -93,6 +225,7 @@ export const NAVIGATION: readonly NavigationItem[] = [
     to: "/routines",
     icon: IconClock,
     section: "primary",
+    group: "work",
   },
   {
     id: "capabilities",
@@ -100,6 +233,7 @@ export const NAVIGATION: readonly NavigationItem[] = [
     to: "/capabilities",
     icon: IconBox,
     section: "primary",
+    group: "capabilities",
   },
   {
     id: "connections",
@@ -107,6 +241,7 @@ export const NAVIGATION: readonly NavigationItem[] = [
     to: "/connections",
     icon: IconPlug,
     section: "primary",
+    group: "capabilities",
   },
   {
     id: "admin",
@@ -114,6 +249,7 @@ export const NAVIGATION: readonly NavigationItem[] = [
     to: "/admin",
     icon: IconShieldLock,
     section: "account",
+    group: "account",
     adminOnly: true,
   },
   {
@@ -122,6 +258,7 @@ export const NAVIGATION: readonly NavigationItem[] = [
     to: "/settings",
     icon: IconSettings,
     section: "account",
+    group: "account",
   },
 ];
 
@@ -143,6 +280,27 @@ export function navigationFor(
   return NAVIGATION.filter(
     (item) => item.kind === "dialog" || !item.adminOnly || role === "admin",
   );
+}
+
+/**
+ * Canonical navigation grouped by domain (`work`, `capabilities`, `account`) for structured
+ * sidebar rendering, including `/studio` under `work`, while preserving `navigationFor` parity
+ * across all skins and scopes.
+ */
+export function groupedNavigationFor(
+  role: string | undefined,
+  edition: "team" | "personal" = "team",
+): {
+  work: readonly (NavigationItem | StudioNavigationItem)[];
+  capabilities: readonly NavigationItem[];
+  account: readonly NavigationItem[];
+} {
+  const items = navigationFor(role, edition);
+  return {
+    work: [STUDIO_NAV_ITEM, ...items.filter((item) => item.group === "work")],
+    capabilities: items.filter((item) => item.group === "capabilities"),
+    account: items.filter((item) => item.group === "account"),
+  };
 }
 
 /** `navigationFor` the signed-in person, on this deployment's edition. */

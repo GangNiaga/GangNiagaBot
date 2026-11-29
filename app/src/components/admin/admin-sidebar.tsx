@@ -2,8 +2,11 @@ import {
   IconArrowLeft,
   IconBrain,
   IconBuildingBank,
+  IconBuildingCommunity,
   IconBulb,
   IconChecks,
+  IconChevronDown,
+  IconChevronRight,
   IconCode,
   IconDeviceDesktop,
   IconKey,
@@ -19,6 +22,7 @@ import {
 } from "@tabler/icons-react";
 import { Link, type LinkOptions } from "@tanstack/react-router";
 import type * as React from "react";
+import { useState } from "react";
 import {
   Sidebar,
   SidebarContent,
@@ -30,6 +34,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
+import { BrandLockup } from "@/components/edition/gangniaga-brand";
 import { managePaths } from "@/lib/manage-paths";
 
 const appLinkOptions = { to: "/" } satisfies LinkOptions;
@@ -88,36 +93,16 @@ const GROUPS: {
         icon: IconBrain,
         linkOptions: { to: "/admin/providers" },
       },
-      {
-        title: "Skills",
-        icon: IconSlash,
-        linkOptions: { to: "/admin/skills" },
-      },
-      {
-        title: "Automatic learning",
-        icon: IconBulb,
-        linkOptions: { to: "/admin/learning" },
-      },
-      {
-        title: "Check-ins",
-        icon: IconRadar,
-        linkOptions: { to: "/admin/proactive" },
-      },
-      {
-        title: "UI components",
-        icon: IconLayoutGrid,
-        linkOptions: { to: "/admin/components" },
-      },
-      {
-        title: "Playground",
-        icon: IconCode,
-        linkOptions: { to: "/admin/playground" },
-      },
     ],
   },
   {
     label: "Who can get in",
     items: [
+      {
+        title: "Organization",
+        icon: IconBuildingCommunity,
+        linkOptions: { to: "/admin/organization" },
+      },
       {
         title: "People",
         icon: IconUsers,
@@ -152,9 +137,43 @@ const GROUPS: {
   },
 ];
 
+const ADVANCED_ITEMS: {
+  icon: React.ComponentType<{ className?: string }>;
+  linkOptions: LinkOptions;
+  title: string;
+}[] = [
+  {
+    title: "Skills",
+    icon: IconSlash,
+    linkOptions: { to: "/admin/skills" },
+  },
+  {
+    title: "Automatic learning",
+    icon: IconBulb,
+    linkOptions: { to: "/admin/learning" },
+  },
+  {
+    title: "Check-ins",
+    icon: IconRadar,
+    linkOptions: { to: "/admin/proactive" },
+  },
+  {
+    title: "UI components",
+    icon: IconLayoutGrid,
+    linkOptions: { to: "/admin/components" },
+  },
+  {
+    title: "Playground",
+    icon: IconCode,
+    linkOptions: { to: "/admin/playground" },
+  },
+];
+
 export function AdminSidebar({
+  defaultAdvancedOpen = false,
   ...props
-}: React.ComponentProps<typeof Sidebar>) {
+}: React.ComponentProps<typeof Sidebar> & { defaultAdvancedOpen?: boolean }) {
+  const [showAdvanced, setShowAdvanced] = useState(defaultAdvancedOpen);
   return (
     <Sidebar variant="inset" {...props}>
       {/*
@@ -166,9 +185,10 @@ export function AdminSidebar({
        * parent, which in the app sidebar is a flex row holding a second control and here is not, so
        * the same class produces two different heights.
        */}
-      <SidebarHeader className="h-12 p-2">
-        <SidebarMenu>
-          <SidebarMenuItem>
+      <SidebarHeader className="h-14 p-2 border-b border-sidebar-border/60">
+        <SidebarMenu className="h-full justify-center">
+          <SidebarMenuItem className="flex flex-row items-center">
+            <BrandLockup compact className="mr-1.5 scale-75" />
             <SidebarMenuButton
               render={(props) => (
                 <Link {...appLinkOptions} {...props}>
@@ -226,6 +246,43 @@ export function AdminSidebar({
             </SidebarMenu>
           </SidebarGroup>
         ))}
+        <SidebarGroup>
+          <SidebarMenu className="gap-px">
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                type="button"
+                aria-expanded={showAdvanced}
+                onClick={() => setShowAdvanced((prev) => !prev)}
+                className="justify-between text-xs font-medium text-muted-foreground hover:text-foreground"
+              >
+                <span>Advanced / Lanjutan</span>
+                {showAdvanced ? (
+                  <IconChevronDown className="h-3.5 w-3.5" />
+                ) : (
+                  <IconChevronRight className="h-3.5 w-3.5" />
+                )}
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            {showAdvanced
+              ? ADVANCED_ITEMS.map((item) => (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      render={(props) => (
+                        <Link
+                          {...item.linkOptions}
+                          activeProps={{ className: "bg-foreground/5" }}
+                          {...props}
+                        >
+                          <item.icon className="mr-2 h-4 w-4" />
+                          {item.title}
+                        </Link>
+                      )}
+                    />
+                  </SidebarMenuItem>
+                ))
+              : null}
+          </SidebarMenu>
+        </SidebarGroup>
       </SidebarContent>
       <SidebarRail />
     </Sidebar>

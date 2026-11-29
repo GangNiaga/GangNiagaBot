@@ -2,7 +2,7 @@
  * One model call for a few words. Not a Bot and not a turn: a title is not said to anybody and is
  * not part of the conversation it names, so there is no runtime work and no thread to hold.
  */
-import { type PlanModelConfig, PlanModel } from "../agents/plan-model";
+import { PlanModel, type PlanModelConfig } from "../agents/plan-model";
 import type { RuntimeModel } from "../copilot";
 import { anthropicMessagesUrl, chatCompletionsUrl } from "../routing/model";
 import { oneLine } from "./text";

@@ -307,7 +307,7 @@ function enterpriseLayers(
     } else if (check.control === "capability") {
       capabilities.push(check);
     } else if (check.control === "network") {
-      // "none" is no allowlist at all, which lets everything through: `NO_NETWORK_POLICY`.
+      // "none" is no allowlist at all, which denies everything by default: NO_NETWORK_POLICY.
       const where =
         check.policy.from === "organization"
           ? "the network allowlist for everybody"

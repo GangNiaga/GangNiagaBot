@@ -5,6 +5,9 @@ import {
   MAX_IMAGE_BYTES,
   namesNoFormat,
 } from "@openbot/shared/attachments";
+
+export { classifyAttachment } from "@openbot/shared/attachments";
+
 import {
   and,
   eq,
@@ -1420,6 +1423,47 @@ async function readOrNull<TRows>(
     console.error(`Could not read attachment ${id} for ${actorId}.`, error);
     return null;
   }
+}
+
+/**
+ * Read an attachment's bytes for a given actor, returning the attachment data or null if not accessible.
+ * This is the core authorization and data fetching logic used by both the attachment routes and
+ * the library resource open delegation.
+ */
+export async function readAttachmentForActor(
+  database: Database,
+  actorId: string,
+  id: string,
+): Promise<{
+  name: string;
+  mimeType: string;
+  bytes: Uint8Array<ArrayBufferLike>;
+} | null> {
+  if (!isUuidShaped(id)) return null;
+
+  const rows = await database
+    .select({
+      name: attachments.name,
+      mimeType: attachments.mimeType,
+      bytes: attachments.bytes,
+    })
+    .from(attachments)
+    .where(visibleToActor(database, actorId, id))
+    .catch((error: unknown) => {
+      console.error(`Could not read attachment ${id} for ${actorId}.`, error);
+      return null;
+    });
+
+  if (!rows || rows.length === 0) return null;
+
+  const row = rows[0];
+  const bytes = new Uint8Array(
+    row.bytes.buffer as ArrayBuffer,
+    row.bytes.byteOffset,
+    row.bytes.byteLength,
+  );
+
+  return { name: row.name, mimeType: row.mimeType, bytes };
 }
 
 /**

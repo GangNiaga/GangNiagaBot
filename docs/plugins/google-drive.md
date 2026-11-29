@@ -180,3 +180,10 @@ rather than handed an empty string it would fill in from memory.
   `KEY_ENCRYPTION_KEY`.
 - [Google Drive API](https://developers.google.com/workspace/drive/api/reference/rest/v3) — the REST
   API this connector calls.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current execution alignment (29 November 2026)
+
+Connector scope is separate from proposed archive/backup service. Owner reports 5 TB; verify quota and permissions. Never sync live database files, expose backup keys to Bots or export private material without approval.
+
+Related: [DATA-FABRIC.md](../project/DATA-FABRIC.md), [COMPANY-BRAIN.md](../project/COMPANY-BRAIN.md).

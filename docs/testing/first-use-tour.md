@@ -51,3 +51,10 @@ substituting a different workflow. Neither signing in nor clicking a suggestion 
 The active Mac installation was left intact because other work uses it. End-to-end testing needs
 an isolated candidate deployment and test account. No accessible Windows x64 test target was found;
 a Windows machine is required. These are remaining tests, not passing results.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Test real authenticated runtime with isolated fixtures; Owner preview identity must be checked without reseeding. CEO and Company Brain proposals do not imply shipped UI.
+
+Related: [CEO-ORCHESTRATION-PLAN.md](../project/CEO-ORCHESTRATION-PLAN.md), [NIAGA-HUB-INFRASTRUCTURE.md](../project/NIAGA-HUB-INFRASTRUCTURE.md).

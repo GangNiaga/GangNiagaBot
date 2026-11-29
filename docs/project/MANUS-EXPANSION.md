@@ -1,0 +1,27 @@
+# Manus capability expansion — accepted scope, not a second roadmap
+Owner direction recorded in adr/0002-manus-capability-expansion.md. Current source of truth remains feature-registry.json + kanban.json. All F61–F109 are new report-derived capability families with stable IDs, evidence anchors and acceptance; statuses unverified. This file describes delivery only, not a second status tracker.
+ 
+## Product objective
+Achieve the existing OpenBot parity + legacy commitments, then extend every applicable capability reported in Manus Studio 2.1.5.0 through independently implemented or properly licensed modules. Preserve all existing experiences and selectable engine choices. No scope reset, brand change, architecture rewrite, alternate database/ledger, separate navigation per tool or proprietary binary bundle. Existing apps, Studio, Automation, Connections, Library, Workforce and governance own the user experience. New family names (GN Action Runtime, GN Developer Studio, GN Creative Studio) are capabilities within those surfaces, not mandated new pages.
+
+## Delivery order
+1. Existing BASE-01 and REA-01 remain only ready; stabilize, verify, resolve audit and security gates.
+2. MEX-01 (after REA-02): verify source provenance and raw evidence; trace all observed tool operations, exact owning paths and original constraints; scope children, licensing, provider dispositions and tests. Can run read-only during foundation work with coordinator.
+3. MEX-02: existing OpenBot baseline acceptance (F01–F59; F60 terminal release), all original legacy and remediation dependencies. No implementation before this gate. Use original baseline gates, not duplicate build.
+4. Execute 8 Manus expansion epics; children depend on existing owning capabilities and each other. P2 in canonical board means after P0 and parity; prioritize operator, browser, workflow and add-on SDK within expansion. Parallelize only truly disjoint child scopes (max 3 active).
+5. REL-01: all required original/Manus features, legacy workstreams, new and existing engines, licenses, real E2E, native builds, deployment approval. Conditional/excluded only with explicit recorded owner decision, not counted as implemented. Unsupported Windows add-on assessment itself is required, but installation is not automatically authorized.
+
+## Engineering patterns
+- Action runtime: candidate QuickJS WASM or equivalent, bounded cells with no ambient privileges; bridge each call through canonical gateway, identical permissions, approval, receipt, cancellation and idempotency. Compare measured token/latency/cost against current tool calling; do not adopt vendor caps automatically.
+- Browser: AX + locator + WebMCP + restricted CDP, all one session identity/authority. Site tool descriptions untrusted; stale state and uncertain effects distinct, never blindly retry writes.
+- Workflows: deterministic code-defined adapter and existing visual graph share one versioned journal, result schema, policy and queue. Isolated/shared execution choices under fixed quotas. No full 2,000-agent promise.
+- Add-ons: one versioned catalog in Connections; package manifest, schemas, grants, runtime, optional widgets, skills, tests and compatibility. Signed/pinned upgrade + rollback, process isolation and safe version pinning; no second marketplace.
+- Desktop/mobile: Tauri/Rust and existing computer/host-access routes first, authenticated local operator, consent-based remote streaming; WebRTC optional. No indiscriminate full-access or hidden capture.
+- Developer: customer-owned protected workspaces, Git worktrees or separate checkpoint namespace; preview loopback, bounded diagnostics, explicit write/publish. No interference with source repo development rules.
+- Creative: actual versioned project/timeline/PPTX/media artifacts in Library, isolated render workers, editable source, export/reopen, cancellation and licensed codecs/assets. No model output falsely marked completed.
+- Connector API: read and write grants separately, official auth, per-provider readiness, no private Manus endpoints. Keep commerce through existing ledger.
+
+Candidate tool choices (evaluate existing packages and compatibility first, not an install mandate): QuickJS WASM, existing Playwright/MCP SDK, WebMCP adapter, Zod/JSON Schema, existing PostgreSQL queues, Tauri/Rust, optional WebRTC, FFmpeg/WebCodecs, PptxGenJS or existing presentation renderer, Monaco/LSP, Three.js/Godot; Git worktree, Bubblewrap on supported Linux. Use existing repo skills (REA, test-driven-development, verification-before-completion, security review); inspect actual installed skill and tool schema. No framework replacement. See reference/manus-studio-v2.1.5/RESEARCH.md and LICENSE-REVIEW.md.
+
+## Minimum acceptance for every child
+Existing owning feature verified first; delta implementation only. Explicit engine choice and previous default preserved. Valid and denied actor/tenant, origin, permission, budget, rollback/cancel, unavailable and failure states. Real persisted outputs and reopen after restart when applicable. Test fixture and source/version receipts; no production external side effects. UI EN/BM, dark/light, keyboard and accessible states where applicable. Use existing templates, independent review, and canonical handoff. MEX-01 adds atomic IDs and per-tool acceptance where report names are insufficient. A family count is not full coverage proof.

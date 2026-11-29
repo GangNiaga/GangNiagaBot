@@ -211,6 +211,20 @@ pub fn toast_xml(title: &str, body: &str, link: &str) -> String {
     )
 }
 
+/// The toast for a task the person can answer from: a Reply action that opens the task's own
+/// conversation inline, so the reply goes straight into the task's thread instead of the person
+/// having to find it. The link carries `reply=1` so the page knows the tap was an inline reply.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub fn toast_reply_xml(title: &str, body: &str, link: &str) -> String {
+    let reply = format!("{}&reply=1", link);
+    format!(
+        "<toast launch=\"{}\" activationType=\"protocol\"><visual><binding template=\"ToastGeneric\"><text>{}</text><text>{}</text></binding></visual><actions><action content=\"Reply\" arguments=\"reply\"/></actions></toast>",
+        escape(&reply),
+        escape(title),
+        escape(body),
+    )
+}
+
 /// The longest tag Windows takes on a toast (`ToastNotification.Tag`: 64 characters).
 const TAG_MAX: usize = 64;
 
@@ -292,6 +306,26 @@ mod tests {
         assert!(xml.contains("<text>R&amp;D &lt;Bot&gt; needs you</text>"));
         assert!(xml.contains("<text>Approve &quot;Q3&quot; &amp; &apos;Q4&apos;?</text>"));
         assert!(!toast_xml("a\u{0}b", "", "").contains('\u{0}'));
+    }
+
+    /// A task's reply toast names the task, its next step, and a Reply action whose launch is the
+    /// task's own conversation marked as an inline reply; the text stays text, never markup.
+    #[test]
+    fn the_reply_toast_opens_the_task_and_marks_the_inline_reply() {
+        let link = &open_link("/channel/c-1");
+        let xml = toast_reply_xml("Invoice check", "Is this amount right?", link);
+        assert!(xml.starts_with(
+            "<toast launch=\"openbot://open?path=%2Fchannel%2Fc-1&amp;reply=1\" activationType=\"protocol\">"
+        ));
+        assert!(xml.contains("<text>Invoice check</text>"));
+        assert!(xml.contains("<text>Is this amount right?</text>"));
+        assert!(xml.contains("<action content=\"Reply\" arguments=\"reply\"/>"));
+        // The body click and the Reply action both reach the task's conversation.
+        assert_eq!(
+            path_of(&link.parse().unwrap()).as_deref(),
+            Some("/channel/c-1")
+        );
+        assert!(!xml.contains('\u{0}'));
     }
 
     /// A click on a notice opens its page as a route change, the page's to cancel; the path and the

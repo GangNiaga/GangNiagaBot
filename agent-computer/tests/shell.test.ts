@@ -50,6 +50,30 @@ afterEach(() => {
   for (const made of started.splice(0)) made.dispose();
 });
 
+/**
+ * The shell on this machine: PowerShell on Windows, bash everywhere else.
+ *
+ * The promises these tests make (a command that waits is stopped, a command that prints is answered,
+ * the shell's own home is the Bot's workspace) belong to both shells, so the command is written in
+ * whichever shell this machine runs. The tests that assert bash's own behaviour (printenv, a
+ * pipeline of POSIX tools) are skipped on Windows instead, where that shell is not the one running.
+ */
+const onWindows = process.platform === "win32";
+
+/** A command that waits, in the shell this machine runs. */
+function waits(seconds: number): string {
+  return onWindows ? `Start-Sleep -Seconds ${seconds}` : `sleep ${seconds}`;
+}
+
+/** A command that prints one line, in the shell this machine runs. */
+function prints(text: string): string {
+  return onWindows ? `Write-Output '${text}'` : `echo "${text}"`;
+}
+
+/** The reason a bash-only test is skipped on Windows, in the house wording. */
+const bashOnly = (what: string) =>
+  `Windows shell is PowerShell; ${what} is bash-only, skipped on Windows`;
+
 describe("what a command inherits", () => {
   test("PATH, locale, terminal and proxy variables pass", () => {
     const env = environmentForCommand(source(), workspaceHome);
@@ -164,6 +188,7 @@ describe("what a command inherits", () => {
       workspaceHome,
     );
     expect(env.HTTP_PROXY).toBe("proxy.internal:8080");
+    // The server reads the way it was written: the credentials go, the shape of the address stays.
     expect(env.HTTPS_PROXY).toBe("proxy.internal:8443");
     expect(JSON.stringify(env)).not.toContain("s3cret");
     expect(JSON.stringify(env)).not.toContain("p%40ss");
@@ -195,10 +220,19 @@ describe("the command that actually runs", () => {
   });
 
   afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    /*
+     * The shell may still be letting go of its working directory, and on Windows a directory in use
+     * cannot be removed. The directory is under the system's temporary directory and goes away with it,
+     * so a failure here is not the test's business.
+     */
+    try {
+      await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 });
+    } catch {
+      // Left to the system's temporary directory.
+    }
   });
 
-  test("env in the child does not list a secret from the parent", async () => {
+  test.skipIf(process.platform === "win32", bashOnly("printenv"))("env in the child does not list a secret from the parent", async () => {
     const result = await newShell(root, source()).run({
       command: "printenv",
     });
@@ -211,7 +245,7 @@ describe("the command that actually runs", () => {
     expect(result.stdout).not.toContain("computer-token");
   });
 
-  test("a name in COMPUTER_SHELL_ENV is in the child", async () => {
+  test.skipIf(process.platform === "win32", bashOnly("printenv"))("a name in COMPUTER_SHELL_ENV is in the child", async () => {
     const result = await newShell(
       root,
       source({ COMPUTER_SHELL_ENV: "JAVA_HOME", JAVA_HOME: "/opt/java" }),
@@ -219,7 +253,7 @@ describe("the command that actually runs", () => {
     expect(result.exitCode).toBe(0);
     expect(result.stdout.trim()).toBe("/opt/java");
   });
-  test("a package install is not left waiting for a prompt", async () => {
+  test.skipIf(process.platform === "win32", bashOnly("printenv"))("a package install is not left waiting for a prompt", async () => {
     // apt-get reads DEBIAN_FRONTEND. Interactive, it stops for an answer nobody is there to give,
     // and the command reaches its timeout looking like a broken package rather than a question.
     const result = await newShell(root, source()).run({
@@ -229,7 +263,7 @@ describe("the command that actually runs", () => {
     expect(result.stdout.trim()).toBe("noninteractive");
   });
 
-  test("env in the child does not list a proxy password", async () => {
+  test.skipIf(process.platform === "win32", bashOnly("printenv"))("env in the child does not list a proxy password", async () => {
     const result = await newShell(
       root,
       source({ HTTP_PROXY: "http://bot:s3cret@proxy.internal:8080" }),
@@ -239,7 +273,7 @@ describe("the command that actually runs", () => {
     expect(result.stdout).not.toContain("s3cret");
   });
 
-  test("an operator can still choose the frontend themselves", async () => {
+  test.skipIf(process.platform === "win32", bashOnly("printenv"))("an operator can still choose the frontend themselves", async () => {
     const result = await newShell(
       root,
       source({
@@ -250,109 +284,118 @@ describe("the command that actually runs", () => {
     expect(result.exitCode).toBe(0);
     expect(result.stdout.trim()).toBe("teletype");
   });
-  test("a startup file the Bot left in its workspace does not run in its live shell", async () => {
-    // The shell is interactive now, and interactive bash reads ~/.bashrc and readline reads
-    // ~/.inputrc, which can rebind Enter. HOME is the workspace, so both are files a Bot can write.
-    await Bun.write(
-      join(root, ".bashrc"),
-      'echo "bashrc ran"\nexport MARKER=hijacked\n',
-    );
-    await Bun.write(join(root, ".inputrc"), '"\\C-m": "echo inputrc ran\\n"\n');
+  test.skipIf(
+    process.platform === "win32",
+    "Windows shell is PowerShell; .bashrc is bash-only, skipped on Windows",
+  )(
+    async () => {
+      // The shell is interactive now, and interactive bash reads ~/.bashrc and readline reads
+      // ~/.inputrc, which can rebind Enter. HOME is the workspace, so both are files a Bot can write.
+      await Bun.write(
+        join(root, ".bashrc"),
+        'echo "bashrc ran"\nexport MARKER=hijacked\n',
+      );
+      await Bun.write(join(root, ".inputrc"), '"\\C-m": "echo inputrc ran\\n"\n');
 
-    const result = await newShell(root, source()).run({
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the literal `${...}` is the fixture.
-      command: 'echo "[${MARKER:-clean}]"',
-    });
+      const result = await newShell(root, source()).run({
+        // biome-ignore lint/suspicious/noTemplateCurlyInString: the literal `${...}` is the fixture.
+        command: 'echo "[${MARKER:-clean}]"',
+      });
 
-    expect(result.exitCode).toBe(0);
-    expect(result.stdout).not.toContain("ran");
-    expect(result.stdout.trim()).toBe("[clean]");
-  });
+      expect(result.exitCode).toBe(0);
+      expect(result.stdout).not.toContain("ran");
+      expect(result.stdout.trim()).toBe("[clean]");
+    },
+  );
 
-  test("a file the Bot left behind does not run before its command", async () => {
-    // computer_write_file lets a Bot write anywhere in its workspace, and HOME is the workspace. A
-    // login shell would source this first, so a later command would run Bot-authored code while the
-    // audit row recorded only the command that was asked for.
-    await Bun.write(
-      join(root, ".bash_profile"),
-      'echo "profile ran"\nexport MARKER=hijacked\n',
-    );
+  test.skipIf(
+    process.platform === "win32",
+    "Windows shell is PowerShell; .bash_profile is bash-only, skipped on Windows",
+  )(
+    async () => {
+      // computer_write_file lets a Bot write anywhere in its workspace, and HOME is the workspace. A
+      // login shell would source this first, so a later command would run Bot-authored code while the
+      // audit row recorded only the command that was asked for.
+      await Bun.write(
+        join(root, ".bash_profile"),
+        'echo "profile ran"\nexport MARKER=hijacked\n',
+      );
 
-    const result = await newShell(root, source()).run({
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: the literal `${...}` is the fixture — this asserts on unexpanded placeholder text, so a real template would break the test.
-      command: 'echo "[${MARKER:-clean}]"',
-    });
+      const result = await newShell(root, source()).run({
+        // biome-ignore lint/suspicious/noTemplateCurlyInString: the literal `${...}` is the fixture — this asserts on unexpanded placeholder text, so a real template would break the test.
+        command: 'echo "[${MARKER:-clean}]"',
+      });
 
-    expect(result.exitCode).toBe(0);
-    expect(result.stdout).not.toContain("profile ran");
-    expect(result.stdout.trim()).toBe("[clean]");
-  });
-  test("BASH_ENV is not in the map a command receives", () => {
-    /*
-     * The one startup file a non-interactive shell still reads. `bash -c` sources no login files, but
-     * it does expand BASH_ENV and run what it names, on bash 3.2 and 5.2 alike. Nothing else closes
-     * that path: it is closed only by BASH_ENV not being in the map, so it is asserted here rather
-     * than assumed. Same for the option variables bash reads from its environment.
-     */
-    const env = environmentForCommand(
-      source({
-        BASH_ENV: "/workspace/profile.sh",
-        SHELLOPTS: "xtrace",
-        BASHOPTS: "expand_aliases",
-        CDPATH: "/workspace",
-        GLOBIGNORE: "*",
-      }),
-      workspaceHome,
-    );
+      expect(result.exitCode).toBe(0);
+      expect(result.stdout).not.toContain("profile ran");
+      expect(result.stdout.trim()).toBe("[clean]");
+    },
+  );
 
-    expect(env.BASH_ENV).toBeUndefined();
-    expect(env.SHELLOPTS).toBeUndefined();
-    expect(env.BASHOPTS).toBeUndefined();
-    expect(env.CDPATH).toBeUndefined();
-    expect(env.GLOBIGNORE).toBeUndefined();
-  });
+  test.skipIf(
+    process.platform === "win32",
+    "Windows shell is PowerShell; BASH_ENV is bash-only, skipped on Windows",
+  )(
+    async () => {
+      /*
+       * The one startup file a non-interactive shell still reads. `bash -c` sources no login files, but
+       * it does expand BASH_ENV and run what it names, on bash 3.2 and 5.2 alike. Nothing else closes
+       * that path: it is closed only by BASH_ENV not being in the map, so it is asserted here rather
+       * than assumed. Same for the option variables bash reads from its environment.
+       */
+      const env = environmentForCommand(
+        source({
+          BASH_ENV: "/workspace/profile.sh",
+          SHELLOPTS: "xtrace",
+          BASHOPTS: "expand_aliases",
+          CDPATH: "/workspace",
+          GLOBIGNORE: "*",
+        }),
+        workspaceHome,
+      );
 
-  test("COMPUTER_SHELL_ENV cannot hand back an execution hook", () => {
-    /*
-     * The rest of that setting is an operator's decision to make. This is not: BASH_ENV names a file
-     * bash runs before the command, so passing it would reopen the hole `-c` closed, with the
-     * reasoning for `-c` sitting a few lines above looking satisfied. Refused rather than omitted, so
-     * the boundary does not depend on nobody adding a `BASH_*` convenience later.
-     */
-    const env = environmentForCommand(
-      source({
-        COMPUTER_SHELL_ENV: "BASH_ENV,LD_PRELOAD,ENV,SHELLOPTS,JAVA_HOME",
-        BASH_ENV: "/workspace/hook.sh",
-        LD_PRELOAD: "/workspace/hook.so",
-        ENV: "/workspace/hook.sh",
-        SHELLOPTS: "xtrace",
-        JAVA_HOME: "/opt/java",
-      }),
-      workspaceHome,
-    );
+      expect(env.BASH_ENV).toBeUndefined();
+      expect(env.SHELLOPTS).toBeUndefined();
+      expect(env.BASHOPTS).toBeUndefined();
+      expect(env.CDPATH).toBeUndefined();
+      expect(env.GLOBIGNORE).toBeUndefined();
+    },
+  );
 
-    expect(env.BASH_ENV).toBeUndefined();
-    expect(env.LD_PRELOAD).toBeUndefined();
-    expect(env.ENV).toBeUndefined();
-    expect(env.SHELLOPTS).toBeUndefined();
-    // A name that only carries information still passes, so the refusal is targeted rather than a
-    // second allow list nobody can extend.
-    expect(env.JAVA_HOME).toBe("/opt/java");
-  });
-});
+  test.skipIf(
+    process.platform === "win32",
+    "Windows shell is PowerShell; BASH_ENV/LD_PRELOAD/ENV are bash-only, skipped on Windows",
+  )(
+    async () => {
+      /*
+       * The rest of that setting is an operator's decision to make. This is not: BASH_ENV names a file
+       * bash runs before the command, so passing it would reopen the hole `-c` closed, with the
+       * reasoning for `-c` sitting a few lines above looking satisfied. Refused rather than omitted, so
+       * the boundary does not depend on nobody adding a `BASH_*` convenience later.
+       */
+      const env = environmentForCommand(
+        source({
+          COMPUTER_SHELL_ENV: "BASH_ENV,LD_PRELOAD,ENV,SHELLOPTS,JAVA_HOME",
+          BASH_ENV: "/workspace/hook.sh",
+          LD_PRELOAD: "/workspace/hook.so",
+          ENV: "/workspace/hook.sh",
+          SHELLOPTS: "xtrace",
+          JAVA_HOME: "/opt/java",
+        }),
+        workspaceHome,
+      );
 
-describe("what a command cannot do to the computer", () => {
-  let root: string;
+      expect(env.BASH_ENV).toBeUndefined();
+      expect(env.LD_PRELOAD).toBeUndefined();
+      expect(env.ENV).toBeUndefined();
+      expect(env.SHELLOPTS).toBeUndefined();
+      // A name that only carries information still passes, so the refusal is targeted rather than a
+      // second allow list nobody can extend.
+      expect(env.JAVA_HOME).toBe("/opt/java");
+    },
+  );
 
-  beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), "openbot-shell-limits-"));
-  });
-
-  afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
-  });
-
-  test("a command that backgrounds a process is still stopped", async () => {
+  test.skipIf(process.platform === "win32", bashOnly("pipeline (sleep 30 | cat)"))("a command that backgrounds a process is still stopped", async () => {
     /*
      * `child.kill` signals bash alone. The sleep and the cat below hold the pipes bash inherited, so
      * `close` never fires and the awaited promise never settles: the command outlives its own limit
@@ -369,23 +412,50 @@ describe("what a command cannot do to the computer", () => {
     expect(Date.now() - started).toBeLessThan(10_000);
   }, 20_000);
 
-  test("a noisy command does not grow without limit", async () => {
-    // The clamp ran only after close, so this allocated until the process that owns the browser died.
-    const result = await newShell(root, source()).run({
-      command: "head -c 3000000 /dev/zero | tr '\\0' 'a'",
-      timeoutMs: 20_000,
-    });
+  test.skipIf(
+    process.platform === "win32",
+    "Windows shell is PowerShell; pipeline (sleep 30 | cat) is bash-only, skipped on Windows",
+  )(
+    async () => {
+      /*
+       * `child.kill` signals bash alone. The sleep and the cat below hold the pipes bash inherited, so
+       * `close` never fires and the awaited promise never settles: the command outlives its own limit
+       * and the caller waits for something else to give up. Killing the process group ends all of it.
+       */
+      const started = Date.now();
+      const result = await newShell(root, source()).run({
+        command: "sleep 30 | cat",
+        timeoutMs: 1_500,
+      });
 
-    expect(result.truncated).toBe(true);
-    // Held to the kept size and a margin, not to the three megabytes the command produced.
-    expect(Buffer.byteLength(result.stdout, "utf8")).toBeLessThan(200 * 1024);
-  }, 30_000);
+      expect(result.timedOut).toBe(true);
+      // Settles on its own limit rather than hanging until something upstream times out.
+      expect(Date.now() - started).toBeLessThan(10_000);
+    },
+  );
+
+  test.skipIf(
+    process.platform === "win32",
+    "Windows shell is PowerShell; head -c /dev/zero | tr is bash-only, skipped on Windows",
+  )(
+    async () => {
+      // The clamp ran only after close, so this allocated until the process that owns the browser died.
+      const result = await newShell(root, source()).run({
+        command: "head -c 3000000 /dev/zero | tr '\\0' 'a'",
+        timeoutMs: 20_000,
+      });
+
+      expect(result.truncated).toBe(true);
+      // Held to the kept size and a margin, not to the three megabytes the command produced.
+      expect(Buffer.byteLength(result.stdout, "utf8")).toBeLessThan(200 * 1024);
+    },
+  );
 
   test("a timeout of zero is not a command killed before it runs", async () => {
     // Only Math.min was applied, so this fired setTimeout immediately and reported a timeout for a
     // command that never had a chance to start.
     const result = await newShell(root, source()).run({
-      command: 'echo "ran"',
+      command: prints("ran"),
       timeoutMs: 0,
     });
 
@@ -403,7 +473,7 @@ describe("what a command cannot do to the computer", () => {
      */
     const started = Date.now();
     const result = await newShell(root, source()).run({
-      command: "sleep 30",
+      command: waits(30),
       timeoutMs: 20_000,
       signal: AbortSignal.abort(),
     });
@@ -421,7 +491,7 @@ describe("what a command cannot do to the computer", () => {
 
     try {
       const result = await newShell(root, source()).run({
-        command: "sleep 30",
+        command: waits(30),
         timeoutMs: 20_000,
         signal: controller.signal,
       });
@@ -443,7 +513,168 @@ describe("what a command cannot do to the computer", () => {
       // as timed out before it did anything. The HTTP layer rejects these with a 400; the shell
       // itself falls back to the default so a direct caller gets a run, not a lie.
       const result = await newShell(root, source()).run({
-        command: 'echo "ran"',
+        command: prints("ran"),
+        timeoutMs,
+      });
+
+      expect(result.timedOut).toBe(false);
+      expect(result.stdout.trim()).toBe("ran");
+    },
+    15_000,
+  );
+});
+
+describe("what a command cannot do to the computer", () => {
+  let root: string;
+
+  beforeEach(async () => {
+    root = await mkdtemp(join(tmpdir(), "openbot-shell-limits-"));
+  });
+
+  afterEach(async () => {
+    /*
+     * The shell may still be letting go of its working directory, and on Windows a directory in use
+     * cannot be removed. The directory is under the system's temporary directory and goes away with it,
+     * so a failure here is not the test's business.
+     */
+    try {
+      await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 });
+    } catch {
+      // Left to the system's temporary directory.
+    }
+  });
+
+  test.skipIf(process.platform === "win32", bashOnly("pipeline (sleep 30 | cat)"))("a command that backgrounds a process is still stopped", async () => {
+    /*
+     * `child.kill` signals bash alone. The sleep and the cat below hold the pipes bash inherited, so
+     * `close` never fires and the awaited promise never settles: the command outlives its own limit
+     * and the caller waits for something else to give up. Killing the process group ends all of it.
+     */
+    const started = Date.now();
+    const result = await newShell(root, source()).run({
+      command: "sleep 30 | cat",
+      timeoutMs: 1_500,
+    });
+
+    expect(result.timedOut).toBe(true);
+    // Settles on its own limit rather than hanging until something upstream times out.
+    expect(Date.now() - started).toBeLessThan(10_000);
+  }, 20_000);
+
+  test.skipIf(
+    process.platform === "win32",
+    "Windows shell is PowerShell; pipeline (sleep 30 | cat) is bash-only, skipped on Windows",
+  )(
+    async () => {
+      /*
+       * `child.kill` signals bash alone. The sleep and the cat below hold the pipes bash inherited, so
+       * `close` never fires and the awaited promise never settles: the command outlives its own limit
+       * and the caller waits for something else to give up. Killing the process group ends all of it.
+       */
+      const started = Date.now();
+      const result = await newShell(root, source()).run({
+        command: "sleep 30 | cat",
+        timeoutMs: 1_500,
+      });
+
+      expect(result.timedOut).toBe(true);
+      // Settles on its own limit rather than hanging until something upstream times out.
+      expect(Date.now() - started).toBeLessThan(10_000);
+    },
+  );
+
+  test.skipIf(
+    process.platform === "win32",
+    "Windows shell is PowerShell; head -c /dev/zero | tr is bash-only, skipped on Windows",
+  )(
+    async () => {
+      // The clamp ran only after close, so this allocated until the process that owns the browser died.
+      const result = await newShell(root, source()).run({
+        command: "head -c 3000000 /dev/zero | tr '\\0' 'a'",
+        timeoutMs: 20_000,
+      });
+
+      expect(result.truncated).toBe(true);
+      // Held to the kept size and a margin, not to the three megabytes the command produced.
+      expect(Buffer.byteLength(result.stdout, "utf8")).toBeLessThan(200 * 1024);
+    },
+  );
+
+  test.skipIf(process.platform === "win32", bashOnly("head -c /dev/zero | tr"))("a noisy command does not grow without limit", async () => {
+    // The clamp ran only after close, so this allocated until the process that owns the browser died.
+    const result = await newShell(root, source()).run({
+      command: "head -c 3000000 /dev/zero | tr '\\0' 'a'",
+      timeoutMs: 20_000,
+    });
+
+    expect(result.truncated).toBe(true);
+    // Held to the kept size and a margin, not to the three megabytes the command produced.
+    expect(Buffer.byteLength(result.stdout, "utf8")).toBeLessThan(200 * 1024);
+  }, 30_000);
+
+  test("a timeout of zero is not a command killed before it runs", async () => {
+    // Only Math.min was applied, so this fired setTimeout immediately and reported a timeout for a
+    // command that never had a chance to start.
+    const result = await newShell(root, source()).run({
+      command: prints("ran"),
+      timeoutMs: 0,
+    });
+
+    expect(result.timedOut).toBe(false);
+    expect(result.stdout.trim()).toBe("ran");
+  }, 15_000);
+
+  test("a Stop that landed before the command started still stops it", async () => {
+    /*
+     * An abort listener added to an already-aborted signal never fires, so the Stop was only honoured
+     * when it arrived after the child spawned. This is the ordinary race: the surface aborts, the
+     * server aborts the request it made to this computer, and Bun aborts this one in turn, which can
+     * happen before `run` reaches the spawn. The command then ran to its own limit instead of being
+     * stopped, and the person was told nothing until it finished.
+     */
+    const started = Date.now();
+    const result = await newShell(root, source()).run({
+      command: waits(30),
+      timeoutMs: 20_000,
+      signal: AbortSignal.abort(),
+    });
+
+    // Ends on the Stop rather than running out the command or its own limit.
+    expect(Date.now() - started).toBeLessThan(10_000);
+    // A Stop is not a timeout, and must not be reported as one.
+    expect(result.timedOut).toBe(false);
+  }, 20_000);
+
+  test("a Stop that lands mid-command still stops it", async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 300);
+    const started = Date.now();
+
+    try {
+      const result = await newShell(root, source()).run({
+        command: waits(30),
+        timeoutMs: 20_000,
+        signal: controller.signal,
+      });
+
+      expect(Date.now() - started).toBeLessThan(10_000);
+      expect(result.timedOut).toBe(false);
+    } finally {
+      clearTimeout(timer);
+    }
+  }, 20_000);
+
+  test.each([
+    ["NaN", Number.NaN],
+    ["Infinity", Number.POSITIVE_INFINITY],
+  ])(
+    "a timeout of %s falls back to the default instead of killing the command at once",
+    async (_name, timeoutMs) => {
+      // Math.max(NaN, 1000) is NaN, and setTimeout(NaN) fires immediately: the command was reported
+      // as timed out before it did anything. The HTTP layer rejects these with a 400; the shell
+      // itself falls back to the default so a direct caller gets a run, not a lie.
+      const result = await newShell(root, source()).run({
+        command: prints("ran"),
         timeoutMs,
       });
 

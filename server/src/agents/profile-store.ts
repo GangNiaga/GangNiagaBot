@@ -34,13 +34,27 @@ import type {
   CreateAgentInput,
 } from "./profile-types";
 
-type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+export type ProfileTransaction = Parameters<
+  Parameters<Database["transaction"]>[0]
+>[0];
+type Transaction = ProfileTransaction;
+export type OrganizationAgentIdentity = {
+  id: string;
+  provenance: Record<string, string | number>;
+};
 type DatabaseExecutor = Pick<Database, "select"> | Pick<Transaction, "select">;
 
 /** Something that can read profiles: the pool, or a caller's open transaction. */
 export type ProfileReadExecutor = DatabaseExecutor;
 
 export type AgentProfileStore = {
+  /** Trusted internal creation on an existing transaction; organization ids never come from the browser. */
+  createWithin?(
+    transaction: ProfileTransaction,
+    actor: AgentActor,
+    input: CreateAgentInput & { systemPrompt?: string },
+    identity: OrganizationAgentIdentity,
+  ): Promise<AgentProfile>;
   list(actor: AgentActor, hidden?: boolean): Promise<AgentProfile[]>;
   get(actor: AgentActor, id: string): Promise<AgentProfile | null>;
   /**
@@ -559,6 +573,93 @@ export function createAgentProfileStore(
     ? { endpoint: managedAgentAgUiUrl.toString() }
     : undefined;
 
+  const insertWithin = async (
+    transaction: Transaction,
+    actor: AgentActor,
+    input: CreateAgentInput & { systemPrompt?: string },
+    identity?: OrganizationAgentIdentity,
+  ): Promise<AgentProfile> => {
+    if (identity && !/^agent_org_[a-f0-9]{40}$/.test(identity.id))
+      throw new Error("Invalid internal organization Bot identity.");
+    const id = identity?.id ?? newAgentId();
+    const endpoint = input.endpoint
+      ? { endpoint: input.endpoint }
+      : managedConfiguration;
+    const systemPrompt = input.systemPrompt?.trim();
+    if (endpoint) {
+      await transaction.insert(agents).values({
+        id,
+        name: input.name,
+        type: "remote_ag_ui",
+        // Their endpoint if they gave one, ours if they did not. Validated before it reaches
+        // here; see endpoint.ts for why a stored URL is a security decision and not a text
+        // field.
+        //
+        // The key, if there is one, goes to the vault and only its reference is stored here. See
+        // auth-header.ts for why a bearer token must not sit next to the endpoint.
+        configuration: {
+          ...endpoint,
+          ...(identity ? { organizationTemplate: identity.provenance } : {}),
+          // The framework they named, for an address they gave. See `frameworkOf`.
+          ...(input.endpoint && input.harness
+            ? { harness: input.harness }
+            : {}),
+          ...(input.auth && vault
+            ? {
+                auth: await storeAgentAuth({
+                  store: vault.store,
+                  encryptionKey: vault.encryptionKey,
+                  agentId: id,
+                  header: input.auth.header,
+                  value: input.auth.value,
+                  executor: transaction,
+                }),
+              }
+            : {}),
+        },
+      });
+    } else if (systemPrompt) {
+      /*
+       * Nowhere to send it, so it runs here.
+       *
+       * This is the shape General Assistant and Knowledge already have, and the shape
+       * `registeredAgentFromRow` reads: `built_in` plus a non-empty `configuration.systemPrompt`.
+       * A key is deliberately not written on this branch — a key authenticates to an address and
+       * this coworker has none, so storing one would leave a live credential in the vault that
+       * nothing can ever present.
+       */
+      await transaction.insert(agents).values({
+        id,
+        name: input.name,
+        type: "built_in",
+        configuration: {
+          systemPrompt,
+          ...(identity ? { organizationTemplate: identity.provenance } : {}),
+        },
+      });
+    } else {
+      /*
+       * No address, no Bot in the box, and no instruction to run on. There is nothing to create:
+       * a `built_in` row with an empty prompt is a coworker `registeredAgentFromRow` drops on
+       * the floor, and the Bot would exist on every screen while answering nobody.
+       */
+      throw new ManagedAgentUnavailableError();
+    }
+    await transaction.insert(agentProfiles).values({
+      agentId: id,
+      ownerUserId: actor.id,
+      title: input.title,
+      roleDescription: input.roleDescription,
+      avatarSeed: id,
+      visibility: input.visibility,
+      isolated: input.isolated === true,
+    });
+
+    const profile = await findAccessibleProfile(transaction, actor, id);
+    if (!profile) throw new AgentNotFoundError(id);
+    return profile;
+  };
+
   return {
     async list(actor, hidden = false) {
       const rows = await joinedProfiles(database, actor).where(
@@ -582,83 +683,18 @@ export function createAgentProfileStore(
       return findAccessibleProfile(executor, actor, id);
     },
 
+    createWithin(transaction, actor, input, identity) {
+      // Organization templates create private, non-isolated Bots. Capability checks that need
+      // another pooled connection belong before a caller opens its transaction.
+      if (input.isolated === true)
+        throw new Error("Organization templates cannot create isolated Bots.");
+      return insertWithin(transaction, actor, input, identity);
+    },
     async create(actor, input) {
       if (input.isolated === true) await requireMayIsolate(actor);
-      return database.transaction(async (transaction) => {
-        const id = newAgentId();
-        const endpoint = input.endpoint
-          ? { endpoint: input.endpoint }
-          : managedConfiguration;
-        const systemPrompt = input.systemPrompt?.trim();
-        if (endpoint) {
-          await transaction.insert(agents).values({
-            id,
-            name: input.name,
-            type: "remote_ag_ui",
-            // Their endpoint if they gave one, ours if they did not. Validated before it reaches
-            // here; see endpoint.ts for why a stored URL is a security decision and not a text
-            // field.
-            //
-            // The key, if there is one, goes to the vault and only its reference is stored here. See
-            // auth-header.ts for why a bearer token must not sit next to the endpoint.
-            configuration: {
-              ...endpoint,
-              // The framework they named, for an address they gave. See `frameworkOf`.
-              ...(input.endpoint && input.harness
-                ? { harness: input.harness }
-                : {}),
-              ...(input.auth && vault
-                ? {
-                    auth: await storeAgentAuth({
-                      store: vault.store,
-                      encryptionKey: vault.encryptionKey,
-                      agentId: id,
-                      header: input.auth.header,
-                      value: input.auth.value,
-                      executor: transaction,
-                    }),
-                  }
-                : {}),
-            },
-          });
-        } else if (systemPrompt) {
-          /*
-           * Nowhere to send it, so it runs here.
-           *
-           * This is the shape General Assistant and Knowledge already have, and the shape
-           * `registeredAgentFromRow` reads: `built_in` plus a non-empty `configuration.systemPrompt`.
-           * A key is deliberately not written on this branch — a key authenticates to an address and
-           * this coworker has none, so storing one would leave a live credential in the vault that
-           * nothing can ever present.
-           */
-          await transaction.insert(agents).values({
-            id,
-            name: input.name,
-            type: "built_in",
-            configuration: { systemPrompt },
-          });
-        } else {
-          /*
-           * No address, no Bot in the box, and no instruction to run on. There is nothing to create:
-           * a `built_in` row with an empty prompt is a coworker `registeredAgentFromRow` drops on
-           * the floor, and the Bot would exist on every screen while answering nobody.
-           */
-          throw new ManagedAgentUnavailableError();
-        }
-        await transaction.insert(agentProfiles).values({
-          agentId: id,
-          ownerUserId: actor.id,
-          title: input.title,
-          roleDescription: input.roleDescription,
-          avatarSeed: id,
-          visibility: input.visibility,
-          isolated: input.isolated === true,
-        });
-
-        const profile = await findAccessibleProfile(transaction, actor, id);
-        if (!profile) throw new AgentNotFoundError(id);
-        return profile;
-      });
+      return database.transaction((transaction) =>
+        insertWithin(transaction, actor, input),
+      );
     },
 
     async update(actor, id, input) {

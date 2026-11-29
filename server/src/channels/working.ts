@@ -50,6 +50,7 @@ export type ChannelWork =
       botId: string;
       /** Its name when the hop was offered. Null on a hop written before names were carried. */
       botName: string | null;
+      retryStatus?: "provider_limit" | "retrying";
       /** When it was asked. */
       since: Date;
     }
@@ -141,6 +142,7 @@ export async function workIn(
       key: workItems.key,
       payload: workItems.payload,
       createdAt: workItems.createdAt,
+      lastError: workItems.lastError,
       askedPayload: asked.payload,
       askedAt: asked.createdAt,
     })
@@ -208,6 +210,7 @@ export async function workIn(
       key,
       botId,
       botName: text(isRelay ? original?.toName : payload.toName),
+      ...(hop.lastError ? { retryStatus: hop.lastError.includes("model provider is limiting") ? "provider_limit" as const : "retrying" as const } : {}),
       since: (isRelay ? hop.askedAt : null) ?? hop.createdAt,
     });
   }

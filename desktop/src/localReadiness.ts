@@ -483,3 +483,106 @@ export function localReadiness(input: ReadinessInput): Readiness {
             },
   };
 }
+
+export type LocalStageItem = {
+  key: "runtime" | "services" | "connection" | "provider";
+  label: string;
+  state: ReadinessState;
+  detail: string;
+};
+
+/**
+ * Summarizes the ordered local setup stages in plain language without leaking technical terms.
+ */
+export function localStageSummary(readiness: Readiness): {
+  overall: ReadinessState;
+  completedCount: number;
+  totalCount: number;
+  stages: LocalStageItem[];
+} {
+  const stages: LocalStageItem[] = [
+    {
+      key: "runtime",
+      label: "Software OpenBot runs on",
+      state: readiness.runtime.state,
+      detail: readiness.runtime.said,
+    },
+    {
+      key: "services",
+      label: "OpenBot's services",
+      state: readiness.intelligence.state,
+      detail: readiness.intelligence.said,
+    },
+    {
+      key: "connection",
+      label: "OpenBot connection",
+      state: readiness.openBot.state,
+      detail: readiness.openBot.said,
+    },
+    {
+      key: "provider",
+      label: "AI provider",
+      state: readiness.provider.state,
+      detail: readiness.provider.said,
+    },
+  ];
+
+  const completedCount = stages.filter((s) => s.state === "ready").length;
+  const hasBlocked = stages.some((s) => s.state === "blocked");
+  const overall: ReadinessState = hasBlocked
+    ? "blocked"
+    : completedCount === stages.length
+      ? "ready"
+      : "unknown";
+
+  return {
+    overall,
+    completedCount,
+    totalCount: stages.length,
+    stages,
+  };
+}
+
+export type ApprovalGateStatus = {
+  required: boolean;
+  gate: "none" | "sign-in" | "license-terms" | "pending-actions";
+  summary: string;
+};
+
+/**
+ * Reports whether setup or running Bots are currently paused at an explicit human approval gate.
+ */
+export function approvalGateSummary(
+  readiness: Readiness,
+  pendingActions = 0,
+): ApprovalGateStatus {
+  if (readiness.intelligence.action === "sign-in") {
+    return {
+      required: true,
+      gate: "sign-in",
+      summary: "Sign in to OpenBot before setup can continue.",
+    };
+  }
+  if (readiness.intelligence.action === "repair") {
+    return {
+      required: true,
+      gate: "license-terms",
+      summary: "Review and accept the license terms to continue.",
+    };
+  }
+  if (pendingActions > 0) {
+    return {
+      required: true,
+      gate: "pending-actions",
+      summary:
+        pendingActions === 1
+          ? "One action is waiting for your approval."
+          : `${pendingActions} actions are waiting for your approval.`,
+    };
+  }
+  return {
+    required: false,
+    gate: "none",
+    summary: "No actions waiting for your approval.",
+  };
+}

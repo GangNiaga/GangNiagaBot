@@ -2,6 +2,11 @@ import { describe, expect, test } from "bun:test";
 import type { MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import type { AppVariables } from "../src/auth/guards";
+import {
+  SandboxedNotFoundError,
+  SandboxedPublicationRefusedError,
+  type SandboxedStore,
+} from "../src/components/sandboxed";
 import { createSandboxedRoutes } from "../src/components/sandboxed-routes";
 
 /**
@@ -52,6 +57,73 @@ const post = (body: Record<string, unknown>) => ({
   method: "POST",
   headers: { "content-type": "application/json" },
   body: JSON.stringify(body),
+});
+
+describe("publishing a playground component", () => {
+  function publication(error: Error, role: "admin" | "user" = "admin") {
+    let calls = 0;
+    const store: Partial<SandboxedStore> = {
+      publish: async () => {
+        calls++;
+        throw error;
+      },
+    };
+    const requireUser: MiddlewareHandler<{ Variables: AppVariables }> = async (
+      context,
+      next,
+    ) => {
+      context.set("actor", { ...ADMIN, role });
+      await next();
+    };
+    // Only the publish path is exercised; all implemented methods retain their store signatures.
+    const hono = createSandboxedRoutes(store as SandboxedStore, requireUser);
+    hono.onError(() => new Response("Unexpected failure", { status: 500 }));
+    return { hono, calls: () => calls };
+  }
+
+  test.each([
+    "custom_weather needs a description before it can be published.",
+    "custom_weather needs rendered HTML before it can be published.",
+    "custom_weather has no stored playground source to publish.",
+  ])("returns an actionable refusal: %s", async (message) => {
+    const { hono } = publication(new SandboxedPublicationRefusedError(message));
+    const response = await hono.request("/custom_weather/publish", {
+      method: "POST",
+    });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: message });
+  });
+
+  test("keeps not-found and unexpected failure semantics", async () => {
+    const missing = publication(new SandboxedNotFoundError("custom_missing"));
+    expect(
+      (
+        await missing.hono.request("/custom_missing/publish", {
+          method: "POST",
+        })
+      ).status,
+    ).toBe(404);
+    const broken = publication(
+      new Error("database credential must never be exposed"),
+    );
+    const response = await broken.hono.request("/custom_weather/publish", {
+      method: "POST",
+    });
+    expect(response.status).toBe(500);
+    expect(await response.text()).toBe("Unexpected failure");
+  });
+
+  test("rejects non-admin publication before invoking the store", async () => {
+    const { hono, calls } = publication(
+      new SandboxedPublicationRefusedError("refused"),
+      "user",
+    );
+    expect(
+      (await hono.request("/custom_weather/publish", { method: "POST" }))
+        .status,
+    ).toBe(403);
+    expect(calls()).toBe(0);
+  });
 });
 
 describe("saving a sandboxed component", () => {

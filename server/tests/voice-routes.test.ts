@@ -392,3 +392,67 @@ test("voice resolves Learning for its authorized selected Bot before creating th
   expect((await app.request("/calls", request())).status).toBe(200);
   expect(selected).toEqual(["agent-1"]);
 });
+
+test("exposes fastTranscription capability and delegates POST /transcriptions without duplicate logic", async () => {
+  const voiceProvider: VoiceProvider = {
+    transport: "websocket",
+    connect: async () => ({
+      transport: "websocket",
+      url: "wss://voice.example",
+      clientSecret: "ephemeral",
+      session: {},
+    }),
+  };
+  const noSttApp = voiceRoutes(user, voiceProvider, channels, {
+    get: async () => profile,
+  });
+  expect(await (await noSttApp.request("/config")).json()).toEqual({
+    transport: "websocket",
+  });
+
+  const bodyNoStt = new FormData();
+  bodyNoStt.set(
+    "file",
+    new File([new Uint8Array(8)], "turn.webm", { type: "audio/webm" }),
+  );
+  expect(
+    (
+      await noSttApp.request("/transcriptions", {
+        method: "POST",
+        headers: { "x-openbot-voice": "1" },
+        body: bodyNoStt,
+      })
+    ).status,
+  ).toBe(503);
+
+  const sttApp = voiceRoutes(
+    user,
+    voiceProvider,
+    channels,
+    { get: async () => profile },
+    undefined,
+    undefined,
+    {
+      transcribe: async () => "Transkripsi suara pantas.",
+    },
+  );
+  expect(await (await sttApp.request("/config")).json()).toEqual({
+    transport: "websocket",
+    fastTranscription: true,
+  });
+  expect(
+    (
+      await sttApp.request("/transcriptions", {
+        method: "POST",
+        body: bodyNoStt,
+      })
+    ).status,
+  ).toBe(403);
+  const okRes = await sttApp.request("/transcriptions", {
+    method: "POST",
+    headers: { "x-openbot-voice": "1" },
+    body: bodyNoStt,
+  });
+  expect(okRes.status).toBe(200);
+  expect(await okRes.json()).toEqual({ text: "Transkripsi suara pantas." });
+});

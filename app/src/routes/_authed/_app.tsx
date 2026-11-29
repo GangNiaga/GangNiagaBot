@@ -4,6 +4,7 @@ import { SelfHostBanner } from "@/components/layout/self-host-banner";
 import { SidebarShell } from "@/components/layout/sidebar-shell";
 import { UpdateBanner } from "@/components/layout/update-banner";
 import { SidebarInset } from "@/components/ui/sidebar";
+import { appConfig } from "@/lib/generated/application-config";
 import { useActiveSkin } from "@/skins/registry";
 
 export const Route = createFileRoute("/_authed/_app")({
@@ -31,7 +32,7 @@ function RouteComponent() {
      * rounded corners on screen. A growable shell lets the transcript's scroller size against the
      * page, grow it, and grow again. Admin and settings use the same panel.
      */
-    <SidebarShell className="h-svh overflow-hidden" name="app" width="340px">
+    <SidebarShell className="h-svh overflow-hidden" name="app" width="340px" hoverExpand={appConfig.brand.tenantId === "gangniaga"}>
       <AppSidebar />
       <SidebarInset className="min-h-0 overflow-hidden">
         <UpdateBanner />

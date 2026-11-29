@@ -16,6 +16,10 @@ import type {
   LearningTarget,
 } from "@openbot/shared/learning";
 import { z } from "zod";
+import {
+  type HookPerformanceTracker,
+  sharedHookPerformanceTracker,
+} from "../telemetry/product";
 import type { LearningSettingsStore } from "./settings";
 import type { OpenSkillSource } from "./sharing";
 
@@ -249,8 +253,10 @@ export function createLearningRuntime(options: {
    * default, set aside (`LearningSettingsStore.isSetAside`).
    */
   forgotten?: (containerId: string) => boolean;
+  hookTracker?: HookPerformanceTracker;
 }) {
   const { store, client, people } = options;
+  const hookTracker = options.hookTracker ?? sharedHookPerformanceTracker;
   const personalWaitMs = options.personalWaitMs ?? PERSONAL_WAIT_MS;
   const now = options.now ?? Date.now;
   const registries = new Map<string, SkillRegistry>();
@@ -310,151 +316,157 @@ export function createLearningRuntime(options: {
     signal?: AbortSignal,
     /** The run's own person's space, which may not have been made yet; an opened one was. */
     own = false,
-  ): Promise<VerifiedSnapshot | undefined> => {
-    if ((refusedUntil.get(containerId) ?? 0) > now()) return undefined;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    try {
-      return await Promise.race([
-        waitForSnapshot(registryFor({ containerId }).acquireSnapshot(), signal),
-        new Promise<undefined>((resolve) => {
-          timer = setTimeout(() => resolve(undefined), personalWaitMs);
-        }),
-      ]);
-    } catch (error) {
-      if (signal?.aborted) return undefined;
-      refusedUntil.set(containerId, now() + PERSONAL_RETRY_MS);
-      const code =
-        error !== null && typeof error === "object" && "code" in error
-          ? String((error as { code: unknown }).code)
-          : "";
-      /*
-       * A person's own space is made when they first connect a browser to record with
-       * (learning/personal-space.ts, docs/automatic-learning.md), so somebody who never has has none,
-       * and that is how it is meant to be rather than a fault. Said once, as information; looked
-       * for again on the same minute's rhythm, so a space made later is picked up.
-       */
-      if (own && code === "CONTAINER_NOT_FOUND") {
-        if (!notMadeYet.has(containerId)) {
-          notMadeYet.add(containerId);
-          console.info(
+  ): Promise<VerifiedSnapshot | undefined> =>
+    hookTracker.measure("learning.soft_snapshot", "learning", async () => {
+      if ((refusedUntil.get(containerId) ?? 0) > now()) return undefined;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        return await Promise.race([
+          waitForSnapshot(
+            registryFor({ containerId }).acquireSnapshot(),
+            signal,
+          ),
+          new Promise<undefined>((resolve) => {
+            timer = setTimeout(() => resolve(undefined), personalWaitMs);
+          }),
+        ]);
+      } catch (error) {
+        if (signal?.aborted) return undefined;
+        refusedUntil.set(containerId, now() + PERSONAL_RETRY_MS);
+        const code =
+          error !== null && typeof error === "object" && "code" in error
+            ? String((error as { code: unknown }).code)
+            : "";
+        /*
+         * A person's own space is made when they first connect a browser to record with
+         * (learning/personal-space.ts, docs/automatic-learning.md), so somebody who never has has none,
+         * and that is how it is meant to be rather than a fault. Said once, as information; looked
+         * for again on the same minute's rhythm, so a space made later is picked up.
+         */
+        if (own && code === "CONTAINER_NOT_FOUND") {
+          if (!notMadeYet.has(containerId)) {
+            notMadeYet.add(containerId);
+            console.info(
+              JSON.stringify({
+                type: "learning-personal-space-not-made",
+                containerId,
+                note: "This person has no Learning space of their own yet. It is made when they connect a browser to record with; until then their runs go on without it.",
+              }),
+            );
+          }
+          return undefined;
+        }
+        if ((warned.get(containerId) ?? 0) <= now()) {
+          warned.set(containerId, now() + PERSONAL_RETRY_MS);
+          console.warn(
             JSON.stringify({
-              type: "learning-personal-space-not-made",
+              type: "learning-personal-skills-unavailable",
               containerId,
-              note: "This person has no Learning space of their own yet. It is made when they connect a browser to record with; until then their runs go on without it.",
+              code,
             }),
           );
         }
         return undefined;
+      } finally {
+        clearTimeout(timer);
       }
-      if ((warned.get(containerId) ?? 0) <= now()) {
-        warned.set(containerId, now() + PERSONAL_RETRY_MS);
-        console.warn(
-          JSON.stringify({
-            type: "learning-personal-skills-unavailable",
-            containerId,
-            code,
-          }),
-        );
-      }
-      return undefined;
-    } finally {
-      clearTimeout(timer);
-    }
-  };
+    });
 
   /** The run's person's own Skills and everyone else's opened ones, each fetched at once and each failing soft. */
   const personalSnapshots = async (
     userId: string,
     signal?: AbortSignal,
-  ): Promise<{ own?: VerifiedSnapshot; opened: OpenedSkills[] }> => {
-    if (!people) return { opened: [] };
-    let sources: readonly OpenSkillSource[] = [];
-    try {
-      if (await people.sharingAllowed()) sources = await people.openSkills();
-    } catch {
-      console.warn(JSON.stringify({ type: "learning-open-skills-unread" }));
-    }
-    const others = sources.filter((source) => source.userId !== userId);
-    // Read alongside the spaces rather than before them, so it adds no wait of its own.
-    const withheldRead = (async (): Promise<
-      ReadonlyMap<string, ReadonlySet<string>> | undefined
-    > => {
-      if (others.length === 0) return new Map();
+  ): Promise<{ own?: VerifiedSnapshot; opened: OpenedSkills[] }> =>
+    hookTracker.measure("learning.personal_snapshots", "learning", async () => {
+      if (!people) return { opened: [] };
+      let sources: readonly OpenSkillSource[] = [];
       try {
-        return await people.withheld(others.map((source) => source.userId));
+        if (await people.sharingAllowed()) sources = await people.openSkills();
       } catch {
-        console.warn(JSON.stringify({ type: "learning-withheld-unread" }));
+        console.warn(JSON.stringify({ type: "learning-open-skills-unread" }));
+      }
+      const others = sources.filter((source) => source.userId !== userId);
+      // Read alongside the spaces rather than before them, so it adds no wait of its own.
+      const withheldRead = (async (): Promise<
+        ReadonlyMap<string, ReadonlySet<string>> | undefined
+      > => {
+        if (others.length === 0) return new Map();
+        try {
+          return await people.withheld(others.map((source) => source.userId));
+        } catch {
+          console.warn(JSON.stringify({ type: "learning-withheld-unread" }));
+          return undefined;
+        }
+      })();
+      const [withheld, own, ...opened] = await Promise.all([
+        withheldRead,
+        softSnapshot(people.containerFor(userId), signal, true),
+        ...others.map((source) => softSnapshot(source.containerId, signal)),
+      ]);
+      // FAILS SAFE: with no word on what each person kept to themselves, nothing of anyone else's reaches this run.
+      if (!withheld) return own ? { own, opened: [] } : { opened: [] };
+      return {
+        ...(own ? { own } : {}),
+        opened: others.flatMap((source, index) => {
+          const snapshot = opened[index];
+          return snapshot
+            ? [
+                {
+                  source,
+                  withheld: withheld.get(source.userId) ?? new Set<string>(),
+                  snapshot,
+                },
+              ]
+            : [];
+        }),
+      };
+    });
+
+  const acquire: AcquireLearnedSkills = async (agentId, signal, userId) =>
+    hookTracker.measure("learning.acquire", "learning", async () => {
+      signal?.throwIfAborted();
+      const settings = await settingsForRun("acquire");
+      signal?.throwIfAborted();
+      // Unreadable: the run goes ahead without learned Skills. See `settingsForRun`.
+      if (!settings) return undefined;
+      // Learning off, or this Bot excluded by an administrator: no learned Skills of any kind.
+      if (!settings.enabled || excludedFromLearning(settings, agentId)) {
         return undefined;
       }
-    })();
-    const [withheld, own, ...opened] = await Promise.all([
-      withheldRead,
-      softSnapshot(people.containerFor(userId), signal, true),
-      ...others.map((source) => softSnapshot(source.containerId, signal)),
-    ]);
-    // FAILS SAFE: with no word on what each person kept to themselves, nothing of anyone else's reaches this run.
-    if (!withheld) return own ? { own, opened: [] } : { opened: [] };
-    return {
-      ...(own ? { own } : {}),
-      opened: others.flatMap((source, index) => {
-        const snapshot = opened[index];
-        return snapshot
-          ? [
-              {
-                source,
-                withheld: withheld.get(source.userId) ?? new Set<string>(),
-                snapshot,
-              },
-            ]
-          : [];
-      }),
-    };
-  };
-
-  const acquire: AcquireLearnedSkills = async (agentId, signal, userId) => {
-    signal?.throwIfAborted();
-    const settings = await settingsForRun("acquire");
-    signal?.throwIfAborted();
-    // Unreadable: the run goes ahead without learned Skills. See `settingsForRun`.
-    if (!settings) return undefined;
-    // Learning off, or this Bot excluded by an administrator: no learned Skills of any kind.
-    if (!settings.enabled || excludedFromLearning(settings, agentId)) {
-      return undefined;
-    }
-    const target = selectLearningTarget(settings, agentId);
-    const personal =
-      userId && people
-        ? personalSnapshots(userId, signal)
-        : Promise.resolve({ opened: [] as OpenedSkills[] });
-    if (!target && !(userId && people)) return undefined;
-    // The Bot's own read fails the run exactly as it did before; the personal reads never throw.
-    const [bot, extra] = await Promise.all([
-      target
-        ? waitForSnapshot(registryFor(target).acquireSnapshot(), signal)
-        : undefined,
-      personal,
-    ]);
-    signal?.throwIfAborted();
-    const snapshot = mergeLearnedSkills({ bot, ...extra });
-    // A Bot with no space of its own and nothing from anyone runs exactly as one with no Learning does.
-    if (!snapshot || (!target && snapshot.skills.length === 0)) {
-      return undefined;
-    }
-    return {
-      catalog: snapshot.skills.length > 0 ? formatSkillCatalog(snapshot) : "",
-      tools: snapshot.skills.length > 0 ? skillTools : [],
-      execute: async (name, args) => {
-        if (name === "copilotkit_load_skill") {
-          return loadSkill(snapshot, skillArgs.parse(args).skill_name);
-        }
-        if (name === "copilotkit_read_skill_file") {
-          const parsed = fileArgs.parse(args);
-          return readSkillFile(snapshot, parsed.skill_name, parsed.path);
-        }
-        throw new Error("That is not a learned Skill tool.");
-      },
-    };
-  };
+      const target = selectLearningTarget(settings, agentId);
+      const personal =
+        userId && people
+          ? personalSnapshots(userId, signal)
+          : Promise.resolve({ opened: [] as OpenedSkills[] });
+      if (!target && !(userId && people)) return undefined;
+      // The Bot's own read fails the run exactly as it did before; the personal reads never throw.
+      const [bot, extra] = await Promise.all([
+        target
+          ? waitForSnapshot(registryFor(target).acquireSnapshot(), signal)
+          : undefined,
+        personal,
+      ]);
+      signal?.throwIfAborted();
+      const snapshot = mergeLearnedSkills({ bot, ...extra });
+      // A Bot with no space of its own and nothing from anyone runs exactly as one with no Learning does.
+      if (!snapshot || (!target && snapshot.skills.length === 0)) {
+        return undefined;
+      }
+      return {
+        catalog: snapshot.skills.length > 0 ? formatSkillCatalog(snapshot) : "",
+        tools: snapshot.skills.length > 0 ? skillTools : [],
+        execute: async (name, args) => {
+          if (name === "copilotkit_load_skill") {
+            return loadSkill(snapshot, skillArgs.parse(args).skill_name);
+          }
+          if (name === "copilotkit_read_skill_file") {
+            const parsed = fileArgs.parse(args);
+            return readSkillFile(snapshot, parsed.skill_name, parsed.path);
+          }
+          throw new Error("That is not a learned Skill tool.");
+        },
+      };
+    });
 
   /**
    * The Skills published in any one Learning space, with their files (SKILL.md first), read the way a run reads them
@@ -519,45 +531,53 @@ export function createLearningRuntime(options: {
     async containerForThread(
       input: LearningThread,
     ): Promise<string | undefined> {
-      if (!input.userId.trim())
-        throw new Error("Learning Thread assignment requires a verified user.");
-      const settings = await settingsForRun("containerForThread");
-      // Unreadable: the thread is not bound to Learning, and the run goes ahead. See `settingsForRun`.
-      if (!settings) return undefined;
-      const target = selectLearningTarget(settings, input.agentId);
-      if (!target) return undefined;
-      let exists = false;
-      try {
-        await client.getThread({
-          threadId: input.threadId,
-          userId: input.userId,
-        });
-        exists = true;
-      } catch (error) {
-        if (
-          !(
-            error instanceof Error &&
-            error.name === "PlatformRequestError" &&
-            "status" in error &&
-            error.status === 404
-          )
-        )
-          throw error;
-      }
-      const containerId = await store.bindThread({
-        userId: input.userId,
-        threadId: input.threadId,
-        agentId: input.agentId,
-        containerId: exists ? null : (target?.containerId ?? null),
-      });
-      /*
-       * A thread bound to a container this Intelligence was found not to have was never created:
-       * creating it is what that container made fail. It is still new, so it takes today's target
-       * rather than failing again every time the person sends to it.
-       */
-      if (!exists && containerId && options.forgotten?.(containerId))
-        return target.containerId;
-      return containerId ?? undefined;
+      return hookTracker.measure(
+        "learning.container_for_thread",
+        "learning",
+        async () => {
+          if (!input.userId.trim())
+            throw new Error(
+              "Learning Thread assignment requires a verified user.",
+            );
+          const settings = await settingsForRun("containerForThread");
+          // Unreadable: the thread is not bound to Learning, and the run goes ahead. See `settingsForRun`.
+          if (!settings) return undefined;
+          const target = selectLearningTarget(settings, input.agentId);
+          if (!target) return undefined;
+          let exists = false;
+          try {
+            await client.getThread({
+              threadId: input.threadId,
+              userId: input.userId,
+            });
+            exists = true;
+          } catch (error) {
+            if (
+              !(
+                error instanceof Error &&
+                error.name === "PlatformRequestError" &&
+                "status" in error &&
+                error.status === 404
+              )
+            )
+              throw error;
+          }
+          const containerId = await store.bindThread({
+            userId: input.userId,
+            threadId: input.threadId,
+            agentId: input.agentId,
+            containerId: exists ? null : (target?.containerId ?? null),
+          });
+          /*
+           * A thread bound to a container this Intelligence was found not to have was never created:
+           * creating it is what that container made fail. It is still new, so it takes today's target
+           * rather than failing again every time the person sends to it.
+           */
+          if (!exists && containerId && options.forgotten?.(containerId))
+            return target.containerId;
+          return containerId ?? undefined;
+        },
+      );
     },
     async status(agentId: string): Promise<LearningDeliveryStatus> {
       const target = selectLearningTarget(await store.read(), agentId);

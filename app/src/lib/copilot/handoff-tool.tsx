@@ -1,5 +1,6 @@
 import { useRenderTool } from "@copilotkit/react-core/v2";
 import { z } from "zod";
+import { InlineApproval } from "@/components/approvals/inline-approval";
 import { ToolLine } from "@/components/channels/tool-line";
 import { HANDED_OVER } from "@/lib/copilot/markers";
 import { saidItWentAhead } from "@/lib/plugins/tool-result";
@@ -39,15 +40,18 @@ export function HandoffTool() {
   useRenderTool({
     name: "message_bot",
     parameters,
-    render: ({ parameters: given, result, status }) => {
+    render: ({ parameters: given, result, status, toolCallId }) => {
       const asked = given?.bot?.trim();
       const running = status !== "complete" && result === undefined;
-      return (
+      const target = asked || "another Bot";
+      const confirmed = result !== undefined && !refused(result);
+      const fallback = (
         <ToolLine
-          label={asked ? `Asked ${asked}` : "Asked another Bot"}
+          label={confirmed ? `Asked ${target}` : `Request to ask ${target}`}
+          attempted={`Ask ${target}`}
           detail={given?.task}
           running={running}
-          refused={!running && refused(result)}
+          refused={result !== undefined && refused(result)}
         >
           {/*
            * The parts, kept as parts. The asking model was made to name them so the receiving one
@@ -72,6 +76,7 @@ export function HandoffTool() {
           </div>
         </ToolLine>
       );
+      return <InlineApproval toolCallId={toolCallId} fallback={fallback} />;
     },
   });
 

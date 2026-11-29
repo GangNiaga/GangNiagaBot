@@ -1,9 +1,11 @@
 import { expect, test } from "bun:test";
 import type { ModelChoice } from "./ProviderPicker";
 import {
+  approvalGateEvent,
   harnessChoiceEvent,
   modelChoiceEvent,
   type SetupEvent,
+  stageEvent,
 } from "./telemetry";
 
 test("harness telemetry admits catalogue enums and excludes URLs and unknown IDs", () => {
@@ -186,3 +188,21 @@ test.each(unsupportedChoices)(
   "unsupported $provider/$login choices are not exported",
   (choice) => expect(modelChoiceEvent(choice)).toBeNull(),
 );
+
+test("stage and approval gate telemetry accept only closed enums", () => {
+  expect(stageEvent("setup", "ready")).toEqual({
+    kind: "stage_updated",
+    stage: "setup",
+    outcome: "ready",
+  });
+  expect(stageEvent("unknown-stage", "ready")).toBeNull();
+  expect(stageEvent("setup", "freeform")).toBeNull();
+
+  expect(approvalGateEvent("runtime_action", "allowed")).toEqual({
+    kind: "approval_gate_decided",
+    gate: "runtime_action",
+    decision: "allowed",
+  });
+  expect(approvalGateEvent("unknown-gate", "allowed")).toBeNull();
+  expect(approvalGateEvent("eula", "maybe")).toBeNull();
+});

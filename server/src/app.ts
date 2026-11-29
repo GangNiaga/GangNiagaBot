@@ -4,15 +4,24 @@ import type { Hono as HonoApp, MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { serveStatic } from "hono/bun";
+import {
+  type AccessContextResolverDeps,
+  AccessDeniedError,
+  createAccessContextResolver,
+} from "./access/context";
+import { assertLocalPreviewDatabaseUrl } from "./db/local-preview-guard";
 import { createCapabilityChangeRoutes } from "./admin/capability-translate";
 import { enterpriseControls } from "./admin/controls";
 import { createEnterpriseGate } from "./admin/gate";
 import { createNetworkAllowlistRoutes } from "./admin/network-routes";
-import { createFastLaneRoutes, createFastLaneService } from "./fast-lane";
 import {
   createEnterpriseAdminRoutes,
   createProactiveAdminRoutes,
 } from "./admin/routes";
+import { createAcpAdapter } from "./agents/acp/adapter";
+import type { AcpRuntimeDefinition } from "./agents/acp/capabilities";
+import { acpRuntimesFromEnvironment } from "./agents/acp/registry";
+import { createAcpRoutes } from "./agents/acp/routes";
 import {
   authoriseAgentCall,
   parseAgentToolCallInput,
@@ -25,6 +34,11 @@ import {
   type BotLifecycleServices,
   createBotLifecycleRoutes,
 } from "./agents/lifecycle-routes";
+import {
+  createAgentMarketplaceRoutes,
+  createMemoryMarketplaceStore,
+  type MarketplaceStore,
+} from "./agents/marketplace";
 import type { BotAccessCheck } from "./agents/profile-policy";
 import type { AgentProfileStore } from "./agents/profile-store";
 import { createAgentRoutes } from "./agents/routes";
@@ -48,7 +62,7 @@ import {
   recordAuditEvent,
 } from "./audit";
 import { type AuditVocabulary, createAuditAskRoutes } from "./audit-ask";
-import { createDevRequireUser } from "./auth/dev-actor";
+import { createDevRequireUser, DEV_ACTOR } from "./auth/dev-actor";
 import {
   type AppVariables,
   type AuthService,
@@ -58,6 +72,8 @@ import {
 } from "./auth/guards";
 import type { IdentityProviderStore } from "./auth/identity-provider-store";
 import { desktopAuthPage } from "./auth/native-browser";
+import type { OrganizationAuthorityVerification } from "./auth/organization";
+import { createAutomationRoutes } from "./automation/routes";
 import {
   type BotBrowserRouteDeps,
   createBotBrowser,
@@ -97,6 +113,7 @@ import {
   type CredentialInput,
   CredentialRefusedError,
 } from "./credentials";
+import { createCustomerRoutes } from "./customers/routes";
 import type { Database } from "./db/client";
 import { withoutStatement } from "./db/query-failure";
 import {
@@ -107,6 +124,7 @@ import { mountDesktopConnectionFailure } from "./desktop-connection-failure";
 import { createTranscriptionProvider } from "./dictation/provider";
 import { createDictationRoutes } from "./dictation/routes";
 import { createEditionGate } from "./edition-routes";
+import { createFastLaneRoutes, createFastLaneService } from "./fast-lane";
 import type { HostAccessBroker } from "./host-access/broker";
 import { createHostAccessRoutes } from "./host-access/routes";
 import { identityRoutes } from "./identity/routes";
@@ -125,6 +143,7 @@ import {
   createPersonalLearningRoutes,
   type PersonalLearningRouteDeps,
 } from "./learning/sharing-routes";
+import { createLibraryRoutes } from "./library/routes";
 import type { MemoryIngestion } from "./memory/ingestion";
 import { createMemoryRoutes } from "./memory/routes";
 import type { MemoryStore } from "./memory/store";
@@ -132,6 +151,8 @@ import {
   createModelRoutes,
   type ModelCatalogueReader,
 } from "./model-catalogue";
+import { createOrganizationRoutes } from "./organizations/routes";
+import type { OrganizationService } from "./organizations/service";
 import { parsePageLimit } from "./paging";
 import { createPasswordRoutes, createSignInRoutes } from "./passwords/routes";
 import type { SignInService } from "./passwords/service";
@@ -151,6 +172,7 @@ import {
   type PluginStore,
 } from "./plugins/store";
 import { REFUSAL_MARKER, vendorAnswer } from "./plugins/tools";
+import { createMcpServerHandler } from "./plugins/mcp-server";
 import type { ProactiveEngine } from "./proactive/engine";
 import { createProactiveRoutes } from "./proactive/routes";
 import type { ProactiveStore } from "./proactive/store";
@@ -165,7 +187,7 @@ import {
 import { createRecorderRoutes } from "./recorder/routes";
 import type { RecorderExtensionDeps } from "./recorder/wiring";
 import { createReleaseStatusRoutes } from "./release-status";
-import { createOriginGuard, createSingleUserGate } from "./request-trust";
+import { callerOf, createOriginGuard, createSingleUserGate, singleUserRefusal } from "./request-trust";
 import type { ResponsibilityBindingStore } from "./responsibilities/bindings";
 import type { ResponsibilityEngine } from "./responsibilities/engine";
 import { createGithubResponsibilityRoutes } from "./responsibilities/github";
@@ -178,6 +200,7 @@ import type { IntentRouter } from "./routing/classify";
 import type { ModelCompleter } from "./routing/model";
 import { createRoutingRoutes } from "./routing/routes";
 import { createCoworkerRoutingService } from "./routing/service";
+import { createSearchRoutes } from "./search/routes";
 import type { SelfHostBanner } from "./self-host-banner";
 import { createSetupRoutes, type SetupSources } from "./setup/checklist";
 import { createTaskRoutes } from "./tasks/routes";
@@ -520,6 +543,9 @@ export function createApp(
     };
     groups?: GroupConversations;
     teamBots?: TeamBots;
+    organizations?: OrganizationService;
+    /** Scoped Agent Marketplace catalogue and version-checked install surface. */
+    marketplace?: MarketplaceStore;
     /** Pause, reset, Activity and attention for a person's own Bots. See agents/lifecycle.ts. */
     lifecycle?: BotLifecycleServices;
     /**
@@ -782,31 +808,39 @@ export function createApp(
   });
 
   app.get("/api/health", async (context) => {
-    if (!auth) {
-      return context.json(
-        { status: "degraded", error: "Authentication provider unavailable." },
-        503,
+    let userId: string;
+    if (config.singleUser && !auth) {
+      const refused = singleUserRefusal(
+        context.req.raw, callerOf(context), config.singleUserAccess,
       );
-    }
-    let session: Awaited<ReturnType<AuthService["api"]["getSession"]>>;
-    try {
-      session = await auth.api.getSession({
-        headers: context.req.raw.headers,
-        query: { disableCookieCache: true },
-      });
-    } catch {
-      return context.json(
-        { status: "degraded", error: "Authentication provider unavailable." },
-        503,
-      );
-    }
-    if (!session) {
-      return context.json({ error: "Authentication required." }, 401);
+      if (refused) return context.json({ error: refused }, 403);
+      userId = DEV_ACTOR.id;
+    } else {
+      if (!auth) {
+        return context.json(
+          { status: "degraded", error: "Authentication provider unavailable." },
+          503,
+        );
+      }
+      let session: Awaited<ReturnType<AuthService["api"]["getSession"]>>;
+      try {
+        session = await auth.api.getSession({
+          headers: context.req.raw.headers,
+          query: { disableCookieCache: true },
+        });
+      } catch {
+        return context.json(
+          { status: "degraded", error: "Authentication provider unavailable." },
+          503,
+        );
+      }
+      if (!session) return context.json({ error: "Authentication required." }, 401);
+      userId = session.user.id;
     }
     let database: boolean | null = null;
     if (roleRepository) {
       try {
-        await roleRepository.rolesForUser(session.user.id);
+        await roleRepository.rolesForUser(userId);
         database = true;
       } catch {
         database = false;
@@ -1201,6 +1235,107 @@ export function createApp(
         ...(auditStore ? { auditStore } : {}),
       }),
     );
+  const verifyOrganizationAuthority =
+    auth &&
+    "verifyAuthority" in auth &&
+    typeof (auth as { verifyAuthority?: unknown }).verifyAuthority ===
+      "function"
+      ? (
+          auth as {
+            verifyAuthority: (
+              headers: Headers,
+            ) => Promise<OrganizationAuthorityVerification | null>;
+          }
+        ).verifyAuthority
+      : undefined;
+
+  const organizationAccess = config.organizationCompany
+    ? {
+        pinnedCompany: config.organizationCompany,
+        resolveAuthority: async (headers: Headers) => {
+          if (!verifyOrganizationAuthority) return null;
+          const verified = await verifyOrganizationAuthority(headers);
+          if (!verified) return null;
+          return {
+            verified: verified.verified,
+            authorityUrl: verified.authorityUrl,
+            email: verified.email,
+            emailVerified: verified.emailVerified,
+            companyId: verified.companyId ?? "",
+            member: verified.member ?? false,
+          };
+        },
+        isRevoked: async (email: string) =>
+          peopleStore ? peopleStore.isRevoked(email) : false,
+      }
+    : undefined;
+
+  const localPreview = config.localPreviewCompanyId
+    ? (() => {
+        if (
+          !config.singleUser ||
+          config.organizationCompany ||
+          config.organizationAuthUrl
+        ) {
+          throw new Error(
+            "localPreviewCompanyId requires single-user mode without organization authority.",
+          );
+        }
+        assertLocalPreviewDatabaseUrl(
+          config.databaseUrl,
+          "config.databaseUrl",
+        );
+        return {
+          companyId: config.localPreviewCompanyId,
+          databaseUrl: config.databaseUrl,
+        };
+      })()
+    : undefined;
+
+  const requestAccessContextDeps: AccessContextResolverDeps = {
+    ...(config.organizationCompany
+      ? { pinnedCompany: config.organizationCompany }
+      : {}),
+    ...(localPreview ? { localPreview } : {}),
+    ...(verifyOrganizationAuthority
+      ? {
+          resolveAuthority: (context) =>
+            verifyOrganizationAuthority(context.req.raw.headers),
+        }
+      : {}),
+    ...(peopleStore
+      ? { isRevoked: (email: string) => peopleStore.isRevoked(email) }
+      : {}),
+  };
+
+  const resolveRequestAccessContext = createAccessContextResolver(
+    requestAccessContextDeps,
+  );
+
+  if (coworker?.organizations) {
+    const organizations = coworker.organizations;
+    const requireOrganizationAdmin: MiddlewareHandler<{
+      Variables: AppVariables;
+    }> = async (context, next) => {
+      let denied: Response | undefined;
+      const authResult = await requireUser(context, async () => {
+        denied = requireAdmin(context);
+        if (!denied) {
+          await next();
+        }
+      });
+      return denied ?? authResult;
+    };
+    app.route(
+      "/api/admin/organization-templates",
+      createOrganizationRoutes({
+        service: organizations,
+        requireAdmin: requireOrganizationAdmin,
+        ...(auditStore ? { auditStore } : {}),
+        ...(organizationAccess ? { access: organizationAccess } : {}),
+      }),
+    );
+  }
   /*
    * Who is here, and what they may do.
    *
@@ -1817,6 +1952,57 @@ export function createApp(
   }
 
   if (agentProfileStore) {
+    const defaultMarketplaceStore = createMemoryMarketplaceStore([
+      {
+        id: "gn-finance-operations",
+        name: "Pegawai Kewangan & Invois",
+        title: "Operasi Kewangan & Semakan Resit",
+        roleDescription:
+          "Menyemak tuntutan perbelanjaan, memadankan invois pembekal, dan menyediakan ringkasan kelulusan kewangan.",
+        version: "1.0.0",
+        installable: true,
+        visibility: "private",
+      },
+      {
+        id: "gn-sales-crm-coordinator",
+        name: "Penyelaras Jualan & CRM",
+        title: "Susulan Prospek & Pelanggan",
+        roleDescription:
+          "Mengemas kini rekod pelanggan, menyusun nota perbualan saluran, dan menjadualkan tindakan susulan.",
+        version: "1.0.0",
+        installable: true,
+        visibility: "private",
+      },
+      {
+        id: "gn-research-sop-analyst",
+        name: "Penyelidik Dokumen & SOP",
+        title: "Penyelidikan & Semakan Bukti",
+        roleDescription:
+          "Mencari rujukan daripada dokumen kerja serta web awam dan meringkaskan dapatan berserta petikan sumber.",
+        version: "1.0.0",
+        installable: true,
+        visibility: "public",
+      },
+      {
+        id: "gn-compliance-auditor",
+        name: "Pemeriksa Risiko & Pematuhan",
+        title: "Tadbir Urus & Semakan Polisi",
+        roleDescription:
+          "Menyemak pematuhan SOP dalaman, sempadan kebenaran akses, dan senarai semak audit operasi.",
+        version: "1.0.0",
+        installable: true,
+        visibility: "public",
+      },
+    ]);
+    // Mounted BEFORE `/api/agents/:agentId` so `/api/agents/marketplace` never collides with Bot ID lookup.
+    app.route(
+      "/api/agents",
+      createAgentMarketplaceRoutes(
+        coworker?.marketplace ?? defaultMarketplaceStore,
+        requireUser,
+        agentProfileStore,
+      ),
+    );
     app.route(
       "/api/agents",
       createAgentRoutes(
@@ -1992,6 +2178,74 @@ export function createApp(
       "/api/attachments",
       createAttachmentRoutes(attachmentDatabase, requireUser),
     );
+
+    app.route(
+      "/api/search",
+      createSearchRoutes({ database: attachmentDatabase, requireUser }),
+    );
+    app.route(
+      "/api/automation",
+      createAutomationRoutes({ database: attachmentDatabase, requireUser }),
+    );
+    app.route(
+      "/api/library",
+      createLibraryRoutes({
+        database: attachmentDatabase,
+        requireUser,
+        accessContextDeps: requestAccessContextDeps,
+        computerGateway,
+      }),
+    );
+    app.route(
+      "/api/customers",
+      createCustomerRoutes({
+        database: attachmentDatabase,
+        requireUser,
+        accessContextDeps: requestAccessContextDeps,
+      }),
+    );
+  }
+
+  app.get("/api/access-context", requireUser, async (context) => {
+    try {
+      const accessContext = await resolveRequestAccessContext(context);
+      const companyId =
+        accessContext.scope.kind === "company"
+          ? accessContext.scope.companyId
+          : null;
+      return context.json({
+        ok: true,
+        accessContext,
+        companyId,
+      });
+    } catch (error) {
+      if (error instanceof AccessDeniedError) {
+        return context.json(
+          { error: error.message, reason: error.reason },
+          error.status,
+        );
+      }
+      throw error;
+    }
+  });
+
+  {
+    let acpRuntimes: AcpRuntimeDefinition[] = [];
+    try {
+      acpRuntimes = acpRuntimesFromEnvironment(process.env);
+    } catch (error) {
+      console.error(
+        `[acp] OPENBOT_ACP_RUNTIMES is not usable: ${(error as Error).message}`,
+      );
+    }
+    app.route(
+      "/api/acp",
+      createAcpRoutes({
+        adapter: createAcpAdapter(acpRuntimes),
+        requireUser,
+        auditStore,
+      }),
+    );
   }
 
   if (routineStore) {
@@ -2022,6 +2276,15 @@ export function createApp(
         // A Disconnect in Settings, Browsers reaches the person's own OpenBot browser at once.
         ...(coworker.browser
           ? { onRevoked: browserConnectionRevoked(coworker.browser) }
+          : {}),
+        ...(coworker.recorder.procedureDatabase
+          ? {
+              procedures: {
+                database: coworker.recorder.procedureDatabase,
+                computerGateway,
+                isAccessRevoked: coworker.recorder.isAccessRevoked,
+              },
+            }
           : {}),
         requireUser,
         requireRecorder: createRequireRecorder(
@@ -2252,6 +2515,16 @@ export function createApp(
         coworker?.shared,
       ),
     );
+  }
+
+  /*
+   * MCP Streamable HTTP endpoint for external clients (Gemini, Claude, Cursor).
+   *
+   * Authenticated users only. Every request creates a fresh stateless server
+   * and transport; tools are registered from the plugin store on each request.
+   */
+  if (pluginStore) {
+    app.all("/mcp", requireUser, createMcpServerHandler(pluginStore));
   }
 
   /*

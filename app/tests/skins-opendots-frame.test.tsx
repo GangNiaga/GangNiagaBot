@@ -668,9 +668,13 @@ describe("OpenDots skin wears the deployment's brand", () => {
     await view.findByRole("navigation", { name: "Your Bots" });
     await view.findByRole("heading", { name: "Ada" });
     const productName = appConfig.brand.productName;
-    // The name as a brand mark: OpenBot's wordmark carries the trademark sign, as on open.bot.
+    const expectedWordmark =
+      productName === "OpenBot" || productName === "OpenBot for Business"
+        ? `${productName}™`
+        : productName;
+    // The name as a brand mark: custom configured names render verbatim per FIX-05.3 contract.
     expect(view.getByTestId("opendots-wordmark").textContent).toBe(
-      `${productName}™`,
+      expectedWordmark,
     );
     expect(
       view.getAllByRole("link", { name: `${productName} home` }).length,

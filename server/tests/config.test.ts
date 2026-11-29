@@ -79,8 +79,75 @@ describe("deployment configuration", () => {
     expect(config.singleUser).toBe(false);
     expect(config.auth).toBeUndefined();
     expect(config.organizationAuthUrl).toBe("https://openbot.company.example");
+    expect(config.organizationCompany).toBeUndefined();
     expect(config.runtime.intelligence.apiKey).toBe("tenant-api-key");
   });
+
+  test("binds a single pinned organization company to OPENBOT_ORGANIZATION_AUTH_URL", () => {
+    const config = loadConfig({
+      ...withoutSignIn,
+      OPENBOT_ORGANIZATION_AUTH_URL: "https://openbot.company.example/",
+      OPENBOT_ORGANIZATION_COMPANY_ID: "comp_acme_01",
+    });
+    expect(config.organizationAuthUrl).toBe("https://openbot.company.example");
+    expect(config.organizationCompany).toEqual({
+      authorityUrl: "https://openbot.company.example",
+      companyId: "comp_acme_01",
+    });
+  });
+
+  test("rejects OPENBOT_ORGANIZATION_COMPANY_ID without OPENBOT_ORGANIZATION_AUTH_URL", () => {
+    expect(() =>
+      loadConfig({
+        ...baseEnvironment,
+        OPENBOT_ORGANIZATION_COMPANY_ID: "comp_acme_01",
+      }),
+    ).toThrow(
+      "OPENBOT_ORGANIZATION_COMPANY_ID requires OPENBOT_ORGANIZATION_AUTH_URL",
+    );
+  });
+
+  test("rejects OPENBOT_ORGANIZATION_COMPANY_ID under OPENBOT_EDITION=personal", () => {
+    expect(() =>
+      loadConfig({
+        ...withoutSignIn,
+        OPENBOT_EDITION: "personal",
+        OPENBOT_SINGLE_USER: "true",
+        AGENT_COMPUTER_URL: "http://127.0.0.1:4000",
+        OPENBOT_ORGANIZATION_AUTH_URL: "https://openbot.company.example",
+        OPENBOT_ORGANIZATION_COMPANY_ID: "comp_acme_01",
+      }),
+    ).toThrow("OPENBOT_EDITION=personal");
+
+    expect(() =>
+      loadConfig({
+        ...withoutSignIn,
+        OPENBOT_EDITION: "personal",
+        OPENBOT_SINGLE_USER: "true",
+        AGENT_COMPUTER_URL: "http://127.0.0.1:4000",
+        OPENBOT_ORGANIZATION_COMPANY_ID: "comp_acme_01",
+      }),
+    ).toThrow("OPENBOT_EDITION=personal");
+  });
+
+  test.each([
+    "comp_1,comp_2",
+    "comp_1 comp_2",
+    "   ",
+    "comp_1;comp_2",
+    "comp_1/../../etc",
+  ])(
+    "rejects multi-company or invalid OPENBOT_ORGANIZATION_COMPANY_ID=%p",
+    (value) => {
+      expect(() =>
+        loadConfig({
+          ...withoutSignIn,
+          OPENBOT_ORGANIZATION_AUTH_URL: "https://openbot.company.example",
+          OPENBOT_ORGANIZATION_COMPANY_ID: value,
+        }),
+      ).toThrow("Multi-company binding under one authority is unavailable");
+    },
+  );
   test("resolves the Intelligence runtime, which is the only runtime", () => {
     const config = loadConfig(baseEnvironment);
 

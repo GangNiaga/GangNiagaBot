@@ -33,10 +33,10 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import type { Database } from "../db/client";
-import { type Edition, editionHasMemory } from "../edition";
 import { type DefaultFeature, defaultOptOuts } from "../db/schema/defaults";
 import { memorySources } from "../db/schema/memory";
 import { proactiveSettings } from "../db/schema/proactive";
+import { type Edition, editionHasMemory } from "../edition";
 import type { MemoryIngestion } from "./ingestion";
 
 /**

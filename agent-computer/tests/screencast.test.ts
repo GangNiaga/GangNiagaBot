@@ -177,4 +177,17 @@ describe("frame pacing", () => {
     await tick();
     expect(acks).toEqual([7, 8]);
   });
+
+  test("each frame carries a content revision, incrementing per frame", async () => {
+    const { page, frame } = casting();
+    const revisions: number[] = [];
+    await startScreencast(page, (taken) => {
+      revisions.push((taken as { revision?: number }).revision ?? -1);
+    });
+    frame(1);
+    frame(2);
+    frame(3);
+    await tick();
+    expect(revisions).toEqual([1, 2, 3]);
+  });
 });

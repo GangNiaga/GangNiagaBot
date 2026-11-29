@@ -914,3 +914,10 @@ release. See [development.md](development.md#quality-checks) for where the cooki
 
 The release PR asks for the result in a comment. That is deliberately a person rather than a robot:
 it is the one gate that cannot be automated, so it is the one gate worth naming.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current execution alignment (29 November 2026)
+
+Keep release gates binding; use live canonical board and reviewed evidence, not candidate specifications.
+
+Related: [RELEASE-CHECKLIST.md](project/RELEASE-CHECKLIST.md), [VERIFICATION.md](project/VERIFICATION.md).

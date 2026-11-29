@@ -40,7 +40,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { agentListQueryOptions } from "@/lib/agents/queries";
-import { ALWAYS_ON_APP } from "@/lib/connections/rows";
+import { isAlwaysOnApp } from "@/lib/connections/rows";
 import { useManagePaths } from "@/lib/manage-paths";
 import {
   grantPlugin,
@@ -101,8 +101,8 @@ export function PluginBotPage({
   pluginKey: string;
   agentId: string;
 }) {
-  // Routines is every Bot's, in every edition: there is no switch to take it from one.
-  const alwaysOn = key === ALWAYS_ON_APP;
+  // Always-on builtin apps are every Bot's, in every edition: there is no switch to take them from one.
+  const alwaysOn = isAlwaysOnApp(key);
   const paths = useManagePaths();
   const queryClient = useQueryClient();
   const plugins = useQuery(pluginsPageQueryOptions());

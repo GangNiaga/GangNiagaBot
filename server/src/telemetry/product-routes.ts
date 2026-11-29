@@ -5,10 +5,19 @@ import { type ProductTelemetry, parseConsumption } from "./product";
 
 export function createProductTelemetryRoutes(
   requireUser: MiddlewareHandler<{ Variables: AppVariables }>,
-  telemetry: Pick<ProductTelemetry, "consume">,
+  telemetry: Pick<ProductTelemetry, "consume"> &
+    Partial<Pick<ProductTelemetry, "hookPerformanceStats">>,
 ) {
   const routes = new Hono<{ Variables: AppVariables }>();
   routes.use("*", requireUser);
+  routes.get("/hook-performance", (c) => {
+    c.header("Cache-Control", "no-store");
+    return c.json(
+      telemetry.hookPerformanceStats
+        ? telemetry.hookPerformanceStats()
+        : { hooks: [], recent: [], slowThresholdMs: 250 },
+    );
+  });
   routes.post(
     "/product-events",
     bodyLimit({

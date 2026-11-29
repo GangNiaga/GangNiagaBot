@@ -19,6 +19,7 @@
  */
 import type { BaseEvent } from "@ag-ui/client";
 import { Observable } from "rxjs";
+import { currentEdition } from "../edition";
 import {
   BILLING,
   billingMessage,
@@ -26,7 +27,6 @@ import {
   bodyMessage,
   chain,
 } from "../model-billing";
-import { currentEdition } from "../edition";
 import { isModelUnavailableMessage } from "../model-rejection";
 
 /** What went wrong, as far as a person needs to know. */

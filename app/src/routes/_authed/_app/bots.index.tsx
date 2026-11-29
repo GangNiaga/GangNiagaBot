@@ -1,7 +1,14 @@
-import { IconBook, IconChevronRight, IconPlus } from "@tabler/icons-react";
+import {
+  IconBook,
+  IconBuildingStore,
+  IconChevronRight,
+  IconPlus,
+  IconRobot,
+} from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
+import { AgentMarketplaceSection } from "@/components/agents/agent-marketplace-section";
 import { NewBotSheet } from "@/components/agents/new-bot-sheet";
 import { BotRoster } from "@/components/bots/bot-roster";
 import {
@@ -25,38 +32,87 @@ const SHEET_CLOSE_MS = 240;
 
 /** Creating a Bot is a search-parameter state, so the roster stays mounted and Back closes it. */
 export const Route = createFileRoute("/_authed/_app/bots/")({
-  validateSearch: z.object({ new: z.boolean().optional() }),
+  validateSearch: z.object({
+    new: z.boolean().optional(),
+    tab: z.enum(["roster", "marketplace"]).optional(),
+  }),
   component: BotsPage,
 });
 
 function BotsPage() {
-  const { new: creating } = Route.useSearch();
+  const { new: creating, tab } = Route.useSearch();
+  const activeTab = tab === "marketplace" ? "marketplace" : "roster";
   const navigate = Route.useNavigate();
   const personal =
     useQuery(deploymentCapabilitiesQueryOptions()).data?.edition === "personal";
   return (
     <PageShell
       action={
-        <Button
-          render={(props) => (
-            <Link {...props} search={{ new: true }} to="/bots" />
-          )}
-          size="sm"
-          variant="ghost"
-        >
-          <IconPlus />
-          New Bot
-        </Button>
+        <div className="flex items-center gap-2">
+          <div
+            role="tablist"
+            aria-label="Bots sections"
+            className="inline-flex items-center gap-1 rounded-lg border border-border bg-card p-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "roster"}
+              onClick={() => void navigate({ search: {} })}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                activeTab === "roster"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <IconRobot className="size-3.5" />
+              <span>Installed Bots</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "marketplace"}
+              onClick={() =>
+                void navigate({ search: { tab: "marketplace" } })
+              }
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                activeTab === "marketplace"
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <IconBuildingStore className="size-3.5" />
+              <span>Marketplace</span>
+            </button>
+          </div>
+          <Button
+            render={(props) => (
+              <Link {...props} search={{ new: true }} to="/bots" />
+            )}
+            size="sm"
+            variant="ghost"
+          >
+            <IconPlus />
+            New Bot
+          </Button>
+        </div>
       }
       description={
         personal
           ? "Your Bots for everyday work."
-          : "Manage your Bots and access those shared with you."
+          : "Manage your Bots, install reviewed Marketplace templates, and access Bots shared with you."
       }
       title="Bots"
     >
-      <BotRoster />
-      {personal ? <WhatYourBotsKnow /> : null}
+      {activeTab === "marketplace" ? (
+        <AgentMarketplaceSection />
+      ) : (
+        <>
+          <BotRoster />
+          <AgentMarketplaceSection />
+          {personal ? <WhatYourBotsKnow /> : null}
+        </>
+      )}
       <NewBotSheet
         onClose={() => void navigate({ search: {} })}
         onCreated={(agentId) => {

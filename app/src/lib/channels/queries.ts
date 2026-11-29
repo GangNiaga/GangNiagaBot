@@ -45,6 +45,7 @@ export type AgentChannel = {
 export type ChannelWork =
   | {
       kind: "handoff";
+      retryStatus?: "provider_limit" | "retrying";
       key: string;
       /** The Bot that was asked. */
       botId: string;

@@ -147,6 +147,8 @@ export const AUDIT_EVENT_WORDS: Readonly<Record<string, string>> = {
   "bot.follow_up_scheduled": "Schedule a follow-up",
   "bot.follow_up_cancelled": "Cancel a follow-up",
   "bot.handoff_stopped": "Stop handing work on",
+  "bot.acp_inspected": "Inspect a Bot runtime",
+  "bot.acp_started": "Start a Bot runtime",
   "component.granted": "Give a component to a Bot",
   "component.revoked": "Take a component from a Bot",
   "component.published": "Publish a component",

@@ -327,3 +327,32 @@ test("every label and value on the Status window is in plain words, and the tech
     cleanup();
   }
 });
+
+test("StatusWindow surfaces setup stages and approves or declines pending approvals", async () => {
+  invokeHandler = answers();
+  const decided: Array<{ appPort: number; id: string; decision: string }> = [];
+  const view = render(
+    <StatusWindow
+      readEveryMs={60_000}
+      fetchApprovals={async () => [
+        { id: "appr-1", title: "Publish promotional pricing update" },
+      ]}
+      decideApproval={async (appPort, id, decision) => {
+        decided.push({ appPort, id, decision });
+        return true;
+      }}
+    />,
+  );
+  const stages = await view.findByRole("region", { name: "Setup steps" });
+  expect(stages.textContent).toContain("Software OpenBot runs on");
+
+  const gate = await view.findByRole("region", { name: "Approval needed" });
+  expect(gate.textContent).toContain("Publish promotional pricing update");
+  await userEvent.click(within(gate).getByRole("button", { name: "Allow" }));
+  await waitFor(() =>
+    expect(decided).toEqual([
+      { appPort: 3010, id: "appr-1", decision: "approve" },
+    ]),
+  );
+  await waitFor(() => expect(gate.textContent).toContain("None waiting"));
+});

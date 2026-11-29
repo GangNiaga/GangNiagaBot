@@ -25,6 +25,7 @@
  * separate control store retains their outcomes and marks active handoffs interrupted on reload.
  */
 import type { Page } from "playwright";
+import type { SnapshotElement } from "./aria-snapshot";
 import { type BrowserTurns, createBrowserTurns } from "./browser-turns";
 import { type Control, createControl } from "./control";
 import { createControlStore } from "./control-store";
@@ -35,6 +36,8 @@ export type BotSession = {
   control: Control;
   /** This Bot's snapshot generation. Ordered within this run, and meaningless across two. */
   snapshotId: number;
+  /** The elements the previous snapshot handed out, so a delta can say what changed. */
+  previousElements?: SnapshotElement[];
   /**
    * Which run of this Bot's browser this is, for the server to order snapshots across.
    *

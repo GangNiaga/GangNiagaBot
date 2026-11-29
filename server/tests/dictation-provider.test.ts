@@ -114,3 +114,79 @@ test("malformed success is a visible failure", async () => {
     ),
   ).rejects.toThrow("invalid response");
 });
+
+describe("Groq Whisper in-place dictation upgrade", () => {
+  test("resolves groq / groq-whisper provider with turbo default and multi-key pool", () => {
+    const single = transcriptionConfig({
+      TRANSCRIPTION_PROVIDER: "groq-whisper",
+      GROQ_API_KEY: "gsk_primary",
+      TRANSCRIPTION_LANGUAGE: "ms",
+    });
+    expect(single).toEqual({
+      provider: "groq",
+      baseUrl: "https://api.groq.com/openai/v1",
+      model: "whisper-large-v3-turbo",
+      apiKey: "gsk_primary",
+      apiKeys: ["gsk_primary"],
+      language: "ms",
+    });
+
+    const pool = transcriptionConfig({
+      TRANSCRIPTION_PROVIDER: "groq",
+      GROQ_API_KEYS: "gsk_a, gsk_b, gsk_a",
+    });
+    expect(pool?.apiKey).toBe("gsk_a");
+    expect(pool?.apiKeys).toEqual(["gsk_a", "gsk_b"]);
+  });
+
+  test("chat-only GROQ_API_KEY without TRANSCRIPTION_PROVIDER never enables dictation", () => {
+    expect(
+      transcriptionConfig({
+        GROQ_API_KEY: "gsk_chat_only",
+      }),
+    ).toBeUndefined();
+  });
+
+  test("rotates keys on 429 and returns verbose metadata when supported", async () => {
+    const authHeaders: string[] = [];
+    const config = transcriptionConfig({
+      TRANSCRIPTION_PROVIDER: "groq",
+      GROQ_API_KEYS: "gsk_rate_limited,gsk_healthy",
+    });
+    if (!config) throw new Error("Expected Groq config");
+    const provider = createTranscriptionProvider(config, async (url, init) => {
+      expect(url).toBe("https://api.groq.com/openai/v1/audio/transcriptions");
+      const auth = new Headers(init.headers).get("authorization") ?? "";
+      authHeaders.push(auth);
+      if (auth === "Bearer gsk_rate_limited") {
+        return new Response("rate limited", { status: 429 });
+      }
+      if (!(init.body instanceof FormData))
+        throw new Error("Expected FormData");
+      expect(init.body.get("model")).toBe("whisper-large-v3-turbo");
+      expect(init.body.get("language")).toBe("ms");
+      expect(init.body.get("prompt")).toBe("GangNiaga POS");
+      return Response.json({
+        text: "  Sila semak invois.  ",
+        language: "ms",
+        duration: 1.8,
+      });
+    });
+    const detailed = await provider.transcribeDetailed!(
+      new File(["audio"], "memo.webm", { type: "audio/webm" }),
+      new AbortController().signal,
+      { language: "ms", prompt: "GangNiaga POS" },
+    );
+    expect(authHeaders).toEqual([
+      "Bearer gsk_rate_limited",
+      "Bearer gsk_healthy",
+    ]);
+    expect(detailed).toEqual({
+      text: "Sila semak invois.",
+      language: "ms",
+      durationSeconds: 1.8,
+      provider: "groq",
+      model: "whisper-large-v3-turbo",
+    });
+  });
+});

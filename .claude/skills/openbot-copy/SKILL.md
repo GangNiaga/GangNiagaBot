@@ -107,3 +107,10 @@ because the admin is the one who sets them. A page anybody can open may not.
 | "Intelligence", "CopilotKit Intelligence" or "the Intelligence stack" anywhere | Name the part: the backend, the front end, the database |
 | A test asserting long explanatory copy | Assert the short sentence, or the role and the key words |
 | "CopilotKit Intelligence" on OpenBot Desktop's Account step | Allowed there only, in the one lede `SHOWN_BY_DECISION` lists (above) |
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Apply edition-specific branding and copy tokens. GANGNIAGA retains protected design system and exact tagline. Label CEO, Boardroom and Company Brain as proposed until verified; do not imply unshipped autonomy or invent outcomes.
+
+Related: [DESIGN-SYSTEM.md](../../../docs/project/DESIGN-SYSTEM.md), [OWNER-EXECUTION-ALIGNMENT.md](../../../docs/project/OWNER-EXECUTION-ALIGNMENT.md).

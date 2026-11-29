@@ -44,6 +44,7 @@ export function SidebarShell({
   className,
   name,
   width: defaultWidth,
+  hoverExpand = false,
 }: {
   children: ReactNode;
   className?: string;
@@ -51,11 +52,14 @@ export function SidebarShell({
   name: string;
   /** The width before anybody drags the sidebar's edge. */
   width: string;
+  hoverExpand?: boolean;
 }) {
   // Read before the first paint, so a shell somebody left collapsed never flashes open.
-  const [open, setOpen] = useState(() =>
-    parseStoredSidebarOpen(window.localStorage.getItem(SIDEBAR_STORAGE_KEY)),
-  );
+  const preferenceKey = hoverExpand ? SIDEBAR_STORAGE_KEY + ":hover:" + name : SIDEBAR_STORAGE_KEY;
+  const [open, setOpen] = useState(() => {
+    const saved = window.localStorage.getItem(preferenceKey);
+    return hoverExpand ? saved === "expanded" : parseStoredSidebarOpen(saved);
+  });
   const widthKey = `${SIDEBAR_WIDTH_STORAGE_PREFIX}${name}`;
   const [width, setWidth] = useState(() =>
     parseStoredSidebarWidth(
@@ -77,14 +81,15 @@ export function SidebarShell({
 
   useEffect(() => {
     applySidebarOpen(open, {
-      setStoredValue: (key, value) => window.localStorage.setItem(key, value),
+      setStoredValue: (_key, value) => window.localStorage.setItem(preferenceKey, value),
     });
-  }, [open]);
+  }, [open, preferenceKey]);
 
   return (
     <SidebarProvider
       className={cn(SIDEBAR_GUTTER, className)}
       data-resizing={resizing ? "" : undefined}
+      hoverExpand={hoverExpand}
       onOpenChange={setOpen}
       open={open}
       /*

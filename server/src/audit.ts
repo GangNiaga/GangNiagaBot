@@ -597,6 +597,17 @@ export const auditEventTypes = [
   "bot.handoff_stopped",
 
   /*
+   * A runtime adapter being looked at, and a run started through one.
+   *
+   * The adapter is a transport, not a permission: what the run was allowed to do was decided by the
+   * grant and approval boundary before this row was written. These rows exist so somebody reading
+   * the trail can tell which runtime carried a run and what was asked of it, not because the adapter
+   * itself decided anything.
+   */
+  "bot.acp_inspected",
+  "bot.acp_started",
+
+  /*
    * One Bot handing work to another.
    *
    * BOTH OUTCOMES, and the refused one is the more important of the pair. A hop that happened is

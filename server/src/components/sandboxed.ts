@@ -142,9 +142,11 @@ export function createSandboxedStore(
     authoredBy: row.authoredBy,
     hasUnpublishedChanges:
       row.published &&
-      (row.draftHtml !== row.publishedHtml ||
+      (row.draftDescription !== row.publishedDescription ||
+        row.draftHtml !== row.publishedHtml ||
         row.draftCss !== row.publishedCss ||
-        row.draftJsFunctions !== row.publishedJsFunctions),
+        row.draftJsFunctions !== row.publishedJsFunctions ||
+        !sameJson(row.draftArgumentSchema, row.publishedArgumentSchema)),
   });
 
   return {

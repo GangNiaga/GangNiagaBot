@@ -62,6 +62,7 @@ function useOpenConversation() {
 /** What the Bot is doing, in a few words, for the pill under the orb. */
 export function doingLine(busy: boolean, work: ChannelWork[]): string | null {
   const first = work[0];
+  if (first?.kind === "handoff" && first.retryStatus) return first.retryStatus === "provider_limit" ? "Retrying after model rate limit" : "Retrying Bot request";
   if (first?.kind === "handoff")
     return `Asking ${first.botName ?? "another Bot"}`;
   if (first?.kind === "routine") return "Running a routine";

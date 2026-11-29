@@ -189,6 +189,31 @@ export function connectionRows(input: {
 export const ALWAYS_ON_APP = "routines";
 
 /**
+ * All first-party in-process builtin apps that are auto-loaded and always on in every edition.
+ * Matches `ALWAYS_ON_BUILTIN_APPS` in `server/src/plugins/personal-defaults.ts`.
+ */
+export const ALWAYS_ON_BUILTIN_APPS: readonly string[] = [
+  "routines",
+  "commerce-marketing",
+  "gangniaga-finance",
+];
+
+/** Whether a server key is one of the always-on builtin apps. */
+export function isAlwaysOnApp(key: string): boolean {
+  return ALWAYS_ON_BUILTIN_APPS.includes(key);
+}
+
+/**
+ * Keyless (`auth: "none"`) MCP servers auto-installed as package defaults.
+ * Matches `PERSONAL_DEFAULT_APPS` in `server/src/plugins/personal-defaults.ts`.
+ */
+export const KEYLESS_DEFAULT_APPS: readonly string[] = [
+  "parallel",
+  "exa",
+  "firecrawl",
+];
+
+/**
  * The personal edition's tiles: every app in the catalogue, whether or not it has been added, and
  * the same brokered apps and GitHub link as {@link connectionRows}.
  *

@@ -1,4 +1,12 @@
-# OpenBot docs
+# GangNiagaBot technical reference (OpenBot-derived documentation)
+
+**Owner execution crosswalk:** [OWNER-EXECUTION-ALIGNMENT.md](project/OWNER-EXECUTION-ALIGNMENT.md) is the navigation bridge for runtime, CEO/workforce, Company Brain and proposed Data Fabric. Existing feature ownership and canonical engineering rules are unchanged.
+
+**Live board is authoritative.** Card and feature counts live in [project/kanban.json](project/kanban.json) and [project/feature-registry.json](project/feature-registry.json). Do not read a count printed in any document as current state — snapshots in the 79-, 95-, 146-, 154-, 158-, 164- and 167-card ranges are all historical.
+
+For the Owner workspace pilot, follow [runtime and database identity](configuration.md) and the [CEO plan for workforce delegation and Company Brain](project/CEO-ORCHESTRATION-PLAN.md).
+
+**Development execution entry:** [project/SESSION-PROMPT.md](project/SESSION-PROMPT.md), then [project/START-HERE.md](project/START-HERE.md). The pages below document source surfaces and upstream design; they do not prove complete runtime acceptance, current readiness or a READY task. Use live [kanban.json](project/kanban.json) and focused tests. For current audit crosswalk see [project/ALIGNMENT.md](project/ALIGNMENT.md). Original OpenBot documentation below is retained as technical reference for GangNiagaBot; upstream names are not instructions to rebrand or replace the product.
 
 Start with the root [README](../README.md), then use these references:
 
@@ -24,3 +32,14 @@ Start with the root [README](../README.md), then use these references:
 - [Desktop telemetry](../desktop/TELEMETRY.md): every event the desktop app sends, and what it carries.
 
 Do not include credential values, customer data, transcripts, or local-only notes in public docs.
+
+<!-- gn-expansion-navigation-v1 -->
+## Current expansion specifications (proposed)
+
+- [DATA-FABRIC.md](project/DATA-FABRIC.md)
+- [COMPANY-BRAIN.md](project/COMPANY-BRAIN.md)
+- [OBSIDIAN-CAPABILITY-REGISTRY.md](project/OBSIDIAN-CAPABILITY-REGISTRY.md)
+- [NIAGA-HUB-INFRASTRUCTURE.md](project/NIAGA-HUB-INFRASTRUCTURE.md)
+- [EXPANSION-TRACEABILITY.md](project/EXPANSION-TRACEABILITY.md)
+
+These refine Owner alignment; they are not accepted ADRs or implementation evidence. Existing kanban.json, feature-registry.json, protected contracts and release gates remain authoritative. Register only verified approved gaps through change control; do not create another task queue.

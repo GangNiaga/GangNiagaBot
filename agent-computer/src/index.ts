@@ -602,12 +602,22 @@ async function readablePageText(
 async function snapshotPage(
   session: BotSession,
   target: Page,
+  pageSize?: number,
+  pageToken?: string,
 ): Promise<{
   snapshotId: number;
+  revision: number;
   url: string;
   title: string;
   elements: SnapshotElement[];
+  nextPageToken?: string;
   truncated: boolean;
+  ax: { available: boolean };
+  delta?: {
+    added: SnapshotElement[];
+    removed: { ref: string; role: string; name: string }[];
+    changed: SnapshotElement[];
+  };
 }> {
   const snapshotId = ++session.snapshotId;
   const before = session.control.get();
@@ -625,17 +635,29 @@ async function snapshotPage(
   )
     session.control.snapshotTaken();
   const parsed = parseAriaSnapshot(yaml, baseUrl);
+  // A password field's value is in the aria snapshot in plain text, and so is anything a person
+  // typed while they held the wheel. See secret-masking.ts.
+  const elements = maskSensitiveValues(
+    parsed.elements,
+    await hiddenValues(target, parsed.elements),
+  );
+  // Remember this page's elements so the next snapshot can say what changed. A delta against nothing
+  // is the whole page added, which is what the first snapshot says too.
+  const previous = session.previousElements;
+  session.previousElements = elements;
+  const page = paginateElements(elements, pageSize, pageToken, parsed.truncated);
   return {
     snapshotId,
+    revision: snapshotId,
     url: target.url(),
     title,
-    truncated: parsed.truncated,
-    // A password field's value is in the aria snapshot in plain text, and so is anything a person
-    // typed while they held the wheel. See secret-masking.ts.
-    elements: maskSensitiveValues(
-      parsed.elements,
-      await hiddenValues(target, parsed.elements),
-    ),
+    elements: page.elements,
+    ...(page.nextPageToken !== undefined ? { nextPageToken: page.nextPageToken } : {}),
+    truncated: page.truncated,
+    ax: { available: true },
+    ...(previous
+      ? { delta: computeDelta(previous, elements) }
+      : {}),
   };
 }
 
@@ -684,6 +706,19 @@ async function resolveRef(
   if ((await locator.count()) === 0) {
     throw new StaleSnapshotError(
       `Nothing on this page has the ref ${ref}. Take a new snapshot and use the refs it returns.`,
+    );
+  }
+  // The element is on the page, but an accessible target is one a person can actually act on:
+  // visible and not disabled. Refuse anything else so a Bot never clicks into the invisible.
+  const element = locator.first();
+  if (!(await element.isVisible())) {
+    throw new StaleSnapshotError(
+      `The element ${ref} is on the page but not visible: scroll to it, or wait for it to show, then take a fresh snapshot.`,
+    );
+  }
+  if (await element.isDisabled()) {
+    throw new StaleSnapshotError(
+      `The element ${ref} is on the page but turned off: it cannot be acted on yet. Take a fresh snapshot to check.`,
     );
   }
   return locator;
@@ -1591,6 +1626,106 @@ serve<StreamData & TerminalSocketData>({
       }
 
       /**
+       * The site-provided WebMCP tools the page the Bot is on declares.
+       *
+       * Read-only: it asks the page what tools it exposes and what capability negotiation agreed.
+       * Every declaration is untrusted data; the server validates origin, schema and readiness.
+       */
+      if (url.pathname === "/site-tools" && request.method === "POST") {
+        const body = (await request.json().catch(() => null)) as {
+          pageUrl?: unknown;
+        } | null;
+        if (typeof body?.pageUrl !== "string") {
+          return json({ error: "A page address is required." }, 400);
+        }
+        try {
+          const page = await currentPage(botId);
+          const origin = new URL(page.url()).origin;
+          const declared = await page.evaluate(() => {
+            const webMcp =
+              (window as unknown as { webMcp?: { listTools?: () => unknown[] } })
+                .webMcp ??
+              (navigator as { mcp?: { listTools?: () => unknown[] } }).mcp;
+            if (!webMcp?.listTools) return [];
+            try {
+              return webMcp.listTools();
+            } catch {
+              return [];
+            }
+          });
+          const negotiated = await page.evaluate(() => {
+            const webMcp =
+              (window as unknown as { webMcp?: { negotiateCapabilities?: () => unknown } })
+                .webMcp ??
+              (navigator as { mcp?: { negotiateCapabilities?: () => unknown } }).mcp;
+            if (!webMcp?.negotiateCapabilities)
+              return { ready: false, capabilities: [], protocol: "webmcp" };
+            try {
+              return webMcp.negotiateCapabilities();
+            } catch {
+              return { ready: false, capabilities: [], protocol: "webmcp" };
+            }
+          });
+          return json({
+            origin,
+            declared: Array.isArray(declared) ? declared : [],
+            negotiated,
+          });
+        } catch (error) {
+          return json(
+            { error: describe(error, "The page's tools could not be discovered.") },
+            502,
+          );
+        }
+      }
+
+      /**
+       * Dispatch a call to a site-provided WebMCP tool on the page.
+       *
+       * Acting: refused while a person holds the wheel (admitted via `actsOnTheComputer` above).
+       * The server has already validated the ref, the schema and any approval; this process just
+       * relays the call to the page.
+       */
+      if (url.pathname === "/site-tools/call" && request.method === "POST") {
+        const body = (await request.json().catch(() => null)) as {
+          ref?: unknown;
+          args?: unknown;
+        } | null;
+        if (typeof body?.ref !== "string" || !body.ref) {
+          return json({ error: "A site tool ref is required." }, 400);
+        }
+        try {
+          const page = await currentPage(botId);
+          const result = await page.evaluate(
+            ({ ref, args }: { ref: string; args: unknown }) => {
+              const webMcp =
+                (window as unknown as {
+                  webMcp?: {
+                    callTool?: (name: string, args: unknown) => unknown;
+                  };
+                }).webMcp ??
+                (navigator as {
+                  mcp?: {
+                    callTool?: (name: string, args: unknown) => unknown;
+                  };
+                }).mcp;
+              if (!webMcp?.callTool) {
+                throw new Error("The page exposes no WebMCP tool to call.");
+              }
+              return webMcp.callTool(ref, args);
+            },
+            { ref: body.ref, args: body.args },
+          );
+          return json({ ok: true, output: result });
+        } catch (error) {
+          return json(
+            { error: describe(error, "The site tool call did not complete.") },
+            502,
+          );
+        }
+      }
+
+      /**
        * Forget everything and start over.
        *
        * Signs the computer out of everything by deleting the profile. Irreversible, which is why it is
@@ -1907,8 +2042,20 @@ serve<StreamData & TerminalSocketData>({
       // caches and prefetchers eventually punish.
       if (url.pathname === "/snapshot" && request.method === "POST") {
         try {
+          const body = (await request
+            .json()
+            .catch(() => null)) as {
+            pageSize?: unknown;
+            pageToken?: unknown;
+          } | null;
+          const pageSize =
+            typeof body?.pageSize === "number" && Number.isFinite(body.pageSize)
+              ? body.pageSize
+              : undefined;
+          const pageToken =
+            typeof body?.pageToken === "string" ? body.pageToken : undefined;
           const target = await currentPage(botId);
-          const snapshot = await snapshotPage(session, target);
+          const snapshot = await snapshotPage(session, target, pageSize, pageToken);
           return json({
             ...snapshot,
             challenge: await detectChallenge(target, session.control),

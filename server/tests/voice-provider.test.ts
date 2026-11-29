@@ -239,3 +239,36 @@ test("Learning-enabled voice sends substantive work through the selected channel
   });
   await provider.connect({ ...input, learningEnabled: true });
 });
+
+test("upgrades existing voice provider with in-place Groq Whisper turn transcription", async () => {
+  const voiceWithGroq = voiceConfig({
+    VOICE_PROVIDER: "openai-realtime",
+    VOICE_MODEL: "voice-model",
+    VOICE_API_KEY: "voice-secret",
+    VOICE_TRANSCRIPTION_PROVIDER: "groq",
+    GROQ_API_KEY: "gsk_voice_stt",
+    VOICE_LANGUAGE: "ms",
+  });
+  expect(voiceWithGroq?.transcription).toEqual({
+    provider: "groq",
+    baseUrl: "https://api.groq.com/openai/v1",
+    model: "whisper-large-v3-turbo",
+    apiKey: "gsk_voice_stt",
+    language: "ms",
+  });
+  if (!voiceWithGroq) throw new Error("Expected voiceWithGroq");
+  const provider = createVoiceProvider(voiceWithGroq, async (url, init) => {
+    expect(url).toBe("https://api.groq.com/openai/v1/audio/transcriptions");
+    expect(new Headers(init.headers).get("authorization")).toBe(
+      "Bearer gsk_voice_stt",
+    );
+    return Response.json({ text: "Sila hantar invois." });
+  });
+  expect(provider.fastTranscription).toBeDefined();
+  expect(
+    await provider.transcribeTurnAudio!(
+      new File(["audio"], "turn.webm", { type: "audio/webm" }),
+      new AbortController().signal,
+    ),
+  ).toBe("Sila hantar invois.");
+});

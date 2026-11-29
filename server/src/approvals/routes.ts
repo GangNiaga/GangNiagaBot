@@ -1,5 +1,6 @@
 import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
+import { safeApiError } from "../api-safety";
 import { type AppVariables, requireAdmin } from "../auth/guards";
 import type { ApprovalService } from "./service";
 import {
@@ -49,15 +50,11 @@ export function createApprovalRoutes(
     // 500 carrying the parser's message.
     error instanceof SyntaxError
       ? context.json({ error: "Supply a valid request." }, 400)
-      : context.json(
-          { error: error.message },
-          error instanceof ApprovalNotFoundError
-            ? 404
-            : error instanceof ApprovalRefusedError ||
-                error instanceof z.ZodError
-              ? 400
-              : 500,
-        ),
+      : error instanceof ApprovalNotFoundError
+        ? context.json({ error: error.message }, 404)
+        : error instanceof ApprovalRefusedError || error instanceof z.ZodError
+          ? context.json({ error: error.message }, 400)
+          : safeApiError(error, context),
   );
   routes.get("/", async (context) =>
     context.json(await service.inbox(context.var.actor.id)),

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { currentApprovalContext } from "../approvals/types";
 import { type AuditStore, recordAuditEvent } from "../audit";
 import type { ComputerSeat } from "./computer-key";
+import { type DesktopUIABridge, defaultDesktopBridge } from "./desktop-uia";
 import {
   type ActionActor,
   type ComputerGateway,
@@ -47,8 +48,11 @@ export function createHeadlessComputerTools(options: {
   auditStore?: AuditStore;
   /** The private sign-in request. Absent leaves the Bot with help and secret requests only. */
   signIn?: HeadlessSignInRequester;
+  /** Windows Desktop UI Automation (UIA) bridge for SME apps. Defaults to defaultDesktopBridge. */
+  desktopBridge?: DesktopUIABridge;
 }): HeadlessTool[] {
-  const { gateway, seat, actor, auditStore, signIn } = options;
+  const { gateway, seat, actor, auditStore, signIn, desktopBridge } = options;
+  const desktop = desktopBridge ?? defaultDesktopBridge;
   const botId = seat.botId;
   const snapshotId = z.number().int().positive();
   const ref = z.string().min(1);
@@ -114,6 +118,29 @@ export function createHeadlessComputerTools(options: {
         : {}),
     });
   }
+  async function runDesktopAction<T>(
+    signal: AbortSignal | undefined,
+    action: () => Promise<T>,
+  ): Promise<T> {
+    if (signal?.aborted) {
+      throw new Error("The computer action was stopped.");
+    }
+    if (typeof gateway?.status === "function") {
+      const status = await gateway.status(seat);
+      if (status.state === "starting") {
+        throw new ComputerStillStartingError(status.reason);
+      }
+      if (status.state !== "ready") {
+        throw new Error(
+          status.reason ?? `The computer seat is not ready (${status.state}).`,
+        );
+      }
+    }
+    if (signal?.aborted) {
+      throw new Error("The computer action was stopped.");
+    }
+    return action();
+  }
   const tools = [
     tool(
       "computer_navigate",
@@ -139,9 +166,12 @@ export function createHeadlessComputerTools(options: {
     ),
     tool(
       "computer_snapshot",
-      "List fields, buttons and links with refs. Call before clicking or typing and pass the returned snapshotId with every ref. If refs are stale take a fresh snapshot.",
-      noArgs,
-      async () => ({ ok: true, ...(await gateway.snapshot(seat)) }),
+      "List fields, buttons and links with refs. Call before clicking or typing and pass the returned snapshotId with every ref. If refs are stale take a fresh snapshot. Set pageSize to page through more elements than one snapshot lists, and pass nextPageToken from an earlier snapshot to read the page after it.",
+      z.strictObject({
+        pageSize: z.number().int().positive().optional(),
+        pageToken: z.string().min(1).optional(),
+      }),
+      async (input) => ({ ok: true, ...(await gateway.snapshot(seat, input.pageSize, input.pageToken)) }),
     ),
     tool(
       "computer_screenshot",
@@ -265,6 +295,130 @@ export function createHeadlessComputerTools(options: {
           await gateway.requestSecret(seat, actor, input),
           `The person must enter ${input.label} directly into the page.`,
           "computer_secret",
+        ),
+    ),
+    tool(
+      "desktop_click_element",
+      "Clicks native Windows UI controls in SME apps (AutoCount, SQL Accounting, Excel, POS).",
+      z.strictObject({
+        windowTitle: text,
+        selector: text,
+        label: z.string().optional(),
+        verify: z.boolean().optional(),
+      }),
+      async ({ windowTitle, selector, label, verify }, { signal }) =>
+        runDesktopAction(signal, () =>
+          desktop.clickElement(windowTitle, selector, label, undefined, verify),
+        ),
+    ),
+    tool(
+      "desktop_type_text",
+      "Inputs text into focused controls in a Windows application.",
+      z.strictObject({
+        windowTitle: text,
+        selector: text,
+        text: z.string(),
+        verify: z.boolean().optional(),
+      }),
+      async (
+        { windowTitle, selector, text: inputContent, verify },
+        { signal },
+      ) =>
+        runDesktopAction(signal, () =>
+          desktop.typeText(
+            windowTitle,
+            selector,
+            inputContent,
+            undefined,
+            verify,
+          ),
+        ),
+    ),
+    tool(
+      "desktop_read_table",
+      "Extracts grid/table records (e.g. general journal, invoices) from a Windows application.",
+      z.strictObject({
+        windowTitle: text,
+        tableSelector: z.string().optional(),
+      }),
+      async ({ windowTitle, tableSelector }, { signal }) =>
+        runDesktopAction(signal, () =>
+          desktop.readTable(windowTitle, tableSelector),
+        ),
+    ),
+    tool(
+      "desktop_capture_window",
+      "Captures screenshot with bounding coordinates from a Windows application window.",
+      z.strictObject({
+        windowTitle: text,
+      }),
+      async ({ windowTitle }, { signal }) =>
+        runDesktopAction(signal, () => desktop.captureWindow(windowTitle)),
+    ),
+    tool(
+      "desktop_focus_window",
+      "Brings target application window to foreground.",
+      z.strictObject({
+        windowTitle: text,
+      }),
+      async ({ windowTitle }, { signal }) =>
+        runDesktopAction(signal, () => desktop.focusWindow(windowTitle)),
+    ),
+    tool(
+      "desktop_observe_window",
+      "Observes Windows UIA controls for a target window using the memory UIA element cache.",
+      z.strictObject({
+        windowTitle: text,
+        filter: z.string().optional(),
+        forceRefresh: z.boolean().optional(),
+      }),
+      async ({ windowTitle, filter, forceRefresh }, { signal }) =>
+        runDesktopAction(signal, () =>
+          desktop.observeWindow(windowTitle, { filter, forceRefresh }),
+        ),
+    ),
+    tool(
+      "desktop_execute_batch",
+      "Executes an Observe-Plan-Batch-Verify sequence of Windows desktop UIA actions.",
+      z.strictObject({
+        windowTitle: text,
+        steps: z
+          .array(
+            z.union([
+              z.strictObject({ kind: z.literal("focus") }),
+              z.strictObject({
+                kind: z.literal("click"),
+                selector: text,
+                label: z.string().optional(),
+                verify: z.boolean().optional(),
+              }),
+              z.strictObject({
+                kind: z.literal("type"),
+                selector: text,
+                text: z.string(),
+                verify: z.boolean().optional(),
+              }),
+              z.strictObject({
+                kind: z.literal("read"),
+                tableSelector: z.string().optional(),
+              }),
+              z.strictObject({
+                kind: z.literal("wait"),
+                ms: z.number().int().min(0).max(10_000),
+              }),
+            ]),
+          )
+          .min(1)
+          .max(25),
+        stopOnError: z.boolean().optional(),
+        verifyAll: z.boolean().optional(),
+      }),
+      async ({ windowTitle, steps, stopOnError, verifyAll }, { signal }) =>
+        runDesktopAction(signal, () =>
+          desktop.executeBatch(windowTitle, steps, {
+            stopOnError,
+            verifyAll,
+          }),
         ),
     ),
   ];

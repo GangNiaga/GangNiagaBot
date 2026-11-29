@@ -1,6 +1,23 @@
 # Configuration
 
+**Owner runtime alignment:** [Current execution crosswalk](project/OWNER-EXECUTION-ALIGNMENT.md). Do not start with a reseed, credential replacement or auth bypass. Identify the actual preview DB/company and existing Bot IDs first; use disposable fixtures for implementation tests.
+
 OpenBot is configured with environment variables and a tenant package. The API server validates both at startup.
+
+## Profil runtime GangNiaga di NIAGA-HUB
+
+| Profil | Database | Port web / API / Agent Computer | Tujuan |
+| --- | --- | --- | --- |
+| Local Preview | `gn_local_preview` | 3010 / 3001 / 4100 | Workspace operasi Owner. Padankan ID syarikat, Bot, Project Rooms dan grant dengan rekod asal. |
+| Development (cadangan) | `gn_dev_preview` | 3020 / 3002 / 4101 | Eksperimen coding agent. Semak listener dan pemilik proses sebelum menggunakan port ini. |
+| Testing | Database disposable melalui `TEST_DATABASE_URL` | Mengikut fixture | Regression dan integration dengan data ujian terasing. |
+| Production (sasaran) | Supabase | Mengikut deployment | Selepas release acceptance dan kelulusan deployment. |
+
+Pada 29 November 2026, semakan baca sahaja menemui lapan rekod agent dalam `gn_local_preview`. Sambungan API aktif ke database itu dan identiti workspace Owner masih perlu disahkan. Pada semakan yang sama, `/api/health` menjawab HTTP 503 dengan `Authentication provider unavailable.` [Handler health](../server/src/app.ts) memberi respons ini jika servis auth tiada atau semakan sesi gagal. Permintaan tanpa sesi yang melalui semakan auth mendapat HTTP 401.
+
+**Kelakuan launcher semasa.** Di workspace induk, `start-local-stack.ps1 -UseLocalPreviewDb` memilih database preview dan memanggil seed kecuali dalam mod `-Check`. Ambil baseline identiti secara baca sahaja sebelum memulihkan preview.
+
+**Penerimaan stabilisasi yang dicadangkan.** Asingkan seed daripada startup biasa. Sahkan profil, instance database, syarikat dan credentials sebelum menerima kerja. Asingkan workspace, log tersanitasi dan state proses mengikut profil. Semak pemilikan proses sebelum stop atau recovery. Semasa restart terkawal, padankan semula ID Bot, rooms dan grants. Kekalkan database sedia ada secara berasingan. Ujian seterusnya ialah [delegasi CEO kepada Pusat Ilmu](project/CEO-ORCHESTRATION-PLAN.md).
 
 ## Environment setup
 
@@ -826,6 +843,9 @@ is still the record.
 | `AGENT_COMPUTER_POLICY`              | JSON action policy: `{"mode":"enforce","deny":[...],"allow":[...]}`.                      |
 | `COMPUTER_RUNTIME`                   | Set to `runsc` to run supervised computers under gVisor.                                  |
 | `COMPUTER_SANDBOX`                   | Set to `on` to enable Chromium's own sandbox where the host permits user namespaces. Which way it went is printed at start-up. |
+| `COMPUTER_SHELL`                     | Which shell the computer runs: `bash` or `pwsh`. Checked before anything else, so a deployment that needs bash on Windows says so. Unset, Windows defaults to `pwsh` and everywhere else defaults to `bash`. |
+| `COMPUTER_PWSH`                      | The PowerShell to run when the shell is `pwsh`. Named by an operator; otherwise `pwsh.exe` then `pwsh` on PATH. The found one is validated by printing its major version. |
+| `COMPUTER_BASH`                      | The bash to run when the shell is `bash`. Named by an operator; otherwise `/bin/bash` then the first `bash` on PATH. It must be bash 4.4 or newer (the marks need `PS0`). |
 
 `COMPUTER_SANDBOX` is not the cluster sandbox provider. A Kubernetes deployment can instead run each
 computer as a sandboxed pod, selected by `COMPUTER_SANDBOX_NAMESPACE` with `COMPUTER_SANDBOX_IDLE_AFTER`
@@ -1465,3 +1485,10 @@ Omit the file entirely for a package with no skills.
    bun run typecheck
    bun run test
    ```
+
+<!-- gn-alignment-20261129-v2 -->
+## Current execution alignment (29 November 2026)
+
+Existing launcher behavior is not approval to reseed or change DB. Proposed identity guard must verify actor/company, actual storage and process ownership. Separate seed and startup; no cloud fallback or auth bypass.
+
+Related: [OWNER-EXECUTION-ALIGNMENT.md](project/OWNER-EXECUTION-ALIGNMENT.md), [EXPANSION-TRACEABILITY.md](project/EXPANSION-TRACEABILITY.md), [NIAGA-HUB-INFRASTRUCTURE.md](project/NIAGA-HUB-INFRASTRUCTURE.md), [DATA-FABRIC.md](project/DATA-FABRIC.md).

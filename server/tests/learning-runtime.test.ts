@@ -347,6 +347,8 @@ test("skillMdFirst puts SKILL.md first and gives a binary file no text", () => {
   ]);
 });
 
+import { createHookPerformanceTracker } from "../src/telemetry/product";
+
 test("containerSkills reads a container's published files, SKILL.md first", async () => {
   const f = fixture();
   f.client.getLearnedSkillsSnapshot = async () => skillSnapshot("r1");
@@ -357,4 +359,23 @@ test("containerSkills reads a container's published files, SKILL.md first", asyn
   expect(skill?.files[0]?.path).toBe("SKILL.md");
   expect(skill?.files[0]?.text).toEqual(expect.any(String));
   expect(skill?.files.map((file) => file.path)).toContain("reference.txt");
+});
+
+test("learning runtime records hook latencies across acquire and containerForThread", async () => {
+  const f = fixture();
+  const hookTracker = createHookPerformanceTracker();
+  const runtime = createLearningRuntime({
+    client: f.client,
+    store: f.store,
+    hookTracker,
+  });
+  await runtime.acquire("bot");
+  await runtime.containerForThread({
+    threadId: "t-hook",
+    agentId: "bot",
+    userId: "person",
+  });
+  const hookNames = hookTracker.stats().hooks.map((h) => h.hookName);
+  expect(hookNames).toContain("learning.acquire");
+  expect(hookNames).toContain("learning.container_for_thread");
 });

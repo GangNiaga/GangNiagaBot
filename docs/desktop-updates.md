@@ -73,3 +73,10 @@ bun run typecheck
 ```
 
 Run desktop tests from `desktop/` to use its own dependency graph instead of the root server/app preload configuration. The real-engine tests need a registry on `OPENBOT_TEST_REGISTRY` (`docker run -d -p 127.0.0.1:5050:5000 registry:2`) and `pgvector/pgvector:pg17` on the engine; each runs in its own Compose project and removes its containers, volume and image tags.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Keep existing update and signing verification. No production update or new provider authorized by the infrastructure candidate.
+
+Related: [NIAGA-HUB-INFRASTRUCTURE.md](project/NIAGA-HUB-INFRASTRUCTURE.md), [RELEASE-CHECKLIST.md](project/RELEASE-CHECKLIST.md).

@@ -1,0 +1,358 @@
+{
+  "version": 1,
+  "source": "../GANGNIAGABOT-AUDIT-2026-11-20.md",
+  "snapshot": "docs/project/reference/consolidation-2026-11-18/KILO-AUDIT-2026-11-20.md",
+  "sourceSha256": "983503a4db75110cd3c15cadfc256cbd2721b42e3255dad84f17cd902f274d07",
+  "reportedHead": "92e0037a8bd0964c31909ada69d3b9f4a74f1725",
+  "observedHead": "92e0037062505ec6b694c57017bef9f214c65182",
+  "provenance": "Reported full SHA not resolvable in local Git; report is evidence leads, not verified against exact revision. Selected source findings independently corroborated.",
+  "workstreams": [
+    {
+      "id": "LEGACY:F01",
+      "title": "Access context, canonical UI, Studio and governance",
+      "auditStatus": "partial",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-01-foundation.md",
+      "cards": [
+        "FIX-01",
+        "FIX-02",
+        "CORE-01",
+        "UX-01.57"
+      ],
+      "minimumAcceptance": "All C-UI1?C-UI7 acceptance and company authorization; preserve personal/admin scopes and legacy URLs.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:F02",
+      "title": "Unified authorized history search",
+      "auditStatus": "partial",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-01-foundation.md",
+      "cards": [
+        "DATA-01.29",
+        "ADV-01.1"
+      ],
+      "minimumAcceptance": "Direct/group/files with ACL-filtered pagination and original source reopen; no unsupported kinds.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:F03",
+      "title": "Library",
+      "auditStatus": "partial",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-01-foundation.md",
+      "cards": [
+        "FIX-01",
+        "FIX-02",
+        "FIX-03",
+        "DATA-01.30",
+        "DATA-01.31",
+        "DATA-01.32"
+      ],
+      "minimumAcceptance": "Atomic move/undo, resource delegation, folder/favorites/recent and revoked-access tests.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:F04",
+      "title": "Model policy, budget and fallback",
+      "auditStatus": "partial",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-01-foundation.md",
+      "cards": [
+        "SEC-01",
+        "MOD-01.09",
+        "MOD-01.10",
+        "MOD-01.11"
+      ],
+      "minimumAcceptance": "Concurrent reservation, cost preview, real accounts/provider, no paid escalation and unknown effect.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:F05",
+      "title": "EN/BM localization",
+      "auditStatus": "partial",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-01-foundation.md",
+      "cards": [
+        "UX-01.56"
+      ],
+      "minimumAcceptance": "Key parity and locale persistence across all surfaces, not Automation only.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:A01",
+      "title": "Workflow definitions",
+      "auditStatus": "partial",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-02-automation.md",
+      "cards": [
+        "AUT-01.22",
+        "AUT-01.23"
+      ],
+      "minimumAcceptance": "Immutable version and graph validation; original plan limits remain.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:A02",
+      "title": "Workflow execution and recovery",
+      "auditStatus": "not-started",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-02-automation.md",
+      "cards": [
+        "AUT-01.24",
+        "AUT-01.25",
+        "AUT-01.26",
+        "AUT-01.27"
+      ],
+      "minimumAcceptance": "Actual queue-backed execution, controls, approvals, restart, cancellation, reconcile unknown effects and persisted results.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:A03",
+      "title": "Dry-run and trace replay",
+      "auditStatus": "not-started",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-02-automation.md",
+      "cards": [
+        "ADV-01.2"
+      ],
+      "minimumAcceptance": "Zero external writes; same decision logic; replay reads evidence, no reexecution.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:A04",
+      "title": "Media nodes",
+      "auditStatus": "scaffold",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-02-automation.md",
+      "cards": [
+        "PUB-01.59"
+      ],
+      "minimumAcceptance": "Real rendered/generated artifact and durable result, not digest only; cancellation.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:A05",
+      "title": "Workflow templates",
+      "auditStatus": "not-started",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-02-automation.md",
+      "cards": [
+        "ADV-01.3"
+      ],
+      "minimumAcceptance": "Install actual versioned business workflows, permission remap and disabled schedule by default.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:B01",
+      "title": "Customers, merge and canonical payments",
+      "auditStatus": "partial",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-03-business.md",
+      "cards": [
+        "FIX-01",
+        "CRM-01.33",
+        "CRM-01.34"
+      ],
+      "minimumAcceptance": "Durable merge proposal/lineage, revision checks, approval, undo, tenant and payment dedupe.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:B02",
+      "title": "Governed structured tables",
+      "auditStatus": "not-started",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-03-business.md",
+      "cards": [
+        "DATA-01.28"
+      ],
+      "minimumAcceptance": "Typed bounded query AST and scoped writes, no raw application SQL.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:B03",
+      "title": "Portable Bot packages",
+      "auditStatus": "not-started",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-03-business.md",
+      "cards": [
+        "AGT-01.02",
+        "AGT-01.03",
+        "AGT-01.06",
+        "AGT-01.07",
+        "ADV-01.4"
+      ],
+      "minimumAcceptance": "Export/import manifest and preview, remap owners, deny embedded secrets/path traversal, disable routines.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:C01",
+      "title": "Messaging channels",
+      "auditStatus": "not-started",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-04-connections.md",
+      "cards": [
+        "MSG-01.46",
+        "MSG-01.47",
+        "MSG-01.48"
+      ],
+      "minimumAcceptance": "Signed inbound, dedupe, attachment delivery, revoke, outgoing approval.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:C02",
+      "title": "Vault import, TOTP, password managers",
+      "auditStatus": "partial",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-04-connections.md",
+      "cards": [
+        "CRM-01.35",
+        "CRM-01.36",
+        "CRM-01.37"
+      ],
+      "minimumAcceptance": "Scoped staged import and TOTP private fill, real manager connector; replica-safe store, no secret exposure.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:R01",
+      "title": "ACP and custom CLI runtimes",
+      "auditStatus": "scaffold",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-05-runtime.md",
+      "cards": [
+        "AGT-01.04",
+        "AGT-01.05",
+        "AUT-01.20",
+        "AUT-01.21"
+      ],
+      "minimumAcceptance": "Real ACP handshake/negotiation, streaming, tool roundtrip, signed assertions, cancel/resume; not process detection only.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:R02",
+      "title": "Session/context recovery",
+      "auditStatus": "not-started",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-05-runtime.md",
+      "cards": [
+        "UX-01.52",
+        "UX-01.53"
+      ],
+      "minimumAcceptance": "Confirmed session loss and safe recovery; do not replay ambiguous mutations.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:R03",
+      "title": "Multiserver desktop",
+      "auditStatus": "not-started",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-05-runtime.md",
+      "cards": [
+        "SRV-01.49",
+        "SRV-01.50",
+        "SRV-01.51"
+      ],
+      "minimumAcceptance": "Separate server authorities and scoped identity/capabilities/reconnect.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:R04",
+      "title": "Hosted publishing",
+      "auditStatus": "not-started",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-05-runtime.md",
+      "cards": [
+        "PUB-01.43",
+        "UX-01.58"
+      ],
+      "minimumAcceptance": "Independent host, preview, explicit promotion, reconciliation and rollback.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:R05",
+      "title": "Dock and backdrop",
+      "auditStatus": "not-started",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-05-runtime.md",
+      "cards": [
+        "UX-01.54",
+        "UX-01.55"
+      ],
+      "minimumAcceptance": "Optional actual status/approval, reduced motion, no rebrand.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:I01",
+      "title": "Semantic judgment, evidence ranking and citation verification",
+      "auditStatus": "not-started",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-06-intelligence.md",
+      "cards": [
+        "ADV-01.1",
+        "ADV-01.5"
+      ],
+      "minimumAcceptance": "Deterministic baseline, authorized rerank, typed triage, evidence-supported/uncertain outputs; model judgment never grants access.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:I02",
+      "title": "Document extraction producer",
+      "auditStatus": "partial",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-06-intelligence.md",
+      "cards": [
+        "ADV-01.6"
+      ],
+      "minimumAcceptance": "File ? actual PDF/OCR producer ? stored page-located fields ? review; limits, cancellation, deterministic totals.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:I03",
+      "title": "Executable browser procedures",
+      "auditStatus": "scaffold",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-06-intelligence.md",
+      "cards": [
+        "ADV-01.7"
+      ],
+      "minimumAcceptance": "Persist sanitized steps and run through governed computer gateway; drift, credential, cancel and audit.",
+      "status": "verified"
+    },
+    {
+      "id": "LEGACY:I04",
+      "title": "Evaluation harness and release evidence",
+      "auditStatus": "partial",
+      "plan": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-06-intelligence.md",
+      "cards": [
+        "ADV-01.8"
+      ],
+      "minimumAcceptance": "Versioned held-out dataset, real handler assertions, separate provider eval, p50/p95, EN/BM, receipts; blocked != pass.",
+      "status": "verified"
+    }
+  ],
+  "auditFindings": {
+    "1": [
+      "FIX-01"
+    ],
+    "2": [
+      "FIX-02"
+    ],
+    "3": [
+      "FIX-03"
+    ],
+    "4": [
+      "AUT-01.24",
+      "ADV-01.2"
+    ],
+    "5": [
+      "CRM-01.33"
+    ],
+    "6": [
+      "ADV-01.6"
+    ],
+    "7": [
+      "ADV-01.7"
+    ],
+    "8": [
+      "PUB-01.59"
+    ],
+    "9": [
+      "AGT-01.05"
+    ],
+    "10": [
+      "DATA-01.29"
+    ],
+    "11": [
+      "UX-01.56"
+    ],
+    "12": [
+      "FIX-05"
+    ],
+    "13": [
+      "FIX-04"
+    ],
+    "14": [
+      "ADV-01.8"
+    ],
+    "15": [
+      "FIX-06"
+    ]
+  }
+}

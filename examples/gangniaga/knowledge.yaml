@@ -1,0 +1,5 @@
+sources:
+  - type: google-drive
+    roots: [GangNiaga-Polisi, Kewangan, Dokumen-Perniagaan]
+  - type: microsoft-onedrive
+    roots: [Operasi, Eksekutif]

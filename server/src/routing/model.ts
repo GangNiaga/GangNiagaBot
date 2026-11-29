@@ -1,5 +1,12 @@
 import { PlanModel, type PlanModelConfig } from "../agents/plan-model";
 import type { RuntimeModel } from "../copilot";
+import {
+  type AgentModelPolicy,
+  availableModelChoices,
+  isProductionEnvironment,
+  type ModelChoice,
+} from "./model-policy";
+import { isFailoverEligible, isFixtureModelId } from "./resilient-router";
 
 /**
  * One model call on the deployment's own model, for the router, the approval reviewer and the tool
@@ -47,6 +54,8 @@ export type ModelCallOptions = {
    * request body to put it in, so the prompt carries it there too.
    */
   schema?: ModelAnswerSchema;
+  /** Per-call model policy override; resolves `resolveModelPolicy` when set. */
+  modelPolicy?: AgentModelPolicy;
 };
 
 export type ModelCompleter = (
@@ -76,20 +85,93 @@ export function createModelCompleter(deps: {
    * model allowlist) applies to the next call and not the next restart.
    */
   fastModel?: string | (() => string | undefined);
+  /** Static model policy for controlling allowed models and fallbacks. */
+  modelPolicy?: AgentModelPolicy;
+  /** Per-call policy resolver; takes precedence over static `modelPolicy`. */
+  resolveModelPolicy?: () => Promise<AgentModelPolicy | null>;
+  /** Track of model choices that have failed, used by chooseAllowedModel to skip disallowed models. */
+  failedChoices?: ModelChoice[];
+  /** The environment this completer runs in; defaults to `process.env`. */
+  environment?: Record<string, string | undefined>;
 }): ModelCompleter {
   const timeoutMs = deps.timeoutMs ?? 10_000;
   return async (prompt, signal, options) => {
+    const environment = deps.environment ?? process.env;
+    signal?.throwIfAborted();
+    const resolvedPolicy =
+      options?.modelPolicy ??
+      (deps.resolveModelPolicy
+        ? await deps.resolveModelPolicy()
+        : deps.modelPolicy);
+    /*
+     * SEC-01: the policy is a gate on the model that may be called, not a second credential path.
+     *
+     * The deployment's own credential is the only one that can serve the deployment's own model, so
+     * the gate is applied here, before the call, rather than by handing the request to the
+     * account-bound key pool (whose keys carry their own account and would not match a policy
+     * account at all). A model nobody authorized is never called, and no authorized model means no
+     * call: the router falls back to the default coworker, which is the safe answer.
+     */
+    const allowedModelIds = resolvedPolicy
+      ? availableModelChoices(resolvedPolicy, deps.failedChoices).map(
+          (choice) => choice.modelId,
+        )
+      : null;
+    if (allowedModelIds && allowedModelIds.length === 0) {
+      throw new ModelNotConfiguredError();
+    }
+    const authorized = (model: string): boolean =>
+      !allowedModelIds ||
+      allowedModelIds.includes(model) ||
+      allowedModelIds.includes(`${deps.model.provider}/${model}`);
+    if (resolvedPolicy) {
+      // A deployment key or subscription plan has no per-account identity.
+      // Bind policy calls to a registered account before sending the prompt.
+      if (isFixtureModelId(deps.model.defaultModel))
+        throw new ModelNotConfiguredError();
+    }
+    if (deps.model.plan && !authorized(deps.model.defaultModel))
+      throw new ModelNotConfiguredError();
     if (deps.model.plan) return askPlan(deps.model.plan, prompt, signal);
     const fast =
       typeof deps.fastModel === "function" ? deps.fastModel() : deps.fastModel;
-    const models =
+    const models = (
       fast && fast !== deps.model.defaultModel
         ? [fast, deps.model.defaultModel]
-        : [deps.model.defaultModel];
+        : [deps.model.defaultModel]
+    ).filter(authorized);
+    if (models.length === 0) {
+      throw new ModelNotConfiguredError();
+    }
     signal?.throwIfAborted();
     const key = await deps.resolveApiKey();
     signal?.throwIfAborted();
-    if (!key) throw new ModelNotConfiguredError();
+    if (!key) {
+      if (
+        isFixtureModelId(deps.model.defaultModel) ||
+        signal?.aborted ||
+        (isProductionEnvironment(environment) && !resolvedPolicy)
+      ) {
+        throw new ModelNotConfiguredError();
+      }
+      try {
+        const { globalResilientRouter } = await import("./resilient-router");
+        const res = await globalResilientRouter.complete({
+          prompt,
+          signal,
+          schema: options?.schema?.schema,
+          timeoutMs,
+          ...(allowedModelIds ? { allowedModelIds } : {}),
+          ...(deps.failedChoices ? { failedChoices: deps.failedChoices } : {}),
+          ...(resolvedPolicy
+            ? { allowPaidFallback: resolvedPolicy.allowPaidFallback === true }
+            : {}),
+        });
+        return res.content;
+      } catch {
+        throw new ModelNotConfiguredError();
+      }
+    }
     const anthropic = deps.model.provider === "anthropic";
     let response: Response | undefined;
     for (const model of models) {
@@ -100,8 +182,33 @@ export function createModelCompleter(deps: {
         response = await ask(model, key);
       if (response.ok) break;
     }
-    if (!response?.ok)
-      throw new Error(`router model answered ${response?.status}`);
+    if (!response?.ok) {
+      if (
+        isFixtureModelId(deps.model.defaultModel) ||
+        signal?.aborted ||
+        (response && !isFailoverEligible(response.status, "")) ||
+        (isProductionEnvironment(environment) && !resolvedPolicy)
+      ) {
+        throw new Error(`router model answered ${response?.status}`);
+      }
+      try {
+        const { globalResilientRouter } = await import("./resilient-router");
+        const res = await globalResilientRouter.complete({
+          prompt,
+          signal,
+          schema: options?.schema?.schema,
+          timeoutMs,
+          ...(allowedModelIds ? { allowedModelIds } : {}),
+          ...(deps.failedChoices ? { failedChoices: deps.failedChoices } : {}),
+          ...(resolvedPolicy
+            ? { allowPaidFallback: resolvedPolicy.allowPaidFallback === true }
+            : {}),
+        });
+        return res.content;
+      } catch {
+        throw new Error(`router model answered ${response?.status}`);
+      }
+    }
     const body = (await response.json()) as {
       choices?: { message?: { content?: unknown } }[];
       content?: { type?: string; text?: unknown }[];
@@ -125,8 +232,8 @@ export function createModelCompleter(deps: {
     ): Promise<Response> {
       return fetch(
         anthropic
-          ? anthropicMessagesUrl(process.env)
-          : chatCompletionsUrl(process.env),
+          ? anthropicMessagesUrl(environment)
+          : chatCompletionsUrl(environment),
         {
           method: "POST",
           headers: {
@@ -198,8 +305,15 @@ export function createModelCompleter(deps: {
 export function createSkillChooser(
   model: RuntimeModel,
   resolveApiKey: () => Promise<string | null>,
+  modelPolicy?: AgentModelPolicy,
+  failedChoices?: ModelChoice[],
 ): (prompt: string, signal?: AbortSignal) => Promise<string> {
-  const complete = createModelCompleter({ model, resolveApiKey });
+  const complete = createModelCompleter({
+    model,
+    resolveApiKey,
+    modelPolicy,
+    failedChoices,
+  });
   /*
    * Why it could not choose, in the log, once for each reason. The run carries on with every tool
    * that fits (see `fitToolLimit`) and its Activity row says it could not choose, but not why, and

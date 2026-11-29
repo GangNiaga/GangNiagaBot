@@ -4,6 +4,11 @@ import { join } from "node:path";
 import { SerializeAddon } from "@xterm/addon-serialize";
 import { Terminal as ScreenModel } from "@xterm/headless";
 import {
+  findPwsh,
+  powershellCommand,
+  powershellProfile,
+} from "./powershell-profile";
+import {
   CONTINUED,
   createMarkScanner,
   MARK_OSC,
@@ -58,6 +63,15 @@ export const VIEWER_LOW_WATER = 64 * 1024;
 const START_TIMEOUT_MS = 15_000;
 /** How long the Bot waits for a shell a person was using to come back to its prompt. */
 const PROMPT_GRACE_MS = 750;
+/**
+ * How long the answer waits after the shell says the command has ended.
+ *
+ * A shell's last words and its output do not always reach the terminal in the order they were
+ * written: the console holds what it wrote and lets it out a moment later. The answer is therefore
+ * held open for a moment after the end mark, so that output which arrives just after it is still
+ * the command's output and not the next command's.
+ */
+const END_GRACE_MS = 150;
 /** Between asking a command to stop and making it. */
 const INTERRUPT_GRACE_MS = 2_000;
 /** A shell nobody is watching or using is stopped after this, and starts again when it is next needed. */
@@ -84,6 +98,10 @@ export type CommandOutcome = {
   busy: boolean;
   /** The shell was still waiting for the rest of the command, so it was abandoned. */
   incomplete: boolean;
+  /** The line that was typed, which the shell may redraw into the output. */
+  echo?: string;
+  /** The command as the Bot wrote it, which the shell shows when it could not be typed as it stands. */
+  display?: string;
 };
 
 /** Where a viewer's bytes go. Binary is terminal output; text is a JSON message. */
@@ -126,6 +144,8 @@ type Running = {
   terminal: Bun.Terminal;
   directory: string;
   turnFile: string;
+  /** Where the command is left for the shell to show when it could not be typed as it stands. */
+  displayFile: string;
   startedAt: number;
   /** Resolves once the shell has drawn its first prompt. */
   ready: Promise<void>;
@@ -138,25 +158,70 @@ export type LiveShellOptions = {
   env: () => Record<string, string>;
   /** The bash to run. Found on PATH when absent; see `findBash`. */
   bash?: string;
+  /** The PowerShell to run. Found on PATH when absent; see `findPwsh`. */
+  pwsh?: string;
+  /**
+   * Which shell to run. Named by an operator through `COMPUTER_SHELL` when absent.
+   *
+   * Windows defaults to PowerShell: that is the shell on the machine, and the one whose tools and
+   * paths the Bot's commands are written against. Everywhere else it is bash.
+   */
+  shell?: LiveShellKind;
 };
+
+/** The shells a computer can run. */
+export type LiveShellKind = "bash" | "pwsh";
+
+/**
+ * Which shell this computer runs.
+ *
+ * `COMPUTER_SHELL` is an operator's choice, and it is checked before anything else: a deployment
+ * that needs bash on Windows (a build that expects GNU tools) says so rather than patching the code.
+ */
+export function liveShellKind(): LiveShellKind {
+  const named = process.env.COMPUTER_SHELL?.trim().toLowerCase();
+  if (named === "bash" || named === "pwsh") return named;
+  return process.platform === "win32" ? "pwsh" : "bash";
+}
 
 /**
  * A bash new enough for the marks: `PS0` arrived in 4.4. The image's is 5.2. A Mac's own
  * `/bin/bash` is 3.2, so on a developer's machine this finds a newer one on PATH.
  */
 let foundBash: string | undefined;
-export function findBash(): string {
-  if (foundBash) return foundBash;
-  const candidates = ["/bin/bash", Bun.which("bash")].filter(
-    (path): path is string => typeof path === "string",
+
+/** Where a bash may be: the one an operator named, the usual one, then one on PATH. */
+function bashCandidates(): string[] {
+  return [
+    process.env.COMPUTER_BASH,
+    "/bin/bash",
+    Bun.which("bash"),
+  ].filter(
+    (path): path is string => typeof path === "string" && path.length > 0,
   );
-  for (const candidate of candidates) {
-    const probe = Bun.spawnSync([
-      candidate,
-      "-c",
-      // biome-ignore lint/suspicious/noTemplateCurlyInString: bash expands this, not JavaScript.
-      'echo "${BASH_VERSINFO[0]} ${BASH_VERSINFO[1]}"',
-    ]);
+}
+
+export function findBash(candidates?: string[]): string {
+  if (foundBash && !candidates) return foundBash;
+  const paths = candidates ?? bashCandidates();
+  for (const candidate of paths) {
+    let probe: ReturnType<typeof Bun.spawnSync>;
+    try {
+      probe = Bun.spawnSync([
+        candidate,
+        "-c",
+        // biome-ignore lint/suspicious/noTemplateCurlyInString: bash expands this, not JavaScript.
+        'echo "${BASH_VERSINFO[0]} ${BASH_VERSINFO[1]}"',
+      ]);
+    } catch {
+      /*
+       * A candidate that is not there cannot be probed, and `Bun.spawnSync` throws for that rather
+       * than reporting a failed run. Windows has no `/bin/bash` at all, so the throw ended the search
+       * before the bash on PATH was tried, and every command failed with `ENOENT ... '/bin/bash'`.
+       * A candidate that cannot be started is simply not a candidate.
+       */
+      continue;
+    }
     const [major, minor] = probe.stdout
       .toString()
       .trim()
@@ -168,7 +233,7 @@ export function findBash(): string {
       minor !== undefined &&
       (major > 4 || (major === 4 && minor >= 4))
     ) {
-      foundBash = candidate;
+      if (!candidates) foundBash = candidate;
       return candidate;
     }
   }
@@ -188,13 +253,15 @@ export function findBash(): string {
  * The marks' variables are read-only, so neither the Bot nor a person can switch them off by accident
  * and leave every later command waiting for an end that never comes. PS1 stays theirs.
  */
-function startupFile(turnFile: string): string {
+function startupFile(turnFile: string, home: string): string {
   return `# The Bot's live shell. Written by the computer; see agent-computer/src/live-shell.ts.
 set +o histexpand
 unset HISTFILE MAILCHECK MAILPATH
 HISTSIZE=2000
 shopt -s checkwinsize
 stty -ixon 2>/dev/null
+export HOME='${bashSingleQuoted(home)}'
+cd '${bashSingleQuoted(home)}' 2>/dev/null || true
 __openbot_prompt() {
   local status=$?
   local turn=
@@ -208,6 +275,11 @@ PS2='\\[${CONTINUED.replace("\x1b", "\\033").replace("\x07", "\\007")}\\]> '
 readonly PROMPT_COMMAND PS0 PS2
 readonly -f __openbot_prompt
 `;
+}
+
+/** A path as one single-quoted bash word, so a space or a quote in it cannot become syntax. */
+function bashSingleQuoted(value: string): string {
+  return value.replaceAll("\\", "/").replaceAll("'", "'\\''");
 }
 
 const INPUTRC = `set enable-bracketed-paste on
@@ -227,11 +299,16 @@ function foregroundGroup(shellPid: number): number | undefined {
       : undefined;
   } catch {
     // Not Linux. `ps` says the same thing on a Mac, where the tests run too.
-    const probe = Bun.spawnSync(["ps", "-o", "tpgid=", "-p", String(shellPid)]);
-    const group = Number(probe.stdout.toString().trim());
-    return Number.isInteger(group) && group > 0 && group !== shellPid
-      ? group
-      : undefined;
+    try {
+      const probe = Bun.spawnSync(["ps", "-o", "tpgid=", "-p", String(shellPid)]);
+      const group = Number(probe.stdout.toString().trim());
+      return Number.isInteger(group) && group > 0 && group !== shellPid
+        ? group
+        : undefined;
+    } catch {
+      // No process groups to ask (Windows): the interrupt reaches the shell itself.
+      return undefined;
+    }
   }
 }
 
@@ -251,6 +328,17 @@ function typed(command: string): string {
     .replace(/\n+$/, "");
   // Ctrl-E Ctrl-U first: clear anything a person left half typed on the line.
   return `\x05\x15\x1b[200~${text}\x1b[201~\r`;
+}
+
+/**
+ * A command as it is typed into PowerShell.
+ *
+ * No bracketed paste here: PSReadLine under a pseudo-terminal reads the paste's escape sequences as
+ * ordinary keys and loses the first character of the command, so the line arrives broken. The
+ * PowerShell shell here reads lines itself, so the line is typed as text.
+ */
+function typedPowerShell(command: string): string {
+  return `${command}\r`;
 }
 
 export function createLiveShell(options: LiveShellOptions) {
@@ -384,7 +472,11 @@ export function createLiveShell(options: LiveShellOptions) {
     const waiters = promptWaiters;
     promptWaiters = [];
     for (const wake of waiters) wake();
-    if (run && mark.nonce === run.nonce) run.finish(mark.status);
+    if (run && mark.nonce === run.nonce) {
+      const ending = run;
+      const timer = setTimeout(() => ending.finish(mark.status), END_GRACE_MS);
+      (timer as { unref?: () => void }).unref?.();
+    }
   }
 
   function onText(text: string) {
@@ -410,9 +502,17 @@ export function createLiveShell(options: LiveShellOptions) {
     const turnFile = join(directory, "turn");
     const rcFile = join(directory, "bashrc");
     const inputrc = join(directory, "inputrc");
+    const profileFile = join(directory, "profile.ps1");
+    const displayFile = join(directory, "display");
     writeFileSync(turnFile, "", { mode: 0o600 });
-    writeFileSync(rcFile, startupFile(turnFile), { mode: 0o600 });
+    writeFileSync(rcFile, startupFile(turnFile, options.cwd), { mode: 0o600 });
     writeFileSync(inputrc, INPUTRC, { mode: 0o600 });
+    writeFileSync(displayFile, "", { mode: 0o600 });
+    writeFileSync(
+      profileFile,
+      powershellProfile(turnFile, options.cwd, displayFile),
+      { mode: 0o600 },
+    );
 
     const base = options.env();
     const env: Record<string, string> = {
@@ -433,19 +533,37 @@ export function createLiveShell(options: LiveShellOptions) {
     });
     promptWaiters.push(readyResolve);
 
-    const child = Bun.spawn(
-      [options.bash ?? findBash(), "--noprofile", "--rcfile", rcFile, "-i"],
-      {
-        cwd: options.cwd,
-        env,
-        terminal: {
-          cols,
-          rows,
-          name: "xterm-256color",
-          data: (_terminal, data) => onData(data),
-        },
+    const kind = options.shell ?? liveShellKind();
+    const command =
+      kind === "pwsh"
+        ? [
+            options.pwsh ?? findPwsh(),
+            "-NoLogo",
+            "-NoProfile",
+            "-NoExit",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            profileFile,
+          ]
+        : [
+            options.bash ?? findBash(),
+            "--noprofile",
+            "--rcfile",
+            rcFile,
+            "-i",
+          ];
+
+    const child = Bun.spawn(command, {
+      cwd: options.cwd,
+      env,
+      terminal: {
+        cols,
+        rows,
+        name: "xterm-256color",
+        data: (_terminal, data) => onData(data),
       },
-    );
+    });
     const terminal = child.terminal;
     if (!terminal) throw new Error("The shell's terminal could not be opened.");
     child.unref();
@@ -455,6 +573,7 @@ export function createLiveShell(options: LiveShellOptions) {
       terminal,
       directory,
       turnFile,
+      displayFile,
       startedAt: Date.now(),
       ready,
     };
@@ -535,7 +654,9 @@ export function createLiveShell(options: LiveShellOptions) {
     if (input.signal?.aborted) return nothing({ stopped: true });
     if (Date.now() >= input.deadline) return nothing({ timedOut: true });
 
+    const began = Date.now();
     const shell = ensure();
+    const kind = options.shell ?? liveShellKind();
     let startTimer: ReturnType<typeof setTimeout> | undefined;
     const started = await Promise.race([
       shell.ready.then(() => true),
@@ -548,6 +669,14 @@ export function createLiveShell(options: LiveShellOptions) {
       throw new Error("The computer's shell did not start.");
     if (!(await waitForPrompt(PROMPT_GRACE_MS))) return nothing({ busy: true });
     if (input.signal?.aborted) return nothing({ stopped: true });
+
+    /*
+     * The shell's own start is not the command's time. A cold PowerShell takes a second or more to
+     * come up, and a command asked for with a short limit would be reported as timed out before it
+     * had begun, which is true and useless. The time the shell spent starting is added back to the
+     * deadline, so the limit measures the command and the waiting the Bot's own commands do.
+     */
+    const deadline = input.deadline + (Date.now() - began);
 
     const nonce = crypto.randomUUID().replaceAll("-", "");
     writeFileSync(shell.turnFile, nonce, { mode: 0o600 });
@@ -604,11 +733,18 @@ export function createLiveShell(options: LiveShellOptions) {
           current.timedOut = true;
           interrupt();
         },
-        Math.max(0, input.deadline - Date.now()),
+        Math.max(0, deadline - Date.now()),
       ),
     );
 
-    shell.terminal.write(typed(input.command));
+    const prepared =
+      kind === "pwsh" ? powershellCommand(input.command) : { line: input.command };
+    if (kind === "pwsh" && prepared.display) {
+      writeFileSync(shell.displayFile, prepared.display, { mode: 0o600 });
+    }
+    shell.terminal.write(
+      kind === "pwsh" ? typedPowerShell(prepared.line) : typed(prepared.line),
+    );
     const status = await ended;
 
     for (const timer of timers) clearTimeout(timer);
@@ -616,6 +752,7 @@ export function createLiveShell(options: LiveShellOptions) {
     if (run === current) run = undefined;
     try {
       writeFileSync(shell.turnFile, "", { mode: 0o600 });
+      writeFileSync(shell.displayFile, "", { mode: 0o600 });
     } catch {
       // The shell went, and its directory with it.
     }
@@ -628,10 +765,17 @@ export function createLiveShell(options: LiveShellOptions) {
       stopped: current.stopped,
       busy: false,
       incomplete: current.incomplete,
+      echo: prepared.line,
+      ...(prepared.display ? { display: prepared.display } : {}),
     };
   }
 
   return {
+    /** Which shell this is, so a message can name the one a person is looking at. */
+    get kind(): LiveShellKind {
+      return options.shell ?? liveShellKind();
+    },
+
     /**
      * Type a command into the shell and wait for its end. One at a time: two of the Bot's commands
      * asked for together run one after the other, each within its own deadline.

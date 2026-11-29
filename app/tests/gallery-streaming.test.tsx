@@ -161,11 +161,18 @@ test("a bar whose figure does not fit writes it compactly, and keeps the exact v
         ]}
       />,
     );
+    const expectedCompactFigure = new Intl.NumberFormat(undefined, {
+      notation: "compact",
+      maximumSignificantDigits: 2,
+    }).format(14808);
+    const expectedExactFigure = new Intl.NumberFormat().format(14808);
     const text = view.container.textContent ?? "";
-    expect(text).toContain("15K");
+    expect(text).toContain(expectedCompactFigure);
     expect(text).not.toContain("…");
-    const exact = view.getByText("14,808", { selector: ".sr-only" });
-    expect(exact.parentElement?.getAttribute("title")).toBe("14,808");
+    const exact = view.getByText(expectedExactFigure, { selector: ".sr-only" });
+    expect(exact.parentElement?.getAttribute("title")).toBe(
+      expectedExactFigure,
+    );
   } finally {
     for (const undo of restore) undo();
   }
@@ -175,6 +182,14 @@ test("a bar whose figure fits writes it exactly", () => {
   const view = render(
     <BarChartCard points={[{ label: "Support", value: 14808 }]} />,
   );
-  expect(view.container.textContent).not.toContain("15K");
-  expect(view.queryByText("14,808", { selector: ".sr-only" })).toBeNull();
+  const expectedCompactFigure = new Intl.NumberFormat(undefined, {
+    notation: "compact",
+    maximumSignificantDigits: 2,
+  }).format(14808);
+  const expectedExactFigure = new Intl.NumberFormat().format(14808);
+  expect(view.container.textContent).toContain(expectedExactFigure);
+  expect(view.container.textContent).not.toContain(expectedCompactFigure);
+  expect(
+    view.queryByText(expectedExactFigure, { selector: ".sr-only" }),
+  ).toBeNull();
 });

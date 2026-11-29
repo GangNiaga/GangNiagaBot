@@ -1,9 +1,70 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type LocalReadiness, runLocalEval } from "./localEvalCli";
+import { approvalGateSummary, localReadiness, localStageSummary } from "./localReadiness";
 import { type PartGroup, partLabel } from "./partNames";
 import { TroubleshootingLogs } from "./Problem";
 import { StatusLine } from "./SetupProgress";
+import { approvalGateEvent, recordSetupEvent } from "./telemetry";
+
+export type PendingApproval = {
+  id: string;
+  title: string;
+  summary?: string;
+};
+
+const STAGE_LABEL: Record<"ready" | "blocked" | "unknown", string> = {
+  ready: "Ready",
+  blocked: "Blocked",
+  unknown: "Checking",
+};
+
+async function readLocalApprovals(appPort: number): Promise<PendingApproval[]> {
+  if (!Number.isInteger(appPort) || appPort <= 0 || typeof fetch !== "function") {
+    return [];
+  }
+  try {
+    const response = await fetch(`http://127.0.0.1:${appPort}/api/approvals`, {
+      signal: typeof AbortSignal?.timeout === "function" ? AbortSignal.timeout(500) : undefined,
+    });
+    if (!response.ok) return [];
+    const payload = (await response.json()) as { approvals?: unknown };
+    if (!Array.isArray(payload?.approvals)) return [];
+    return payload.approvals
+      .filter(
+        (item): item is PendingApproval =>
+          Boolean(item) &&
+          typeof item === "object" &&
+          typeof (item as PendingApproval).id === "string" &&
+          typeof (item as PendingApproval).title === "string",
+      )
+      .slice(0, 10);
+  } catch {
+    return [];
+  }
+}
+
+async function sendLocalApprovalDecision(
+  appPort: number,
+  id: string,
+  decision: "approve" | "deny",
+): Promise<boolean> {
+  if (!Number.isInteger(appPort) || appPort <= 0 || typeof fetch !== "function") {
+    return false;
+  }
+  try {
+    const response = await fetch(
+      `http://127.0.0.1:${appPort}/api/approvals/${encodeURIComponent(id)}/${decision}`,
+      {
+        method: "POST",
+        signal: typeof AbortSignal?.timeout === "function" ? AbortSignal.timeout(1000) : undefined,
+      },
+    );
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
 
 /** The Status window is the setup page at this hash, in a window of its own. */
 export const STATUS_HASH = "#status";
@@ -120,9 +181,23 @@ const BUSY_SAID: Record<Busy, string> = {
  * opening, on Refresh and after an action here: the main window's own Intelligence calls take the
  * same lock, and a status window polling it would make them fail as busy.
  */
-export function StatusWindow({ readEveryMs = 5000 }: { readEveryMs?: number }) {
+export function StatusWindow({
+  readEveryMs = 5000,
+  fetchApprovals = readLocalApprovals,
+  decideApproval = sendLocalApprovalDecision,
+}: {
+  readEveryMs?: number;
+  fetchApprovals?: (appPort: number) => Promise<PendingApproval[]>;
+  decideApproval?: (
+    appPort: number,
+    id: string,
+    decision: "approve" | "deny",
+  ) => Promise<boolean>;
+}) {
   const [status, setStatus] = useState<DesktopStatus | null>(null);
   const [readiness, setReadiness] = useState<LocalReadiness | null>(null);
+  const [approvals, setApprovals] = useState<PendingApproval[]>([]);
+  const [decidingId, setDecidingId] = useState<string | null>(null);
   const [busy, setBusy] = useState<Busy | null>(null);
   const [said, setSaid] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -133,12 +208,17 @@ export function StatusWindow({ readEveryMs = 5000 }: { readEveryMs?: number }) {
       const found = await invoke<DesktopStatus>("desktop_status");
       stack.current = found.intelligenceStack;
       setStatus(found);
+      if (found.openbotRunning && found.appPort) {
+        setApprovals(await fetchApprovals(found.appPort));
+      } else {
+        setApprovals([]);
+      }
       return found;
     } catch {
       setSaid("OpenBot could not read its status. Try Refresh.");
       return null;
     }
-  }, []);
+  }, [fetchApprovals]);
 
   const checkIntelligence = useCallback(async () => {
     const id = stack.current;
@@ -203,6 +283,70 @@ export function StatusWindow({ readEveryMs = 5000 }: { readEveryMs?: number }) {
     : null;
   const intelligenceRunning =
     (status?.intelligenceContainers.length ?? 0) > 0 && readiness !== "stopped";
+
+  const stageSummary = status
+    ? localStageSummary(
+        localReadiness({
+          runtime: status.engine ? "running" : "not-running",
+          intelligence: status.intelligenceStack
+            ? {
+                outcome: "completed",
+                stack: null,
+                reason: null,
+                readiness: readiness ?? "unknown",
+                licence: readiness === "ready" ? "valid" : "unknown",
+                licenceExpiresAt: null,
+                checksPassed: readiness === "ready",
+              }
+            : null,
+          openBot: status.openbotRunning ? "connected" : "not-connected",
+          provider: status.openbotRunning ? "validated" : "unknown",
+        }),
+      )
+    : null;
+  const gateSummary = stageSummary
+    ? approvalGateSummary(
+        localReadiness({
+          runtime: status?.engine ? "running" : "not-running",
+          intelligence: status?.intelligenceStack
+            ? {
+                outcome: "completed",
+                stack: null,
+                reason: null,
+                readiness: readiness ?? "unknown",
+                licence: readiness === "ready" ? "valid" : "unknown",
+                licenceExpiresAt: null,
+                checksPassed: readiness === "ready",
+              }
+            : null,
+          openBot: status?.openbotRunning ? "connected" : "not-connected",
+          provider: status?.openbotRunning ? "validated" : "unknown",
+        }),
+        approvals.length,
+      )
+    : null;
+
+  async function resolveApproval(id: string, decision: "approve" | "deny") {
+    if (!status?.appPort) return;
+    setDecidingId(id);
+    setSaid(null);
+    try {
+      const ok = await decideApproval(status.appPort, id, decision);
+      if (ok) {
+        setApprovals((prev) => prev.filter((item) => item.id !== id));
+        recordSetupEvent(
+          approvalGateEvent(
+            "runtime_action",
+            decision === "approve" ? "allowed" : "declined",
+          ),
+        );
+      } else {
+        setSaid("Could not update that approval. Try Refresh.");
+      }
+    } finally {
+      setDecidingId(null);
+    }
+  }
 
   return (
     <main>
@@ -349,6 +493,71 @@ export function StatusWindow({ readEveryMs = 5000 }: { readEveryMs?: number }) {
                 </p>
               )}
             </section>
+
+            {stageSummary && (
+              <section className="status-part" aria-label="Setup steps">
+                <div className="status-head">
+                  <h2>Setup steps</h2>
+                  <span className="status-state">
+                    {stageSummary.completedCount} of {stageSummary.totalCount} ready
+                  </span>
+                </div>
+                <ul className="status-list">
+                  {stageSummary.stages.slice(0, 3).map((stage) => (
+                    <li key={stage.key}>
+                      <span>{stage.label}</span>
+                      <span>{STAGE_LABEL[stage.state]}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {gateSummary && (
+              <section className="status-part" aria-label="Approval needed">
+                <div className="status-head">
+                  <h2>Approval needed</h2>
+                  <span className="status-state">
+                    {approvals.length === 0
+                      ? "None waiting"
+                      : `${approvals.length} waiting`}
+                  </span>
+                </div>
+                {approvals.length === 0 ? (
+                  <p className="footnote">{gateSummary.summary}</p>
+                ) : (
+                  <ul className="status-list">
+                    {approvals.map((item) => (
+                      <li key={item.id}>
+                        <span>{item.title}</span>
+                        <span className="row">
+                          <button
+                            type="button"
+                            className="quiet"
+                            disabled={decidingId !== null}
+                            onClick={() =>
+                              void resolveApproval(item.id, "approve")
+                            }
+                          >
+                            Allow
+                          </button>
+                          <button
+                            type="button"
+                            className="quiet"
+                            disabled={decidingId !== null}
+                            onClick={() =>
+                              void resolveApproval(item.id, "deny")
+                            }
+                          >
+                            Decline
+                          </button>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
 
             {busy && <StatusLine>{BUSY_SAID[busy]}</StatusLine>}
             {said && <p className="footnote">{said}</p>}

@@ -159,3 +159,10 @@ limit; and a tenant package cannot yet ship routines the way it ships agents, ch
   shared work queue.
 - [Coworkers](coworkers.md) — durable Bot profiles and channels, which a routine posts into.
 - [Configuration](configuration.md) — `WORKER_SHARED_SECRET`, `SERVER_INTERNAL_URL`.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current execution alignment (29 November 2026)
+
+Reuse existing routine and durable queue. No second scheduler. CEO autonomy requires explicit mandate, idempotence, authorization and audit.
+
+Related: [CEO-ORCHESTRATION-PLAN.md](project/CEO-ORCHESTRATION-PLAN.md), [DATA-FABRIC.md](project/DATA-FABRIC.md).

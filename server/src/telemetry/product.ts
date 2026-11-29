@@ -27,6 +27,189 @@ export type ProductOutcome =
   | "cancelled"
   | "timeout"
   | "unknown";
+
+export type HookPhase =
+  | "memory"
+  | "learning"
+  | "uia"
+  | "voice"
+  | "worker"
+  | "plugin"
+  | "hook";
+
+export type HookSample = {
+  hookName: string;
+  phase: HookPhase;
+  durationMs: number;
+  ok: boolean;
+  slow: boolean;
+  cacheHit?: boolean;
+  errorName?: string;
+  recordedAt: string;
+};
+
+export type HookAggregate = {
+  hookName: string;
+  phase: HookPhase;
+  count: number;
+  errorCount: number;
+  slowCount: number;
+  cacheHits: number;
+  cacheMisses: number;
+  totalMs: number;
+  maxMs: number;
+  avgMs: number;
+  lastDurationMs: number;
+  lastRecordedAt: string;
+};
+
+export type HookPerformanceStats = {
+  hooks: HookAggregate[];
+  recent: HookSample[];
+  slowThresholdMs: number;
+};
+
+const SAFE_HOOK_NAME = /^[A-Za-z0-9_.:-]{1,120}$/;
+
+function normalizeHookName(raw: string): string {
+  const trimmed = raw.trim();
+  if (SAFE_HOOK_NAME.test(trimmed)) return trimmed;
+  return trimmed.replace(/[^A-Za-z0-9_.:-]/g, "_").slice(0, 120) || "unknown";
+}
+
+/**
+ * In-process bounded hook & subsystem latency tracker.
+ * Stores aggregate counts/durations and bounded recent samples with ZERO user content or secrets.
+ */
+export function createHookPerformanceTracker(options?: {
+  slowThresholdMs?: number;
+  maxRecent?: number;
+  now?: () => number;
+}) {
+  const slowThresholdMs = Math.max(1, options?.slowThresholdMs ?? 250);
+  const maxRecent = Math.max(10, Math.min(options?.maxRecent ?? 120, 500));
+  const now = options?.now ?? (() => Date.now());
+  const aggregates = new Map<string, HookAggregate>();
+  const recent: HookSample[] = [];
+
+  function record(input: {
+    hookName: string;
+    phase: HookPhase;
+    durationMs: number;
+    ok: boolean;
+    cacheHit?: boolean;
+    error?: unknown;
+  }): HookSample {
+    const hookName = normalizeHookName(input.hookName);
+    const durationMs = Math.max(0, Math.round(input.durationMs * 100) / 100);
+    const slow = durationMs >= slowThresholdMs;
+    const errorName =
+      !input.ok && input.error instanceof Error && input.error.name
+        ? normalizeHookName(input.error.name)
+        : undefined;
+    const recordedAt = new Date(now()).toISOString();
+    const sample: HookSample = {
+      hookName,
+      phase: input.phase,
+      durationMs,
+      ok: input.ok,
+      slow,
+      ...(input.cacheHit !== undefined ? { cacheHit: input.cacheHit } : {}),
+      ...(errorName ? { errorName } : {}),
+      recordedAt,
+    };
+
+    const key = `${input.phase}:${hookName}`;
+    const existing = aggregates.get(key);
+    if (!existing) {
+      aggregates.set(key, {
+        hookName,
+        phase: input.phase,
+        count: 1,
+        errorCount: input.ok ? 0 : 1,
+        slowCount: slow ? 1 : 0,
+        cacheHits: input.cacheHit === true ? 1 : 0,
+        cacheMisses: input.cacheHit === false ? 1 : 0,
+        totalMs: durationMs,
+        maxMs: durationMs,
+        avgMs: durationMs,
+        lastDurationMs: durationMs,
+        lastRecordedAt: recordedAt,
+      });
+    } else {
+      existing.count += 1;
+      if (!input.ok) existing.errorCount += 1;
+      if (slow) existing.slowCount += 1;
+      if (input.cacheHit === true) existing.cacheHits += 1;
+      if (input.cacheHit === false) existing.cacheMisses += 1;
+      existing.totalMs =
+        Math.round((existing.totalMs + durationMs) * 100) / 100;
+      existing.maxMs = Math.max(existing.maxMs, durationMs);
+      existing.avgMs =
+        Math.round((existing.totalMs / existing.count) * 100) / 100;
+      existing.lastDurationMs = durationMs;
+      existing.lastRecordedAt = recordedAt;
+    }
+
+    recent.push(sample);
+    if (recent.length > maxRecent) {
+      recent.splice(0, recent.length - maxRecent);
+    }
+    return sample;
+  }
+
+  async function measure<T>(
+    hookName: string,
+    phase: HookPhase,
+    run: () => Promise<T> | T,
+    meta?: { cacheHit?: boolean },
+  ): Promise<T> {
+    const start = performance.now();
+    try {
+      const value = await run();
+      record({
+        hookName,
+        phase,
+        durationMs: performance.now() - start,
+        ok: true,
+        cacheHit: meta?.cacheHit,
+      });
+      return value;
+    } catch (error) {
+      record({
+        hookName,
+        phase,
+        durationMs: performance.now() - start,
+        ok: false,
+        cacheHit: meta?.cacheHit,
+        error,
+      });
+      throw error;
+    }
+  }
+
+  function stats(): HookPerformanceStats {
+    return {
+      hooks: [...aggregates.values()].map((item) => ({ ...item })),
+      recent: recent.map((item) => ({ ...item })),
+      slowThresholdMs,
+    };
+  }
+
+  function clear(): void {
+    aggregates.clear();
+    recent.length = 0;
+  }
+
+  return { record, measure, stats, clear };
+}
+
+export type HookPerformanceTracker = ReturnType<
+  typeof createHookPerformanceTracker
+>;
+
+/** Shared in-process hook tracker reused across telemetry, memory, learning, and UIA subsystems. */
+export const sharedHookPerformanceTracker = createHookPerformanceTracker();
 export type ProductRunContext = {
   schema_version: 1;
   app_id: "openbot";
@@ -291,8 +474,10 @@ export async function createProductTelemetry(options: {
   send?: (event: LambdaSendOptions) => Promise<void>;
   now?: () => Date;
   warn?: (reason: string) => void;
+  hookTracker?: HookPerformanceTracker;
 }) {
   const env = options.env ?? process.env;
+  const hookTracker = options.hookTracker ?? sharedHookPerformanceTracker;
   const enabled =
     productExportEnabled(env) &&
     !(env === process.env && isTelemetryDisabled());
@@ -661,6 +846,9 @@ export async function createProductTelemetry(options: {
           { user_id: user(actor), run_id: runId, stop_reason: reason },
         );
     },
+    recordHook: hookTracker.record,
+    measureHook: hookTracker.measure,
+    hookPerformanceStats: hookTracker.stats,
   };
 }
 /** The contract's projection of a prepared run. Nothing outside the contract is carried. */

@@ -44,6 +44,13 @@ export default defineConfig({
     "./src/db/schema/shared-use.ts",
     "./src/db/schema/identity.ts",
     "./src/db/schema/recorder.ts",
+    "./src/db/schema/automation.ts",
+    "./src/db/schema/browser-procedures.ts",
+    "./src/db/schema/customers.ts",
+    "./src/db/schema/document-extraction.ts",
+    "./src/db/schema/library.ts",
+    "./src/db/schema/model-policy.ts",
+    "./src/db/schema/search.ts",
   ],
   out: "./drizzle",
   dbCredentials: {

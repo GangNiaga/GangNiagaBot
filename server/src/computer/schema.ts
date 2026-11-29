@@ -2,6 +2,11 @@ import type {
   BrowserChallenge,
   ComputerControlState,
 } from "@openbot/shared/computer-control";
+import type {
+  ProgramNode,
+  ScriptBudget,
+  ScriptValue,
+} from "../automation/script-engine";
 /**
  * The computer-use contract.
  *
@@ -33,6 +38,7 @@ export const COMPUTER_TOOLS = [
   "computer_download_file",
   "computer_write_file",
   "computer_list_files",
+  "computer_run_code",
 ] as const;
 
 /**
@@ -61,6 +67,7 @@ export const COMPUTER_ACTING_TOOLS = [
   "computer_download_file",
   "computer_write_file",
   "computer_list_files",
+  "computer_run_code",
 ] as const;
 
 export type ComputerActingToolName = (typeof COMPUTER_ACTING_TOOLS)[number];
@@ -145,19 +152,30 @@ export type SnapshotElement = {
 export type SnapshotResult = {
   untrusted?: string;
   challenge?: BrowserChallenge;
-  /**
-   * Which snapshot these refs belong to. Must be sent back with every action.
-   *
-   * This field makes refs from superseded snapshots refusals instead of actions.
-   * A page that re-rendered between the snapshot and the click has moved its controls, and the
-   * failure mode without this check is not an error, it is clicking the wrong button.
-   */
+  /** Which snapshot these refs belong to. Must be sent back with every action. */
   snapshotId: number;
+  /** The revision this snapshot belongs to: a new number whenever the page changes. */
+  revision?: number;
   url: string;
   title: string;
   elements: SnapshotElement[];
   /** True when the page had more interactive elements than the snapshot describes. */
   truncated: boolean;
+  /** How many elements the caller asked for on this page. Absent means all of them. */
+  pageSize?: number;
+  /** Opaque token naming the first element not on this page. Absent when nothing remains. */
+  nextPageToken?: string;
+  /** The accessibility tree state this snapshot describes. */
+  ax?: { available: boolean };
+  /** What changed since the previous snapshot this computer took. Absent on the first one. */
+  delta?: {
+    /** Elements present now that were not before. */
+    added: SnapshotElement[];
+    /** Elements present before that are gone now. */
+    removed: { ref: string; role: string; name: string }[];
+    /** Elements present in both whose role, name, value or state changed. */
+    changed: SnapshotElement[];
+  };
 };
 
 /** Common to every acting call: which element, and which snapshot the ref came from. */
@@ -286,6 +304,41 @@ export type WriteFileResult = {
   path: string;
   bytes: number;
   appended: boolean;
+};
+
+/**
+ * A snippet of code for the Bot's computer to run in a sandboxed cell.
+ *
+ * The code is a deterministic, JSON-serializable AST (see
+ * `server/src/automation/script-engine.ts`), interpreted by the server and never
+ * eval()ed. The cell can touch only the injected capabilities — a TTL key-value
+ * store and a log — and nothing else: no module import, no file system, no
+ * process, no ambient network.
+ */
+export type RunCodeInput = {
+  /** The script AST to run. */
+  code: ProgramNode;
+  /** Hard caps on steps, wall time and payload bytes. */
+  budget?: ScriptBudget;
+};
+
+/**
+ * What running one reports back.
+ *
+ * `output` is the script's final expression. `events` and `writes` are the
+ * effects it attempted, and `steps` is how far it got before a budget stopped
+ * it. `elapsedMs` lets a deployment compare the cell against standard tool calls.
+ */
+export type RunCodeResult = {
+  untrusted?: string;
+  output?: ScriptValue;
+  steps: number;
+  matched: boolean;
+  events: Array<{ id: string; payload: Record<string, ScriptValue> }>;
+  writes: Array<{ key: string; value: ScriptValue }>;
+  logs: string[];
+  dryRun: boolean;
+  elapsedMs: number;
 };
 
 /**

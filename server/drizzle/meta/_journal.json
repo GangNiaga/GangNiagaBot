@@ -645,6 +645,13 @@
       "when": 1794606384084,
       "tag": "0091_payment_tenant_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1794998195202,
+      "tag": "0092_openbot_consolidation",
+      "breakpoints": true
     }
   ]
 }

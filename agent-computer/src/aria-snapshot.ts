@@ -412,3 +412,98 @@ export function parseAriaSnapshot(
   walk(tree, baseUrl);
   return { elements, truncated };
 }
+
+/** One page of elements from a snapshot, with a token for the next page. */
+export type SnapshotPage = {
+  elements: SnapshotElement[];
+  /** Opaque token naming the first element not on this page. Absent when nothing remains. */
+  nextPageToken?: string;
+  /** True when the page had more elements than this page describes. */
+  truncated: boolean;
+};
+
+/** What changed between two snapshots of the same page. */
+export type SnapshotDelta = {
+  /** Elements present now that were not before, keyed by ref order. */
+  added: SnapshotElement[];
+  /** Elements present before that are gone now, named only well enough to identify them. */
+  removed: { ref: string; role: string; name: string }[];
+  /** Elements present in both whose role, name or value changed. */
+  changed: SnapshotElement[];
+};
+
+/**
+ * Page through a flat element list. `pageToken` is the zero-based index to start from, as a string.
+ * Absent or unreadable means the first page. `pageSize` bounds how many elements this page holds;
+ * absent means the snapshot element limit. The list itself is already capped at
+ * {@link SNAPSHOT_ELEMENT_LIMIT}, so a page never grows beyond it. `truncated` carries the parse's
+ * own cut flag: the list was limited before pagination ever saw it.
+ */
+export function paginateElements(
+  elements: SnapshotElement[],
+  pageSize?: number,
+  pageToken?: string,
+  truncated = false,
+): SnapshotPage {
+  let start = 0;
+  if (pageToken !== undefined) {
+    const parsed = Number.parseInt(pageToken, 10);
+    if (Number.isFinite(parsed) && parsed >= 0) start = parsed;
+  }
+  if (start > elements.length) start = elements.length;
+
+  const limit =
+    pageSize !== undefined && Number.isFinite(pageSize) && pageSize > 0
+      ? Math.min(pageSize, SNAPSHOT_ELEMENT_LIMIT)
+      : SNAPSHOT_ELEMENT_LIMIT;
+  const page = elements.slice(start, start + limit);
+  const next = start + page.length;
+
+  return {
+    elements: page,
+    ...(next < elements.length ? { nextPageToken: String(next) } : {}),
+    truncated,
+  };
+}
+
+/**
+ * What changed between the previous snapshot's elements and the current one.
+ *
+ * Compared by ref: a ref that moved role or name is reported as changed, not removed and re-added.
+ * Removed elements carry only ref, role and name — enough to stop acting on them, never their value.
+ */
+export function computeDelta(
+  previous: SnapshotElement[] | undefined,
+  current: SnapshotElement[],
+): SnapshotDelta {
+  const before = new Map(
+    previous?.map((element) => [element.ref, element]) ?? [],
+  );
+  const after = new Map(current.map((element) => [element.ref, element]));
+
+  const added: SnapshotElement[] = [];
+  const changed: SnapshotElement[] = [];
+  for (const [ref, element] of after) {
+    const prior = before.get(ref);
+    if (!prior) {
+      added.push(element);
+    } else if (
+      prior.role !== element.role ||
+      prior.name !== element.name ||
+      prior.value !== element.value ||
+      prior.disabled !== element.disabled ||
+      prior.checked !== element.checked
+    ) {
+      changed.push(element);
+    }
+  }
+
+  const removed: { ref: string; role: string; name: string }[] = [];
+  for (const [ref, element] of before) {
+    if (!after.has(ref)) {
+      removed.push({ ref, role: element.role, name: element.name });
+    }
+  }
+
+  return { added, removed, changed };
+}

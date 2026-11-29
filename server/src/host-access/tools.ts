@@ -16,6 +16,7 @@ import {
 import { currentEdition } from "../edition";
 import { REFUSAL_MARKER } from "../plugins/tools";
 import { type HostAccessBroker, HostAccessRefusedError } from "./broker";
+import { validateHostRelativePath } from "./schema";
 
 const empty = z.object({});
 
@@ -40,6 +41,54 @@ const runCommand = z.object({
   path: z.string().optional(),
   command: z.string().min(1),
   writable: z.boolean().optional(),
+});
+
+const sendMail = z.object({
+  grantId: z.string().min(1),
+  to: z.string().min(1),
+  subject: z.string().min(1),
+  body: z.string().min(1),
+  attachments: z.array(z.string()).optional(),
+});
+
+const readCallHistory = z.object({
+  grantId: z.string().min(1),
+});
+
+const readSmsHistory = z.object({
+  grantId: z.string().min(1),
+});
+
+const terminalCreate = z.object({
+  grantId: z.string().min(1),
+  cwd: z.string().optional(),
+  rows: z.number().int().positive().max(200).optional(),
+  cols: z.number().int().positive().max(400).optional(),
+});
+
+const terminalId = z.object({
+  terminalId: z.string().min(1),
+});
+
+const terminalResize = z.object({
+  terminalId: z.string().min(1),
+  rows: z.number().int().positive().max(200).optional(),
+  cols: z.number().int().positive().max(400).optional(),
+});
+
+const terminalWrite = z.object({
+  terminalId: z.string().min(1),
+  data: z.string().min(1),
+});
+
+const watchFiles = z.object({
+  grantId: z.string().min(1),
+  watch: z.string().min(1),
+});
+
+const searchFiles = z.object({
+  grantId: z.string().min(1),
+  query: z.string().min(1),
 });
 
 function resultText(result: unknown): string {
@@ -347,7 +396,253 @@ export function hostAccessTools(options: {
         );
       },
     },
+    {
+      name: "host_send_mail",
+      ref: "host-access/send_mail",
+      description:
+        "Send one mail through the local host utility, scoped to a granted host folder. The native app confirms the send with the owner before dispatching.",
+      parameters: sendMail,
+      execute: async (args) => {
+        const parsed = sendMail.parse(args ?? {});
+        return answer(audit("send_mail", parsed.grantId), (hooks) =>
+          broker.callHost(
+            {
+              kind: "send_mail",
+              botId,
+              actorId,
+              grantId: parsed.grantId,
+              to: parsed.to,
+              subject: parsed.subject,
+              body: parsed.body,
+              ...(parsed.attachments
+                ? { attachments: parsed.attachments }
+                : {}),
+            },
+            hooks,
+          ),
+        );
+      },
+    },
+    {
+      name: "host_read_call_history",
+      ref: "host-access/read_call_history",
+      description:
+        "Read authorized call history from the local host utility, scoped to a granted host folder, when a call provider exists on this computer.",
+      parameters: readCallHistory,
+      execute: async (args) => {
+        const parsed = readCallHistory.parse(args ?? {});
+        return answer(audit("read_call_history", parsed.grantId), (hooks) =>
+          broker.callHost(
+            {
+              kind: "read_call_history",
+              botId,
+              actorId,
+              grantId: parsed.grantId,
+            },
+            hooks,
+          ),
+        );
+      },
+    },
+    {
+      name: "host_read_sms_history",
+      ref: "host-access/read_sms_history",
+      description:
+        "Read authorized SMS history from the local host utility, scoped to a granted host folder, when an SMS provider exists on this computer.",
+      parameters: readSmsHistory,
+      execute: async (args) => {
+        const parsed = readSmsHistory.parse(args ?? {});
+        return answer(audit("read_sms_history", parsed.grantId), (hooks) =>
+          broker.callHost(
+            {
+              kind: "read_sms_history",
+              botId,
+              actorId,
+              grantId: parsed.grantId,
+            },
+            hooks,
+          ),
+        );
+      },
+    },
   );
+  const hasTerminalGrant = grants.some((grant) => grant.terminal === true);
+  if (hasTerminalGrant) {
+    tools.push(
+    {
+      name: "host_create_terminal",
+      ref: "host-access/create_terminal",
+      description:
+        "Open a bounded terminal session inside a granted host folder. The folder must have been granted terminal access; the session runs in an offline sandbox with no ambient secrets.",
+      parameters: terminalCreate,
+      execute: async (args) => {
+        const parsed = terminalCreate.parse(args ?? {});
+        if (parsed.cwd !== undefined && parsed.cwd !== "") {
+          validateHostRelativePath(parsed.cwd);
+        }
+        return answer(
+          audit("create_terminal", parsed.grantId),
+          (_hooks) =>
+            broker
+              .createTerminal({
+                grantId: parsed.grantId,
+                botId,
+                actorId,
+                cwd: parsed.cwd,
+                rows: parsed.rows,
+                cols: parsed.cols,
+              })
+              .then((terminal) => ({ terminalId: terminal.id })),
+        );
+      },
+    },
+    {
+      name: "host_attach_terminal",
+      ref: "host-access/attach_terminal",
+      description:
+        "Attach to an open terminal session and receive its current output.",
+      parameters: terminalId,
+      execute: async (args) => {
+        const parsed = terminalId.parse(args ?? {});
+        return answer(
+          audit("attach_terminal", undefined, { command: parsed.terminalId }),
+          () => broker.attachTerminal({ terminalId: parsed.terminalId }),
+        );
+      },
+    },
+    {
+      name: "host_resize_terminal",
+      ref: "host-access/resize_terminal",
+      description:
+        "Resize an open terminal session's viewport.",
+      parameters: terminalResize,
+      execute: async (args) => {
+        const parsed = terminalResize.parse(args ?? {});
+        return answer(
+          audit("resize_terminal", undefined, { command: parsed.terminalId }),
+          () => broker.resizeTerminal({
+            terminalId: parsed.terminalId,
+            rows: parsed.rows,
+            cols: parsed.cols,
+          }),
+        );
+      },
+    },
+    {
+      name: "host_write_terminal",
+      ref: "host-access/write_terminal",
+      description:
+        "Send input to an open terminal session. The folder must have been granted write access.",
+      parameters: terminalWrite,
+      execute: async (args) => {
+        const parsed = terminalWrite.parse(args ?? {});
+        return answer(
+          audit("write_terminal", undefined, { command: parsed.terminalId }),
+          async () => {
+            if (
+              !grants.some(
+                (grant) => grant.terminal === true && grant.writable === true,
+              )
+            ) {
+              throw new HostAccessRefusedError(
+                "This folder was not granted write access, so the terminal cannot send input.",
+              );
+            }
+            return broker.writeTerminal({
+              terminalId: parsed.terminalId,
+              data: parsed.data,
+            });
+          },
+        );
+      },
+    },
+    {
+      name: "host_close_terminal",
+      ref: "host-access/close_terminal",
+      description:
+        "Close an open terminal session.",
+      parameters: terminalId,
+      execute: async (args) => {
+        const parsed = terminalId.parse(args ?? {});
+        return answer(
+          audit("close_terminal", undefined, { command: parsed.terminalId }),
+          () => broker.closeTerminal({ terminalId: parsed.terminalId }),
+        );
+      },
+    },
+    {
+      name: "host_list_terminals",
+      ref: "host-access/list_terminals",
+      description:
+        "List the open terminal sessions for a granted host folder.",
+      parameters: grantPath,
+      execute: async (args) => {
+        const parsed = grantPath.parse(args ?? {});
+        const terminals = broker.terminalsForGrant(parsed.grantId);
+        await auditHostAccess(audit("list_terminals", parsed.grantId), {
+          outcome: "allowed",
+        });
+        return JSON.stringify({
+          terminals: terminals.map((terminal) => ({
+            terminalId: terminal.id,
+            rows: terminal.rows,
+            cols: terminal.cols,
+            status: terminal.status,
+          })),
+        });
+      },
+    },
+    {
+      name: "host_watch_files",
+      ref: "host-access/watch_files",
+      description:
+        "Watch a directory inside a granted host folder for changes.",
+      parameters: watchFiles,
+      execute: async (args) => {
+        const parsed = watchFiles.parse(args ?? {});
+        validateHostRelativePath(parsed.watch);
+        return answer(
+          audit("watch_files", parsed.grantId, { file: parsed.watch }),
+          (hooks) =>
+            broker.callHost(
+              {
+                kind: "watch_files",
+                botId,
+                actorId,
+                grantId: parsed.grantId,
+                relativePath: parsed.watch,
+              },
+              hooks,
+            ),
+        );
+      },
+    },
+    {
+      name: "host_search_files",
+      ref: "host-access/search_files",
+      description:
+        "Search for a pattern inside files of a granted host folder.",
+      parameters: searchFiles,
+      execute: async (args) => {
+        const parsed = searchFiles.parse(args ?? {});
+        return answer(
+          audit("search_files", parsed.grantId, { file: parsed.query }),
+          (hooks) =>
+            broker.callHost(
+              {
+                kind: "search_files",
+                botId,
+                actorId,
+                grantId: parsed.grantId,
+                query: parsed.query,
+              },
+              hooks,
+            ),
+        );
+      },
+    },
+  );
+  }
 
   return tools.map((tool) => ({ ...tool, initiator: options.initiator }));
 }

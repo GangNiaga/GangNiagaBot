@@ -1019,3 +1019,10 @@ Helm 3, and `--rollback-on-failure` on Helm 4, which renamed the flag. Helm 4 st
 `--atomic` on `upgrade` as a deprecated alias and prints a warning, so the Helm 3 spelling keeps
 working on both today; it is `helm install --atomic` that Helm 4 removed outright, which is one more
 reason this is written as `upgrade --install`.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Existing Kubernetes deployment contracts remain independent from local-first candidates. No cluster migration or cloud deployment inferred from documentation.
+
+Related: [DATA-FABRIC.md](../../docs/project/DATA-FABRIC.md), [RELEASE-CHECKLIST.md](../../docs/project/RELEASE-CHECKLIST.md).

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "triage-en-001",
+    "capabilityId": "triage",
+    "locale": "en",
+    "input": { "query": "How do I reset my password?" },
+    "expected": { "route": "support", "category": "account" },
+    "fixtureVersion": "v1",
+    "datasetRevision": "ds1"
+  },
+  {
+    "id": "triage-bm-001",
+    "capabilityId": "triage",
+    "locale": "bm",
+    "input": { "query": "Bagaimana nak reset kata laluan saya?" },
+    "expected": { "route": "support", "category": "account" },
+    "fixtureVersion": "v1",
+    "datasetRevision": "ds1"
+  },
+  {
+    "id": "relevance-en-001",
+    "capabilityId": "relevance",
+    "locale": "en",
+    "input": { "query": "billing issue", "documents": ["doc1", "doc2"] },
+    "expected": { "ranked": ["doc1"], "score": 0.9 },
+    "fixtureVersion": "v1",
+    "datasetRevision": "ds1"
+  },
+  {
+    "id": "claim-support-en-001",
+    "capabilityId": "claim-support",
+    "locale": "en",
+    "input": { "claim": "The service is free", "evidence": ["evidence1"] },
+    "expected": { "status": "supported", "evidenceIds": ["evidence1"] },
+    "fixtureVersion": "v1",
+    "datasetRevision": "ds1"
+  },
+  {
+    "id": "document-extraction-en-001",
+    "capabilityId": "document-extraction",
+    "locale": "en",
+    "input": { "file": "invoice.pdf", "schemaId": "invoice" },
+    "expected": { "total": 100.00, "currency": "USD" },
+    "fixtureVersion": "v1",
+    "datasetRevision": "ds1"
+  },
+  {
+    "id": "browser-procedure-en-001",
+    "capabilityId": "browser-procedure",
+    "locale": "en",
+    "input": { "procedureId": "login-flow", "parameters": { "username": "test" } },
+    "expected": { "steps": ["navigate", "fill", "submit"], "success": true },
+    "fixtureVersion": "v1",
+    "datasetRevision": "ds1"
+  }
+]

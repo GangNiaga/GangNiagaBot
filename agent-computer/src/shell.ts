@@ -1,5 +1,5 @@
 import { egressShellEnvironment, splitProxyCredentials } from "./egress";
-import { createLiveShell } from "./live-shell";
+import { createLiveShell, type LiveShellKind } from "./live-shell";
 import { readableOutput } from "./shell-marks";
 
 /**
@@ -24,8 +24,15 @@ import { readableOutput } from "./shell-marks";
 
 /** Long enough for an install, short enough that a hung command is not a hung Bot. */
 const DEFAULT_TIMEOUT_MS = 120_000;
-/** A command has to be given long enough to start. Below this, a caller is asking for nothing. */
-const MIN_TIMEOUT_MS = 1_000;
+/**
+ * A command has to be given long enough to start. Below this, a caller is asking for nothing.
+ *
+ * The floor is generous because a command on a Windows computer has to be typed into a PowerShell
+ * that is starting up, and the round trip through that shell takes longer than a second: a command
+ * asked for with a second's limit would be reported as timed out before it had begun, which is true
+ * and useless. The limit measures the command, not the shell's start.
+ */
+const MIN_TIMEOUT_MS = 5_000;
 const MAX_TIMEOUT_MS = 600_000;
 
 /**
@@ -67,6 +74,22 @@ export type ShellResult = {
 const PATH_NAMES = ["PATH"] as const;
 const LOCALE_NAMES = ["LANG", "LANGUAGE"] as const;
 const TERMINAL_NAMES = ["TERM", "TERMINFO", "COLORTERM"] as const;
+/**
+ * What Windows needs to find a program at all.
+ *
+ * `PATHEXT` says which suffixes count as an executable, and without it Windows finds none of them:
+ * `cmd` and `git` are not commands when only `PATHEXT` is missing, even though both are on `PATH`.
+ * The rest are the places Windows itself looks for its own files, and a command that cannot read
+ * them fails for reasons that have nothing to do with the command.
+ */
+const WINDOWS_NAMES = [
+  "PATHEXT",
+  "SYSTEMROOT",
+  "WINDIR",
+  "COMSPEC",
+  "TEMP",
+  "TMP",
+] as const;
 const PROXY_NAMES = [
   "HTTP_PROXY",
   "HTTPS_PROXY",
@@ -105,6 +128,7 @@ export function environmentForCommand(
     if (LOCALE_CATEGORY.test(name)) copy(name);
   }
   for (const name of TERMINAL_NAMES) copy(name);
+  for (const name of WINDOWS_NAMES) copy(name);
   for (const name of PROXY_NAMES) copyProxy(name);
   for (const name of extraShellEnvNames(source.COMPUTER_SHELL_ENV)) copy(name);
 
@@ -212,7 +236,7 @@ function clamp(text: string): { text: string; truncated: boolean } {
 export function createShell(
   workspaceDir: string,
   sourceEnv: NodeJS.ProcessEnv = process.env,
-  options: { bash?: string } = {},
+  options: { bash?: string; pwsh?: string; shell?: LiveShellKind } = {},
 ) {
   /*
    * One live shell for this Bot, which its commands are typed into and a person can watch and take
@@ -234,6 +258,8 @@ export function createShell(
       ...egressShellEnvironment(),
     }),
     ...(options.bash ? { bash: options.bash } : {}),
+    ...(options.pwsh ? { pwsh: options.pwsh } : {}),
+    ...(options.shell ? { shell: options.shell } : {}),
   });
 
   return {
@@ -289,8 +315,14 @@ export function createShell(
        */
       const text = outcome.busy
         ? ""
-        : readableOutput(outcome.raw) +
-          (outcome.incomplete ? INCOMPLETE_COMMAND : "");
+        : stripShellNoise(
+            readableOutput(outcome.raw),
+            outcome.echo,
+            outcome.display,
+          ) +
+          (outcome.incomplete
+            ? incompleteCommand(live.kind)
+            : "");
       const out = clamp(text);
       return {
         command: input.command,
@@ -312,8 +344,38 @@ export function createShell(
 }
 
 /** Said when the shell was left waiting for the rest of a command the Bot sent. */
-const INCOMPLETE_COMMAND =
-  "\nbash: the command was incomplete (an unclosed quote, bracket or here-document), so it did not run.\n";
+function incompleteCommand(kind: LiveShellKind): string {
+  const shell = kind === "pwsh" ? "pwsh" : "bash";
+  return `\n${shell}: the command was incomplete (an unclosed quote, bracket or here-document), so it did not run.\n`;
+}
+
+/**
+ * The shell's own noise, taken out of the command's output.
+ *
+ * A person watching the terminal sees the command twice: once as it is typed and once as the shell
+ * repaints the line when it takes it. The repaint can arrive after the command has started, so it
+ * can land in the output the Bot reads. The prompt of the shell may also still be on its way when
+ * the next command is typed. All three are the shell talking about the command, not the command's
+ * answer, so they are taken out.
+ */
+function stripShellNoise(
+  text: string,
+  echo: string | undefined,
+  display: string | undefined,
+): string {
+  let out = text;
+  for (const noise of [echo, display]) {
+    if (!noise) continue;
+    const at = out.indexOf(noise);
+    if (at === -1) continue;
+    if (out.slice(0, at).trim().length > 0) continue;
+    out = out.slice(0, at) + out.slice(at + noise.length);
+  }
+  // A prompt left on its way: `PS C:\wherever> `, before the output or after it.
+  out = out.replace(/^\s*PS [^\n>]*> ?/, "");
+  out = out.replace(/\n?PS [^\n>]*> ?\s*$/, "");
+  return out;
+}
 
 /** Said when a person left something running in the shell's foreground and handed it back. */
 const SHELL_BUSY =

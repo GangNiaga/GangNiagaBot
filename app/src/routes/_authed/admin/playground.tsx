@@ -118,7 +118,8 @@ export function validatePlaygroundDraft(draft: Draft): PlaygroundValidation {
 function PlaygroundPage() {
   const [deleting, setDeleting] = useState<string | null>(null);
   const queryClient = useQueryClient();
-  const { data: components } = useQuery(sandboxedListQueryOptions());
+  const savedComponents = useQuery(sandboxedListQueryOptions());
+  const components = savedComponents.data;
   const [draft, setDraft] = useState<Draft>(STARTER);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -331,16 +332,42 @@ function PlaygroundPage() {
           </div>
 
           <div className="rounded-lg border border-border bg-card">
-            <div className="border-border border-b px-4 py-2 font-medium text-sm">
+            <h2 className="border-border border-b px-4 py-2 font-medium text-sm">
               Saved here
-            </div>
-            {(components ?? []).length === 0 ? (
+            </h2>
+            {savedComponents.isError ? (
+              <div className="space-y-2 px-4 py-3">
+                <p aria-live="polite" className="text-destructive text-sm">
+                  {components
+                    ? "Couldn't refresh saved components. Showing the last loaded list."
+                    : "Couldn't load saved components. Try again."}
+                </p>
+                <Button
+                  disabled={savedComponents.isFetching}
+                  onClick={() => void savedComponents.refetch()}
+                  size="sm"
+                  type="button"
+                  variant="outline"
+                >
+                  Retry
+                </Button>
+              </div>
+            ) : null}
+            {savedComponents.isPending ? (
+              <p className="flex items-center gap-2 px-4 py-3 text-muted-foreground text-sm">
+                <progress
+                  aria-label="Loading saved components"
+                  className="h-1 w-12"
+                />
+                Loading saved components…
+              </p>
+            ) : !components ? null : components.length === 0 ? (
               <p className="px-4 py-3 text-muted-foreground text-sm">
                 Nothing saved yet. Save a draft to see it here.
               </p>
             ) : (
               <ul className="divide-y divide-border">
-                {(components ?? []).map((component) => (
+                {components.map((component) => (
                   <li
                     className="flex items-center justify-between px-4 py-2 text-sm"
                     key={component.name}

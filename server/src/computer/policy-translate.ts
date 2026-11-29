@@ -69,6 +69,7 @@ const INTENTS: Record<Intent, string> = {
   write_file: "saving a file in the Bot's workspace: computer_write_file",
   list_files: "listing the Bot's workspace: computer_list_files",
   run_command: "running a shell command: computer_run_command",
+  run_code: "running a sandboxed code cell: computer_run_code",
   read_tool: "an app tool call that only reads",
   write_tool:
     "an app tool call that changes something, or that is not known to be a read",

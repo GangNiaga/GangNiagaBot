@@ -1,10 +1,11 @@
-import { IconLogout, IconPlus, IconSearch } from "@tabler/icons-react";
+import { IconChevronDown, IconLogout, IconPlus, IconSearch } from "@tabler/icons-react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link, type LinkOptions, useParams } from "@tanstack/react-router";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type * as React from "react";
 import { useRef, useState } from "react";
 import { BrandName } from "@/components/edition/brand-name";
+import { BrandLockup } from "@/components/edition/gangniaga-brand";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,6 +22,7 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -36,9 +38,13 @@ import {
   channelListQueryOptions,
 } from "@/lib/channels/queries";
 import { useChannelEvents } from "@/lib/channels/use-channel-events";
-import { appConfig } from "@/lib/generated/application-config";
 import { EASE_OUT, ENTRANCE_SECONDS } from "@/lib/motion";
-import { isNavigationLink, useNavigationItems } from "@/lib/navigation";
+import {
+  isNavigationLink,
+  OPERATIONS_NAV_ITEMS,
+  useNavigationItems,
+  WORKSPACE_NAV_ITEMS,
+} from "@/lib/navigation";
 import { relativeTimeShort } from "@/lib/relative-time";
 import {
   type MessageListEmphasis,
@@ -215,6 +221,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   // One socket for the app, opened where the roster is kept live.
   useChannelEvents();
   const [search, setSearch] = useState("");
+  const [workspaceOpen, setWorkspaceOpen] = useState(true);
+  const [operationsOpen, setOperationsOpen] = useState(true);
   const scrollRoot = useRef<HTMLDivElement>(null);
   const searching = search.trim().length > 0;
   const visibleChannels = pinnedFirst(matchingChannels(channels.data, search));
@@ -231,7 +239,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
 
   return (
     <Sidebar variant="inset" {...props}>
-      <SidebarHeader className="h-12 p-2">
+      <SidebarHeader className="h-14 p-2 border-b border-sidebar-border/60">
         <SidebarMenu>
           <SidebarMenuItem className="flex flex-row gap-1.5">
             {/* The same hover as every other row in the sidebar, not the menu button's accent tint. */}
@@ -239,7 +247,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               className="font-semibold text-[14px] tracking-tighter h-full leading-tight hover:bg-foreground/5 hover:text-sidebar-foreground active:bg-foreground/5 active:text-sidebar-foreground"
               render={(props) => (
                 <Link {...appLinkOptions} {...props}>
-                  <BrandName>{appConfig.brand.productName}</BrandName>
+                  <BrandLockup />
                 </Link>
               )}
             />
@@ -247,7 +255,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 is nearly the sidebar's own colour. */}
             <Button
               aria-label="New conversation"
-              className="aspect-square h-full w-auto hover:bg-foreground/5 dark:hover:bg-foreground/5"
+              className="gangniaga-sidebar-new aspect-square h-full w-auto hover:bg-foreground/5 dark:hover:bg-foreground/5"
               size="icon"
               variant="ghost"
               render={(props) => (
@@ -267,7 +275,63 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
       <SidebarContent ref={scrollRoot} className="scroll-fade-b">
         <SidebarMenu>
-          <SidebarGroup className="gap-px">
+          <SidebarGroup className="gap-px pb-1">
+            <SidebarGroupLabel render={<button type="button" aria-expanded={workspaceOpen} aria-controls="workspace-nav-items" onClick={() => setWorkspaceOpen(v => !v)} />}>
+              Workspace <IconChevronDown className={workspaceOpen ? "ml-auto size-3" : "ml-auto size-3 -rotate-90"} />
+            </SidebarGroupLabel>
+            <div id="workspace-nav-items" hidden={!workspaceOpen}>
+            {WORKSPACE_NAV_ITEMS.map((item) => (
+              <SidebarMenuItem key={item.id}>
+                <SidebarMenuButton
+                  className="hover:bg-foreground/5 h-9"
+                  render={(props) => (
+                    <Link
+                      {...props}
+                      to={item.to}
+                      {...(item.search ? { search: item.search } : {})}
+                      onClick={() => setOpenMobile(false)}
+                      activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground font-medium" }}
+                    />
+                  )}
+                >
+                  <div className="size-[24px] flex items-center justify-center shrink-0">
+                    <item.icon />
+                  </div>
+                  <span className="min-w-0 truncate text-sm">{item.label}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+            </div>
+          </SidebarGroup>
+          <SidebarGroup className="gap-px pb-1">
+            <SidebarGroupLabel render={<button type="button" aria-expanded={operationsOpen} aria-controls="operations-nav-items" onClick={() => setOperationsOpen(v => !v)} />}>
+              Operations &amp; Governance <IconChevronDown className={operationsOpen ? "ml-auto size-3" : "ml-auto size-3 -rotate-90"} />
+            </SidebarGroupLabel>
+            <div id="operations-nav-items" hidden={!operationsOpen}>
+            {OPERATIONS_NAV_ITEMS.filter(
+              (item) => !item.adminOnly || currentUser?.role === "admin",
+            ).map((item) => (
+              <SidebarMenuItem key={item.id}>
+                <SidebarMenuButton
+                  className="hover:bg-foreground/5 h-9"
+                  render={(props) => (
+                    <Link
+                      {...props}
+                      to={item.to}
+                      activeProps={{ className: "bg-foreground/5" }}
+                    />
+                  )}
+                >
+                  <div className="size-[24px] flex items-center justify-center shrink-0">
+                    <item.icon />
+                  </div>
+                  <span className="min-w-0 truncate text-sm">{item.label}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+            </div>
+          </SidebarGroup>
+          <SidebarGroup className="gangniaga-sidebar-history gap-px">
             <SidebarMenuItem>
               <InputGroup className="bg-background text-sm rounded-lg h-9">
                 <InputGroupInput
@@ -338,30 +402,45 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu className="gap-px">
-          {navigation
-            .filter(isNavigationLink)
-            .filter((item) => item.section === "primary")
-            .map((item) => (
-              <SidebarMenuItem key={item.id}>
-                <SidebarMenuButton
-                  className="hover:bg-foreground/5 h-10"
-                  render={(props) => (
-                    <Link
-                      {...props}
-                      to={item.to}
-                      activeProps={{ className: "bg-foreground/5" }}
-                    />
-                  )}
-                >
-                  <div className="size-[28px] flex items-center justify-center">
-                    <item.icon />
-                  </div>
-                  <span className="text-sm">{item.label}</span>
-                  {/* What waits on you across every Bot; Bots lists them first. */}
-                  {item.id === "bots" ? <BotsNavBadge /> : null}
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
+          {(["work", "capabilities"] as const).map((groupKey) => {
+            const groupItems = navigation
+              .filter(isNavigationLink)
+              .filter(
+                (item) => item.section === "primary" && item.group === groupKey,
+              );
+            if (groupItems.length === 0) return null;
+            return (
+              <fieldset
+                aria-label={groupKey === "work" ? "Work" : "Capabilities"}
+                className="contents"
+                key={groupKey}
+              >
+                {groupItems.map((item) => (
+                  <SidebarMenuItem key={item.id}>
+                    <SidebarMenuButton
+                      className="hover:bg-foreground/5 h-10"
+                      render={(props) => (
+                        <Link
+                          {...props}
+                          to={item.to}
+                          activeProps={{ className: "bg-foreground/5" }}
+                        />
+                      )}
+                    >
+                      <div className="size-[28px] flex items-center justify-center shrink-0">
+                        <item.icon />
+                      </div>
+                      <span className="min-w-0 truncate text-sm">
+                        {item.label}
+                      </span>
+                      {/* What waits on you across every Bot; Bots lists them first. */}
+                      {item.id === "bots" ? <BotsNavBadge /> : null}
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </fieldset>
+            );
+          })}
           {/* Your own browser, with the Recorder in it. Drawn only where OpenBot can run one for you. */}
           <BrowserNavItem />
           <SidebarMenuItem>

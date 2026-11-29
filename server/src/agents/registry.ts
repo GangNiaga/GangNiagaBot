@@ -1,3 +1,6 @@
+import type { EngineDescriptor } from "@openbot/shared/engines";
+import { selectEngines } from "@openbot/shared/engines";
+
 type BuiltInAgent = {
   id: string;
   name: string;
@@ -51,4 +54,57 @@ function isHttpUrl(value: string) {
   } catch {
     return false;
   }
+}
+
+/**
+ * Select every engine this deployment may run, from real runtime readiness.
+ *
+ * Combines built-in and AG-UI agent availability (from credentials and endpoints)
+ * with ACP runtime readiness (from the acp adapter's inspect, which honours the
+ * shared AbortSignal for cancellation). The result is a canonical list of
+ * `EngineDescriptor`s covering `built-in`, `ag-ui`, and `acp` kinds.
+ *
+ * Idempotent: the same input always yields the same output.
+ * Cancellation: `signal` is passed through to every acp inspect call.
+ */
+export async function createEngineSelector(
+  agents: SeededAgent[],
+  activeCredentials: Set<string>,
+  options: {
+    /** Configured acp runtime ids. Absent means none. */
+    acpRuntimes?: readonly string[];
+    /** Acp readiness probe. Absent means acp engines are reported as not configured. */
+    acpProbe?: {
+      inspect: (input: {
+        runtimeId: string;
+        signal: AbortSignal;
+      }) => Promise<{
+        runtimeId: string;
+        protocolVersion: string | null;
+        advertised: string[];
+      }>;
+    };
+    /** Cancellation signal, passed through to every acp inspect call. */
+    signal?: AbortSignal;
+  },
+): Promise<EngineDescriptor[]> {
+  const builtIn: { id: string; name: string; credentialRef: string }[] = [];
+  const agUi: { id: string; name: string; endpoint: string }[] = [];
+
+  for (const agent of agents) {
+    if (agent.type === "built_in") {
+      builtIn.push({ id: agent.id, name: agent.name, credentialRef: agent.credentialRef });
+    } else {
+      agUi.push({ id: agent.id, name: agent.name, endpoint: agent.endpoint });
+    }
+  }
+
+  return selectEngines({
+    builtIn,
+    agUi,
+    activeCredentials,
+    acpRuntimes: options.acpRuntimes ?? [],
+    acpProbe: options.acpProbe,
+    signal: options.signal,
+  });
 }

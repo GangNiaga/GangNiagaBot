@@ -145,35 +145,43 @@ describe("finding the built Recorder", () => {
   });
 });
 
-describe("finding the person's browser on Linux", () => {
-  let dir = "";
-  afterEach(async () => {
-    if (dir) await rm(dir, { recursive: true, force: true });
-    dir = "";
-  });
+const isWin32 = process.platform === "win32";
 
-  test("the launcher on the PATH is looked for after the vendor's package, and only one that runs counts", async () => {
-    // NixOS's shape: no /opt, the vendor's launcher name on the PATH.
-    dir = await mkdtemp(join(tmpdir(), "openbot-linux-path-"));
-    const edge = join(dir, "microsoft-edge");
-    await writeFile(edge, "#!/bin/sh\nexec true\n", { mode: 0o755 });
-    // Not executable: a file that happens to have the name.
-    await writeFile(join(dir, "google-chrome"), "", { mode: 0o644 });
-    // After the vendor's own package, which this machine may or may not have.
-    expect(
-      browserExecutableCandidates("msedge", { PATH: dir }, "linux"),
-    ).toEqual([
-      "/opt/microsoft/msedge/msedge",
-      join(dir, "microsoft-edge-stable"),
-      edge,
-    ]);
-    expect(await runnable(edge, "linux")).toBe(true);
-    expect(await runnable(join(dir, "google-chrome"), "linux")).toBe(false);
-    expect(await runnable(join(dir, "microsoft-edge-stable"), "linux")).toBe(
-      false,
-    );
+if (isWin32) {
+  describe("finding the person's browser on Linux (Windows skip)", () => {
+    test.skip("Windows does not have Unix-domain-socket semantics for launcher resolution; browserExecutableCandidates on Windows uses the win32 branch with LOCALAPPDATA/PROGRAMFILES paths", async () => {});
   });
-});
+} else {
+  describe("finding the person's browser on Linux", () => {
+    let dir = "";
+    afterEach(async () => {
+      if (dir) await rm(dir, { recursive: true, force: true });
+      dir = "";
+    });
+
+    test("the launcher on the PATH is looked for after the vendor's package, and only one that runs counts", async () => {
+      // NixOS's shape: no /opt, the vendor's launcher name on the PATH.
+      dir = await mkdtemp(join(tmpdir(), "openbot-linux-path-"));
+      const edge = join(dir, "microsoft-edge");
+      await writeFile(edge, "#!/bin/sh\nexec true\n", { mode: 0o755 });
+      // Not executable: a file that happens to have the name.
+      await writeFile(join(dir, "google-chrome"), "", { mode: 0o644 });
+      // After the vendor's own package, which this machine may or may not have.
+      expect(
+        browserExecutableCandidates("msedge", { PATH: dir }, "linux"),
+      ).toEqual([
+        "/opt/microsoft/msedge/msedge",
+        join(dir, "microsoft-edge-stable"),
+        edge,
+      ]);
+      expect(await runnable(edge, "linux")).toBe(true);
+      expect(await runnable(join(dir, "google-chrome"), "linux")).toBe(false);
+      expect(await runnable(join(dir, "microsoft-edge-stable"), "linux")).toBe(
+        false,
+      );
+    });
+  });
+}
 
 describe("launching a person's browser", () => {
   const native = personNativeLaunch(

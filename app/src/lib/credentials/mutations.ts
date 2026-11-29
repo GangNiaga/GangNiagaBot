@@ -12,25 +12,28 @@ export type CredentialInput = {
 
 export function createCredentialMutationOptions(queryClient: QueryClient) {
   return mutationOptions({
+    // Adding an existing key rotates it; a transport failure may follow a committed write.
+    retry: false,
     mutationFn: (input: CredentialInput) =>
       client("/api/admin/credentials", {
         method: "POST",
         body: input,
         fallback: "Credential operation failed",
       }),
-    onSuccess: () =>
+    onSettled: () =>
       queryClient.invalidateQueries({ queryKey: credentialKeys.all }),
   });
 }
 
 export function revokeCredentialMutationOptions(queryClient: QueryClient) {
   return mutationOptions({
+    retry: false,
     mutationFn: (credentialId: string) =>
       client(`/api/admin/credentials/${credentialId}/revoke`, {
         method: "POST",
         fallback: "Credential operation failed",
       }),
-    onSuccess: () =>
+    onSettled: () =>
       queryClient.invalidateQueries({ queryKey: credentialKeys.all }),
   });
 }

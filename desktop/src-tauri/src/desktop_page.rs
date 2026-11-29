@@ -23,7 +23,9 @@
 //! (`zoom`), for the zoom keys no menu carries (`zoom::SHORTCUT_PAGE`). The setup and Status pages
 //! are granted both too (`capabilities/default.json`).
 
-use openbot_desktop_lib::{app_update, local_eval, local_eval_state, speech, stack};
+use openbot_desktop_lib::{
+    app_update, global_dictation, local_eval, local_eval_state, speech, stack,
+};
 use tauri::Manager;
 
 pub const PLUGIN: &str = "openbot-desktop";
@@ -32,7 +34,7 @@ pub const PLUGIN: &str = "openbot-desktop";
 pub const QUIT_SHORTCUT_PAGE: &str = include_str!("quit-shortcut.js");
 
 /// The permissions a page needs for every command here.
-pub const PERMISSIONS: [&str; 21] = [
+pub const PERMISSIONS: [&str; 33] = [
     "openbot-desktop:allow-appearance",
     "openbot-desktop:allow-status",
     "openbot-desktop:allow-restart",
@@ -46,6 +48,18 @@ pub const PERMISSIONS: [&str; 21] = [
     "openbot-desktop:allow-speech-start",
     "openbot-desktop:allow-speech-stop",
     "openbot-desktop:allow-speech-abort",
+    "openbot-desktop:allow-global-dictation-available",
+    "openbot-desktop:allow-global-dictation-start",
+    "openbot-desktop:allow-global-dictation-stop",
+    "openbot-desktop:allow-global-dictation-abort",
+    "openbot-desktop:allow-global-dictation-confirm",
+    "openbot-desktop:allow-global-dictation-decline",
+    "openbot-desktop:allow-global-dictation-set-target",
+    "openbot-desktop:allow-global-dictation-insert-allowed",
+    "openbot-desktop:allow-global-dictation-mic-level",
+    "openbot-desktop:allow-global-dictation-set-mic-level",
+    "openbot-desktop:allow-global-dictation-is-listening",
+    "openbot-desktop:allow-global-dictation-revoke",
     "openbot-desktop:allow-open-logs",
     "openbot-desktop:allow-notify",
     "openbot-desktop:allow-ai-connection",
@@ -177,6 +191,94 @@ async fn speech_abort(session: u64) {
     speech::control(session, speech::Control::Abort);
 }
 
+/// Whether `language` can be recognised for global dictation on this computer.
+#[tauri::command]
+async fn global_dictation_available(language: String) -> speech::Availability {
+    speech::global_dictation_available(&language)
+}
+
+/// Start listening globally in `language`. What is heard arrives through `on_event`; `clipboard`
+/// is "preserve" or "avoid". Returns the session's number.
+#[tauri::command]
+async fn global_dictation_start(
+    language: String,
+    clipboard: String,
+    on_event: tauri::ipc::Channel<speech::Event>,
+) -> Option<u64> {
+    let clipboard = match clipboard.as_str() {
+        "avoid" => global_dictation::ClipboardHandling::Avoid,
+        _ => global_dictation::ClipboardHandling::Preserve,
+    };
+    speech::global_dictation_start(
+        &language,
+        clipboard,
+        move |event| on_event.send(event).is_ok(),
+    )
+}
+
+/// Hand over the phrase in progress, then end.
+#[tauri::command]
+async fn global_dictation_stop(session: u64) {
+    speech::global_dictation_control(session, speech::Control::Stop);
+}
+
+/// End now.
+#[tauri::command]
+async fn global_dictation_abort(session: u64) {
+    speech::global_dictation_control(session, speech::Control::Abort);
+}
+
+/// Confirm the target and transcript for session `session`.
+#[tauri::command]
+async fn global_dictation_confirm(session: u64) {
+    speech::global_dictation_confirm(session);
+}
+
+/// Decline insertion for session `session`.
+#[tauri::command]
+async fn global_dictation_decline(session: u64) {
+    speech::global_dictation_decline(session);
+}
+
+/// Record the foreground target observed just before insertion for session `session`.
+#[tauri::command]
+async fn global_dictation_set_target(
+    session: u64,
+    target: global_dictation::ForegroundTarget,
+) {
+    speech::global_dictation_set_target(session, target);
+}
+
+/// Whether a transcript may be inserted into the foreground target for session `session`.
+#[tauri::command]
+async fn global_dictation_insert_allowed(session: u64) -> bool {
+    speech::global_dictation_insert_allowed(session)
+}
+
+/// The live microphone level for session `session`, in dBFS.
+#[tauri::command]
+async fn global_dictation_mic_level(session: u64) -> i32 {
+    speech::global_dictation_mic_level(session)
+}
+
+/// Update the live microphone level for session `session`, in dBFS.
+#[tauri::command]
+async fn global_dictation_set_mic_level(session: u64, level: i32) {
+    speech::global_dictation_set_mic_level(session, level);
+}
+
+/// Whether session `session` is still listening.
+#[tauri::command]
+async fn global_dictation_is_listening(session: u64) -> bool {
+    speech::global_dictation_is_listening(session)
+}
+
+/// Revoke session `session`: no insertion, and a new session is required to dictate again.
+#[tauri::command]
+async fn global_dictation_revoke(session: u64) {
+    speech::global_dictation_revoke(session);
+}
+
 /// Settings → This computer's Open log folder: the shell's own log folder, which the page cannot
 /// choose.
 #[tauri::command]
@@ -184,8 +286,9 @@ async fn open_logs(app: tauri::AppHandle) -> Result<(), String> {
     crate::open_log_folder_now(&app)
 }
 
-/// A Bot's notification: shown by the system, and opening OpenBot at `path` when it is clicked,
-/// from the notification centre too. See `notice.rs`.
+/// A Bot's or task's notification: shown by the system, and opening OpenBot at `path` when it is
+/// clicked, from the notification centre too. See `notice.rs`. When `reply` is set, the toast
+/// offers a Reply action that opens `path` as an inline reply into the task's conversation.
 #[tauri::command]
 async fn notify(
     app: tauri::AppHandle,
@@ -193,6 +296,7 @@ async fn notify(
     body: Option<String>,
     path: Option<String>,
     tag: Option<String>,
+    reply: Option<bool>,
 ) -> Result<(), String> {
     crate::show_notice(
         &app,
@@ -200,6 +304,7 @@ async fn notify(
         body.as_deref().unwrap_or(""),
         path.as_deref(),
         tag.as_deref(),
+        reply.unwrap_or(false),
     )
 }
 
@@ -265,6 +370,18 @@ pub fn plugin() -> tauri::plugin::TauriPlugin<tauri::Wry> {
             speech_start,
             speech_stop,
             speech_abort,
+            global_dictation_available,
+            global_dictation_start,
+            global_dictation_stop,
+            global_dictation_abort,
+            global_dictation_confirm,
+            global_dictation_decline,
+            global_dictation_set_target,
+            global_dictation_insert_allowed,
+            global_dictation_mic_level,
+            global_dictation_set_mic_level,
+            global_dictation_is_listening,
+            global_dictation_revoke,
             open_logs,
             notify,
             ai_connection,

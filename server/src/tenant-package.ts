@@ -9,10 +9,16 @@ import {
   OPENBOT_HARNESS_NAME,
 } from "@openbot/shared/harnesses";
 import { isPersonBrowserId } from "@openbot/shared/openbot-browser";
+import {
+  RESEARCH_TOOLS,
+  researchRoleOf,
+  researchRoleOfTool,
+} from "@openbot/shared/research";
 import { and, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { parse } from "yaml";
 import { DEPLOYMENT_ROUTES } from "./computer/deployment-routes";
 import type { Database } from "./db/client";
+import { reasonWithoutStatement } from "./db/query-failure";
 import {
   agentProfiles,
   agents as agentTable,
@@ -23,6 +29,14 @@ import {
   skills as skillTable,
   skillTools,
 } from "./db/schema";
+import {
+  DEFAULT_APPS_RETRY_MS,
+  type DefaultAppsMemory,
+  ensurePackageDefaultApps,
+  type PackageDefaultServer,
+  PERSONAL_DEFAULT_APPS,
+  type PersonalDefaultsDeps,
+} from "./plugins/personal-defaults";
 
 const approvedThemeVariables = new Set([
   "--background",
@@ -125,6 +139,11 @@ type PackageFiles = {
    */
   skills?: string;
   /**
+   * Optional `plugins.yaml` beside `skills.yaml` declaring default MCP servers/connectors and
+   * automatic read-tool / bot grants.
+   */
+  plugins?: string;
+  /**
    * A coworker per file, from `agents/` beside `agents.yaml`, in the order they should be read.
    *
    * `agents.yaml` holds every coworker in one file, so adding one means editing a file somebody
@@ -211,6 +230,16 @@ type TenantChannel = {
   allowedGroups: string[];
 };
 
+export type TenantPluginServer = {
+  key: string;
+  autoGrantReadTools: boolean;
+  autoGrantTo?: string[];
+};
+
+export type TenantPluginsConfig = {
+  servers: TenantPluginServer[];
+};
+
 export type TenantPackage = {
   tenantId: string;
   /**
@@ -250,6 +279,8 @@ export type TenantPackage = {
   }[];
   /** What `skills.yaml` ships, or empty for a package that has none. */
   skills: TenantSkill[];
+  /** What `plugins.yaml` declares, or `{ servers: [] }` for a package without `plugins.yaml`. */
+  plugins: TenantPluginsConfig;
   themeCss: string;
 };
 
@@ -545,6 +576,9 @@ export function validateTenantPackage(files: PackageFiles): TenantPackage {
   const skillsYaml = files.skills?.trim()
     ? yaml(files.skills, "skills.yaml")
     : {};
+  const pluginsYaml = files.plugins?.trim()
+    ? yaml(files.plugins, "plugins.yaml")
+    : {};
   const tenant = asRecord(brand.tenant, "brand.tenant");
   const skin =
     brand.skin === undefined ? undefined : asRecord(brand.skin, "brand.skin");
@@ -563,6 +597,11 @@ export function validateTenantPackage(files: PackageFiles): TenantPackage {
    */
   for (const id of agentIds) omittedAgentIds.delete(id);
   const packageSkills = parseTenantSkills(skillsYaml.skills);
+  const plugins = parseTenantPlugins(
+    pluginsYaml.servers,
+    agentIds,
+    omittedAgentIds,
+  );
   const skillSlugs = new Set(packageSkills.map((skill) => skill.slug));
   for (const agent of agents) {
     // Sync writes one grant row per entry in a single INSERT ... ON CONFLICT, which Postgres refuses
@@ -679,8 +718,69 @@ export function validateTenantPackage(files: PackageFiles): TenantPackage {
     },
     knowledgeSources: sources,
     skills: packageSkills,
+    plugins,
     themeCss: files.themeCss,
   };
+}
+
+function parseTenantPlugins(
+  value: unknown,
+  agentIds: Set<string>,
+  omittedAgentIds: Set<string>,
+): TenantPluginsConfig {
+  if (value === undefined || value === null) return { servers: [] };
+  const keys = new Set<string>();
+  const servers = asList(value, "plugins.yaml servers").map((entry) => {
+    const server = asRecord(entry, "plugin server");
+    const key = requiredString(server.key, "plugin server.key").trim();
+    if (keys.has(key)) {
+      throw new Error(
+        `plugin server "${key}" is declared twice in plugins.yaml`,
+      );
+    }
+    keys.add(key);
+
+    const rawAutoGrant =
+      server.autoGrantReadTools !== undefined
+        ? server.autoGrantReadTools
+        : server.auto_grant_read_tools;
+    let autoGrantReadTools = false;
+    if (rawAutoGrant !== undefined && rawAutoGrant !== null) {
+      if (typeof rawAutoGrant !== "boolean") {
+        throw new Error(
+          `plugin server "${key}" autoGrantReadTools must be a boolean`,
+        );
+      }
+      autoGrantReadTools = rawAutoGrant;
+    }
+
+    const rawAutoGrantTo =
+      server.autoGrantTo !== undefined
+        ? server.autoGrantTo
+        : server.auto_grant_to;
+    let autoGrantTo: string[] | undefined;
+    if (rawAutoGrantTo !== undefined && rawAutoGrantTo !== null) {
+      const requested = stringArray(
+        rawAutoGrantTo,
+        `plugins.yaml server "${key}" autoGrantTo`,
+      ).filter((agentId) => !omittedAgentIds.has(agentId));
+      for (const agentId of requested) {
+        if (!agentIds.has(agentId)) {
+          throw new Error(
+            `plugins.yaml server "${key}" references unknown agent "${agentId}"`,
+          );
+        }
+      }
+      autoGrantTo = [...new Set(requested)];
+    }
+
+    return {
+      key,
+      autoGrantReadTools,
+      ...(autoGrantTo !== undefined ? { autoGrantTo } : {}),
+    };
+  });
+  return { servers };
 }
 
 /**
@@ -807,6 +907,12 @@ export async function loadTenantPackage(
       if (error.code === "ENOENT") return "";
       throw error;
     });
+  const plugins = await readFile(join(sourcePath, "plugins.yaml"), "utf8")
+    .then((file) => expandEnvironment(file, "plugins.yaml"))
+    .catch((error: NodeJS.ErrnoException) => {
+      if (error.code === "ENOENT") return "";
+      throw error;
+    });
   const agentFiles = await readAgentFiles(sourcePath);
   const tenantPackage = validateTenantPackage({
     brand,
@@ -815,6 +921,7 @@ export async function loadTenantPackage(
     model,
     knowledge,
     skills,
+    plugins,
     agentFiles,
     themeCss,
   });
@@ -832,6 +939,7 @@ export async function loadTenantPackage(
         [
           ...contents,
           skills,
+          plugins,
           ...agentFiles.map((file) => `${file.filename}\n${file.contents}`),
         ].join("\n"),
       )
@@ -1644,5 +1752,220 @@ export function createPackageStatusReader(
           }
         : null;
     },
+  };
+}
+
+const PACKAGE_PLUGIN_GRANT = "openbot:tenant-package";
+
+export type TenantPluginStore = {
+  serverAddress(serverId: string): Promise<unknown>;
+  addServer(input: { key: string; by: string }): Promise<unknown>;
+  refreshTools(serverId: string, actorId?: string): Promise<{ tools: number }>;
+  grantTools(
+    app: string,
+    refs: string[],
+    agentId: string,
+    by: string,
+  ): Promise<void>;
+};
+
+export type TenantPluginSyncDeps = Pick<
+  PersonalDefaultsDeps,
+  "tools" | "bots" | "granted"
+> & {
+  memory: DefaultAppsMemory;
+};
+
+export type SynchronizeTenantPluginsOptions = {
+  includeKeylessDefaults?: boolean;
+};
+
+function mergePackageServers(
+  declared: readonly TenantPluginServer[],
+  includeKeylessDefaults: boolean,
+): PackageDefaultServer[] {
+  const servers: PackageDefaultServer[] = declared.map((server) => ({
+    ...server,
+  }));
+  if (!includeKeylessDefaults) return servers;
+  const seen = new Set(servers.map((server) => server.key));
+  for (const key of PERSONAL_DEFAULT_APPS) {
+    if (!seen.has(key)) {
+      servers.push({ key, autoGrantReadTools: true });
+      seen.add(key);
+    }
+  }
+  return servers;
+}
+
+/**
+ * Synchronizes package-declared connectors (`plugins.yaml`), optional default keyless search
+ * servers, and skill-referenced tool grants (`@research/search`, `@research/fetch`, and explicit
+ * `serverId/toolName` refs) for the package's bots.
+ *
+ * Designed to never throw on offline remote MCPs: missing servers are added once (remembered in
+ * `deps.memory` so manual admin removal is respected), `refreshTools` errors are recorded on the
+ * server row, and remote servers with zero tools are returned in `waiting` for background retry.
+ */
+export async function synchronizeTenantPlugins(
+  tenantPackage: Pick<TenantPackage, "agents" | "skills"> & {
+    plugins?: TenantPluginsConfig;
+  },
+  pluginStore: TenantPluginStore,
+  deps: TenantPluginSyncDeps,
+  options: SynchronizeTenantPluginsOptions = {},
+): Promise<{ waiting: string[] }> {
+  const servers = mergePackageServers(
+    tenantPackage.plugins?.servers ?? [],
+    options.includeKeylessDefaults ?? false,
+  );
+  const adaptedDeps: PersonalDefaultsDeps = {
+    tools: deps.tools,
+    bots: deps.bots,
+    granted: deps.granted,
+    servers: async () => [],
+    skillExists: async () => false,
+    skills: async () => [],
+    heldSkills: async () => new Set(),
+    skillsGiven: async () => true,
+    rememberSkillsGiven: async () => {},
+    includeEveryBotInLearning: async () => [],
+  };
+
+  const waiting = await ensurePackageDefaultApps(
+    pluginStore,
+    adaptedDeps,
+    deps.memory,
+    servers,
+  );
+
+  // Resolve available tools for every server referenced by skills or research roles.
+  const candidateServers = new Set<string>(Object.keys(RESEARCH_TOOLS));
+  for (const server of servers) candidateServers.add(server.key);
+  for (const skill of tenantPackage.skills) {
+    for (const ref of skill.tools) {
+      if (researchRoleOf(ref)) continue;
+      const slash = ref.indexOf("/");
+      if (slash > 0) candidateServers.add(ref.slice(0, slash));
+    }
+  }
+
+  const toolsByServer = new Map<string, Set<string>>();
+  for (const serverId of candidateServers) {
+    if (!(await pluginStore.serverAddress(serverId))) continue;
+    const listed = await deps.tools(serverId);
+    if (listed.length > 0) {
+      toolsByServer.set(serverId, new Set(listed.map((tool) => tool.ref)));
+    }
+  }
+
+  const existingBots = new Set(await deps.bots());
+  const skillBySlug = new Map(
+    tenantPackage.skills.map((skill) => [skill.slug, skill]),
+  );
+
+  for (const agent of tenantPackage.agents) {
+    if (!existingBots.has(agent.id)) continue;
+    const wantedByServer = new Map<string, Set<string>>();
+    const wantRef = (serverId: string, ref: string) => {
+      let set = wantedByServer.get(serverId);
+      if (!set) {
+        set = new Set<string>();
+        wantedByServer.set(serverId, set);
+      }
+      set.add(ref);
+    };
+
+    for (const slug of agent.skills) {
+      const skill = skillBySlug.get(slug);
+      if (!skill) continue;
+      for (const ref of skill.tools) {
+        const role = researchRoleOf(ref);
+        if (role) {
+          for (const [serverId, availableRefs] of toolsByServer) {
+            if (!Object.hasOwn(RESEARCH_TOOLS, serverId)) continue;
+            for (const candidateRef of availableRefs) {
+              const toolName = candidateRef.slice(serverId.length + 1);
+              if (researchRoleOfTool(serverId, toolName) === role) {
+                wantRef(serverId, candidateRef);
+              }
+            }
+          }
+          continue;
+        }
+        const slash = ref.indexOf("/");
+        if (slash <= 0) continue;
+        const serverId = ref.slice(0, slash);
+        if (toolsByServer.get(serverId)?.has(ref)) {
+          wantRef(serverId, ref);
+        }
+      }
+    }
+
+    for (const [serverId, wanted] of wantedByServer) {
+      const held = await deps.granted(agent.id, serverId);
+      const missing = [...wanted].filter((ref) => !held.has(ref)).sort();
+      if (missing.length > 0) {
+        await pluginStore.grantTools(
+          serverId,
+          missing,
+          agent.id,
+          PACKAGE_PLUGIN_GRANT,
+        );
+      }
+    }
+  }
+
+  return { waiting };
+}
+
+/**
+ * Runs {@link synchronizeTenantPlugins} without blocking startup, and retries on a background timer
+ * while any remote MCP server still has zero tools. Returns a function that stops retries.
+ */
+export function startTenantPluginSynchronization(
+  tenantPackage: Pick<TenantPackage, "agents" | "skills"> & {
+    plugins?: TenantPluginsConfig;
+  },
+  pluginStore: TenantPluginStore,
+  deps: TenantPluginSyncDeps,
+  options: SynchronizeTenantPluginsOptions & {
+    retryMs?: readonly number[];
+  } = {},
+): () => void {
+  const retryMs = options.retryMs ?? DEFAULT_APPS_RETRY_MS;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let stopped = false;
+  let warned = false;
+  const warnOnce = (sentence: string) => {
+    if (!warned) console.warn(sentence);
+    warned = true;
+  };
+  const attempt = async (retry: number) => {
+    try {
+      const { waiting } = await synchronizeTenantPlugins(
+        tenantPackage,
+        pluginStore,
+        deps,
+        options,
+      );
+      if (waiting.length === 0) return;
+      warnOnce(
+        `${waiting.join(", ")} could not list its tools yet; OpenBot will keep trying in the background.`,
+      );
+    } catch (error) {
+      warnOnce(
+        `OpenBot could not synchronize package plugins (${reasonWithoutStatement(error)}). It will keep trying.`,
+      );
+    }
+    if (stopped) return;
+    const delay = retryMs[Math.min(retry, retryMs.length - 1)] ?? 300_000;
+    timer = setTimeout(() => void attempt(retry + 1), delay);
+    timer.unref?.();
+  };
+  void attempt(0);
+  return () => {
+    stopped = true;
+    if (timer) clearTimeout(timer);
   };
 }

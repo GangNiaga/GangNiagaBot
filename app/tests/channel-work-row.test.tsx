@@ -59,6 +59,11 @@ test("says who was asked, with their avatar and no clock", () => {
   expect(row.querySelector("svg")).not.toBeNull();
 });
 
+test("explains why a specialist reply is delayed", () => {
+  const view = render(<ChannelWorkRows work={[asking({ retryStatus: "provider_limit" })]} />);
+  expect(view.getByTestId("progress-row").textContent).toBe("Retrying Ana after a model provider rate limit…");
+});
+
 test("prefers the name and avatar the person knows the Bot by", () => {
   const view = render(
     <ChannelWorkRows

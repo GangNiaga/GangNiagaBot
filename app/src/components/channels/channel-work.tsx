@@ -52,6 +52,8 @@ export function ChannelWorkRows({
 
 function labelFor(entry: ChannelWork, name: string | null): string {
   if (entry.kind === "handoff") {
+    if (entry.retryStatus === "provider_limit") return `Retrying ${name ?? "another Bot"} after a model provider rate limit…`;
+    if (entry.retryStatus === "retrying") return `Retrying ${name ?? "another Bot"}…`;
     return name ? `Asking ${name}…` : "Asking another Bot…";
   }
   return name ? `${name} is running a routine…` : "A routine is running…";

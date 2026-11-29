@@ -75,10 +75,10 @@ const PAGE: RoutinesPage = {
   sweep: { lastSweptAt: "2026-11-07T07:30:00.000Z", working: true },
 };
 
-function draw() {
+function draw(page: RoutinesPage = PAGE) {
   global.fetch = (async (input: RequestInfo | URL) =>
     String(input).startsWith("/api/routines")
-      ? Response.json(PAGE)
+      ? Response.json(page)
       : Response.json({})) as unknown as typeof fetch;
   const router = createRouter({
     history: createMemoryHistory({ initialEntries: ["/"] }),
@@ -112,4 +112,102 @@ test("a routine with no name is still headed by its schedule", async () => {
   const unnamed = await view.findByText("Weekdays at 18:00");
   expect(titleOf(unnamed)).toBe("Weekdays at 18:00UTC");
   expect(view.getByText("Post the day's open pull requests.")).toBeTruthy();
+});
+
+test("a failed last run reads as failed with a destructive tone", async () => {
+  const view = draw({
+    ...PAGE,
+    routines: [
+      {
+        ...PAGE.routines[0],
+        lastRun: {
+          status: "failed",
+          at: "2026-11-07T08:00:00.000Z",
+        },
+      },
+    ],
+  });
+
+  expect(await view.findByText(/Failed/)).toBeTruthy();
+});
+
+test("a skipped last run reads as skipped with an amber tone", async () => {
+  const view = draw({
+    ...PAGE,
+    routines: [
+      {
+        ...PAGE.routines[0],
+        lastRun: {
+          status: "skipped",
+          at: "2026-11-07T08:00:00.000Z",
+        },
+      },
+    ],
+  });
+
+  expect(await view.findByText(/Skipped/)).toBeTruthy();
+});
+
+test("an open last run reads as running with a pulsing dot", async () => {
+  const view = draw({
+    ...PAGE,
+    routines: [
+      {
+        ...PAGE.routines[0],
+        lastRun: {
+          status: null,
+          at: null,
+        },
+      },
+    ],
+  });
+
+  expect(await view.findByText("Running…")).toBeTruthy();
+});
+
+test("a routine whose channel was deleted shows conversation deleted", async () => {
+  const view = draw({
+    ...PAGE,
+    routines: [
+      {
+        ...PAGE.routines[0],
+        channel: {
+          ...PAGE.routines[0].channel,
+          gone: true,
+        },
+      },
+    ],
+  });
+
+  expect(await view.findByText("Conversation deleted")).toBeTruthy();
+});
+
+test("a routine whose next run is in the past shows due", async () => {
+  const view = draw({
+    ...PAGE,
+    routines: [
+      {
+        ...PAGE.routines[0],
+        nextRunAt: "2020-01-01T00:00:00.000Z",
+      },
+    ],
+  });
+
+  expect(await view.findByText("Due")).toBeTruthy();
+});
+
+test("a paused routine shows paused instead of a next run", async () => {
+  const view = draw({
+    ...PAGE,
+    routines: [
+      {
+        ...PAGE.routines[0],
+        enabled: false,
+      },
+    ],
+  });
+
+  const paused = await view.findAllByText("Paused");
+  expect(paused.length).toBeGreaterThan(0);
+  expect(view.queryByText(/^Next /)).toBeNull();
 });

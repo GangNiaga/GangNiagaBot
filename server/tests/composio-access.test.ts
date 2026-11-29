@@ -205,6 +205,25 @@ describe("accessFor", () => {
     });
   });
 
+  test("Commerce & Marketing is in-process, with no credential, and acts as the person", () => {
+    const commerce = resolveServerUrl("commerce-marketing");
+    if (!commerce) {
+      throw new Error("catalogue slug `commerce-marketing` no longer resolves");
+    }
+    expect(
+      accessFor(
+        { provenance: "first-party", url: commerce.url, authScheme: null },
+        commerce.entry,
+      ),
+    ).toEqual({
+      transport: "builtin-commerce",
+      credential: "none",
+      reachedAs: "person",
+      ownCredential: false,
+      toolkit: null,
+    });
+  });
+
   test("an entry that needs no credential reaches nobody's account, so the trail says the deployment", () => {
     // Constructed here, because no catalogue slug is `auth: { kind: "none" }` yet. Whoever adds the
     // first one gets this answer, and `none` sharing a credential source with `builtin` must not

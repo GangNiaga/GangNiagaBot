@@ -290,3 +290,10 @@ before writing a new one.
 - **Unsure which entity directory a new endpoint belongs to**: name it after the noun the URL is
   about (`/api/agents/:id/plugins` is `plugins`, keyed by agent). If no existing directory fits,
   create one with the same three-file shape rather than adding the read to a neighbour.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Preserve query/mutation conventions and AccessContext. Data Fabric and Brain candidates do not authorize alternate client data paths, direct DB access, shared tenant caches or new sources of truth.
+
+Related: [DATA-FABRIC.md](../../../docs/project/DATA-FABRIC.md), [COMPANY-BRAIN.md](../../../docs/project/COMPANY-BRAIN.md).

@@ -716,3 +716,10 @@ is why an app's action count is worth reading before it is enabled rather than a
 - [Configuration](../configuration.md) — `COMPOSIO_API_KEY`, and that it is optional.
 - [Notion](notion.md) and [Google Drive](google-drive.md) — the same per-person shape, with the
   OAuth client registered here instead of held by a broker.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Use explicit actor grants and connection scope. No candidate plugin research authorizes new integrations, credentials or spend.
+
+Related: [TOOLS.md](../project/TOOLS.md).

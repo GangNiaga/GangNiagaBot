@@ -63,6 +63,7 @@ import {
   type StorableTool,
   schemeFor,
   storableTools,
+  type ToolRecord,
   unlistedAdvertisedTools,
 } from "./model";
 
@@ -2299,6 +2300,40 @@ export function serverMethods(context: StoreContext) {
               name: ref.slice(row.id.length + 1),
               grantedTo,
             })),
+        };
+      });
+    },
+
+    /**
+     * List the advertised tools for one server, with grant and classification.
+     *
+     * Used by the MCP server endpoint so external clients can discover what this
+     * deployment offers. Mirrors the tool rows that `listServers` already reads,
+     * but for a single server without the brokered and grant aggregation that
+     * makes `listServers` heavy.
+     */
+    async listTools(serverId: string): Promise<ToolRecord[]> {
+      const tools = await database
+        .select()
+        .from(mcpTools)
+        .where(eq(mcpTools.serverId, serverId))
+        .orderBy(asc(mcpTools.name));
+
+      const entry = catalogueEntry(serverId);
+      const grants = await mcpGrantsForServers([serverId]);
+
+      return tools.map((tool) => {
+        const ref = `${tool.serverId}/${tool.name}`;
+        return {
+          serverId: tool.serverId,
+          name: tool.name,
+          description: tool.description,
+          inputSchema: tool.inputSchema as Record<string, unknown>,
+          ref,
+          effect: classifyTool(entry, tool.name, true, tool.effect),
+          destructive: tool.destructive,
+          labelledRead: labelledRead(entry, tool.name, tool),
+          grantedTo: grants.get(ref) ?? [],
         };
       });
     },

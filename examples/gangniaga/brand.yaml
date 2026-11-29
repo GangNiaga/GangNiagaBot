@@ -1,0 +1,4 @@
+tenant:
+  id: gangniaga
+  former_ids: [openbot, personal, fintech]
+  product_name: GangNiagaBot

@@ -105,6 +105,7 @@ export type PolicyContext = {
     | "download_file"
     | "write_file"
     | "list_files"
+    | "run_code"
     // A tool on somebody else's MCP server. Split by effect for the same reason as the browser
     // intents: an operator thinks "nothing may change anything in Jira", not "nothing may call
     // editJiraIssue, transitionJiraIssue, addCommentToJiraIssue and the six others".

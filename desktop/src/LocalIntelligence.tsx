@@ -888,8 +888,23 @@ export function LocalIntelligence({
       )
     : sequence.steps;
 
+  const completedStages = rows.filter((row) => row.ok && !row.running).length;
+  const stageLabel =
+    at === null
+      ? "Ready to start"
+      : stopped
+        ? "Stopped at step"
+        : running
+          ? "Working through setup steps"
+          : "Setup steps complete";
+
   return (
     <section aria-label="OpenBot on this computer">
+      {(at !== null || rows.length > 0) && (
+        <p className="footnote" data-stage={at ?? "idle"}>
+          {stageLabel} ({completedStages} of {PHASES.length})
+        </p>
+      )}
       {journeying && (
         <StartJourney
           sequence={sequence}
@@ -1083,6 +1098,7 @@ function SignInToCopilotKit({ onSignedIn }: { onSignedIn: () => void }) {
   return (
     <div className="local-needs">
       <Lockup byCopilotKit />
+      <p className="footnote">Approval needed before OpenBot continues.</p>
       <p>Sign in to finish setting up OpenBot.</p>
       {waiting ? (
         <CopilotKitSignInWait
@@ -1159,6 +1175,7 @@ function AcceptTerms({
   return (
     <div className="local-needs">
       {/* The organization and the agreement's version are the log's, as on the Account step. */}
+      <p className="footnote">Approval needed before OpenBot starts.</p>
       <p>
         To run OpenBot on this computer, accept the OpenBot by CopilotKit
         license agreement.

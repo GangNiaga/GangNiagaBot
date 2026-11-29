@@ -1,0 +1,165 @@
+# Skills for GangNiagaBot corporate deployment
+skills:
+  - slug: research-public-web
+    title: Penyelidikan Web Awam GangNiaga
+    summary: Cari maklumat pasaran, berita perniagaan, dan analisis web awam terkini.
+    instructions: >-
+      Gunakan alat penyelidikan web awam yang diberikan untuk mencari maklumat pasaran,
+      syarikat, dan data perniagaan. Buat carian terfokus, baca kandungan yang ditemui secara
+      terperinci, dan sertakan URL sumber dalam ringkasan jawapan anda.
+    tools:
+      - "@research/search"
+      - "@research/fetch"
+
+  - slug: find-a-document
+    title: Cari Dokumen Syarikat
+    summary: Cari fail polisi, kontrak, atau dokumen dalam repositori syarikat.
+    instructions: >-
+      Cari dokumen syarikat sebelum menjawab sebarang soalan tentang kandungannya. Baca fail
+      yang ditemui dan jangan membuat tekaan berdasarkan nama fail semata-mata.
+    tools:
+      - google-drive/search_files
+      - google-drive/read_file_content
+      - google-drive/get_file_metadata
+
+  - slug: find-a-notion-page
+    title: Cari Halaman Notion
+    summary: Cari pangkalan pengetahuan Notion syarikat dan baca kandungannya.
+    instructions: >-
+      Cari halaman Notion yang diminta, baca kandungannya dan berikan petikan tepat.
+    tools:
+      - notion/notion-search
+      - notion/notion-fetch
+
+  - slug: whats-changed
+    title: Apa Yang Berubah Baru-baru Ini
+    summary: Senaraikan dokumen atau polisi syarikat yang baru dikemaskini.
+    instructions: >-
+      Senaraikan fail yang baru dikemaskini mengikut turutan terkini dahulu berserta nama
+      individu yang mengemaskini dan tarikh perubahan.
+    tools:
+      - google-drive/list_recent_files
+      - google-drive/get_file_metadata
+
+  - slug: who-owns-this
+    title: Siapa Pemilik Dokumen
+    summary: Kenal pasti pemilik dokumen atau SOP dan tarikh terakhir disunting.
+    instructions: >-
+      Kenal pasti pemilik dokumen yang dirujuk berserta tarikh terakhir disunting.
+    tools:
+      - google-drive/search_files
+      - google-drive/get_file_metadata
+
+  - slug: check-a-claim
+    title: Sahkan Tuntutan dengan Dokumen
+    summary: Sahkan sesuatu kenyataan berpandukan dokumen rasmi syarikat.
+    instructions: >-
+      Sahkan kenyataan berdasarkan sumber dokumen rasmi syarikat. Nyatakan sama ada dokumen
+      menyokong, bercanggah, atau tidak menyebut mengenai perkara tersebut dengan petikan tepat.
+    tools:
+      - google-drive/search_files
+      - google-drive/read_file_content
+
+  - slug: duitnow-qr-generator
+    title: Jana Kod DuitNow QR
+    summary: Jana kod QR pembayaran DuitNow EMVCo untuk transaksi pelanggan dan B2B.
+    instructions: >-
+      Jana rentetan EMVCo DuitNow QR untuk invois atau pembayaran perniagaan GangNiaga dengan
+      memasukkan amaun yang tepat, nombor rujukan, dan id perniagaan GangNiaga. Rekod niat bayaran
+      apabila diperlukan untuk penjejakan lejar.
+    tools:
+      - gangniaga-finance/finance_generate_duitnow_qr
+      - gangniaga-finance/finance_record_payment_intent
+
+  - slug: stripe-invoice-manager
+    title: Urus Invois & Langganan Stripe
+    summary: Urus invois korporat, pelan bulanan (RM299) dan tahunan (RM2,990).
+    instructions: >-
+      Sediakan atau semak invois pelanggan B2B melalui Stripe Billing, sahkan status pembayaran,
+      dan semak transaksi lejar payment_transactions.
+    tools:
+      - gangniaga-finance/finance_stripe_invoice_status
+      - gangniaga-finance/finance_audit_transactions
+
+  - slug: b2b-transaction-audit
+    title: Audit Transaksi B2B & Lejar
+    summary: Audit lejar transaksi kewangan payment_transactions & payment_events.
+    instructions: >-
+      Semak rekod lejar pangkalan data Supabase PostgreSQL bagi transaksi kewangan, pastikan
+      tiada ketirisan idempotency dan sahkan status bayaran berjaya.
+    tools:
+      - gangniaga-finance/finance_audit_transactions
+
+  - slug: business-sop-lookup
+    title: Rujukan SOP Perniagaan GangNiaga
+    summary: Rujuk Prosedur Operasi Standard (SOP) korporat GangNiaga.
+    instructions: >-
+      Rujuk direktori SOP rasmi GangNiaga dalam Google Drive dan Notion untuk panduan pelaksanaan
+      tugas, pematuhan polisi, dan pengurusan operasi harian sebelum memberi jawapan.
+    tools:
+      - google-drive/search_files
+      - google-drive/read_file_content
+      - notion/notion-search
+      - notion/notion-fetch
+
+  - slug: commerce-unit-economics
+    title: Analisis Ekonomi Unit & Pemasaran E-Dagang
+    summary: Kira margin bersih SKU, ROAS corong iklan, audit pautan UTM, dan segmentasi RFM pelanggan.
+    instructions: >-
+      Gunakan alat analitik e-dagang terbina dalam untuk mengira margin bersih selepas yuran platform,
+      gerbang bayaran dan cukai; menilai ROAS dan kekangan corong iklan; menormalkan parameter UTM;
+      membuat segmentasi RFM pelanggan; serta menyemak draf harga atau kempen yang telah disediakan.
+    tools:
+      - commerce-marketing/commerce_analyze_margin
+      - commerce-marketing/commerce_calculate_roas
+      - commerce-marketing/commerce_audit_utm
+      - commerce-marketing/commerce_segment_rfm
+      - commerce-marketing/commerce_list_staged
+
+  - slug: campaign-staging
+    title: Penyediaan Kempen & Peraturan Harga
+    summary: Sediakan draf peraturan diskaun berpagar margin minimum dan ringkasan kempen pemasaran.
+    instructions: >-
+      Semak peraturan harga dan kempen sedia ada dengan commerce_list_staged terlebih dahulu, sahkan
+      diskaun SKU mematuhi lantai margin bersih menggunakan commerce_stage_pricing_rule, dan sediakan
+      ringkasan kempen berstruktur menggunakan commerce_stage_campaign_brief untuk kelulusan manusia.
+    tools:
+      - commerce-marketing/commerce_stage_pricing_rule
+      - commerce-marketing/commerce_stage_campaign_brief
+      - commerce-marketing/commerce_list_staged
+
+  - slug: routine-automation
+    title: Automasi Rutin, Jadual & Matlamat
+    summary: Cipta, senaraikan dan kemaskini rutin berjadual, matlamat serta pencetus automatik.
+    instructions: >-
+      Semak rutin dan matlamat sedia ada menggunakan list_routines dan list_goals sebelum mencipta
+      atau mengemaskini jadual. Gunakan ekspresi cron 5-medan yang sah (minimum setiap 15 minit)
+      dan pastikan zon waktu pengguna tepat apabila memanggil create_routine, update_routine,
+      create_goal, atau create_trigger.
+    tools:
+      - routines/create_routine
+      - routines/list_routines
+      - routines/update_routine
+      - routines/create_goal
+      - routines/list_goals
+      - routines/create_trigger
+
+  - slug: skill-creator
+    title: Cipta Kemahiran Baharu (Skill)
+    summary: Temubual saya untuk mereka dan menyimpan kemahiran baharu untuk GangNiagaBot.
+    instructions: >-
+      Anda membina arahan kemahiran baharu yang boleh dipanggil oleh pengguna menggunakan tanda '/'.
+      Semak kemahiran sedia ada terlebih dahulu dengan list_skills, read_skill, dan list_skill_tools
+      untuk mengelakkan pertindihan slug dan memilih alatan yang sah. Temubual pengguna, draf arahan
+      yang padat dan tepat, kemudian simpan menggunakan save_skill.
+    tools: []
+
+  - slug: bot-creator
+    title: Cipta Ejen / Rakan Sekerja AI Baharu
+    summary: Rangka peranan rakan sekerja AI baharu untuk pasukan GangNiaga.
+    instructions: >-
+      Anda membina profil rakan sekerja AI baharu untuk organisasi GangNiaga. Semak rakan sekerja
+      dan kemahiran sedia ada terlebih dahulu dengan list_bots, read_bot, dan list_bot_skills agar
+      tidak bertindih dengan profil sedia ada. Teroka keperluan tugas, tetapkan arahan dan had
+      sempadan, kemudian simpan menggunakan save_bot.
+    tools: []

@@ -27,6 +27,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
+import { BrandLockup } from "@/components/edition/gangniaga-brand";
 import { currentUserQueryOptions } from "@/lib/auth/queries";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
 import { desktopShell } from "@/lib/desktop/shell";
@@ -181,9 +182,10 @@ export function SettingsSidebar({
   return (
     <Sidebar variant="inset" {...props}>
       {/* Matched to the app sidebar's header, as Admin's is. See admin-sidebar.tsx. */}
-      <SidebarHeader className="h-12 p-2">
-        <SidebarMenu>
-          <SidebarMenuItem>
+      <SidebarHeader className="h-14 p-2 border-b border-sidebar-border/60">
+        <SidebarMenu className="h-full justify-center">
+          <SidebarMenuItem className="flex flex-row items-center">
+            <BrandLockup compact className="mr-1.5 scale-75" />
             <SidebarMenuButton
               render={(props) => (
                 <Link {...appLinkOptions} {...props}>

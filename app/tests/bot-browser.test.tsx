@@ -26,6 +26,7 @@ import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import { ComputerChatControls } from "@/components/computer/computer-controls";
 import { ComputerView } from "@/components/computer/computer-view";
+import { StudioBrowserPane } from "@/components/studio/studio-browser-pane";
 import { Toaster, toast } from "@/components/ui/toast";
 import { queryClient } from "@/query-client";
 import { installChrome } from "./browser-narration.fixture";
@@ -440,6 +441,53 @@ const preferenceWrites = () =>
     (sent) =>
       sent.path === "/api/settings/preferences" && sent.method === "PATCH",
   );
+
+test("Studio waits for explicit control and opens the launcher's URL once in the selected Bot's tabs", async () => {
+  const url = "https://expenses.example/invoices";
+  let consumed = 0;
+  const view = render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <StudioBrowserPane
+          agentId={botId}
+          agentName="Sales"
+          initialUrl={url}
+          onInitialUrlConsumed={() => consumed++}
+        />
+      </QueryClientProvider>
+    </StrictMode>,
+  );
+  const user = userEvent.setup({ document });
+  const open = await view.findByRole("button", { name: "Open in new tab" });
+  expect(disabled(open)).toBe(true);
+  expect(
+    view.getByText(
+      "Take control above to open and browse this address in the Bot’s browser.",
+    ),
+  ).toBeTruthy();
+  expect(writes()).toEqual([]);
+  await user.click(await view.findByRole("button", { name: "Take control" }));
+  await waitFor(() => expect(disabled(open)).toBe(false));
+  await user.click(open);
+  await waitFor(() =>
+    expect(writes()).toEqual([
+      {
+        path: botBrowserApiPaths.tabs(botId),
+        method: "POST",
+        body: { action: "new", url },
+      },
+    ]),
+  );
+  expect(consumed).toBe(1);
+  expect(requests.some((r) => r.path.startsWith("/api/browser"))).toBe(false);
+  expect(view.queryByRole("button", { name: "Open in new tab" })).toBeNull();
+});
+
+test("Studio does not connect a browser without a selected Bot", () => {
+  const view = render(<StudioBrowserPane />);
+  expect(view.getByText(/Select a Bot/)).toBeTruthy();
+  expect(requests).toEqual([]);
+});
 
 test("while the Bot holds the wheel the bar shows where the Bot is, read only, and Record asks for control", async () => {
   const { dialog, user } = await openScreen();

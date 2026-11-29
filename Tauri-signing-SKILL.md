@@ -284,3 +284,10 @@ Bringing a new repo online, in order:
 - **Updater verification failing**: updater signatures come from the
   Tauri minisign key pair (`tauri signer generate`), never from the vault
   cert. Generate and configure them separately if updater support is needed.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Retain exact signing, key custody and verification. Local provisioning and candidate runtime architecture do not authorize signing, releasing or exporting secrets.
+
+Related: [RELEASE-CHECKLIST.md](docs/project/RELEASE-CHECKLIST.md), [NIAGA-HUB-INFRASTRUCTURE.md](docs/project/NIAGA-HUB-INFRASTRUCTURE.md).

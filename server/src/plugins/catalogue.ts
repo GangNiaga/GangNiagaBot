@@ -515,6 +515,95 @@ export const CATALOGUE: readonly CatalogueEntry[] = Object.freeze([
     ]),
     docsUrl: "https://github.com/CopilotKit/OpenBot/blob/main/docs/routines.md",
   },
+  {
+    key: "commerce-marketing",
+    title: "Commerce & Marketing",
+    vendor: "OpenBot",
+    summary:
+      "E-commerce unit economics, ROAS funnel analytics, UTM auditing, RFM segmentation, and margin-guarded pricing or campaign brief staging.",
+    personalSummary:
+      "Your built-in e-commerce and marketing analytics, UTM audit, RFM segmentation, and campaign staging tools.",
+    host: "builtin://commerce-marketing",
+    path: "/",
+    transport: "builtin-commerce",
+    auth: Object.freeze({ kind: "builtin" }),
+    readTools: Object.freeze([
+      "commerce_analyze_margin",
+      "commerce_calculate_roas",
+      "commerce_audit_utm",
+      "commerce_segment_rfm",
+      "commerce_list_staged",
+    ]),
+    writeTools: Object.freeze([
+      "commerce_stage_pricing_rule",
+      "commerce_stage_campaign_brief",
+    ]),
+    docsUrl: "https://github.com/CopilotKit/OpenBot/blob/main/docs/plugins.md",
+  },
+  {
+    key: "gangniaga-shopping",
+    title: "GangNiaga Shopping",
+    vendor: "OpenBot",
+    summary:
+      "Catalog, search, product lookup, comparison, offers and checkout-preview tools for shopping. Read-only: nothing is purchased, no payment ledger is written, and no private provider API is called.",
+    personalSummary:
+      "Your built-in shopping and product comparison tools: catalog search, product lookup, comparison, offers and checkout preview.",
+    host: "builtin://gangniaga-shopping",
+    path: "/",
+    transport: "builtin-shopping",
+    auth: Object.freeze({ kind: "builtin" }),
+    readTools: Object.freeze([
+      "shopping_search_catalog",
+      "shopping_get_product",
+      "shopping_compare",
+      "shopping_show_offers",
+      "shopping_prepare_checkout",
+    ]),
+    writeTools: Object.freeze([]),
+    docsUrl: "https://github.com/CopilotKit/OpenBot/blob/main/docs/plugins.md",
+  },
+  {
+    key: "gangniaga-travel",
+    title: "GangNiaga Travel",
+    vendor: "OpenBot",
+    summary:
+      "Flight, hotel and attraction search and result presentation with source, time and currency, plus a read-only booking link to supported providers. Nothing is purchased and no payment ledger is written.",
+    personalSummary:
+      "Your built-in travel search tools: flights, hotels, attractions and a booking link.",
+    host: "builtin://gangniaga-travel",
+    path: "/",
+    transport: "builtin-travel",
+    auth: Object.freeze({ kind: "builtin" }),
+    readTools: Object.freeze([
+      "travel_search_flights",
+      "travel_search_hotels",
+      "travel_search_attractions",
+      "travel_search_all",
+      "travel_get_booking_link",
+    ]),
+    writeTools: Object.freeze([]),
+    docsUrl: "https://github.com/CopilotKit/OpenBot/blob/main/docs/plugins.md",
+  },
+  {
+    key: "gangniaga-finance",
+    title: "GangNiaga Finance",
+    vendor: "OpenBot",
+    summary:
+      "DuitNow EMVCo QR generation, payment ledger auditing, Stripe invoice lookup, and idempotent payment intent recording.",
+    personalSummary:
+      "Your built-in DuitNow EMVCo QR generator, payment ledger audit, Stripe invoice status, and payment intent tools.",
+    host: "builtin://gangniaga-finance",
+    path: "/",
+    transport: "builtin-finance",
+    auth: Object.freeze({ kind: "builtin" }),
+    readTools: Object.freeze([
+      "finance_generate_duitnow_qr",
+      "finance_audit_transactions",
+      "finance_stripe_invoice_status",
+    ]),
+    writeTools: Object.freeze(["finance_record_payment_intent"]),
+    docsUrl: "https://github.com/CopilotKit/OpenBot/blob/main/docs/plugins.md",
+  },
 ]);
 
 const BY_KEY = new Map(CATALOGUE.map((entry) => [entry.key, entry]));

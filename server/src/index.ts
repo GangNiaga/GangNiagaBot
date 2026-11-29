@@ -32,7 +32,6 @@ import {
   readRunAssertion,
 } from "./agents/callback-token";
 import { canUseComputer } from "./agents/computer-access";
-import { isUnattended, runModeOf } from "./agents/run-mode";
 import { wireCoordination } from "./agents/coordination-wiring";
 import { createAgentFetch } from "./agents/endpoint";
 import { createHandoffDesk } from "./agents/handoff";
@@ -46,6 +45,7 @@ import {
 import { createBotReset } from "./agents/lifecycle-reset";
 import { createAgentProfileStore } from "./agents/profile-store";
 import type { AgentActor } from "./agents/profile-types";
+import { isUnattended, runModeOf } from "./agents/run-mode";
 import { createRuntimeAgentLoader } from "./agents/runtime-agents";
 import { createSubagents, SUBAGENT_HANDED_BACK } from "./agents/subagent";
 import { toolLimitRecorder } from "./agents/tool-limit";
@@ -213,12 +213,12 @@ import {
   createLearningModelCalls,
   learningModelEndpointFor,
 } from "./learning/model-endpoint";
-import { learningModelUnavailable } from "./learning/routes";
 import { createLearningPeople } from "./learning/people";
 import {
   createPersonalLearningSpaces,
   createPersonSpaceStore,
 } from "./learning/personal-space";
+import { learningModelUnavailable } from "./learning/routes";
 import { clearLearningRevisionFallback } from "./learning/runtime";
 import { learningScopes } from "./learning/scopes";
 import {
@@ -237,6 +237,7 @@ import { createMemoryStore } from "./memory/store";
 import { offeredMemoryTools } from "./memory/tools";
 import { reportModelAvailability } from "./model-availability-check";
 import { createModelCatalogue } from "./model-catalogue";
+import { createOrganizationService } from "./organizations/service";
 import { createSignInNotifier, createSignInResumer } from "./passwords/resume";
 import { createSignInService } from "./passwords/service";
 import { createPasswordStore } from "./passwords/store";
@@ -249,6 +250,7 @@ import { appAccessTools } from "./plugins/app-access-tool";
 import { useArcadeClient } from "./plugins/arcade";
 import { createArcadeClient } from "./plugins/arcade-adapter";
 import { assertActivatable, providerDecision } from "./plugins/broker";
+import { useFinanceTools } from "./plugins/builtin-finance";
 import { useRoutineTools } from "./plugins/builtin-routines";
 import { useComposioClient } from "./plugins/composio";
 import { createComposioClient } from "./plugins/composio-adapter";
@@ -261,7 +263,6 @@ import {
   ensurePersonalSkillsOwned,
   personalDefaultAppsMemory,
   personalDefaultsDeps,
-  startPersonalDefaultApps,
   withPersonalDefaults,
 } from "./plugins/personal-defaults";
 import {
@@ -332,6 +333,10 @@ import {
   createSkillChooser,
   routingModelFor,
 } from "./routing/model";
+import {
+  type AgentModelPolicy,
+  policyFromEnterpriseAllowlist,
+} from "./routing/model-policy";
 import { createSelfHostBanner } from "./self-host-banner";
 import { createSetupSources, modelKeyOf } from "./setup/checklist";
 import { createComputerCheck } from "./setup/computer-check";
@@ -348,6 +353,7 @@ import {
   createPackageStatusReader,
   deploymentNameOf,
   loadTenantPackage,
+  startTenantPluginSynchronization,
   synchronizeTenantPackage,
 } from "./tenant-package";
 import { createUserInstructionsStore } from "./user-instructions";
@@ -1271,7 +1277,9 @@ if (composio) {
  */
 const routineStore = createRoutineStore(database);
 useRoutineTools(routineStore);
-// Routines is on from the start in every edition, for every Bot. See personal-defaults.ts.
+useFinanceTools(database);
+// Routines, Commerce & Marketing, and GangNiaga Finance are on from the start in every edition,
+// for every Bot. See personal-defaults.ts.
 await ensureAlwaysOnApp(pluginStore, personalDefaultsDeps(database));
 /*
  * The personal edition gives each Bot every skill once, so the skills there are reach every Bot and
@@ -1310,14 +1318,18 @@ await ensurePersonalLearning(
   );
 });
 /*
- * The personal edition turns Parallel's keyless web search on once, on its first start. Not awaited:
- * adding it asks search.parallel.ai for its tools, and an offline start must still start. It keeps
- * retrying until the tools arrive. Does nothing in the team edition.
+ * Synchronizes package-declared connectors (`plugins.yaml`), keyless web search defaults
+ * (`parallel`, `exa`, `firecrawl`), and skill-referenced tool grants in the background. Not awaited:
+ * remote MCP servers may be unreachable at boot, and retries keep running until tools arrive.
  */
-startPersonalDefaultApps(
+startTenantPluginSynchronization(
+  tenantPackage,
   pluginStore,
-  personalDefaultsDeps(database),
-  personalDefaultAppsMemory(database),
+  {
+    ...personalDefaultsDeps(database),
+    memory: personalDefaultAppsMemory(database),
+  },
+  { includeKeylessDefaults: true },
 );
 /*
  * An app of the broker listed by an older build is listed again once, so an upgraded install records
@@ -1565,6 +1577,30 @@ const intentRouter = createIntentRouter({
         keyId: tenantPackage.model.credentialSecretRef,
         environment: process.env,
       }),
+    /**
+     * SEC-01: Resolve the model allowlist from enterprise controls on every call.
+     *
+     * Deny-by-default: only the models listed in `modelAllowlist` may be called, and a paid tier is
+     * refused unless the allowlist's owner allowed it. The entry keeps its whole `provider/model`
+     * form so the gate can compare it with the model the deployment asks for; `accountId` is a
+     * placeholder here because this policy is a gate on the model, not a credential binding.
+     */
+    resolveModelPolicy: async (): Promise<AgentModelPolicy | null> => {
+      const controls = enterpriseControls();
+      const snapshot = controls?.snapshot();
+      const fast = routingModelFor(runtimeModel, process.env);
+      return policyFromEnterpriseAllowlist({
+        controlsInstalled: Boolean(controls),
+        snapshotLoaded: Boolean(snapshot),
+        allowlist: snapshot?.settings.modelAllowlist,
+        configuredModels: [
+          `${runtimeModel.provider}/${runtimeModel.defaultModel}`,
+          ...(fast ? [`${runtimeModel.provider}/${fast}`] : []),
+        ],
+        singleUser: config.singleUser,
+        environment: process.env,
+      });
+    },
   }),
 });
 
@@ -3157,6 +3193,12 @@ const app = createApp(
   {
     productTelemetry,
     approvals: approvalService,
+    organizations: createOrganizationService({
+      database,
+      profiles: agentProfileStore,
+      channels: channelStore,
+      deploymentId,
+    }),
     toolCatalog: async (actorId, botId, threadId) => {
       const tools = await loadToolsForActor(actorId)(botId);
       if (threadId) {

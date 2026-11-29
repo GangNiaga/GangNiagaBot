@@ -40,8 +40,8 @@ export {
   parseEgressRules,
 };
 
-/** No organization row at all: the computer is left as it was, which is "allow all". */
-export const NO_NETWORK_POLICY: EgressPolicy = { mode: "allow_all", rules: [] };
+/** No organization row at all: no network policy means deny by default. */
+export const NO_NETWORK_POLICY: EgressPolicy = { mode: "deny_all", rules: [] };
 
 export function effectiveNetworkPolicy(
   rows: readonly NetworkPolicyRow[],

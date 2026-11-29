@@ -108,6 +108,7 @@ function loadedPackage(
     },
     knowledgeSources: [],
     skills: [],
+    plugins: { servers: [] },
     themeCss: "",
     sourcePath: `/test/${randomUUID()}`,
     checksum: randomUUID(),

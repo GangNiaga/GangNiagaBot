@@ -204,6 +204,11 @@ export type ChannelStore = {
     actor: AgentActor,
     agentIds: string[],
     transaction?: ChannelTransaction,
+    identity?: {
+      id: string;
+      title: string;
+      provenance: Record<string, string | number>;
+    },
   ): Promise<AgentChannel>;
   /**
    * The one conversation this person has with this Bot alone, made if they have not had one yet.
@@ -392,7 +397,14 @@ export function createChannelStore(
     transaction: ChannelTransaction,
     actor: AgentActor,
     agentIds: string[],
+    identity?: {
+      id: string;
+      title: string;
+      provenance: Record<string, string | number>;
+    },
   ): Promise<AgentChannel> => {
+    if (identity && !/^channel_org_[a-f0-9]{40}$/.test(identity.id))
+      throw new Error("Invalid internal organization conversation identity.");
     // Validated on this transaction, not through `profileStore.get`: the read has to share
     // the connection this transaction already holds, and has to hold the profile so an agent
     // cannot be deleted between passing the check and being linked to the new channel.
@@ -406,7 +418,7 @@ export function createChannelStore(
       profilesById.set(agentId, profile);
     }
 
-    const id = `channel_${crypto.randomUUID()}`;
+    const id = identity?.id ?? `channel_${crypto.randomUUID()}`;
     // Minted rather than a bare random id, so the thread says which deployment it belongs to
     // in a project that may hold more than one. See thread-identity.ts.
     const threadId = threadIdentity.mint();
@@ -423,6 +435,12 @@ export function createChannelStore(
       id,
       name,
       description: PRIVATE_AGENT_CHANNEL_DESCRIPTION,
+      ...(identity
+        ? {
+            title: identity.title,
+            override: { organizationTemplate: identity.provenance },
+          }
+        : {}),
     });
     await transaction.insert(channelMemberships).values({
       channelId: id,
@@ -511,8 +529,13 @@ export function createChannelStore(
   };
 
   const store: ChannelStore = {
-    create(actor, agentIds, transaction) {
-      if (transaction) return makeChannel(transaction, actor, agentIds);
+    create(actor, agentIds, transaction, identity) {
+      if (identity && !transaction)
+        throw new Error(
+          "Organization conversation creation requires a transaction.",
+        );
+      if (transaction)
+        return makeChannel(transaction, actor, agentIds, identity);
       return database.transaction(
         async (transaction) => makeChannel(transaction, actor, agentIds),
         { isolationLevel: "read committed" },

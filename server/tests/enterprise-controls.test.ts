@@ -114,8 +114,11 @@ describe("the computer boundary overlay", () => {
     expect(decideFromSnapshot(undefined, context())?.forward).toBe(false);
   });
 
-  test("nothing configured says nothing, so the boundary's own rules decide", () => {
-    expect(decideFromSnapshot(snapshot(), context())).toBeNull();
+  test("no configured network policy denies by default", () => {
+    const decision = decideFromSnapshot(snapshot(), context());
+    expect(decision?.allowed).toBe(false);
+    expect(decision?.matched).toBe("network:none");
+    expect(decision?.forward).toBe(false);
   });
 
   test("browser, network, computer and Bots switches each refuse their actions", () => {
@@ -162,10 +165,12 @@ describe("the computer boundary overlay", () => {
       ],
       groupsByUser: new Map([["person", ["eng"]]]),
     });
-    expect(decideFromSnapshot(current, context())).toBeNull();
-    expect(
-      decideFromSnapshot(current, context({ actor: { id: "other" } }))?.forward,
-    ).toBe(false);
+    const decision = decideFromSnapshot(current, context());
+    // The group cloudBrowser grant passes, but with no network policy the
+    // navigation itself is denied by default.
+    expect(decision?.allowed).toBe(false);
+    expect(decision?.matched).toBe("network:none");
+    expect(decision?.forward).toBe(false);
   });
 
   test("the MCP allowlist refuses servers not on it", () => {
@@ -328,6 +333,13 @@ describe("network policy selection", () => {
     expect(
       effectiveNetworkPolicy([group], { groups: ["research"] }, false).mode,
     ).toBe("deny_all");
+  });
+
+  test("no network policy at all is deny by default, not allow all", () => {
+    expect(effectiveNetworkPolicy([], { groups: [] }, true)).toMatchObject({
+      mode: "deny_all",
+      from: "none",
+    });
   });
 
   test("the push goes to running computers only, never waking one", async () => {

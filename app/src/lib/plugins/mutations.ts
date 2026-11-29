@@ -321,6 +321,82 @@ export function refreshPluginServerMutationOptions(queryClient: QueryClient) {
   });
 }
 
+/** Re-read tools across every connected server so newly added or recovered tools appear together. */
+export function refreshAllPluginServersMutationOptions(
+  queryClient: QueryClient,
+) {
+  return mutationOptions({
+    mutationFn: async (serverIds: string[]) => {
+      const failures: string[] = [];
+      for (const serverId of serverIds) {
+        try {
+          await client(
+            `/api/plugins/servers/${encodeURIComponent(serverId)}/refresh`,
+            {
+              method: "POST",
+              body: {},
+              fallback: `Couldn't refresh ${serverId}.`,
+            },
+          );
+        } catch (error) {
+          failures.push(
+            error instanceof Error ? error.message : `Couldn't refresh ${serverId}.`,
+          );
+        }
+      }
+      if (failures.length > 0) {
+        throw new Error(failures[0]);
+      }
+    },
+    onSettled: () => invalidatePlugins(queryClient),
+  });
+}
+
+/** Add any missing package default servers from the catalogue and refresh existing default servers. */
+export function syncPackageDefaultsMutationOptions(queryClient: QueryClient) {
+  return mutationOptions({
+    mutationFn: async (input: {
+      missingKeys: string[];
+      refreshIds: string[];
+    }) => {
+      const failures: string[] = [];
+      for (const key of input.missingKeys) {
+        try {
+          await client("/api/plugins/servers", {
+            method: "POST",
+            body: { key },
+            fallback: `Couldn't add ${key}.`,
+          });
+        } catch (error) {
+          failures.push(
+            error instanceof Error ? error.message : `Couldn't add ${key}.`,
+          );
+        }
+      }
+      for (const serverId of input.refreshIds) {
+        try {
+          await client(
+            `/api/plugins/servers/${encodeURIComponent(serverId)}/refresh`,
+            {
+              method: "POST",
+              body: {},
+              fallback: `Couldn't refresh ${serverId}.`,
+            },
+          );
+        } catch (error) {
+          failures.push(
+            error instanceof Error ? error.message : `Couldn't refresh ${serverId}.`,
+          );
+        }
+      }
+      if (failures.length > 0) {
+        throw new Error(failures[0]);
+      }
+    },
+    onSettled: () => invalidatePlugins(queryClient),
+  });
+}
+
 export function removePluginServerMutationOptions(queryClient: QueryClient) {
   return mutationOptions({
     mutationFn: async (serverId: string) => {

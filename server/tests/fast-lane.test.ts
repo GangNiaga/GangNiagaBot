@@ -1,19 +1,19 @@
 import { expect, test } from "bun:test";
+import type { UserPreferences } from "@openbot/shared/user-preferences";
+import type { AgentProfileStore } from "../src/agents/profile-store";
 import { createApp } from "../src/app";
-import { loadConfig } from "../src/config";
+import type { ChannelStore } from "../src/channels/routes";
 import {
   ActionRefusedError,
   type ComputerGateway,
 } from "../src/computer/gateway";
-import type { AgentProfileStore } from "../src/agents/profile-store";
-import type { ChannelStore } from "../src/channels/routes";
-import type { UserPreferencesStore } from "../src/user-preferences";
-import type { UserPreferences } from "@openbot/shared/user-preferences";
+import { loadConfig } from "../src/config";
 import {
   createFastLaneRoutes,
   createFastLaneService,
   type FastLaneService,
 } from "../src/fast-lane";
+import type { UserPreferencesStore } from "../src/user-preferences";
 import { testEnvironment } from "./support/environment";
 
 const actor = { id: "person-1", role: "user" as const };

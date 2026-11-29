@@ -37,16 +37,16 @@ import {
   type ReviewModel,
   type ReviewVerdict,
   requestOf,
-  reviewable,
   reviewAction,
+  reviewable,
   safetyRequirement,
   strictestRule,
 } from "./policy";
 import type { ApprovalService } from "./service";
 import {
   type ApprovalRecord,
-  type ApprovalRule,
   ApprovalRefusedError,
+  type ApprovalRule,
   targetSubject,
 } from "./types";
 

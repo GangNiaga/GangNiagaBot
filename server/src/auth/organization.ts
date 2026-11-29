@@ -103,6 +103,52 @@ function actor(value: unknown): AuthenticatedActor | null {
   };
 }
 
+export type OrganizationAuthorityVerification = {
+  verified: boolean;
+  authorityUrl: string;
+  email: string;
+  emailVerified: boolean;
+  companyId?: string | null;
+  member?: boolean;
+};
+
+export function parseAuthorityVerification(
+  authorityUrl: string,
+  value: unknown,
+): OrganizationAuthorityVerification | null {
+  const parsedActor = actor(value);
+  if (
+    !parsedActor ||
+    !value ||
+    typeof value !== "object" ||
+    !("user" in value)
+  ) {
+    return null;
+  }
+  const user = value.user;
+  if (!user || typeof user !== "object") return null;
+  const emailVerified = "emailVerified" in user && user.emailVerified === true;
+  const companyId =
+    "companyId" in user && typeof user.companyId === "string"
+      ? user.companyId
+      : "organizationId" in user && typeof user.organizationId === "string"
+        ? user.organizationId
+        : undefined;
+  const member =
+    "member" in user && typeof user.member === "boolean"
+      ? user.member
+      : undefined;
+
+  return {
+    verified: true,
+    authorityUrl: organizationAuthority(authorityUrl),
+    email: parsedActor.email,
+    emailVerified,
+    ...(companyId !== undefined ? { companyId } : {}),
+    ...(member !== undefined ? { member } : {}),
+  };
+}
+
 /** Only the signed session cookie is forwarded; local app cookies never leave this server. */
 function sessionCookie(value: unknown): value is string {
   return (
@@ -125,6 +171,9 @@ export function createOrganizationAuth(options: {
   verifySessionQuietly: (
     cookieHeader: string,
   ) => Promise<AuthenticatedActor | null>;
+  verifyAuthority: (
+    headers: Headers,
+  ) => Promise<OrganizationAuthorityVerification | null>;
 } {
   const authority = organizationAuthority(options.authorityUrl);
   const tickets = new Map<string, { cookie: string; expires: number }>();
@@ -225,9 +274,49 @@ export function createOrganizationAuth(options: {
     );
   }
 
+  /** Verifies the organization authority session and returns raw authority claims for AccessContext binding. */
+  async function verifyAuthority(
+    headers: Headers,
+  ): Promise<OrganizationAuthorityVerification | null> {
+    const cookie = cookieFrom(headers);
+    if (!cookie || !sessionCookie(cookie)) return null;
+    let response: Response;
+    try {
+      response = await fetch(`${authority}/api/me`, {
+        headers: { cookie },
+        redirect: "manual",
+        signal: AbortSignal.timeout(10_000),
+      });
+    } catch {
+      throw new AuthorityUnavailable(
+        "The organization could not be reached. Try again.",
+      );
+    }
+    if (response.status >= 500) {
+      throw new AuthorityUnavailable(
+        "The organization is temporarily unavailable. Try again.",
+      );
+    }
+    if (response.status === 401 || response.status === 403) return null;
+    if (!response.ok) {
+      throw new AuthorityUnavailable(
+        "The organization gave an answer OpenBot could not read. Try again.",
+      );
+    }
+    const payload = await response.json().catch(() => null);
+    const verification = parseAuthorityVerification(authority, payload);
+    if (!verification) {
+      throw new AuthorityUnavailable(
+        "The organization gave an answer OpenBot could not read. Try again.",
+      );
+    }
+    return verification;
+  }
+
   return {
     api: { getSession },
     verifySessionQuietly,
+    verifyAuthority,
     async handler(request) {
       try {
         const url = new URL(request.url);

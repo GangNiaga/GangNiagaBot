@@ -359,6 +359,10 @@ struct DesktopOperation {
     content: Option<String>,
     command: Option<String>,
     writable: Option<bool>,
+    to: Option<String>,
+    subject: Option<String>,
+    body: Option<String>,
+    attachments: Option<Vec<String>>,
     /// Kept as text and parsed by `CommandPolicy::from_wire`, so an unknown value is `Ask` rather
     /// than a poll response this desktop cannot read.
     command_policy: Option<String>,
@@ -375,6 +379,9 @@ enum HostOperationKind {
     ReadFile,
     WriteFile,
     RunCommand,
+    SendMail,
+    ReadCallHistory,
+    ReadSmsHistory,
     Cancel,
     Stop,
 }
@@ -777,8 +784,29 @@ impl Inner {
             HostOperationKind::ReadFile => self.read_file(operation),
             HostOperationKind::WriteFile => self.write_file(operation),
             HostOperationKind::RunCommand => self.run_command(operation),
+            HostOperationKind::SendMail => self.send_mail(operation),
+            HostOperationKind::ReadCallHistory => self.read_call_history(operation),
+            HostOperationKind::ReadSmsHistory => self.read_sms_history(operation),
             HostOperationKind::Cancel | HostOperationKind::Stop => unreachable!(),
         }
+    }
+
+    fn send_mail(&self, _operation: &DesktopOperation) -> HostAccessResult<OperationSuccess> {
+        Err(HostAccessError::Denied(
+            "Sending mail is not available from this desktop.".into(),
+        ))
+    }
+
+    fn read_call_history(&self, _operation: &DesktopOperation) -> HostAccessResult<OperationSuccess> {
+        Err(HostAccessError::Denied(
+            "Call history is not available from this desktop.".into(),
+        ))
+    }
+
+    fn read_sms_history(&self, _operation: &DesktopOperation) -> HostAccessResult<OperationSuccess> {
+        Err(HostAccessError::Denied(
+            "SMS history is not available from this desktop.".into(),
+        ))
     }
 
     fn choose_folder(&self, operation: &DesktopOperation) -> HostAccessResult<OperationSuccess> {

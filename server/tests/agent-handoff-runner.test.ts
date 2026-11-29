@@ -353,6 +353,23 @@ describe("delivering a hop", () => {
   });
 
   /* Releasing an unusable row would put it back on the queue for ever. */
+  test("rejects malformed optional fields and initiators instead of inventing attribution", async () => {
+    for (const bad of [
+      { initiator: null },
+      { initiator: { kind: "routine" } },
+      { initiator: { kind: "handoff", id: "a", origin: { kind: "handoff", id: "b" } } },
+      { answer: { text: "not a string" } },
+      { constraints: 123 },
+    ]) {
+      const { runner: sweep, delivered } = runner({
+        claimed: [{ kind: "bot.message", key: "bad", payload: { ...WORK, ...bad }, attempts: 1 }],
+      });
+      const report = await sweep.sweep();
+      expect(delivered).toHaveLength(0);
+      expect(report.skipped).toEqual([{ key: "bad", reason: "not a hop" }]);
+    }
+  });
+
   test("a row that is not a hop is finished rather than released", async () => {
     const { runner: sweep, calls } = runner({
       claimed: [

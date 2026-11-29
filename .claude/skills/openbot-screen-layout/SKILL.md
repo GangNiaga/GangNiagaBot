@@ -258,3 +258,10 @@ is actually on screen. The root was once 15px, and every constant taken from the
 - **The layout genuinely cannot express the screen**: stop and say so rather than bending it
   silently. A deviation with a stated reason and a comment is fine; an undocumented fifth way to draw
   a card is what this skill exists to prevent.
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Existing layout primitives and skins remain binding. Preserve protected palette, accessible responsive EN/BM and dark/light states. Candidate CEO/Boardroom/Brain screens require accepted scope and real data.
+
+Related: [DESIGN-SYSTEM.md](../../../docs/project/DESIGN-SYSTEM.md), [OWNER-EXECUTION-ALIGNMENT.md](../../../docs/project/OWNER-EXECUTION-ALIGNMENT.md).

@@ -1,7 +1,7 @@
 import {
+  type FastLaneReceipt,
   normalizeFastLaneUrl,
   parseFastLaneCommand,
-  type FastLaneReceipt,
 } from "@openbot/shared/fast-lane";
 import { Hono, type MiddlewareHandler } from "hono";
 import { resolveAddressedBot } from "./agents/handoff";
@@ -9,9 +9,9 @@ import type { AgentProfileStore } from "./agents/profile-store";
 import type { AgentActor } from "./agents/profile-types";
 import { type AuditStore, recordAuditEvent } from "./audit";
 import type { AppVariables } from "./auth/guards";
+import { personBrowserId } from "./browser/person";
 import type { ChannelStore } from "./channels/routes";
 import { ActionRefusedError, type ComputerGateway } from "./computer/gateway";
-import { personBrowserId } from "./browser/person";
 import type { UserPreferencesStore } from "./user-preferences";
 
 export type FastLaneResult =

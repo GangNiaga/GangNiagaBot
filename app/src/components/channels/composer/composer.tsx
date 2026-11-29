@@ -1478,9 +1478,15 @@ export function Composer({
     <Button
       aria-label={sendLabel}
       className={actionClassName}
+      data-parking={parking ? "true" : undefined}
       data-slot="composer-send"
       disabled={!canSend}
       size="icon"
+      title={
+        parking
+          ? "Queue message — sends after current reply finishes"
+          : undefined
+      }
       type="submit"
     >
       <IconArrowUp className="size-3.5" />

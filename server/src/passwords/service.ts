@@ -4,6 +4,12 @@ import type { ActionActor, ComputerGateway } from "../computer/gateway";
 import type { SignInCodeResult, SignInFillResult } from "../computer/schema";
 import { decryptSecret, encryptSecret } from "../credentials";
 import {
+  applyLoginImport,
+  cancelLoginImport,
+  importLoginCsv,
+  previewLoginImport,
+} from "./import";
+import {
   originOf,
   type PasswordStore,
   type SavedLoginView,
@@ -13,6 +19,13 @@ import {
   type SignInRequestView,
   type SignInStatus,
 } from "./types";
+
+export {
+  applyLoginImport,
+  cancelLoginImport,
+  importLoginCsv,
+  previewLoginImport,
+};
 
 /**
  * The private sign-in request and the Passwords vault.
@@ -542,6 +555,37 @@ export function createSignInService(deps: SignInServiceDependencies) {
   }
 
   return {
+    /** Import CSV logins through the existing vault path.
+     *  Bounded parsing, formula-injection rejection, idempotent re-import,
+     *  and encryption via the existing vault path. No plaintext secrets in responses.
+     */
+    importLoginCsv: async (csv: Uint8Array, ownerUserId: string) =>
+      importLoginCsv(csv, ownerUserId, deps.encryptionKey, deps.store),
+
+    /** Stage a CSV import for review. Nothing is written until the rows are applied. */
+    previewImport: async (csv: Uint8Array, ownerUserId: string) =>
+      previewLoginImport(
+        { store: deps.store, ownerUserId, encryptionKey: deps.encryptionKey },
+        csv,
+      ),
+
+    /** Write the reviewed rows of a staged import. The stage is deleted afterwards. */
+    applyImport: async (
+      ownerUserId: string,
+      input: { previewId: string; selectedRows: number[] },
+    ) =>
+      applyLoginImport(
+        { store: deps.store, ownerUserId, encryptionKey: deps.encryptionKey },
+        input,
+      ),
+
+    /** Drop a staged import without writing anything. */
+    cancelImport: (ownerUserId: string, previewId: string) =>
+      cancelLoginImport(
+        { store: deps.store, ownerUserId, encryptionKey: deps.encryptionKey },
+        previewId,
+      ),
+
     /** A Bot asking. Returns the record; the caller decides how the turn waits on it. */
     async request(input: {
       ownerUserId: string;

@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import {
+  ApprovalAlreadyAnsweredError,
+  ApprovalRefusedError,
+} from "../src/approvals/types";
+import {
   createHostAccessBroker,
   HostAccessRefusedError,
 } from "../src/host-access/broker";
@@ -453,4 +457,412 @@ describe("host access broker", () => {
       process.off("unhandledRejection", onUnhandled);
     }
   }, 10_000);
+
+  test("command policy set to never refuses a command before it reaches the desktop", async () => {
+    const broker = createHostAccessBroker(Date.now, {
+      commandPolicy: async () => "never",
+    });
+    broker.rememberGrant({
+      id: "grant-1",
+      botId: "bot-a",
+      actorId: "user-a",
+      displayName: "Project",
+      revoked: false,
+    });
+    await expect(
+      broker.callHost({
+        kind: "run_command",
+        botId: "bot-a",
+        actorId: "user-a",
+        grantId: "grant-1",
+        command: "pwd",
+      }),
+    ).rejects.toBeInstanceOf(HostAccessRefusedError);
+    // The refusal happened server-side, so nothing is queued for the desktop.
+    expect(broker.nextDesktopOperation()).toBeNull();
+  });
+
+  test("an approval gate refusal turns the operation away without the desktop", async () => {
+    const broker = createHostAccessBroker(Date.now, {
+      approvalGate: async () => {
+        throw new ApprovalRefusedError("The person declined this edit.");
+      },
+    });
+    broker.rememberGrant({
+      id: "grant-1",
+      botId: "bot-a",
+      actorId: "user-a",
+      displayName: "Project",
+      revoked: false,
+    });
+    await expect(
+      broker.callHost({
+        kind: "write_file",
+        botId: "bot-a",
+        actorId: "user-a",
+        grantId: "grant-1",
+        relativePath: "notes.txt",
+        content: "draft",
+      }),
+    ).rejects.toBeInstanceOf(ApprovalRefusedError);
+    expect(broker.nextDesktopOperation()).toBeNull();
+  });
+
+  test("an approval gate that already answered refuses without a new row or the desktop", async () => {
+    const broker = createHostAccessBroker(Date.now, {
+      approvalGate: async () => {
+        throw new ApprovalAlreadyAnsweredError("Already answered.");
+      },
+    });
+    broker.rememberGrant({
+      id: "grant-1",
+      botId: "bot-a",
+      actorId: "user-a",
+      displayName: "Project",
+      revoked: false,
+    });
+    await expect(
+      broker.callHost({
+        kind: "read_file",
+        botId: "bot-a",
+        actorId: "user-a",
+        grantId: "grant-1",
+        relativePath: "notes.txt",
+      }),
+    ).rejects.toBeInstanceOf(ApprovalAlreadyAnsweredError);
+    expect(broker.nextDesktopOperation()).toBeNull();
+  });
+
+  test("an approval gate replay returns the cached result without the desktop", async () => {
+    const broker = createHostAccessBroker(Date.now, {
+      approvalGate: async () => ({ replay: { cached: true } }),
+    });
+    broker.rememberGrant({
+      id: "grant-1",
+      botId: "bot-a",
+      actorId: "user-a",
+      displayName: "Project",
+      revoked: false,
+    });
+    await expect(
+      broker.callHost({
+        kind: "read_file",
+        botId: "bot-a",
+        actorId: "user-a",
+        grantId: "grant-1",
+        relativePath: "notes.txt",
+      }),
+    ).resolves.toEqual({ cached: true });
+    expect(broker.nextDesktopOperation()).toBeNull();
+  });
+
+  describe("host utility service (F63)", () => {
+    function grant() {
+      return {
+        id: "grant-1",
+        botId: "bot-a",
+        actorId: "user-a",
+        displayName: "Project",
+        revoked: false,
+      };
+    }
+
+    test("refuses a request whose schema version this service does not speak, before anything is queued", async () => {
+      const broker = createHostAccessBroker();
+      broker.rememberGrant(grant());
+      await expect(
+        broker.callHost({
+          version: 9,
+          requestId: "req-1",
+          kind: "list_files",
+          botId: "bot-a",
+          actorId: "user-a",
+          grantId: "grant-1",
+          relativePath: ".",
+        }),
+      ).rejects.toBeInstanceOf(HostAccessRefusedError);
+      expect(broker.nextDesktopOperation()).toBeNull();
+    });
+
+    test("accepts the current request schema version", async () => {
+      const broker = createHostAccessBroker();
+      broker.rememberGrant(grant());
+      const pending = broker.callHost({
+        version: 1,
+        requestId: "req-1",
+        kind: "list_files",
+        botId: "bot-a",
+        actorId: "user-a",
+        grantId: "grant-1",
+        relativePath: ".",
+      });
+      const lease = broker.nextDesktopOperation();
+      expect(lease?.operations[0]).toMatchObject({ kind: "list_files" });
+      await broker.resolveDesktopOperation({
+        operationId: lease!.operations[0]!.operationId,
+        ok: true,
+        result: { files: [] },
+      });
+      await expect(pending).resolves.toEqual({ files: [] });
+    });
+
+    test("dedupe by run/request: the same in-flight requestId returns one queued operation", async () => {
+      const broker = createHostAccessBroker();
+      broker.rememberGrant(grant());
+      const first = broker.callHost({
+        version: 1,
+        requestId: "req-1",
+        kind: "list_files",
+        botId: "bot-a",
+        actorId: "user-a",
+        grantId: "grant-1",
+        relativePath: ".",
+      });
+      const second = broker.callHost({
+        version: 1,
+        requestId: "req-1",
+        kind: "list_files",
+        botId: "bot-a",
+        actorId: "user-a",
+        grantId: "grant-1",
+        relativePath: ".",
+      });
+      const lease = broker.nextDesktopOperation();
+      expect(lease?.operations).toHaveLength(1);
+      await broker.resolveDesktopOperation({
+        operationId: lease!.operations[0]!.operationId,
+        ok: true,
+        result: { files: ["a.txt"] },
+      });
+      await expect(first).resolves.toEqual({ files: ["a.txt"] });
+      await expect(second).resolves.toEqual({ files: ["a.txt"] });
+    });
+
+    test("dedupe by run/request: a settled requestId returns the cached result with no new operation", async () => {
+      const broker = createHostAccessBroker();
+      broker.rememberGrant(grant());
+      const first = broker.callHost({
+        version: 1,
+        requestId: "req-1",
+        kind: "list_files",
+        botId: "bot-a",
+        actorId: "user-a",
+        grantId: "grant-1",
+        relativePath: ".",
+      });
+      const lease = broker.nextDesktopOperation();
+      await broker.resolveDesktopOperation({
+        operationId: lease!.operations[0]!.operationId,
+        ok: true,
+        result: { files: ["a.txt"] },
+      });
+      await expect(first).resolves.toEqual({ files: ["a.txt"] });
+      expect(broker.nextDesktopOperation()).toBeNull();
+      const replay = broker.callHost({
+        version: 1,
+        requestId: "req-1",
+        kind: "list_files",
+        botId: "bot-a",
+        actorId: "user-a",
+        grantId: "grant-1",
+        relativePath: ".",
+      });
+      await expect(replay).resolves.toEqual({ files: ["a.txt"] });
+      expect(broker.nextDesktopOperation()).toBeNull();
+    });
+
+    test("different requestIds queue separate operations", async () => {
+      const broker = createHostAccessBroker();
+      broker.rememberGrant(grant());
+      broker.callHost({
+        version: 1,
+        requestId: "req-a",
+        kind: "list_files",
+        botId: "bot-a",
+        actorId: "user-a",
+        grantId: "grant-1",
+        relativePath: ".",
+      });
+      broker.callHost({
+        version: 1,
+        requestId: "req-b",
+        kind: "read_file",
+        botId: "bot-a",
+        actorId: "user-a",
+        grantId: "grant-1",
+        relativePath: "notes.txt",
+      });
+      const lease = broker.nextDesktopOperation();
+      expect(lease?.operations[0]).toMatchObject({ kind: "list_files" });
+      const next = broker.nextDesktopOperation();
+      expect(next?.operations[0]).toMatchObject({ kind: "read_file" });
+    });
+  });
+});
+
+describe("host utility communication (F69)", () => {
+  function grant() {
+    return {
+      id: "grant-1",
+      botId: "bot-a",
+      actorId: "user-a",
+      displayName: "Project",
+      revoked: false,
+    };
+  }
+
+  test("send_mail queues a native mail operation", async () => {
+    const broker = createHostAccessBroker();
+    broker.rememberGrant(grant());
+    const pending = broker.callHost({
+      version: 1,
+      requestId: "req-mail-1",
+      kind: "send_mail",
+      botId: "bot-a",
+      actorId: "user-a",
+      grantId: "grant-1",
+      to: "alice@example.test",
+      subject: "Hello",
+      body: "This is the body.",
+    });
+    const lease = broker.nextDesktopOperation();
+    expect(lease?.operations[0]).toMatchObject({
+      kind: "send_mail",
+      to: "alice@example.test",
+      subject: "Hello",
+      body: "This is the body.",
+      grantId: "grant-1",
+    });
+    broker.resolveDesktopOperation({
+      operationId: lease!.operations[0]!.operationId,
+      ok: true,
+      result: { sent: true },
+    });
+    await expect(pending).resolves.toEqual({ sent: true });
+  });
+
+  test("send_mail without recipient is refused before the desktop", async () => {
+    const broker = createHostAccessBroker();
+    broker.rememberGrant(grant());
+    await expect(
+      broker.callHost({
+        version: 1,
+        requestId: "req-mail-2",
+        kind: "send_mail",
+        botId: "bot-a",
+        actorId: "user-a",
+        grantId: "grant-1",
+        subject: "Hello",
+        body: "body",
+      }),
+    ).rejects.toBeInstanceOf(HostAccessRefusedError);
+    expect(broker.nextDesktopOperation()).toBeNull();
+  });
+
+  test("send_mail without subject is refused before the desktop", async () => {
+    const broker = createHostAccessBroker();
+    broker.rememberGrant(grant());
+    await expect(
+      broker.callHost({
+        version: 1,
+        requestId: "req-mail-3",
+        kind: "send_mail",
+        botId: "bot-a",
+        actorId: "user-a",
+        grantId: "grant-1",
+        to: "alice@example.test",
+        body: "body",
+      }),
+    ).rejects.toBeInstanceOf(HostAccessRefusedError);
+    expect(broker.nextDesktopOperation()).toBeNull();
+  });
+
+  test("send_mail without body is refused before the desktop", async () => {
+    const broker = createHostAccessBroker();
+    broker.rememberGrant(grant());
+    await expect(
+      broker.callHost({
+        version: 1,
+        requestId: "req-mail-4",
+        kind: "send_mail",
+        botId: "bot-a",
+        actorId: "user-a",
+        grantId: "grant-1",
+        to: "alice@example.test",
+        subject: "Hello",
+      }),
+    ).rejects.toBeInstanceOf(HostAccessRefusedError);
+    expect(broker.nextDesktopOperation()).toBeNull();
+  });
+
+  test("read_call_history queues a native operation", async () => {
+    const broker = createHostAccessBroker();
+    broker.rememberGrant(grant());
+    const pending = broker.callHost({
+      version: 1,
+      requestId: "req-call-1",
+      kind: "read_call_history",
+      botId: "bot-a",
+      actorId: "user-a",
+      grantId: "grant-1",
+    });
+    const lease = broker.nextDesktopOperation();
+    expect(lease?.operations[0]).toMatchObject({
+      kind: "read_call_history",
+      grantId: "grant-1",
+    });
+    broker.resolveDesktopOperation({
+      operationId: lease!.operations[0]!.operationId,
+      ok: true,
+      result: { calls: [] },
+    });
+    await expect(pending).resolves.toEqual({ calls: [] });
+  });
+
+  test("read_sms_history queues a native operation", async () => {
+    const broker = createHostAccessBroker();
+    broker.rememberGrant(grant());
+    const pending = broker.callHost({
+      version: 1,
+      requestId: "req-sms-1",
+      kind: "read_sms_history",
+      botId: "bot-a",
+      actorId: "user-a",
+      grantId: "grant-1",
+    });
+    const lease = broker.nextDesktopOperation();
+    expect(lease?.operations[0]).toMatchObject({
+      kind: "read_sms_history",
+      grantId: "grant-1",
+    });
+    broker.resolveDesktopOperation({
+      operationId: lease!.operations[0]!.operationId,
+      ok: true,
+      result: { messages: [] },
+    });
+    await expect(pending).resolves.toEqual({ messages: [] });
+  });
+
+  test("a desktop denial of a mail send is refused to the caller", async () => {
+    const broker = createHostAccessBroker();
+    broker.rememberGrant(grant());
+    const pending = broker.callHost({
+      version: 1,
+      requestId: "req-mail-5",
+      kind: "send_mail",
+      botId: "bot-a",
+      actorId: "user-a",
+      grantId: "grant-1",
+      to: "alice@example.test",
+      subject: "Hello",
+      body: "body",
+    });
+    const lease = broker.nextDesktopOperation();
+    broker.resolveDesktopOperation({
+      operationId: lease!.operations[0]!.operationId,
+      ok: false,
+      error: "The desktop has no mail provider configured.",
+    });
+    await expect(pending).rejects.toBeInstanceOf(HostAccessRefusedError);
+  });
 });

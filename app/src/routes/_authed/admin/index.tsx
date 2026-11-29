@@ -1,6 +1,9 @@
 import {
+  IconArrowUpRight,
+  IconBolt,
   IconBrain,
   IconBuildingBank,
+  IconBuildingCommunity,
   IconChecks,
   IconChevronRight,
   IconCode,
@@ -13,19 +16,21 @@ import {
   IconPuzzle,
   IconRadar,
   IconShieldCheck,
+  IconTerminal2,
   IconUsers,
   IconZoomQuestion,
 } from "@tabler/icons-react";
+import { useQuery } from "@tanstack/react-query";
 import {
   createFileRoute,
   Link,
   type LinkOptions,
 } from "@tanstack/react-router";
 import {
-  PageRows,
   PageSection,
   PageShell,
 } from "@/components/layout/page-shell";
+import { FeatureReadinessPanel } from "@/components/admin/feature-readiness";
 import { StaggerItem } from "@/components/layout/stagger";
 import {
   Item,
@@ -34,7 +39,8 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item";
-import { Separator } from "@/components/ui/separator";
+import { fetchFeatureReadiness } from "@/lib/admin/feature-readiness";
+import { pluginsPageQueryOptions } from "@/lib/plugins/queries";
 
 export const Route = createFileRoute("/_authed/admin/")({
   component: RouteComponent,
@@ -58,7 +64,7 @@ const SECTIONS: {
 }[] = [
   {
     title: "What Bots can reach",
-    description: "Control what Bots can access outside OpenBot.",
+    description: "Control what Bots can access outside GangNiagaBot.",
     items: [
       {
         title: "Credentials",
@@ -165,6 +171,13 @@ const SECTIONS: {
         icon: IconBuildingBank,
         linkOptions: { to: "/admin/identity-providers" },
       },
+      {
+        title: "Organization",
+        description:
+          "Deploy governed 12-role AI coworker teams or tailored SME presets with explicit delegation and department channels.",
+        icon: IconBuildingCommunity,
+        linkOptions: { to: "/admin/organization" },
+      },
     ],
   },
   {
@@ -174,14 +187,14 @@ const SECTIONS: {
       {
         title: "Audit",
         description:
-          "Review actions taken in OpenBot and who took them, and record Bots' commands.",
+          "Review actions taken in GangNiagaBot and who took them, and record Bots' commands.",
         icon: IconListDetails,
         linkOptions: { to: "/admin/audit" },
       },
       {
         title: "What would happen",
         description:
-          "Ask what OpenBot would do if a Bot took an action, and see which control decides.",
+          "Ask what GangNiagaBot would do if a Bot took an action, and see which control decides.",
         icon: IconZoomQuestion,
         linkOptions: { to: "/admin/what-if" },
       },
@@ -190,41 +203,168 @@ const SECTIONS: {
 ];
 
 function RouteComponent() {
+  const plugins = useQuery(pluginsPageQueryOptions());
+  const readiness = useQuery({
+    queryKey: ["admin", "feature-readiness"],
+    queryFn: ({ signal }) => fetchFeatureReadiness(signal),
+    staleTime: 30_000,
+  });
+
+  const serverCount = plugins.data?.servers.length ?? 0;
+  const toolCount = (plugins.data?.servers ?? []).reduce(
+    (sum, s) => sum + s.tools.length,
+    0,
+  );
+  const readyCount = readiness.data?.counts.ready ?? 0;
+  const readyTotal = readiness.data?.counts.total ?? 15;
+  const readyPct = readyTotal > 0 ? Math.round((readyCount / readyTotal) * 100) : 0;
+
   return (
     <PageShell
+      className="max-w-5xl!"
       description="Manage settings that apply to everyone and every Bot in this deployment."
       title="Admin"
     >
+      {/* Top Admin Telemetry Bento Overview */}
+      <div
+        className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        data-slot="admin-kpi-grid"
+      >
+        <Link
+          to="/admin/plugins"
+          className="group flex flex-col justify-between rounded-xl border border-border/80 bg-card p-3.5 transition-colors hover:border-primary/60 hover:bg-muted/30"
+        >
+          <div className="flex items-center justify-between text-muted-foreground">
+            <span className="font-mono text-[11px] uppercase tracking-wider">
+              Plugins & MCPs
+            </span>
+            <IconPuzzle className="size-4 transition-colors group-hover:text-primary" />
+          </div>
+          <div className="mt-2.5 flex items-baseline justify-between">
+            <span className="font-semibold text-2xl tabular-nums tracking-tight">
+              {plugins.isPending ? "—" : plugins.isError ? "!" : serverCount}
+            </span>
+            <span className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400 tabular-nums">
+              {plugins.isPending
+                ? "Loading…"
+                : plugins.isError
+                  ? "Unavailable"
+                  : `${toolCount} tools live`}
+            </span>
+          </div>
+        </Link>
+
+        <div className="flex flex-col justify-between rounded-xl border border-border/80 bg-card p-3.5">
+          <div className="flex items-center justify-between text-muted-foreground">
+            <span className="font-mono text-[11px] uppercase tracking-wider">
+              Readiness Score
+            </span>
+            <IconBolt className="size-4 text-emerald-500" />
+          </div>
+          <div className="mt-2.5 space-y-1.5">
+            <div className="flex items-baseline justify-between">
+              <span className="font-semibold text-2xl tabular-nums tracking-tight">
+                {readiness.isPending
+                  ? "—"
+                  : readiness.isError
+                    ? "!"
+                    : `${readyPct}%`}
+              </span>
+              <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                {readiness.isPending
+                  ? "Loading…"
+                  : readiness.isError
+                    ? "Unavailable"
+                    : `${readyCount}/${readyTotal} ready`}
+              </span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                style={{ width: `${readyPct}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        <Link
+          to="/studio"
+          className="group flex flex-col justify-between rounded-xl border border-border/80 bg-card p-3.5 transition-colors hover:border-primary/60 hover:bg-muted/30"
+        >
+          <div className="flex items-center justify-between text-muted-foreground">
+            <span className="font-mono text-[11px] uppercase tracking-wider">
+              Dual-Pane Studio
+            </span>
+            <IconTerminal2 className="size-4 transition-colors group-hover:text-primary" />
+          </div>
+          <div className="mt-2.5 flex items-baseline justify-between">
+            <span className="font-semibold text-lg tracking-tight">
+              Workbench
+            </span>
+            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground group-hover:text-foreground">
+              Open <IconArrowUpRight className="size-3" />
+            </span>
+          </div>
+        </Link>
+
+        <Link
+          to="/admin/audit"
+          className="group flex flex-col justify-between rounded-xl border border-border/80 bg-card p-3.5 transition-colors hover:border-emerald-500/50 hover:bg-muted/30"
+        >
+          <div className="flex items-center justify-between text-muted-foreground">
+            <span className="font-mono text-[11px] uppercase tracking-wider">
+              Governance
+            </span>
+            <IconShieldCheck className="size-4 transition-colors group-hover:text-emerald-500" />
+          </div>
+          <div className="mt-2.5 flex items-baseline justify-between">
+            <span className="font-semibold text-lg tracking-tight">
+              Audit & Policies
+            </span>
+            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground group-hover:text-foreground">
+              Inspect <IconArrowUpRight className="size-3" />
+            </span>
+          </div>
+        </Link>
+      </div>
+
+      <div className="mb-8">
+        <FeatureReadinessPanel />
+      </div>
+
       {SECTIONS.map((section) => (
         <PageSection
           description={section.description || undefined}
           key={section.title}
           title={section.title}
         >
-          <PageRows>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {section.items.map((item, index) => (
               <StaggerItem index={index} key={item.title}>
                 {/*
-                 * The whole row is the link, not a chevron somebody has to aim at: every row here
-                 * goes exactly one place, so there is nothing else the row could mean.
+                 * The whole tile is the link, in a clean 2-column Bento layout so administrators
+                 * scan governance controls quickly without excessive vertical scrolling.
                  */}
-                <Item
-                  render={(props) => <Link {...item.linkOptions} {...props} />}
-                  size="sm"
-                >
-                  <ItemMedia variant="icon">
-                    <item.icon />
-                  </ItemMedia>
-                  <ItemContent>
-                    <ItemTitle>{item.title}</ItemTitle>
-                    <ItemDescription>{item.description}</ItemDescription>
-                  </ItemContent>
-                  <IconChevronRight className="size-4 shrink-0 text-muted-foreground" />
-                </Item>
-                {index !== section.items.length - 1 && <Separator />}
+                <div className="h-full rounded-xl border border-border/80 bg-card/80 transition-colors hover:border-foreground/20 hover:bg-muted/30">
+                  <Item
+                    render={(props) => (
+                      <Link {...item.linkOptions} {...props} />
+                    )}
+                    size="sm"
+                  >
+                    <ItemMedia variant="icon">
+                      <item.icon />
+                    </ItemMedia>
+                    <ItemContent>
+                      <ItemTitle>{item.title}</ItemTitle>
+                      <ItemDescription>{item.description}</ItemDescription>
+                    </ItemContent>
+                    <IconChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                  </Item>
+                </div>
               </StaggerItem>
             ))}
-          </PageRows>
+          </div>
         </PageSection>
       ))}
     </PageShell>

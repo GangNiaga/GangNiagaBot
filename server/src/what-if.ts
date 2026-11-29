@@ -20,7 +20,6 @@ import {
   labelsFor,
   missingFrom,
   WHAT_IF_DETAIL_LIMIT,
-  whatIfExplainable,
   WHAT_IF_IN_THE_BROWSER,
   WHAT_IF_INITIATORS,
   WHAT_IF_INTENTS,
@@ -31,6 +30,7 @@ import {
   type WhatIfLayerId,
   type WhatIfRecorded,
   type WhatIfVocabulary,
+  whatIfExplainable,
 } from "@openbot/shared/what-if";
 import type { AuditInitiator } from "@openbot/toolkit/initiator";
 import { asc, eq, isNull } from "drizzle-orm";

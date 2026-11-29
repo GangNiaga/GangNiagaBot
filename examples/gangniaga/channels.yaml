@@ -1,0 +1,21 @@
+channels:
+  - id: general
+    name: Operasi Am GangNiaga
+    description: Saluran operasi perniagaan dan koordinasi am GangNiaga.
+    permitted_agents: [general-assistant, knowledge]
+    allowed_groups: [all]
+  - id: finance-and-billing
+    name: Kewangan & Invois B2B
+    description: Pengurusan invois langganan, DuitNow QR, dan lejar transaksi B2B.
+    permitted_agents: [finance-specialist, general-assistant]
+    allowed_groups: [all]
+  - id: risk-and-compliance
+    name: Risiko & Pematuhan
+    description: Audit transaksi, kawalan polisi, dan pematuhan peraturan perniagaan.
+    permitted_agents: [risk-analyst, knowledge]
+    allowed_groups: [all]
+  - id: company-knowledge
+    name: Pusat Ilmu & Dokumen
+    description: Pencarian dokumen rasmi, SOP syarikat, dan rujukan polisi GangNiaga.
+    permitted_agents: [knowledge]
+    allowed_groups: [all]

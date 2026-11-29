@@ -1,8 +1,8 @@
 import type { MiddlewareHandler } from "hono";
 import type { SingleUserAccess } from "../config";
 import type { Database } from "../db/client";
-import { callerOf, singleUserRefusal } from "../request-trust";
 import { users } from "../db/schema";
+import { callerOf, singleUserRefusal } from "../request-trust";
 import type { AppVariables, AuthenticatedActor } from "./guards";
 
 /**

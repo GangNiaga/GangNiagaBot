@@ -1,5 +1,9 @@
 import * as arcade from "./arcade";
+import * as builtinCommerce from "./builtin-commerce";
+import * as builtinFinance from "./builtin-finance";
 import * as builtinRoutines from "./builtin-routines";
+import * as builtinShopping from "./builtin-shopping";
+import * as builtinTravel from "./builtin-travel";
 import * as composio from "./composio";
 import * as driveRest from "./google-drive-rest";
 import type { ListedTool, McpCallResult } from "./mcp";
@@ -143,6 +147,10 @@ export type TransportKind =
   | "mcp"
   | "google-drive-rest"
   | "builtin-routines"
+  | "builtin-commerce"
+  | "builtin-finance"
+  | "builtin-shopping"
+  | "builtin-travel"
   | "composio"
   | "arcade";
 
@@ -172,6 +180,10 @@ const TRANSPORTS: Record<TransportKind, VendorTransport> = {
   mcp,
   "google-drive-rest": driveRest,
   "builtin-routines": builtinRoutines,
+  "builtin-commerce": builtinCommerce,
+  "builtin-finance": builtinFinance,
+  "builtin-shopping": builtinShopping,
+  "builtin-travel": builtinTravel,
   composio,
   arcade,
 };

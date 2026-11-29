@@ -24,3 +24,10 @@ gaps named), so a Bot's instructions only need to say what that means for its jo
 
 More of them, outside this repository and not inherited by your clone:
 [awesome-openbot-agents](https://github.com/jerelvelarde/awesome-openbot-agents).
+
+<!-- gn-alignment-20261129-v2 -->
+## Current scope and alignment
+
+Catalog is optional example content, not a required roster. Candidate specialist roles require repeated demand and reviewed grants; no automatic registration.
+
+Related: [CEO-ORCHESTRATION-PLAN.md](../../../docs/project/CEO-ORCHESTRATION-PLAN.md).
