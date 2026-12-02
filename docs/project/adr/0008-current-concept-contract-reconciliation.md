@@ -20,3 +20,7 @@ Retain only indirect START-HERE pointer (less explicit); replace entire contract
 
 ## Verification and rollback
 Review exact diff against owner decisions and existing protections. Review all changed document digests using guard's newline-normalized SHA-256; only update corresponding lock entries in separate owner-reviewed ADR PR after review. Preserve every other lock, requirement, mapping and dependency. Do not edit the guard or fabricate a signature. Recheck diff, guard self-test, board, entry prompts and actual isolated agent reading. Rollback candidate by leaving active protected files untouched. No production deployment or push authorized by this ADR.
+
+## Review follow-up — 2 December 2026
+
+Baseline documentation recovered in commit 51b4cf13b219bbdbe275f2bc28384d1a799b8c8c (344 files; clean checkout project guard PASS; GitHub Project contract workflow success). Independent read-only Codex focused review returned CHANGES_REQUIRED: require the retirement replacement dependency exclusively and preserve exact historical card status. Both findings corrected in the candidate guard; four additional negative tests pass. A fresh independent verdict is required for this revision. Full CI reports format, agent-computer typecheck and test-shard failures in the application baseline; do not merge while failing. No production readiness claim. Original artwork bytes remain pending transfer.

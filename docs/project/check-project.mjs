@@ -408,19 +408,35 @@ function validateManus(candidate, candidateBoard) {
     (c) => c.id === "MCR-01" || c.id.startsWith("MCR-01."),
   );
   const retirementRef = "docs/project/adr/0006-remove-creative-studio.md";
+  const retiredHistoricalDone = new Set([
+    "MCR-01.1",
+    "MCR-01.2",
+    "MCR-01.3",
+    "MCR-01.6",
+  ]);
+  const retirementRequired = !!lock.taskRequirements?.["RET-01"];
   const retiredGateValid =
     retirement?.kind === "task" &&
-    !!lock.taskRequirements?.["RET-01"] &&
+    retirementRequired &&
     release?.dependsOn.includes("RET-01") &&
-    [...retiredIds].every((id) => candidate.features.some(
-      (f) => f.id === id && f.status === "excluded" && f.ownerApproval === retirementRef,
-    )) &&
+    !release.dependsOn.includes("MCR-01") &&
+    [...retiredIds].every((id) =>
+      candidate.features.some(
+        (f) =>
+          f.id === id &&
+          f.status === "excluded" &&
+          f.ownerApproval === retirementRef,
+      ),
+    ) &&
     retiredCards.length === 7 &&
-    retiredCards.every((c) =>
-      c.scopeDisposition === "owner_excluded" &&
-      c.scopeDispositionRef === retirementRef &&
-      (c.status === "blocked" || (c.id !== "MCR-01" && c.status === "done")),
+    retiredCards.every(
+      (c) =>
+        c.scopeDisposition === "owner_excluded" &&
+        c.scopeDispositionRef === retirementRef &&
+        c.status === (retiredHistoricalDone.has(c.id) ? "done" : "blocked"),
     );
+  if (retirementRequired && !retiredGateValid)
+    issues.push("ADR 0006 retirement gate or historical card state changed");
   const mappings = Object.entries(lock.manusFeatureMapping ?? {});
   if (mappings.length !== expansion.featureCount)
     issues.push("Manus mapping count mismatch");
@@ -447,8 +463,9 @@ function validateManus(candidate, candidateBoard) {
       !card.dependsOn.includes(expansion.baselineGate) ||
       !parent?.featureIds.includes(id) ||
       !parent.dependsOn.includes(expansion.baselineGate) ||
-      !(release?.dependsOn.includes(parent.id) ||
-        (parent.id === "MCR-01" && retiredIds.has(id) && retiredGateValid))
+      !(parent.id === "MCR-01" && retirementRequired
+        ? retiredIds.has(id) && retiredGateValid
+        : release?.dependsOn.includes(parent.id))
     )
       issues.push(`Manus feature is not gated/mapped ${id}`);
     if (card && !card.acceptance.includes(feature.acceptance))
@@ -595,18 +612,76 @@ if (args.includes("--self-test")) {
   }
 }
 
-if (args.includes("--self-test") && board.cards.some((c) => c.id === "RET-01")) {
+if (
+  args.includes("--self-test") &&
+  board.cards.some((c) => c.id === "RET-01")
+) {
   const cases = [
-    ["missing retirement gate", (r, b) => { b.cards.find((c) => c.id === "REL-01").dependsOn = b.cards.find((c) => c.id === "REL-01").dependsOn.filter((d) => d !== "RET-01"); }],
-    ["restored retired feature", (r) => { r.features.find((f) => f.id === "F94").status = "unverified"; }],
-    ["wrong retirement approval", (r) => { r.features.find((f) => f.id === "F95").ownerApproval = "unrelated"; }],
-    ["reactivated retired card", (r, b) => { b.cards.find((c) => c.id === "MCR-01.4").status = "ready"; }],
-    ["unrelated missing Manus gate", (r, b) => { const rel = b.cards.find((c) => c.id === "REL-01"); rel.dependsOn = rel.dependsOn.filter((d) => d !== "MDV-01"); }],
+    [
+      "missing retirement gate",
+      (r, b) => {
+        b.cards.find((c) => c.id === "REL-01").dependsOn = b.cards
+          .find((c) => c.id === "REL-01")
+          .dependsOn.filter((d) => d !== "RET-01");
+      },
+    ],
+    [
+      "restored retired feature",
+      (r) => {
+        r.features.find((f) => f.id === "F94").status = "unverified";
+      },
+    ],
+    [
+      "wrong retirement approval",
+      (r) => {
+        r.features.find((f) => f.id === "F95").ownerApproval = "unrelated";
+      },
+    ],
+    [
+      "reactivated retired card",
+      (r, b) => {
+        b.cards.find((c) => c.id === "MCR-01.4").status = "ready";
+      },
+    ],
+    [
+      "restored MCR release edge and reactivated child",
+      (r, b) => {
+        b.cards.find((c) => c.id === "REL-01").dependsOn.push("MCR-01");
+        b.cards.find((c) => c.id === "MCR-01.4").status = "ready";
+      },
+    ],
+    [
+      "restored MCR release edge alone",
+      (r, b) => {
+        b.cards.find((c) => c.id === "REL-01").dependsOn.push("MCR-01");
+      },
+    ],
+    [
+      "false done on retired unfinished child",
+      (r, b) => {
+        b.cards.find((c) => c.id === "MCR-01.4").status = "done";
+      },
+    ],
+    [
+      "changed historical done child",
+      (r, b) => {
+        b.cards.find((c) => c.id === "MCR-01.1").status = "blocked";
+      },
+    ],
+    [
+      "unrelated missing Manus gate",
+      (r, b) => {
+        const rel = b.cards.find((c) => c.id === "REL-01");
+        rel.dependsOn = rel.dependsOn.filter((d) => d !== "MDV-01");
+      },
+    ],
   ];
   for (const [name, mutate] of cases) {
-    const rr = structuredClone(reg), bb = structuredClone(board);
+    const rr = structuredClone(reg),
+      bb = structuredClone(board);
     mutate(rr, bb);
-    if (!validateManus(rr, bb).length) errors.push(`Self-test did not reject ${name}`);
+    if (!validateManus(rr, bb).length)
+      errors.push(`Self-test did not reject ${name}`);
     else console.log(`SELF-TEST PASS: rejected ${name}`);
   }
 }
