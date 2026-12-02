@@ -19,17 +19,14 @@ import {
   IconTerminal2,
   IconUsers,
   IconZoomQuestion,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useQuery } from "@tanstack/react-query";
 import {
   createFileRoute,
   Link,
   type LinkOptions,
 } from "@tanstack/react-router";
-import {
-  PageSection,
-  PageShell,
-} from "@/components/layout/page-shell";
+import { PageSection, PageShell } from "@/components/layout/page-shell";
 import { FeatureReadinessPanel } from "@/components/admin/feature-readiness";
 import { StaggerItem } from "@/components/layout/stagger";
 import {
@@ -217,7 +214,8 @@ function RouteComponent() {
   );
   const readyCount = readiness.data?.counts.ready ?? 0;
   const readyTotal = readiness.data?.counts.total ?? 15;
-  const readyPct = readyTotal > 0 ? Math.round((readyCount / readyTotal) * 100) : 0;
+  const readyPct =
+    readyTotal > 0 ? Math.round((readyCount / readyTotal) * 100) : 0;
 
   return (
     <PageShell

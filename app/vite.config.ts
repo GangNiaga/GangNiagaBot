@@ -7,6 +7,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv, type Plugin } from "vite";
+import { windowsSerialTranspile } from "./build/serial-transpile";
 
 /*
  * Announce the server's port to the two runtimes that serve the app through Vite, and to no other.
@@ -211,6 +212,7 @@ export const routeBuildRollupOutputOptions = {
 
 export default defineConfig({
   plugins: [
+    windowsSerialTranspile(),
     thisMachineOnly(loadEnv("", path.resolve(__dirname, ".."), "")),
     announceServerPort(apiPort.port),
     tanstackRouter({

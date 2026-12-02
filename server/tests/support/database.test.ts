@@ -31,4 +31,33 @@ describe("TEST_DATABASE_URL", () => {
       }),
     ).toBe("postgres://openbot:openbot@localhost:5432/openbot_test");
   });
+  test("rejects the owner local preview", () => {
+    expect(() =>
+      testDatabaseUrlFrom({
+        TEST_DATABASE_URL: "postgres://u:p@127.0.0.1:55439/gn_local_preview",
+      }),
+    ).toThrow(/disposable/);
+  });
+
+  test("rejects cloud databases even with a test name", () => {
+    expect(() =>
+      testDatabaseUrlFrom({
+        TEST_DATABASE_URL: "postgres://u:p@db.example.supabase.co:5432/gn_test",
+      }),
+    ).toThrow(/loopback/);
+  });
+
+  test("rejects connection parameter overrides", () => {
+    expect(() =>
+      testDatabaseUrlFrom({
+        TEST_DATABASE_URL:
+          "postgres://u:p@127.0.0.1:55439/gn_test?host=remote.example",
+      }),
+    ).toThrow(/overrides/);
+  });
+
+  test("accepts the fleet's disposable local database", () => {
+    const url = "postgres://u:p@127.0.0.1:55439/gn_fix07_test";
+    expect(testDatabaseUrlFrom({ TEST_DATABASE_URL: url })).toBe(url);
+  });
 });

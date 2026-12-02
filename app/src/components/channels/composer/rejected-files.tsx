@@ -1,4 +1,4 @@
-import { IconX } from "@tabler/icons-react";
+import { IconX } from "@/components/edition/niaga-icons";
 
 import { Collapse } from "./collapse";
 

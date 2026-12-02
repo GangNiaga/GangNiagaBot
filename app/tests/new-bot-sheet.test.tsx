@@ -211,6 +211,26 @@ test("opens on New Bot details and creates locally without another screen", asyn
   ).toBe(false);
 });
 
+test("Connect Agents preselects an external Bot without creating a built-in Bot", async () => {
+  const view = draw(
+    <NewBotSheet
+      open
+      initialExternalName="Codex"
+      onClose={() => {}}
+      onCreated={() => {}}
+    />,
+  );
+  const name = (await view.findByLabelText("Name")) as HTMLInputElement;
+  expect(name.value).toBe("Codex");
+  const user = userEvent.setup({ document: view.container.ownerDocument });
+  expect(view.queryByRole("button", { name: "Create Bot" })).toBeNull();
+  await user.click(view.getByRole("button", { name: "Continue" }));
+  expect(creates).toHaveLength(0);
+  await user.click(view.getByRole("button", { name: /LangChain/ }));
+  expect(await view.findByLabelText("Agent address")).toBeTruthy();
+  expect(creates).toHaveLength(0);
+});
+
 test("unavailable hosting still permits the custom path", async () => {
   builtInAvailable = false;
   const { view, user } = await opened();

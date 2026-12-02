@@ -12,12 +12,7 @@ export type FeatureStatus = FeatureReadinessState;
 export type FeatureReadinessItem = {
   id: string;
   name: string;
-  group:
-    | "access"
-    | "capabilities"
-    | "people"
-    | "governance"
-    | "organization";
+  group: "access" | "capabilities" | "people" | "governance" | "organization";
   status: FeatureReadinessState;
   summary: string;
   detail?: string;
@@ -63,9 +58,7 @@ function createTimeoutSignal(externalSignal?: AbortSignal): {
   };
 }
 
-type ProbeOutcome<T> =
-  | { ok: true; data: T }
-  | { ok: false; status?: number };
+type ProbeOutcome<T> = { ok: true; data: T } | { ok: false; status?: number };
 
 async function probeJson<T>(
   path: string,

@@ -13,10 +13,7 @@ import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { z } from "zod";
 import type { AppVariables } from "../auth/guards";
 import type { EventRule, Rule } from "./event-rule";
-import {
-  EventRuleNotFoundError,
-  EventRuleRefusedError,
-} from "./event-rule";
+import { EventRuleNotFoundError, EventRuleRefusedError } from "./event-rule";
 import { parseEventPayload, verifyWebhookDelivery } from "./webhook";
 
 const ruleLeafSchema = z.object({

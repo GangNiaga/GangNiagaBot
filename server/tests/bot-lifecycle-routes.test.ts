@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { Hono } from "hono";
+import type { AbstractAgent, BaseEvent, RunAgentInput } from "@ag-ui/client";
+import { EventType } from "@ag-ui/core";
+import { Subject } from "rxjs";
+import { runtimeActivity } from "../src/agents/runtime-activity";
 import { BotPausedError } from "../src/agents/lifecycle";
 import { createBotLifecycleRoutes } from "../src/agents/lifecycle-routes";
 import { createWakeUpRunner, type WakeUpPayload } from "../src/agents/wake-up";
@@ -7,7 +11,7 @@ import type { AuditEventInput } from "../src/audit";
 
 const ACTOR = { id: "u1", email: "person@openbot.test", role: "user" } as const;
 
-function app() {
+function app(actor: { id: string; email: string; role: "user" } = ACTOR) {
   const rows: AuditEventInput[] = [];
   const calls: string[] = [];
   const state = { paused: false, notify: "all" as string };
@@ -95,7 +99,7 @@ function app() {
     context: { set: (k: string, v: unknown) => void },
     next: () => Promise<void>,
   ) => {
-    context.set("actor", ACTOR);
+    context.set("actor", actor);
     await next();
   };
   const hono = new Hono().route(
@@ -112,6 +116,55 @@ const post = (body?: unknown) => ({
 });
 
 describe("Bot lifecycle routes", () => {
+  test("runtime activity is positive evidence only for the reachable Bot and caller", async () => {
+    const events = new Subject<BaseEvent>();
+    const input = {
+      runId: "live-run",
+      threadId: "live-thread",
+    } as RunAgentInput;
+    const subscription = runtimeActivity
+      .middleware(ACTOR.id, "bot-1")(input, {
+        run: () => events,
+      } as unknown as AbstractAgent)
+      .subscribe();
+    const own = app().hono;
+    const other = app({
+      id: "other-user",
+      email: "other@example.test",
+      role: "user",
+    }).hono;
+    const url = "http://t/api/bots/bot-1/activity";
+    try {
+      expect(
+        (await (await own.request(url)).json()).activity.localRuntimeActive,
+      ).toBeUndefined();
+      events.next({
+        type: EventType.RUN_STARTED,
+        runId: input.runId,
+        threadId: input.threadId,
+      } as BaseEvent);
+      expect(
+        (await (await own.request(url)).json()).activity.localRuntimeActive,
+      ).toBe(true);
+      expect(
+        (await (await other.request(url)).json()).activity.localRuntimeActive,
+      ).toBeUndefined();
+      expect(
+        (await own.request("http://t/api/bots/hidden-bot/activity")).status,
+      ).toBe(404);
+      events.next({
+        type: EventType.RUN_FINISHED,
+        runId: input.runId,
+        threadId: input.threadId,
+      } as BaseEvent);
+      expect(
+        (await (await own.request(url)).json()).activity.localRuntimeActive,
+      ).toBeUndefined();
+    } finally {
+      subscription.unsubscribe();
+    }
+  });
+
   test("pause and resume act for the caller and are audited", async () => {
     const { rows, calls, hono } = app();
     const paused = await hono.request("http://t/api/bots/bot-1/pause", post());

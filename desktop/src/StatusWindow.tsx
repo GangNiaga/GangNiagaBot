@@ -1,7 +1,11 @@
 import { invoke } from "@tauri-apps/api/core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type LocalReadiness, runLocalEval } from "./localEvalCli";
-import { approvalGateSummary, localReadiness, localStageSummary } from "./localReadiness";
+import {
+  approvalGateSummary,
+  localReadiness,
+  localStageSummary,
+} from "./localReadiness";
 import { type PartGroup, partLabel } from "./partNames";
 import { TroubleshootingLogs } from "./Problem";
 import { StatusLine } from "./SetupProgress";
@@ -20,12 +24,19 @@ const STAGE_LABEL: Record<"ready" | "blocked" | "unknown", string> = {
 };
 
 async function readLocalApprovals(appPort: number): Promise<PendingApproval[]> {
-  if (!Number.isInteger(appPort) || appPort <= 0 || typeof fetch !== "function") {
+  if (
+    !Number.isInteger(appPort) ||
+    appPort <= 0 ||
+    typeof fetch !== "function"
+  ) {
     return [];
   }
   try {
     const response = await fetch(`http://127.0.0.1:${appPort}/api/approvals`, {
-      signal: typeof AbortSignal?.timeout === "function" ? AbortSignal.timeout(500) : undefined,
+      signal:
+        typeof AbortSignal?.timeout === "function"
+          ? AbortSignal.timeout(500)
+          : undefined,
     });
     if (!response.ok) return [];
     const payload = (await response.json()) as { approvals?: unknown };
@@ -49,7 +60,11 @@ async function sendLocalApprovalDecision(
   id: string,
   decision: "approve" | "deny",
 ): Promise<boolean> {
-  if (!Number.isInteger(appPort) || appPort <= 0 || typeof fetch !== "function") {
+  if (
+    !Number.isInteger(appPort) ||
+    appPort <= 0 ||
+    typeof fetch !== "function"
+  ) {
     return false;
   }
   try {
@@ -57,7 +72,10 @@ async function sendLocalApprovalDecision(
       `http://127.0.0.1:${appPort}/api/approvals/${encodeURIComponent(id)}/${decision}`,
       {
         method: "POST",
-        signal: typeof AbortSignal?.timeout === "function" ? AbortSignal.timeout(1000) : undefined,
+        signal:
+          typeof AbortSignal?.timeout === "function"
+            ? AbortSignal.timeout(1000)
+            : undefined,
       },
     );
     return response.ok;
@@ -499,7 +517,8 @@ export function StatusWindow({
                 <div className="status-head">
                   <h2>Setup steps</h2>
                   <span className="status-state">
-                    {stageSummary.completedCount} of {stageSummary.totalCount} ready
+                    {stageSummary.completedCount} of {stageSummary.totalCount}{" "}
+                    ready
                   </span>
                 </div>
                 <ul className="status-list">

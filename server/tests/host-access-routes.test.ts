@@ -27,9 +27,11 @@ function appFor(
         });
         await next();
       },
-      canUseBot: canUseBot ?? (async (actor, botId) => {
-        return actor.id === "user-a" && botId === "bot-a";
-      }),
+      canUseBot:
+        canUseBot ??
+        (async (actor, botId) => {
+          return actor.id === "user-a" && botId === "bot-a";
+        }),
       botName: async () => "Readable Bot Name",
     }),
   );

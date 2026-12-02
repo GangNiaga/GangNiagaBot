@@ -1,4 +1,7 @@
-import { IconLayoutSidebarRight, IconSettings } from "@tabler/icons-react";
+import {
+  IconLayoutSidebarRight,
+  IconSettings,
+} from "@/components/edition/niaga-icons";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "motion/react";

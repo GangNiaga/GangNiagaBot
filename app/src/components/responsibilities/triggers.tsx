@@ -7,7 +7,7 @@ import {
   IconMail,
   IconPlus,
   IconWebhook,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Fragment, useId, useState } from "react";
 import { SharedAppNotice } from "@/components/plugins/shared-app-notice";

@@ -49,7 +49,9 @@ test("the library searches the server and shows the returned hits", async () => 
   const view = render(<LibraryPage />);
   const person = userEvent.setup({ document: window.document });
 
-  expect(view.getByRole("heading", { name: "Library (Personal)" })).toBeTruthy();
+  expect(
+    view.getByRole("heading", { name: "Library (Personal)" }),
+  ).toBeTruthy();
 
   window.postMessage(
     { type: "access-context", context: personalContext },
@@ -97,16 +99,18 @@ test("a company scope names itself and asks the server for company data", async 
   );
 
   await waitFor(() =>
-    expect(view.getByRole("heading", { name: "Library (Company)" })).toBeTruthy(),
+    expect(
+      view.getByRole("heading", { name: "Library (Company)" }),
+    ).toBeTruthy(),
   );
 
   await person.type(view.getByPlaceholderText("Search library..."), "invoice");
   await person.click(view.getByRole("button", { name: "Search" }));
 
   await waitFor(() =>
-    expect(calls.some((call) => call.url.startsWith("/api/library/search"))).toBe(
-      true,
-    ),
+    expect(
+      calls.some((call) => call.url.startsWith("/api/library/search")),
+    ).toBe(true),
   );
   const headers = new Headers(calls[0].init?.headers);
   expect(headers.get("x-openbot-company-id")).toBe("comp_1");
@@ -176,7 +180,11 @@ test("opening a hit asks the resource endpoint instead of handing out a file", a
 
 test("works with default personal context, ignores cross-origin messages, unwraps folder envelopes, and adds/removes favorites", async () => {
   const calls: { url: string; init?: RequestInit }[] = [];
-  let favoriteList: { userId: string; resourceRefId: string; addedAt: string }[] = [];
+  let favoriteList: {
+    userId: string;
+    resourceRefId: string;
+    addedAt: string;
+  }[] = [];
 
   const fetchSpy = spyOn(globalThis, "fetch").mockImplementation((async (
     input: RequestInfo | URL,
@@ -248,7 +256,9 @@ test("works with default personal context, ignores cross-origin messages, unwrap
       },
     }),
   );
-  expect(view.getByRole("heading", { name: "Library (Personal)" })).toBeTruthy();
+  expect(
+    view.getByRole("heading", { name: "Library (Personal)" }),
+  ).toBeTruthy();
 
   await person.click(view.getByRole("button", { name: "Load Folders" }));
   await waitFor(() => expect(view.getByText("Receipts")).toBeTruthy());
@@ -364,7 +374,9 @@ test("autoLoad preserves fulfilled sections when one endpoint fails, displays er
   failRecent = false;
   await person.click(view.getByRole("button", { name: "Retry" }));
 
-  await waitFor(() => expect(view.getByText("Invois-Terbaru.pdf")).toBeTruthy());
+  await waitFor(() =>
+    expect(view.getByText("Invois-Terbaru.pdf")).toBeTruthy(),
+  );
   expect(view.queryByRole("alert")).toBeNull();
 
   fetchSpy.mockRestore();

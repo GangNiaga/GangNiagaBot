@@ -1,4 +1,8 @@
-import { IconKey, IconLockOff, IconTrash } from "@tabler/icons-react";
+import {
+  IconKey,
+  IconLockOff,
+  IconTrash,
+} from "@/components/edition/niaga-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   PageEmpty,

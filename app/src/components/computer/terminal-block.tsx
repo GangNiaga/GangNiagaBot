@@ -4,7 +4,7 @@ import {
   IconChevronDown,
   IconChevronUp,
   IconTerminal2,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { type ReactNode, useState } from "react";
 import { Badge, type Tone } from "@/components/gallery/frame";
 import { Button } from "@/components/ui/button";

@@ -44,6 +44,22 @@ export function testDatabaseUrlFrom(
       "TEST_DATABASE_URL must not point at the live openbot database. Use a dedicated database such as openbot_test.",
     );
   }
+  // The application and cloud databases are never integration-test fixtures.
+  // Test execution is currently supported on local PostgreSQL only (including
+  // CI's published service port). Do not accept host/query overrides.
+  if (!["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {
+    throw new Error("TEST_DATABASE_URL must use a loopback PostgreSQL host.");
+  }
+  if (!/^[a-zA-Z0-9_]+_test(?:_[a-zA-Z0-9_]+)?$/.test(database)) {
+    throw new Error(
+      "TEST_DATABASE_URL must name an explicit disposable *_test database.",
+    );
+  }
+  if (url.hash || url.search) {
+    throw new Error(
+      "TEST_DATABASE_URL must not contain query or fragment overrides.",
+    );
+  }
   return raw;
 }
 

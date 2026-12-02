@@ -4,7 +4,7 @@ import {
   IconChevronDown,
   IconPlugOff,
   IconUsers,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";

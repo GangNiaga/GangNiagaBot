@@ -69,14 +69,29 @@ test("marks unavailable agents with safe reasons", () => {
 test("createEngineSelector reports built-in, ag-ui and acp engines from real readiness", async () => {
   const engines = await createEngineSelector(
     [
-      { id: "knowledge", name: "Knowledge", type: "built_in", credentialRef: "openai" },
-      { id: "risk", name: "Risk", type: "remote_ag_ui", endpoint: "https://risk.example/ag-ui" },
+      {
+        id: "knowledge",
+        name: "Knowledge",
+        type: "built_in",
+        credentialRef: "openai",
+      },
+      {
+        id: "risk",
+        name: "Risk",
+        type: "remote_ag_ui",
+        endpoint: "https://risk.example/ag-ui",
+      },
     ],
     new Set(["openai"]),
     {
       acpRuntimes: ["claude-acp"],
       acpProbe: {
-      inspect: async ({ runtimeId }: { runtimeId: string; signal: AbortSignal }) => ({
+        inspect: async ({
+          runtimeId,
+        }: {
+          runtimeId: string;
+          signal: AbortSignal;
+        }) => ({
           runtimeId,
           protocolVersion: "1.0",
           advertised: ["stream"],
@@ -85,15 +100,40 @@ test("createEngineSelector reports built-in, ag-ui and acp engines from real rea
     },
   );
   expect(engines).toEqual([
-    { id: "knowledge", name: "Knowledge", kind: "built-in", available: true, target: "openai" },
-    { id: "risk", name: "Risk", kind: "ag-ui", available: true, target: "https://risk.example/ag-ui" },
-    { id: "claude-acp", name: "claude-acp", kind: "acp", available: true, target: "claude-acp" },
+    {
+      id: "knowledge",
+      name: "Knowledge",
+      kind: "built-in",
+      available: true,
+      target: "openai",
+    },
+    {
+      id: "risk",
+      name: "Risk",
+      kind: "ag-ui",
+      available: true,
+      target: "https://risk.example/ag-ui",
+    },
+    {
+      id: "claude-acp",
+      name: "claude-acp",
+      kind: "acp",
+      available: true,
+      target: "claude-acp",
+    },
   ]);
 });
 
 test("createEngineSelector marks an acp runtime unavailable when inspection fails", async () => {
   const engines = await createEngineSelector(
-    [{ id: "knowledge", name: "Knowledge", type: "built_in", credentialRef: "openai" }],
+    [
+      {
+        id: "knowledge",
+        name: "Knowledge",
+        type: "built_in",
+        credentialRef: "openai",
+      },
+    ],
     new Set(["openai"]),
     {
       acpRuntimes: ["claude-acp"],
@@ -112,7 +152,14 @@ test("createEngineSelector marks an acp runtime unavailable when inspection fail
 
 test("createEngineSelector reports acp runtimes as not configured without a probe", async () => {
   const engines = await createEngineSelector(
-    [{ id: "knowledge", name: "Knowledge", type: "built_in", credentialRef: "openai" }],
+    [
+      {
+        id: "knowledge",
+        name: "Knowledge",
+        type: "built_in",
+        credentialRef: "openai",
+      },
+    ],
     new Set(["openai"]),
     { acpRuntimes: ["claude-acp"] },
   );
@@ -126,7 +173,12 @@ test("createEngineSelector is idempotent: same input yields the same output", as
   const options = {
     acpRuntimes: ["claude-acp"],
     acpProbe: {
-      inspect: async ({ runtimeId }: { runtimeId: string; signal: AbortSignal }) => ({
+      inspect: async ({
+        runtimeId,
+      }: {
+        runtimeId: string;
+        signal: AbortSignal;
+      }) => ({
         runtimeId,
         protocolVersion: "1.0",
         advertised: ["stream"],
@@ -134,12 +186,26 @@ test("createEngineSelector is idempotent: same input yields the same output", as
     },
   };
   const first = await createEngineSelector(
-    [{ id: "knowledge", name: "Knowledge", type: "built_in", credentialRef: "openai" }],
+    [
+      {
+        id: "knowledge",
+        name: "Knowledge",
+        type: "built_in",
+        credentialRef: "openai",
+      },
+    ],
     new Set(["openai"]),
     options,
   );
   const second = await createEngineSelector(
-    [{ id: "knowledge", name: "Knowledge", type: "built_in", credentialRef: "openai" }],
+    [
+      {
+        id: "knowledge",
+        name: "Knowledge",
+        type: "built_in",
+        credentialRef: "openai",
+      },
+    ],
     new Set(["openai"]),
     options,
   );
@@ -149,20 +215,16 @@ test("createEngineSelector is idempotent: same input yields the same output", as
 test("createEngineSelector passes the cancellation signal to acp inspect", async () => {
   const controller = new AbortController();
   const seen: AbortSignal[] = [];
-  await createEngineSelector(
-    [],
-    new Set(),
-    {
-      acpRuntimes: ["one"],
-      acpProbe: {
-        inspect: async ({ signal }) => {
-          seen.push(signal);
-          return { runtimeId: "one", protocolVersion: null, advertised: [] };
-        },
+  await createEngineSelector([], new Set(), {
+    acpRuntimes: ["one"],
+    acpProbe: {
+      inspect: async ({ signal }) => {
+        seen.push(signal);
+        return { runtimeId: "one", protocolVersion: null, advertised: [] };
       },
-      signal: controller.signal,
     },
-  );
+    signal: controller.signal,
+  });
   expect(seen).toHaveLength(1);
   expect(seen[0]).toBe(controller.signal);
 });

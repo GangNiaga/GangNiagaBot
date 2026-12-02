@@ -3,7 +3,7 @@ import {
   IconChevronRight,
   IconPlus,
   IconShare,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Fragment, useState } from "react";

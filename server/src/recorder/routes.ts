@@ -512,7 +512,9 @@ export function createRecorderRoutes(deps: RecorderRouteDeps) {
         return context.json({ preview }, 200);
       } catch (error) {
         const message =
-          error instanceof Error ? error.message : "Could not preview procedure.";
+          error instanceof Error
+            ? error.message
+            : "Could not preview procedure.";
         const status = message.includes("not found")
           ? 404
           : message.includes("belongs to another")
@@ -588,7 +590,9 @@ export function createRecorderRoutes(deps: RecorderRouteDeps) {
           );
         }
         const message =
-          error instanceof Error ? error.message : "Procedure execution failed.";
+          error instanceof Error
+            ? error.message
+            : "Procedure execution failed.";
         const status = message.includes("not found")
           ? 404
           : message.includes("revision mismatch")

@@ -35,7 +35,13 @@ export type StepStatus =
  */
 export type StepEffect = "read_only" | "idempotent" | "unknown_mutation";
 
-export type ControlAction = "cancel" | "retry" | "reconcile" | "resume" | "pause" | "continue";
+export type ControlAction =
+  | "cancel"
+  | "retry"
+  | "reconcile"
+  | "resume"
+  | "pause"
+  | "continue";
 
 export type ReconciliationVerdict = "safe" | "needs_review" | "conflict";
 

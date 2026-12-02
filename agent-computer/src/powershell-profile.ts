@@ -32,7 +32,9 @@ export function findPwsh(): string {
     process.env.COMPUTER_PWSH,
     Bun.which("pwsh.exe"),
     Bun.which("pwsh"),
-  ].filter((path): path is string => typeof path === "string" && path.length > 0);
+  ].filter(
+    (path): path is string => typeof path === "string" && path.length > 0,
+  );
   for (const candidate of candidates) {
     try {
       const probe = Bun.spawnSync([
@@ -191,7 +193,8 @@ export type PowerShellCommand = {
  * ended with a command as that command's answer.
  */
 export function powershellCommand(command: string): PowerShellCommand {
-  if (!command.includes("\n") && !command.includes("\r")) return { line: command };
+  if (!command.includes("\n") && !command.includes("\r"))
+    return { line: command };
   const encoded = Buffer.from(command, "utf16le").toString("base64");
   /*
    * One line, so the whole thing is a script block: PowerShell reads a line at a time, and a command

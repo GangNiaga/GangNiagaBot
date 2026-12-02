@@ -55,7 +55,9 @@ export function SidebarShell({
   hoverExpand?: boolean;
 }) {
   // Read before the first paint, so a shell somebody left collapsed never flashes open.
-  const preferenceKey = hoverExpand ? SIDEBAR_STORAGE_KEY + ":hover:" + name : SIDEBAR_STORAGE_KEY;
+  const preferenceKey = hoverExpand
+    ? SIDEBAR_STORAGE_KEY + ":hover:" + name
+    : SIDEBAR_STORAGE_KEY;
   const [open, setOpen] = useState(() => {
     const saved = window.localStorage.getItem(preferenceKey);
     return hoverExpand ? saved === "expanded" : parseStoredSidebarOpen(saved);
@@ -81,7 +83,8 @@ export function SidebarShell({
 
   useEffect(() => {
     applySidebarOpen(open, {
-      setStoredValue: (_key, value) => window.localStorage.setItem(preferenceKey, value),
+      setStoredValue: (_key, value) =>
+        window.localStorage.setItem(preferenceKey, value),
     });
   }, [open, preferenceKey]);
 

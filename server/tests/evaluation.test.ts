@@ -14,12 +14,8 @@ import {
   evaluateCases,
   releaseReady,
 } from "../src/evaluation/runner.js";
-import {
-  CAPABILITY_HANDLERS,
-} from "../src/evaluation/handlers.js";
-import {
-  computeMetrics,
-} from "../src/evaluation/metrics.js";
+import { CAPABILITY_HANDLERS } from "../src/evaluation/handlers.js";
+import { computeMetrics } from "../src/evaluation/metrics.js";
 import type {
   CapabilityHandler,
   CapabilityId,
@@ -1097,28 +1093,44 @@ describe("real capability handlers", () => {
   test("triage handler routes account query to support", async () => {
     const handler = CAPABILITY_HANDLERS.get("triage");
     expect(handler).toBeDefined();
-    const result = await handler!({ query: "How do I reset my password?" }, new AbortController().signal);
+    const result = await handler!(
+      { query: "How do I reset my password?" },
+      new AbortController().signal,
+    );
     expect(result.observed).toEqual({ route: "support", category: "account" });
     expect(result.evidencePaths.length).toBeGreaterThan(0);
   });
 
   test("triage handler routes billing query to billing", async () => {
     const handler = CAPABILITY_HANDLERS.get("triage");
-    const result = await handler!({ query: "I need a refund for invoice #123" }, new AbortController().signal);
+    const result = await handler!(
+      { query: "I need a refund for invoice #123" },
+      new AbortController().signal,
+    );
     expect(result.observed).toEqual({ route: "billing", category: "finance" });
     expect(result.evidencePaths.length).toBeGreaterThan(0);
   });
 
   test("triage handler routes sales query to sales", async () => {
     const handler = CAPABILITY_HANDLERS.get("triage");
-    const result = await handler!({ query: "What is your enterprise pricing?" }, new AbortController().signal);
+    const result = await handler!(
+      { query: "What is your enterprise pricing?" },
+      new AbortController().signal,
+    );
     expect(result.observed).toEqual({ route: "sales", category: "commerce" });
   });
 
   test("relevance handler ranks documents by query overlap", async () => {
     const handler = CAPABILITY_HANDLERS.get("relevance");
     const result = await handler!(
-      { query: "billing invoice", documents: ["invoice_2024.pdf", "password_reset.pdf", "billing_faq.pdf"] },
+      {
+        query: "billing invoice",
+        documents: [
+          "invoice_2024.pdf",
+          "password_reset.pdf",
+          "billing_faq.pdf",
+        ],
+      },
       new AbortController().signal,
     );
     expect(result.observed.ranked[0]).toBe("billing_faq.pdf");
@@ -1139,17 +1151,25 @@ describe("real capability handlers", () => {
   test("claim-support handler supports claim with matching evidence", async () => {
     const handler = CAPABILITY_HANDLERS.get("claim-support");
     const result = await handler!(
-      { claim: "The service is free", evidence: ["The service is free for all users"] },
+      {
+        claim: "The service is free",
+        evidence: ["The service is free for all users"],
+      },
       new AbortController().signal,
     );
     expect(result.observed.status).toBe("supported");
-    expect(result.observed.evidenceIds).toContain("The service is free for all users");
+    expect(result.observed.evidenceIds).toContain(
+      "The service is free for all users",
+    );
   });
 
   test("claim-support handler returns unsupported when no evidence matches", async () => {
     const handler = CAPABILITY_HANDLERS.get("claim-support");
     const result = await handler!(
-      { claim: "The service costs nothing", evidence: ["Pricing starts at $99 per month"] },
+      {
+        claim: "The service costs nothing",
+        evidence: ["Pricing starts at $99 per month"],
+      },
       new AbortController().signal,
     );
     expect(result.observed.status).toBe("unsupported");
@@ -1205,7 +1225,10 @@ describe("real capability handlers", () => {
 
   test("all handlers produce nonempty evidence paths", async () => {
     for (const [capabilityId, handler] of CAPABILITY_HANDLERS) {
-      const result = await handler({ query: "test" }, new AbortController().signal);
+      const result = await handler(
+        { query: "test" },
+        new AbortController().signal,
+      );
       expect(result.evidencePaths.length).toBeGreaterThan(0);
       for (const ep of result.evidencePaths) {
         expect(ep.trim()).not.toBe("");
@@ -1217,7 +1240,10 @@ describe("real capability handlers", () => {
 describe("held-out fixtures", () => {
   test("held-out cases load and validate", () => {
     const heldoutRaw = JSON.parse(
-      readFileSync(join(import.meta.dir, "../../tests/evaluation/held-out-cases.json"), "utf8"),
+      readFileSync(
+        join(import.meta.dir, "../../tests/evaluation/held-out-cases.json"),
+        "utf8",
+      ),
     );
     expect(Array.isArray(heldoutRaw)).toBe(true);
     expect(heldoutRaw.length).toBeGreaterThan(0);
@@ -1225,7 +1251,10 @@ describe("held-out fixtures", () => {
 
   test("held-out cases are valid evaluation cases", () => {
     const raw = JSON.parse(
-      readFileSync(join(import.meta.dir, "../../tests/evaluation/held-out-cases.json"), "utf8"),
+      readFileSync(
+        join(import.meta.dir, "../../tests/evaluation/held-out-cases.json"),
+        "utf8",
+      ),
     ) as unknown[];
     const cases = raw.map((entry) => createEvaluationCase(entry as never));
     const errors = validateEvaluationCases(cases);
@@ -1234,14 +1263,26 @@ describe("held-out fixtures", () => {
 
   test("held-out cases use separate dataset revision from main cases", () => {
     const mainRaw = JSON.parse(
-      readFileSync(join(import.meta.dir, "../../tests/evaluation/cases.json"), "utf8"),
+      readFileSync(
+        join(import.meta.dir, "../../tests/evaluation/cases.json"),
+        "utf8",
+      ),
     ) as unknown[];
     const heldoutRaw = JSON.parse(
-      readFileSync(join(import.meta.dir, "../../tests/evaluation/held-out-cases.json"), "utf8"),
+      readFileSync(
+        join(import.meta.dir, "../../tests/evaluation/held-out-cases.json"),
+        "utf8",
+      ),
     ) as unknown[];
 
-    const mainRevisions = new Set(mainRaw.map((c) => (c as { datasetRevision?: string }).datasetRevision));
-    const heldoutRevisions = new Set(heldoutRaw.map((c) => (c as { datasetRevision?: string }).datasetRevision));
+    const mainRevisions = new Set(
+      mainRaw.map((c) => (c as { datasetRevision?: string }).datasetRevision),
+    );
+    const heldoutRevisions = new Set(
+      heldoutRaw.map(
+        (c) => (c as { datasetRevision?: string }).datasetRevision,
+      ),
+    );
 
     // Held-out should use a different dataset revision
     for (const rev of heldoutRevisions) {
@@ -1251,7 +1292,10 @@ describe("held-out fixtures", () => {
 
   test("held-out cases include both en and bm locales", () => {
     const raw = JSON.parse(
-      readFileSync(join(import.meta.dir, "../../tests/evaluation/held-out-cases.json"), "utf8"),
+      readFileSync(
+        join(import.meta.dir, "../../tests/evaluation/held-out-cases.json"),
+        "utf8",
+      ),
     ) as unknown[];
     const locales = new Set(raw.map((c) => (c as { locale?: string }).locale));
     expect(locales.has("en")).toBe(true);
@@ -1260,7 +1304,10 @@ describe("held-out fixtures", () => {
 
   test("held-out cases run through the evaluation runner", async () => {
     const raw = JSON.parse(
-      readFileSync(join(import.meta.dir, "../../tests/evaluation/held-out-cases.json"), "utf8"),
+      readFileSync(
+        join(import.meta.dir, "../../tests/evaluation/held-out-cases.json"),
+        "utf8",
+      ),
     ) as unknown[];
     const cases = raw.map((entry) => createEvaluationCase(entry as never));
     const context = createContext({
@@ -1282,14 +1329,65 @@ describe("held-out fixtures", () => {
 describe("evaluation metrics", () => {
   test("computeMetrics returns overall pass/fail and latency", () => {
     const results: EvaluationResult[] = [
-      { caseId: "c1", status: "pass", sourceRevision: "r", datasetRevision: "ds", fixtureVersion: "v1", mode: "offline", durationMs: 100, evidencePaths: ["/e/1.json"] },
-      { caseId: "c2", status: "fail", sourceRevision: "r", datasetRevision: "ds", fixtureVersion: "v1", mode: "offline", durationMs: 200, evidencePaths: [] },
-      { caseId: "c3", status: "pass", sourceRevision: "r", datasetRevision: "ds", fixtureVersion: "v1", mode: "offline", durationMs: 50, evidencePaths: ["/e/2.json"] },
+      {
+        caseId: "c1",
+        status: "pass",
+        sourceRevision: "r",
+        datasetRevision: "ds",
+        fixtureVersion: "v1",
+        mode: "offline",
+        durationMs: 100,
+        evidencePaths: ["/e/1.json"],
+      },
+      {
+        caseId: "c2",
+        status: "fail",
+        sourceRevision: "r",
+        datasetRevision: "ds",
+        fixtureVersion: "v1",
+        mode: "offline",
+        durationMs: 200,
+        evidencePaths: [],
+      },
+      {
+        caseId: "c3",
+        status: "pass",
+        sourceRevision: "r",
+        datasetRevision: "ds",
+        fixtureVersion: "v1",
+        mode: "offline",
+        durationMs: 50,
+        evidencePaths: ["/e/2.json"],
+      },
     ];
     const cases: EvaluationCase[] = [
-      createEvaluationCase({ id: "c1", capabilityId: "triage", locale: "en", input: { q: "a" }, expected: { r: "a" }, fixtureVersion: "v1", datasetRevision: "ds" }),
-      createEvaluationCase({ id: "c2", capabilityId: "relevance", locale: "bm", input: { q: "a" }, expected: { r: "a" }, fixtureVersion: "v1", datasetRevision: "ds" }),
-      createEvaluationCase({ id: "c3", capabilityId: "triage", locale: "en", input: { q: "a" }, expected: { r: "a" }, fixtureVersion: "v1", datasetRevision: "ds" }),
+      createEvaluationCase({
+        id: "c1",
+        capabilityId: "triage",
+        locale: "en",
+        input: { q: "a" },
+        expected: { r: "a" },
+        fixtureVersion: "v1",
+        datasetRevision: "ds",
+      }),
+      createEvaluationCase({
+        id: "c2",
+        capabilityId: "relevance",
+        locale: "bm",
+        input: { q: "a" },
+        expected: { r: "a" },
+        fixtureVersion: "v1",
+        datasetRevision: "ds",
+      }),
+      createEvaluationCase({
+        id: "c3",
+        capabilityId: "triage",
+        locale: "en",
+        input: { q: "a" },
+        expected: { r: "a" },
+        fixtureVersion: "v1",
+        datasetRevision: "ds",
+      }),
     ];
 
     const metrics = computeMetrics(results, cases);
@@ -1305,14 +1403,65 @@ describe("evaluation metrics", () => {
 
   test("computeMetrics breaks down by locale", () => {
     const results: EvaluationResult[] = [
-      { caseId: "en-1", status: "pass", sourceRevision: "r", datasetRevision: "ds", fixtureVersion: "v1", mode: "offline", durationMs: 100, evidencePaths: ["/e/1.json"] },
-      { caseId: "en-2", status: "fail", sourceRevision: "r", datasetRevision: "ds", fixtureVersion: "v1", mode: "offline", durationMs: 300, evidencePaths: [] },
-      { caseId: "bm-1", status: "pass", sourceRevision: "r", datasetRevision: "ds", fixtureVersion: "v1", mode: "offline", durationMs: 50, evidencePaths: ["/e/2.json"] },
+      {
+        caseId: "en-1",
+        status: "pass",
+        sourceRevision: "r",
+        datasetRevision: "ds",
+        fixtureVersion: "v1",
+        mode: "offline",
+        durationMs: 100,
+        evidencePaths: ["/e/1.json"],
+      },
+      {
+        caseId: "en-2",
+        status: "fail",
+        sourceRevision: "r",
+        datasetRevision: "ds",
+        fixtureVersion: "v1",
+        mode: "offline",
+        durationMs: 300,
+        evidencePaths: [],
+      },
+      {
+        caseId: "bm-1",
+        status: "pass",
+        sourceRevision: "r",
+        datasetRevision: "ds",
+        fixtureVersion: "v1",
+        mode: "offline",
+        durationMs: 50,
+        evidencePaths: ["/e/2.json"],
+      },
     ];
     const cases: EvaluationCase[] = [
-      createEvaluationCase({ id: "en-1", capabilityId: "triage", locale: "en", input: { q: "a" }, expected: { r: "a" }, fixtureVersion: "v1", datasetRevision: "ds" }),
-      createEvaluationCase({ id: "en-2", capabilityId: "triage", locale: "en", input: { q: "a" }, expected: { r: "a" }, fixtureVersion: "v1", datasetRevision: "ds" }),
-      createEvaluationCase({ id: "bm-1", capabilityId: "triage", locale: "bm", input: { q: "a" }, expected: { r: "a" }, fixtureVersion: "v1", datasetRevision: "ds" }),
+      createEvaluationCase({
+        id: "en-1",
+        capabilityId: "triage",
+        locale: "en",
+        input: { q: "a" },
+        expected: { r: "a" },
+        fixtureVersion: "v1",
+        datasetRevision: "ds",
+      }),
+      createEvaluationCase({
+        id: "en-2",
+        capabilityId: "triage",
+        locale: "en",
+        input: { q: "a" },
+        expected: { r: "a" },
+        fixtureVersion: "v1",
+        datasetRevision: "ds",
+      }),
+      createEvaluationCase({
+        id: "bm-1",
+        capabilityId: "triage",
+        locale: "bm",
+        input: { q: "a" },
+        expected: { r: "a" },
+        fixtureVersion: "v1",
+        datasetRevision: "ds",
+      }),
     ];
 
     const metrics = computeMetrics(results, cases);
@@ -1328,20 +1477,58 @@ describe("evaluation metrics", () => {
 
   test("computeMetrics breaks down by capability", () => {
     const results: EvaluationResult[] = [
-      { caseId: "t-1", status: "pass", sourceRevision: "r", datasetRevision: "ds", fixtureVersion: "v1", mode: "offline", durationMs: 100, evidencePaths: ["/e/1.json"] },
-      { caseId: "r-1", status: "fail", sourceRevision: "r", datasetRevision: "ds", fixtureVersion: "v1", mode: "offline", durationMs: 200, evidencePaths: [] },
+      {
+        caseId: "t-1",
+        status: "pass",
+        sourceRevision: "r",
+        datasetRevision: "ds",
+        fixtureVersion: "v1",
+        mode: "offline",
+        durationMs: 100,
+        evidencePaths: ["/e/1.json"],
+      },
+      {
+        caseId: "r-1",
+        status: "fail",
+        sourceRevision: "r",
+        datasetRevision: "ds",
+        fixtureVersion: "v1",
+        mode: "offline",
+        durationMs: 200,
+        evidencePaths: [],
+      },
     ];
     const cases: EvaluationCase[] = [
-      createEvaluationCase({ id: "t-1", capabilityId: "triage", locale: "en", input: { q: "a" }, expected: { r: "a" }, fixtureVersion: "v1", datasetRevision: "ds" }),
-      createEvaluationCase({ id: "r-1", capabilityId: "relevance", locale: "en", input: { q: "a" }, expected: { r: "a" }, fixtureVersion: "v1", datasetRevision: "ds" }),
+      createEvaluationCase({
+        id: "t-1",
+        capabilityId: "triage",
+        locale: "en",
+        input: { q: "a" },
+        expected: { r: "a" },
+        fixtureVersion: "v1",
+        datasetRevision: "ds",
+      }),
+      createEvaluationCase({
+        id: "r-1",
+        capabilityId: "relevance",
+        locale: "en",
+        input: { q: "a" },
+        expected: { r: "a" },
+        fixtureVersion: "v1",
+        datasetRevision: "ds",
+      }),
     ];
 
     const metrics = computeMetrics(results, cases);
 
     expect(metrics.byCapability.length).toBe(2);
-    const triage = metrics.byCapability.find((m) => m.capabilityId === "triage");
+    const triage = metrics.byCapability.find(
+      (m) => m.capabilityId === "triage",
+    );
     expect(triage!.passFail.passRate).toBe(1.0);
-    const relevance = metrics.byCapability.find((m) => m.capabilityId === "relevance");
+    const relevance = metrics.byCapability.find(
+      (m) => m.capabilityId === "relevance",
+    );
     expect(relevance!.passFail.passRate).toBe(0.0);
   });
 
@@ -1376,9 +1563,9 @@ describe("provider evaluation opt-in", () => {
 
   test("releaseReady rejects provider mode results", async () => {
     const results = [createMockResult({ mode: "provider" })];
-    expect(
-      await releaseReadySync(results, [createMockCase()], "abc123"),
-    ).toBe(false);
+    expect(await releaseReadySync(results, [createMockCase()], "abc123")).toBe(
+      false,
+    );
   });
 
   test("provider evaluation requires explicit opt-in via env var", () => {
@@ -1391,21 +1578,40 @@ describe("provider evaluation opt-in", () => {
     });
     const controller = new AbortController();
 
-    const capabilityInputs: Record<CapabilityId, {
-      input: Record<string, unknown>;
-      expected: Record<string, unknown>;
-    }> = {
+    const capabilityInputs: Record<
+      CapabilityId,
+      {
+        input: Record<string, unknown>;
+        expected: Record<string, unknown>;
+      }
+    > = {
       triage: {
         input: { query: "How do I reset my password?" },
         expected: { route: "support", category: "account" },
       },
       relevance: {
-        input: { query: "billing invoice", documents: ["invoice_2024.pdf", "password_reset.pdf", "billing_faq.pdf"] },
-        expected: { ranked: ["billing_faq.pdf", "invoice_2024.pdf", "password_reset.pdf"], score: 0.33 },
+        input: {
+          query: "billing invoice",
+          documents: [
+            "invoice_2024.pdf",
+            "password_reset.pdf",
+            "billing_faq.pdf",
+          ],
+        },
+        expected: {
+          ranked: ["billing_faq.pdf", "invoice_2024.pdf", "password_reset.pdf"],
+          score: 0.33,
+        },
       },
       "claim-support": {
-        input: { claim: "The service is free", evidence: ["The service is free for all users"] },
-        expected: { status: "supported", evidenceIds: ["The service is free for all users"] },
+        input: {
+          claim: "The service is free",
+          evidence: ["The service is free for all users"],
+        },
+        expected: {
+          status: "supported",
+          evidenceIds: ["The service is free for all users"],
+        },
       },
       "document-extraction": {
         input: { file: "invoice.pdf", schemaId: "invoice" },
@@ -1417,7 +1623,9 @@ describe("provider evaluation opt-in", () => {
       },
     };
 
-    for (const [capabilityId, { input, expected }] of Object.entries(capabilityInputs)) {
+    for (const [capabilityId, { input, expected }] of Object.entries(
+      capabilityInputs,
+    )) {
       const caseData = createEvaluationCase({
         id: `cap-${capabilityId}`,
         capabilityId: capabilityId as CapabilityId,
@@ -1427,7 +1635,11 @@ describe("provider evaluation opt-in", () => {
         fixtureVersion: "v1",
         datasetRevision: "ds1",
       });
-      const results = await evaluateCases([caseData], context, controller.signal);
+      const results = await evaluateCases(
+        [caseData],
+        context,
+        controller.signal,
+      );
       expect(results[0].status).toBe("pass");
       expect(results[0].evidencePaths.length).toBeGreaterThan(0);
     }

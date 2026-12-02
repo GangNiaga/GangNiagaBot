@@ -1,4 +1,9 @@
-import { IconBrain, IconPlus, IconRobot, IconUser } from "@tabler/icons-react";
+import {
+  IconBrain,
+  IconPlus,
+  IconRobot,
+  IconUser,
+} from "@/components/edition/niaga-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Fragment, type ReactNode, useId, useState } from "react";
 import {

@@ -112,7 +112,9 @@ export function appToolName(server: string, tool: string): ToolName {
         : null;
   if (prefixWords)
     return {
-      label: nameInWords(humanise(toolLead.slice(prefixWords.length).join(" "))),
+      label: nameInWords(
+        humanise(toolLead.slice(prefixWords.length).join(" ")),
+      ),
       detail: connectorName(server),
     };
   const label = humanise(tool);
@@ -696,6 +698,98 @@ const OWN_TOOLS: Record<string, OwnTool> = {
     running: "Running a command",
     done: "Ran a command",
     attempted: "Run a command",
+  },
+  host_send_mail: {
+    running: "Sending email",
+    done: "Sent email",
+    attempted: "Send email",
+  },
+  host_read_call_history: {
+    running: "Reading call history",
+    done: "Read call history",
+    attempted: "Read call history",
+  },
+  host_read_sms_history: {
+    running: "Reading SMS history",
+    done: "Read SMS history",
+    attempted: "Read SMS history",
+  },
+  host_create_terminal: {
+    running: "Opening a terminal",
+    done: "Opened a terminal",
+    attempted: "Open a terminal",
+  },
+  host_attach_terminal: {
+    running: "Attaching to a terminal",
+    done: "Attached to a terminal",
+    attempted: "Attach to a terminal",
+  },
+  host_resize_terminal: {
+    running: "Resizing a terminal",
+    done: "Resized a terminal",
+    attempted: "Resize a terminal",
+  },
+  host_write_terminal: {
+    running: "Typing in a terminal",
+    done: "Typed in a terminal",
+    attempted: "Type in a terminal",
+  },
+  host_close_terminal: {
+    running: "Closing a terminal",
+    done: "Closed a terminal",
+    attempted: "Close a terminal",
+  },
+  host_list_terminals: {
+    running: "Listing terminals",
+    done: "Listed terminals",
+    attempted: "List terminals",
+  },
+  host_watch_files: {
+    running: "Watching files",
+    done: "Watched files",
+    attempted: "Watch files",
+  },
+  host_search_files: {
+    running: "Searching files",
+    done: "Searched files",
+    attempted: "Search files",
+  },
+
+  // Desktop UI automation tools (Windows UIA / WebBridge).
+  desktop_click_element: {
+    running: "Clicking desktop control",
+    done: "Clicked desktop control",
+    attempted: "Click desktop control",
+  },
+  desktop_type_text: {
+    running: "Typing in desktop app",
+    done: "Typed in desktop app",
+    attempted: "Type in desktop app",
+  },
+  desktop_read_table: {
+    running: "Reading desktop table",
+    done: "Read desktop table",
+    attempted: "Read desktop table",
+  },
+  desktop_capture_window: {
+    running: "Capturing desktop window",
+    done: "Captured desktop window",
+    attempted: "Capture desktop window",
+  },
+  desktop_focus_window: {
+    running: "Focusing desktop window",
+    done: "Focused desktop window",
+    attempted: "Focus desktop window",
+  },
+  desktop_observe_window: {
+    running: "Inspecting desktop window",
+    done: "Inspected desktop window",
+    attempted: "Inspect desktop window",
+  },
+  desktop_execute_batch: {
+    running: "Running desktop actions",
+    done: "Ran desktop actions",
+    attempted: "Run desktop actions",
   },
 
   // Asking the person, from the computer.

@@ -340,7 +340,9 @@ export function refreshAllPluginServersMutationOptions(
           );
         } catch (error) {
           failures.push(
-            error instanceof Error ? error.message : `Couldn't refresh ${serverId}.`,
+            error instanceof Error
+              ? error.message
+              : `Couldn't refresh ${serverId}.`,
           );
         }
       }
@@ -385,7 +387,9 @@ export function syncPackageDefaultsMutationOptions(queryClient: QueryClient) {
           );
         } catch (error) {
           failures.push(
-            error instanceof Error ? error.message : `Couldn't refresh ${serverId}.`,
+            error instanceof Error
+              ? error.message
+              : `Couldn't refresh ${serverId}.`,
           );
         }
       }

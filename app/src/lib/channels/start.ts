@@ -195,7 +195,16 @@ export function useStartChannel() {
         }),
     });
 
+  const startEmpty = async (agentId: string) => {
+    const channel = await createChannel.mutateAsync([agentId]);
+    queryClient.setQueryData(channelKeys.detail(channel.id), channel);
+    await navigate({
+      params: { channelId: channel.id },
+      to: "/channel/$channelId",
+    });
+  };
   return {
+    startEmpty,
     pending: createChannel.isPending || createGroup.isPending,
     /** Two or more Bots: a group, answering in the order given. */
     startGroup,

@@ -7,7 +7,7 @@ import {
   IconPlayerPause,
   IconPlayerPlay,
   IconPlus,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   Link,

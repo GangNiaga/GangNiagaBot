@@ -1,142 +1,127 @@
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import type { Context } from "hono";
-import type { z } from "zod/v4";
-import type { ToolRecord } from "./plugin-store/model";
 import {
-  PluginRefusedError,
-  refFromToolName,
-  toolNameFor,
-} from "./plugin-store/model";
+  CallToolRequestSchema,
+  ListToolsRequestSchema,
+} from "@modelcontextprotocol/sdk/types.js";
+import { AjvJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/ajv";
+import type { JsonSchemaType } from "@modelcontextprotocol/sdk/validation";
+import type { Context } from "hono";
+import type { AppVariables, AuthenticatedActor } from "../auth/guards";
 import type { PluginStore } from "./store";
 
-/**
- * Build a stateless MCP Streamable HTTP handler for GangNiagaBot.
- *
- * Every request creates a fresh McpServer and transport. Tools are registered
- * from the plugin store on each request, so the listing always reflects what
- * the deployment currently advertises.
- *
- * Auth: the Hono route must authenticate before calling this. The actor id is
- * passed as `authInfo.extra.actorId` and read by each tool handler. The actor
- * acts as their own Bot for grant purposes.
- */
-export function createMcpServerHandler(store: PluginStore) {
-  return async (c: Context) => {
-    const actorId = c.var.actor.id;
+type Options = {
+  ownsBot: (actor: AuthenticatedActor, botId: string) => Promise<boolean>;
+  mayUseBots: (actor: AuthenticatedActor) => Promise<boolean>;
+  allowedOrigins: readonly string[];
+};
+type Store = Pick<PluginStore, "listForAgent" | "callTool">;
+const refused = (text: string) => ({
+  content: [{ type: "text" as const, text }],
+  isError: true as const,
+});
 
-    const server = new McpServer(
+/**
+ * Stateless, authenticated preview bridge. A browser session is not a Bot credential.
+ * A caller must explicitly select a Bot they own; only granted, classified reads
+ * are available here. Writes stay on the existing signed run/approval path.
+ * The low-level MCP SDK accepts actual JSON Schema, not Zod-shaped assertions.
+ */
+export function createMcpServerHandler(store: Store, options: Options) {
+  return async (c: Context<{ Variables: AppVariables }>) => {
+    const actor = c.var.actor;
+    if (!actor?.id) return c.json({ error: "Authentication required." }, 401);
+    const origin = c.req.header("origin");
+    if (origin && !options.allowedOrigins.includes(origin))
+      return c.json({ error: "Origin not allowed." }, 403);
+    if (!(await options.mayUseBots(actor)))
+      return c.json({ error: "Bot access refused." }, 403);
+    const botId = c.req.query("botId");
+    if (botId !== undefined && (!botId.trim() || botId.length > 200))
+      return c.json({ error: "Invalid Bot id." }, 400);
+    if (botId && !(await options.ownsBot(actor, botId)))
+      return c.json({ error: "Bot not found." }, 404);
+
+    const server = new Server(
       { name: "gangniaga-bot", version: "1.0.0" },
       {
+        capabilities: { tools: {} },
         instructions:
-          "GangNiagaBot MCP server. Exposes tools from configured MCP servers and skills. " +
-          "Call tools with their registered names. All calls are audited and policy-checked.",
+          "Authenticated read-only preview. Select an owned Bot with botId to list its granted read tools.",
       },
     );
+    const available = async () => {
+      if (
+        !botId ||
+        !(await options.ownsBot(actor, botId)) ||
+        !(await options.mayUseBots(actor))
+      )
+        return [];
+      const { tools } = await store.listForAgent(botId);
+      return tools.flatMap((tool) => {
+        if (
+          tool.read !== true ||
+          tool.destructive ||
+          tool.inputSchema?.type !== "object"
+        )
+          return [];
+        // Compile each schema independently. Malformed/unsupported schemas are never callable.
+        try {
+          const schema = tool.inputSchema as JsonSchemaType;
+          const validate = new AjvJsonSchemaValidator().getValidator<
+            Record<string, unknown>
+          >(schema);
+          return [{ tool, validate }];
+        } catch {
+          return [];
+        }
+      });
+    };
 
-    /*
-     * Register every advertised tool from every server the deployment knows.
-     * Tool names are prefixed with `mcp__` so they cannot collide with any
-     * future GangNiaga-native tool names.
-     */
-    const servers = await store.listServers();
-    for (const srv of servers) {
-      let tools: ToolRecord[];
+    server.setRequestHandler(ListToolsRequestSchema, async () => ({
+      tools: (await available()).map(({ tool }) => ({
+        name: tool.toolName,
+        description: tool.description,
+        inputSchema: { ...tool.inputSchema, type: "object" as const },
+        annotations: { readOnlyHint: true, destructiveHint: false },
+      })),
+    }));
+    server.setRequestHandler(CallToolRequestSchema, async (request) => {
+      if (!botId) return refused("Select an owned Bot first.");
+      const entries = (await available()).filter(
+        ({ tool }) => tool.toolName === request.params.name,
+      );
+      if (entries.length !== 1 || !entries[0])
+        return refused("Tool not available.");
+      const { tool, validate } = entries[0];
+      const args = validate(request.params.arguments ?? {});
+      if (!args.valid)
+        return refused("Tool arguments do not match its schema.");
       try {
-        tools = await store.listTools(srv.id);
+        const result = await store.callTool({
+          ref: tool.ref,
+          args: args.data,
+          botId,
+          actorId: actor.id,
+        });
+        return {
+          content: [{ type: "text" as const, text: result.text }],
+          ...(result.isError ? { isError: true } : {}),
+        };
       } catch {
-        // A server whose tools cannot be read is listed with no tools.
-        tools = [];
+        // The plugin store audits refusals; do not relay SQL, secrets or internal exceptions.
+        return refused("Tool execution refused or failed.");
       }
-
-      for (const tool of tools) {
-        const mcpName = toolNameFor(tool.ref);
-
-        server.registerTool(
-          mcpName,
-          {
-            title: tool.name,
-            description: tool.description,
-            inputSchema: tool.inputSchema as unknown as z.ZodTypeAny,
-            annotations: {
-              readOnlyHint:
-                tool.effect === "read" || (tool.labelledRead ?? false),
-              destructiveHint: tool.destructive ?? false,
-            },
-          },
-          async (args, extra) => {
-            /*
-             * Recover the actor id that the Hono route placed into authInfo.
-             * If it is missing, the call is unattributed and will be refused
-             * by the grant gate — which is the safe default.
-             */
-            const callerActorId =
-              (extra.authInfo?.extra as { actorId?: string } | undefined)
-                ?.actorId ?? actorId;
-
-            const ref = refFromToolName(mcpName);
-            if (!ref) {
-              return {
-                content: [
-                  {
-                    type: "text",
-                    text: `Invalid MCP tool name: ${mcpName}`,
-                  },
-                ],
-                isError: true,
-              };
-            }
-
-            let result: { text: string; isError: boolean };
-            try {
-              result = await store.callTool({
-                ref,
-                args: (args as Record<string, unknown>) ?? {},
-                botId: callerActorId,
-                actorId: callerActorId,
-              });
-            } catch (error) {
-              if (error instanceof PluginRefusedError) {
-                return {
-                  content: [
-                    {
-                      type: "text",
-                      text: error.message,
-                    },
-                  ],
-                  isError: true,
-                };
-              }
-              throw error;
-            }
-
-            return {
-              content: [
-                {
-                  type: "text",
-                  text: result.text,
-                },
-              ],
-              ...(result.isError ? { isError: true } : {}),
-            };
-          },
-        );
-      }
-    }
-
+    });
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
+      enableJsonResponse: true,
     });
-
     await server.connect(transport);
-
-    return transport.handleRequest(c.req.raw, {
-      authInfo: {
-        token: "",
-        clientId: "gangniaga-bot",
-        scopes: ["mcp"],
-        extra: { actorId },
-      },
-    });
+    try {
+      return await transport.handleRequest(c.req.raw);
+    } finally {
+      await server.close();
+    }
   };
 }

@@ -1,23 +1,28 @@
 import {
   IconArrowUpRight,
   IconBolt,
+  IconBook,
   IconBrandWhatsapp,
   IconCalculator,
   IconCheck,
+  IconClock,
   IconCommand,
   IconCopy,
   IconCpu,
   IconCurrencyDollar,
+  IconFileText,
   IconLayoutColumns,
+  IconLayoutGrid,
   IconQrcode,
-  IconReceipt2,
   IconSearch,
   IconSend,
-  IconSparkles,
+  IconShield,
   IconTerminal2,
+  IconUsers,
   IconX,
 } from "@tabler/icons-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type React from "react";
 import { cn } from "@/lib/utils";
 
 export type SystemTelemetryState = {
@@ -45,222 +50,276 @@ export type SpotlightItem = {
   badge: string;
   agentId?: string;
   prompt?: string;
-  action?: "open-duitnow" | "open-studio";
+  action?: "open-duitnow" | "open-studio" | "open-bots";
 };
 
-export const GANGNIAGA_SPOTLIGHT_ITEMS: SpotlightItem[] = [
+/**
+ * Mode pilihan mengikut keperluan pengguna.
+ *
+ * - "ringkas": hanya perkara terpenting untuk operasi harian pantas.
+ * - "penuh": semua ciri utama dengan pilihan lanjutan.
+ * - "pakar": ciri penuh + akses studio, alat pengawasan, dan konfigurasi dalaman.
+ */
+export type FeatureMode = "ringkas" | "penuh" | "pakar";
+
+export const FEATURE_MODES: Array<{
+  mode: FeatureMode;
+  label: string;
+  hint: string;
+}> = [
   {
-    id: "ws-duitnow",
-    kind: "workspace",
-    title: "Interactive DuitNow QR & B2B Invoice Studio",
-    command: "duitnow-qr-studio",
-    description: "Generate deterministic EMVCo DuitNow QR payload, SVG matrix, and Stripe B2B payment link",
-    badge: "FINANCE STUDIO",
-    action: "open-duitnow",
+    mode: "ringkas",
+    label: "Ringkas",
+    hint: "Hanya tugasan utama hari ini",
   },
   {
-    id: "ws-studio",
-    kind: "workspace",
-    title: "Dual-Pane Studio Canvas (/studio)",
-    command: "/studio",
-    description: "Open Web Preview, Bot Terminal, Example Diff, and Computer Screen",
-    badge: "STUDIO",
-    action: "open-studio",
-  },
-  // 4 AI Coworkers
-  {
-    id: "agent-general",
-    kind: "coworker",
-    title: "General Assistant",
-    command: "@general-assistant",
-    description: "Omnichannel operations, workspace research, and cross-functional orchestration",
-    badge: "COWORKER",
-    agentId: "general-assistant",
-    prompt: "Bantu saya selaraskan operasi harian GangNiaga dan semak tugasan utama hari ini.",
+    mode: "penuh",
+    label: "Penuh",
+    hint: "Semua ciri utama GangNiaga",
   },
   {
-    id: "agent-finance",
-    kind: "coworker",
-    title: "Finance Specialist",
-    command: "@finance-specialist",
-    description: "DuitNow QR verification, FPX settlement, LHDN e-Invois, and SST compliance",
-    badge: "COWORKER",
-    agentId: "finance-specialist",
-    prompt: "/b2b-transaction-audit Semak penyata transaksi B2B, kutipan DuitNow QR, dan pematuhan SST semasa.",
-  },
-  {
-    id: "agent-knowledge",
-    kind: "coworker",
-    title: "Knowledge Specialist",
-    command: "@knowledge",
-    description: "Enterprise SOP synthesis, Google Drive workspace indexing, and policy retrieval",
-    badge: "COWORKER",
-    agentId: "knowledge",
-    prompt: "Cari dokumen SOP operasi dan ringkaskan polisi terkini daripada pangkalan pengetahuan.",
-  },
-  {
-    id: "agent-risk",
-    kind: "coworker",
-    title: "Risk Analyst",
-    command: "@risk-analyst",
-    description: "Financial anomaly detection, margin leakage audit, and credit exposure governance",
-    badge: "COWORKER",
-    agentId: "risk-analyst",
-    prompt: "/financial-anomaly-detection Imbas sebarang ketirisan margin atau transaksi luar biasa minggu ini.",
-  },
-  // All 15 GangNiaga Skills (synced to examples/gangniaga/skills.yaml)
-  {
-    id: "skill-1",
-    kind: "skill",
-    title: "Jana Kod DuitNow QR",
-    command: "/duitnow-qr-generator",
-    description: "Jana kod QR pembayaran DuitNow EMVCo rasmi untuk transaksi B2B",
-    badge: "gangniaga-finance",
-    agentId: "finance-specialist",
-    prompt: "/duitnow-qr-generator Jana kod DuitNow QR EMVCo berjumlah RM 299.00 untuk langganan bulanan GangNiaga.",
-  },
-  {
-    id: "skill-2",
-    kind: "skill",
-    title: "Urus Invois & Langganan Stripe",
-    command: "/stripe-invoice-manager",
-    description: "Semak invois korporat Stripe Billing (RM299/bln & RM2,990/thn) dan status bayaran",
-    badge: "gangniaga-finance",
-    agentId: "finance-specialist",
-    prompt: "/stripe-invoice-manager Semak status invois Stripe terkini dan padankan dengan lejar payment_transactions.",
-  },
-  {
-    id: "skill-3",
-    kind: "skill",
-    title: "Audit Transaksi B2B & Lejar",
-    command: "/b2b-transaction-audit",
-    description: "Audit lejar Supabase PostgreSQL payment_transactions & payment_events serta anomali idempotency",
-    badge: "gangniaga-finance",
-    agentId: "finance-specialist",
-    prompt: "/b2b-transaction-audit Semak ringkasan kutipan B2B, draf kempen commerce-marketing, dan rutin aktif hari ini.",
-  },
-  {
-    id: "skill-4",
-    kind: "skill",
-    title: "Ekonomi Unit & Simulasi ROAS",
-    command: "/commerce-unit-economics",
-    description: "Kira margin bersih SKU, break-even ROAS, audit UTM, dan segmentasi RFM",
-    badge: "commerce-marketing",
-    agentId: "finance-specialist",
-    prompt: "/commerce-unit-economics Jalankan commerce_analyze_margin dan commerce_calculate_roas untuk SKU utama.",
-  },
-  {
-    id: "skill-5",
-    kind: "skill",
-    title: "Pementasan Kempen & Harga",
-    command: "/campaign-staging",
-    description: "Sediakan draf peraturan harga bermargin selamat dan taklimat kempen sebelum diluluskan",
-    badge: "commerce-marketing",
-    agentId: "general-assistant",
-    prompt: "/campaign-staging Sediakan draf kempen promosi baharu dengan margin minimum terjamin.",
-  },
-  {
-    id: "skill-6",
-    kind: "skill",
-    title: "Automasi Rutin & Matlamat",
-    command: "/routine-automation",
-    description: "Jadualkan rutin berkala, matlamat perniagaan berterusan, dan pencetus automatik",
-    badge: "routines",
-    agentId: "general-assistant",
-    prompt: "/routine-automation Senaraikan rutin aktif dan cipta jadual semakan operasi harian.",
-  },
-  {
-    id: "skill-7",
-    kind: "skill",
-    title: "Penyelidikan Web Awam GangNiaga",
-    command: "/research-public-web",
-    description: "Cari maklumat pasaran, berita perniagaan, dan analisis web melalui Parallel, Exa & Firecrawl",
-    badge: "parallel • exa • firecrawl",
-    agentId: "general-assistant",
-    prompt: "/research-public-web Cari trend pasaran e-dagang B2B Malaysia terkini berserta URL rujukan.",
-  },
-  {
-    id: "skill-8",
-    kind: "skill",
-    title: "Rujukan SOP Perniagaan GangNiaga",
-    command: "/business-sop-lookup",
-    description: "Rujuk direktori SOP korporat rasmi daripada Google Drive & Notion syarikat",
-    badge: "google-drive • notion",
-    agentId: "knowledge",
-    prompt: "/business-sop-lookup Cari SOP operasi dan pematuhan terkini dalam repositori syarikat.",
-  },
-  {
-    id: "skill-9",
-    kind: "skill",
-    title: "Cari Dokumen Syarikat",
-    command: "/find-a-document",
-    description: "Cari fail polisi, kontrak, dan rekod rasmi dalam Google Drive syarikat",
-    badge: "google-drive",
-    agentId: "knowledge",
-    prompt: "/find-a-document Cari dokumen polisi kewangan dan kontrak pelanggan terkini.",
-  },
-  {
-    id: "skill-10",
-    kind: "skill",
-    title: "Cari Halaman Notion",
-    command: "/find-a-notion-page",
-    description: "Cari pangkalan pengetahuan Notion syarikat dan baca kandungan penuh",
-    badge: "notion",
-    agentId: "knowledge",
-    prompt: "/find-a-notion-page Cari halaman dokumentasi operasi dalam ruang kerja Notion.",
-  },
-  {
-    id: "skill-11",
-    kind: "skill",
-    title: "Sahkan Tuntutan dengan Dokumen",
-    command: "/check-a-claim",
-    description: "Sahkan kenyataan dan polisi berpandukan dokumen sumber rasmi berserta petikan tepat",
-    badge: "google-drive",
-    agentId: "risk-analyst",
-    prompt: "/check-a-claim Sahkan dasar pematuhan data dan pembayaran berpandukan dokumen rasmi.",
-  },
-  {
-    id: "skill-12",
-    kind: "skill",
-    title: "Apa Yang Berubah Baru-baru Ini",
-    command: "/whats-changed",
-    description: "Senaraikan dokumen atau polisi syarikat yang baru dikemas kini mengikut turutan masa",
-    badge: "google-drive",
-    agentId: "knowledge",
-    prompt: "/whats-changed Senaraikan dokumen syarikat yang dikemas kini dalam minggu ini.",
-  },
-  {
-    id: "skill-13",
-    kind: "skill",
-    title: "Siapa Pemilik Dokumen",
-    command: "/who-owns-this",
-    description: "Kenal pasti pemilik dokumen atau SOP serta tarikh terakhir disunting",
-    badge: "google-drive",
-    agentId: "knowledge",
-    prompt: "/who-owns-this Kenal pasti pemilik dokumen SOP pembayaran B2B.",
-  },
-  {
-    id: "skill-14",
-    kind: "skill",
-    title: "Cipta Kemahiran Baharu (Skill)",
-    command: "/skill-creator",
-    description: "Reka dan simpan arahan slash command (/) baharu terus dalam GangNiagaBot",
-    badge: "builder",
-    agentId: "general-assistant",
-    prompt: "/skill-creator Bantu saya cipta kemahiran baharu untuk aliran kerja pasukan.",
-  },
-  {
-    id: "skill-15",
-    kind: "skill",
-    title: "Cipta Ejen / Rakan Sekerja AI Baharu",
-    command: "/bot-creator",
-    description: "Bina profil rakan sekerja AI baharu dengan peranan dan had keselamatan tersendiri",
-    badge: "builder",
-    agentId: "general-assistant",
-    prompt: "/bot-creator Bantu saya rangka profil ejen AI baharu untuk operasi syarikat.",
+    mode: "pakar",
+    label: "Pakar",
+    hint: "Studio, pengawasan & konfigurasi",
   },
 ];
 
+export type FeatureCard = {
+  id: string;
+  mode: FeatureMode | FeatureMode[];
+  title: string;
+  command: string;
+  description: string;
+  badge: string;
+  agentId?: string;
+  prompt?: string;
+  action?: "open-duitnow" | "open-studio" | "open-bots";
+  icon: React.ComponentType<{ className?: string }>;
+  iconColor: string;
+  iconBg: string;
+  hoverBorder: string;
+  expandable?: boolean;
+  expandedDescription?: string;
+};
+
+/**
+ * Unified feature cards for the Bento Command Deck.
+ *
+ * Replaces the old 4-card grid + separate spotlight array. Every card carries a `mode`
+ * so the deck can show "pilihan mengikut keperluan" — ringkas / penuh / pakar — instead of
+ * forcing one static set on every user.
+ *
+ * Merged duplicates:
+ * - ws-duitnow / skill-1 (duitnow-qr-generator) → one finance card with expanded DuitNow + Stripe scope
+ * - skill-14 (skill-creator) / skill-15 (bot-creator) → one builder card that covers both creation paths
+ * - skill-2 (stripe-invoice-manager) merged into the finance card's expanded description
+ * - skill-13 (who-owns-this) folded into knowledge card's document ownership scope
+ */
+export const FEATURE_CARDS: FeatureCard[] = [
+  {
+    id: "ws-duitnow",
+    mode: ["ringkas", "penuh", "pakar"],
+    title: "DuitNow QR & B2B Invois Studio",
+    command: "/duitnow-qr-generator",
+    description:
+      "Jana kod QR DuitNow EMVCo, salin payload, dan hatch invois Stripe B2B.",
+    badge: "FINANCE STUDIO",
+    agentId: "finance-specialist",
+    action: "open-duitnow",
+    icon: IconQrcode,
+    iconColor: "text-emerald-700 dark:text-emerald-400",
+    iconBg: "bg-emerald-500/10",
+    hoverBorder: "border-emerald-500/70",
+    expandable: true,
+    expandedDescription:
+      "Kombinasikan DuitNow QR (PayNet EMVCo, CRC-16) dengan invois Stripe (RM299/bln, RM2,990/thn). Salin payload, hantar melalui WhatsApp, atau hantar ke @finance-specialist untuk audit lejar.",
+  },
+  {
+    id: "ws-studio",
+    mode: ["pakar"],
+    title: "Dual-Pane Studio Canvas",
+    command: "/studio",
+    description:
+      "Web Preview, Bot Terminal, Example Diff, dan skrin komputer dalam satu kanvas.",
+    badge: "STUDIO",
+    action: "open-studio",
+    icon: IconLayoutColumns,
+    iconColor: "text-emerald-700 dark:text-emerald-400",
+    iconBg: "bg-emerald-500/10",
+    hoverBorder: "border-emerald-500/70",
+  },
+  {
+    id: "agent-general",
+    mode: ["ringkas", "penuh", "pakar"],
+    title: "General Assistant",
+    command: "@general-assistant",
+    description:
+      "Operasi omnichannel, kajian ruang kerja, dan orchestration lintas fungsi.",
+    badge: "COWORKER",
+    agentId: "general-assistant",
+    prompt:
+      "Bantu saya selaraskan operasi harian GangNiaga dan semak tugasan utama hari ini.",
+    icon: IconUsers,
+    iconColor: "text-primary",
+    iconBg: "bg-primary/10",
+    hoverBorder: "border-primary/70",
+  },
+  {
+    id: "agent-finance",
+    mode: ["penuh", "pakar"],
+    title: "Finance Specialist",
+    command: "@finance-specialist",
+    description:
+      "Verifikasi DuitNow QR, settlement FPX, e-Invois LHDN, dan pematuhan SST.",
+    badge: "COWORKER",
+    agentId: "finance-specialist",
+    prompt:
+      "/b2b-transaction-audit Semak penyata transaksi B2B, kutipan DuitNow QR, dan pematuhan SST semasa.",
+    icon: IconCurrencyDollar,
+    iconColor: "text-primary",
+    iconBg: "bg-primary/10",
+    hoverBorder: "border-primary/70",
+  },
+  {
+    id: "agent-knowledge",
+    mode: ["penuh", "pakar"],
+    title: "Knowledge Specialist",
+    command: "@knowledge",
+    description:
+      "Sintesis SOP enterprise, indeks ruang kerja Google Drive, dan pengambilan polisi.",
+    badge: "COWORKER",
+    agentId: "knowledge",
+    prompt:
+      "Cari dokumen SOP operasi dan ringkaskan polisi terkini daripada pangkalan pengetahuan.",
+    icon: IconBook,
+    iconColor: "text-primary",
+    iconBg: "bg-primary/10",
+    hoverBorder: "border-primary/70",
+  },
+  {
+    id: "agent-risk",
+    mode: ["penuh", "pakar"],
+    title: "Risk Analyst",
+    command: "@risk-analyst",
+    description:
+      "Deteksi anomali kewangan, audit bocoran margin, dan governance paparan kredit.",
+    badge: "COWORKER",
+    agentId: "risk-analyst",
+    prompt:
+      "/financial-anomaly-detection Imbas sebarang ketirisan margin atau transaksi luar biasa minggu ini.",
+    icon: IconShield,
+    iconColor: "text-primary",
+    iconBg: "bg-primary/10",
+    hoverBorder: "border-primary/70",
+  },
+  {
+    id: "skill-finance-bundle",
+    mode: ["penuh", "pakar"],
+    title: "Kewangan & Ekonomi Unit",
+    command: "/commerce-unit-economics",
+    description:
+      "Kira margin SKU, break-even ROAS, audit UTM, dan segmentasi RFM.",
+    badge: "commerce-marketing",
+    agentId: "finance-specialist",
+    prompt:
+      "/commerce-unit-economics Jalankan commerce_analyze_margin dan commerce_calculate_roas untuk SKU utama.",
+    icon: IconCalculator,
+    iconColor: "text-primary",
+    iconBg: "bg-primary/10",
+    hoverBorder: "border-primary/70",
+    expandable: true,
+    expandedDescription:
+      "Menggabungkan ekonomi unit, simulasi ROAS, pementasan kempen & harga, dan audit transaksi B2B ke dalam satu aliran kerja kewangan. Gunakan dengan @finance-specialist untuk audit lejar payment_transactions.",
+  },
+  {
+    id: "skill-routine",
+    mode: ["ringkas", "penuh", "pakar"],
+    title: "Automasi Rutin & Matlamat",
+    command: "/routine-automation",
+    description:
+      "Jadualkan rutin berkala, matlamat perniagaan berterusan, dan pencetus automatik.",
+    badge: "routines",
+    agentId: "general-assistant",
+    prompt:
+      "/routine-automation Senaraikan rutin aktif dan cipta jadual semakan operasi harian.",
+    icon: IconClock,
+    iconColor: "text-primary",
+    iconBg: "bg-primary/10",
+    hoverBorder: "border-primary/70",
+  },
+  {
+    id: "skill-research",
+    mode: ["penuh", "pakar"],
+    title: "Penyelidikan Web Awam",
+    command: "/research-public-web",
+    description:
+      "Cari maklumat pasaran, berita perniagaan, dan analisis web melalui Parallel, Exa & Firecrawl.",
+    badge: "parallel • exa • firecrawl",
+    agentId: "general-assistant",
+    prompt:
+      "/research-public-web Cari trend pasaran e-dagang B2B Malaysia terkini berserta URL rujukan.",
+    icon: IconFileText,
+    iconColor: "text-primary",
+    iconBg: "bg-primary/10",
+    hoverBorder: "border-primary/70",
+  },
+  {
+    id: "skill-documents",
+    mode: ["penuh", "pakar"],
+    title: "Dokumen & SOP Syarikat",
+    command: "/business-sop-lookup",
+    description:
+      "Rujuk direktori SOP korporat, cari fail polisi, dan kenal pasti pemilik dokumen.",
+    badge: "google-drive • notion",
+    agentId: "knowledge",
+    prompt:
+      "/business-sop-lookup Cari SOP operasi dan pematuhan terkini dalam repositori syarikat.",
+    icon: IconLayoutGrid,
+    iconColor: "text-primary",
+    iconBg: "bg-primary/10",
+    hoverBorder: "border-primary/70",
+    expandable: true,
+    expandedDescription:
+      "Menggabungkan carian dokumen syarikat, halaman Notion, pemilik dokumen, dan apa yang baru-baru ini berubah. Sahkan tuntetan dengan dokumen sumber rasmi berserta petikan tepat.",
+  },
+  {
+    id: "skill-builder",
+    mode: ["pakar"],
+    title: "Cipta Kemahiran & Ejen AI",
+    command: "/skill-creator",
+    description:
+      "Reka arahan slash baru dan bina profil ejen AI dengan had keselamatan tersendiri.",
+    badge: "builder",
+    agentId: "general-assistant",
+    prompt:
+      "/skill-creator Bantu saya cipta kemahiran baharu untuk aliran kerja pasukan.",
+    icon: IconTerminal2,
+    iconColor: "text-primary",
+    iconBg: "bg-primary/10",
+    hoverBorder: "border-primary/70",
+    expandable: true,
+    expandedDescription:
+      "Satu pintu masuk untuk /skill-creator (cipta kemahiran slash) dan /bot-creator (bina profil rakan sekerja AI baru). Pilih mengikut keperluan: bangun kemahiran untuk pasukan atau ejen AI untuk operasi syarikat.",
+  },
+];
+
+/**
+ * Backward-compatible spotlight items derived from FEATURE_CARDS so
+ * OmniSpotlightModal keeps working without a separate duplicate list.
+ */
+export const GANGNIAGA_SPOTLIGHT_ITEMS: SpotlightItem[] = FEATURE_CARDS.map(
+  (card) => ({
+    id: card.id,
+    kind: card.action ? "workspace" : card.agentId ? "coworker" : "skill",
+    title: card.title,
+    command: card.command,
+    description: card.expandedDescription ?? card.description,
+    badge: card.badge,
+    agentId: card.agentId,
+    prompt: card.prompt,
+    action: card.action,
+  }),
+);
 /**
  * Compute CRC-16/CCITT-FALSE checksum (4-char uppercase hex) for EMVCo QR payloads.
  */
@@ -291,8 +350,12 @@ export function buildEmvCoDuitNowPayload(params: {
   amountMyr: string;
   reference: string;
 }): string {
-  const merchantName = (params.merchantName.trim() || "GANGNIAGA SDN BHD").slice(0, 25);
-  const merchantAccount = (params.merchantAccount.trim() || "MY-DUITNOW-88990011").slice(0, 32);
+  const merchantName = (
+    params.merchantName.trim() || "GANGNIAGA SDN BHD"
+  ).slice(0, 25);
+  const merchantAccount = (
+    params.merchantAccount.trim() || "MY-DUITNOW-88990011"
+  ).slice(0, 32);
   const numericAmount = Number.parseFloat(params.amountMyr);
   const formattedAmount =
     Number.isFinite(numericAmount) && numericAmount > 0
@@ -361,7 +424,8 @@ function buildQrMatrix(payload: string): boolean[][] {
         grid[r][c] = (r + c) % 2 === 0;
         continue;
       }
-      const charCode = payload.charCodeAt((r * size + c) % payload.length) || 49;
+      const charCode =
+        payload.charCodeAt((r * size + c) % payload.length) || 49;
       const mix = (hash ^ (r * 31 + c * 17 + charCode * 13)) >>> 0;
       grid[r][c] = mix % 2 === 0;
     }
@@ -552,7 +616,12 @@ export function LiveSystemTelemetryPill({
       telemetry.setupRows.some((r) => r.status === "ready"));
 
   return (
-    <div className={cn("relative inline-flex flex-wrap items-center gap-1.5", className)}>
+    <div
+      className={cn(
+        "relative inline-flex flex-wrap items-center gap-1.5",
+        className,
+      )}
+    >
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
@@ -621,7 +690,10 @@ export function LiveSystemTelemetryPill({
             ) : (
               <ul className="space-y-1 font-mono text-[11px] text-foreground/90">
                 {telemetry.setupRows.map((row) => (
-                  <li key={row.id} className="flex items-center justify-between gap-2">
+                  <li
+                    key={row.id}
+                    className="flex items-center justify-between gap-2"
+                  >
                     <span className="min-w-0 truncate">{row.title}</span>
                     <span
                       className={cn(
@@ -814,18 +886,22 @@ export function DuitNowQrDrawer({
                 shapeRendering="crispEdges"
               >
                 <rect width="21" height="21" fill="#ffffff" />
-                {qrMatrix.flatMap((row, rIdx) =>
-                  row.flatMap((cell, cIdx) => (cell ? [{ r: rIdx, c: cIdx }] : []))
-                ).map(({ r, c }) => (
-                  <rect
-                    key={`cell-${r}-${c}`}
-                    x={c}
-                    y={r}
-                    width={1}
-                    height={1}
-                    fill="#111111"
-                  />
-                ))}
+                {qrMatrix
+                  .flatMap((row, rIdx) =>
+                    row.flatMap((cell, cIdx) =>
+                      cell ? [{ r: rIdx, c: cIdx }] : [],
+                    ),
+                  )
+                  .map(({ r, c }) => (
+                    <rect
+                      key={`cell-${r}-${c}`}
+                      x={c}
+                      y={r}
+                      width={1}
+                      height={1}
+                      fill="#111111"
+                    />
+                  ))}
               </svg>
               <span className="mt-1.5 font-mono text-[10px] font-bold tracking-wider text-zinc-900">
                 DUITNOW QR • MYR {amountMyr || "0.00"}
@@ -1010,6 +1086,8 @@ export type BentoCommandDeckProps = {
   onOpenStudio?: () => void;
   spotlightOpen?: boolean;
   onSpotlightOpenChange?: (open: boolean) => void;
+  selectedMode?: FeatureMode;
+  onModeChange?: (mode: FeatureMode) => void;
 };
 
 export function BentoCommandDeck({
@@ -1018,19 +1096,43 @@ export function BentoCommandDeck({
   onOpenStudio,
   spotlightOpen: controlledSpotlightOpen,
   onSpotlightOpenChange,
+  selectedMode: controlledMode,
+  onModeChange,
 }: BentoCommandDeckProps) {
   const [internalSpotlightOpen, setInternalSpotlightOpen] = useState(false);
   const [duitNowOpen, setDuitNowOpen] = useState(false);
+  const [selectedMode, setSelectedMode] = useState<FeatureMode>("ringkas");
 
   const isSpotlightOpen =
     controlledSpotlightOpen !== undefined
       ? controlledSpotlightOpen
       : internalSpotlightOpen;
 
-  const setSpotlightOpen = useCallback((next: boolean) => {
-    setInternalSpotlightOpen(next);
-    onSpotlightOpenChange?.(next);
-  }, [onSpotlightOpenChange]);
+  const setSpotlightOpen = useCallback(
+    (next: boolean) => {
+      setInternalSpotlightOpen(next);
+      onSpotlightOpenChange?.(next);
+    },
+    [onSpotlightOpenChange],
+  );
+
+  const mode = controlledMode !== undefined ? controlledMode : selectedMode;
+  const setMode = useCallback(
+    (next: FeatureMode) => {
+      setSelectedMode(next);
+      onModeChange?.(next);
+    },
+    [onModeChange],
+  );
+
+  const visibleCards = useMemo(
+    () =>
+      FEATURE_CARDS.filter((card) => {
+        const modes = Array.isArray(card.mode) ? card.mode : [card.mode];
+        return modes.includes(mode);
+      }),
+    [mode],
+  );
 
   const dispatchPrompt = (text: string, agentId?: string) => {
     if (onRunPrompt) {
@@ -1088,108 +1190,100 @@ export function BentoCommandDeck({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        {/* Card 1: Morning Executive Briefing */}
-        <button
-          type="button"
-          onClick={() =>
-            dispatchPrompt(
-              "/b2b-transaction-audit Semak ringkasan kutipan B2B, draf kempen commerce-marketing, dan rutin aktif hari ini",
-              "finance-specialist",
-            )
-          }
-          className="group flex flex-col justify-between rounded-lg border border-border/80 bg-card/90 p-3.5 text-left transition hover:border-primary/70 hover:bg-muted/50"
-        >
-          <div className="flex w-full items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 rounded border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary">
-              <IconSparkles className="size-3" />
-              <span>1-CLICK BRIEFING</span>
-            </span>
-            <IconArrowUpRight className="size-4 text-muted-foreground transition group-hover:text-primary" />
-          </div>
-          <div className="mt-2.5">
-            <div className="text-xs font-semibold text-foreground">
-              Morning Executive Briefing
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-              Audit B2B collections, active commerce-marketing campaigns, and scheduled routines.
-            </p>
-          </div>
-        </button>
+      {/* Mode pilihan mengikut keperluan: ringkas / penuh / pakar */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1">
+          <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-muted-foreground">
+            Pilihan mode
+          </span>
+        </div>
+        <div className="inline-flex items-center rounded-md border border-border bg-card">
+          {FEATURE_MODES.map((m) => (
+            <button
+              key={m.mode}
+              type="button"
+              onClick={() => setMode(m.mode)}
+              aria-pressed={mode === m.mode}
+              className={cn(
+                "px-2.5 py-1 font-mono text-[10px] transition rounded-md",
+                mode === m.mode
+                  ? "bg-primary text-primary-foreground border-primary"
+                  : "text-foreground/60 hover:bg-muted hover:text-foreground",
+              )}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+        <div className="ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSpotlightOpen(true)}
+            className="inline-flex h-6 items-center gap-1.5 rounded border border-border bg-card px-2 font-mono text-[10px] text-foreground/80 transition hover:border-primary/60 hover:bg-muted/70 hover:text-foreground"
+          >
+            <IconCommand className="size-3 text-primary" />
+            <span>Omni-Spotlight (Ctrl+K)</span>
+          </button>
+        </div>
+      </div>
 
-        {/* Card 2: Interactive DuitNow QR & B2B Invoice Studio */}
-        <button
-          type="button"
-          onClick={() => setDuitNowOpen(true)}
-          className="group flex flex-col justify-between rounded-lg border border-border/80 bg-card/90 p-3.5 text-left transition hover:border-emerald-500/70 hover:bg-muted/50"
-        >
-          <div className="flex w-full items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
-              <IconQrcode className="size-3" />
-              <span>DUITNOW QR • B2B</span>
-            </span>
-            <IconReceipt2 className="size-4 text-muted-foreground transition group-hover:text-emerald-600 dark:group-hover:text-emerald-400" />
-          </div>
-          <div className="mt-2.5">
-            <div className="text-xs font-semibold text-foreground">
-              Interactive DuitNow QR & B2B Invoice Studio
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        {visibleCards.map((card) => (
+          <button
+            key={card.id}
+            type="button"
+            onClick={() => {
+              if (card.action === "open-duitnow") {
+                setDuitNowOpen(true);
+                return;
+              }
+              if (card.action === "open-studio") {
+                triggerStudio();
+                return;
+              }
+              if (card.prompt) {
+                dispatchPrompt(card.prompt, card.agentId);
+              }
+            }}
+            className={cn(
+              "group flex flex-col justify-between rounded-lg border border-border/80 bg-card/90 p-3.5 text-left transition hover:border-primary/70 hover:bg-muted/50",
+              card.hoverBorder && "hover:border-primary",
+            )}
+          >
+            <div className="flex w-full items-center justify-between">
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-[10px] font-semibold",
+                  card.iconColor,
+                  card.iconBg,
+                )}
+              >
+                <card.icon className="size-3" />
+                <span>{card.badge}</span>
+              </span>
+              <IconArrowUpRight className="size-4 text-muted-foreground transition group-hover:text-primary" />
             </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-              Generate EMVCo DuitNow QR matrix, copy payload, or dispatch to @finance-specialist.
-            </p>
-          </div>
-        </button>
-
-        {/* Card 3: SKU Margin & ROAS Simulator */}
-        <button
-          type="button"
-          onClick={() =>
-            dispatchPrompt(
-              "/commerce-unit-economics Jalankan simulasi commerce_analyze_margin dan commerce_calculate_roas untuk SKU utama.",
-              "finance-specialist",
-            )
-          }
-          className="group flex flex-col justify-between rounded-lg border border-border/80 bg-card/90 p-3.5 text-left transition hover:border-primary/70 hover:bg-muted/50"
-        >
-          <div className="flex w-full items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 rounded border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-primary">
-              <IconCalculator className="size-3" />
-              <span>UNIT ECONOMICS</span>
-            </span>
-            <IconCurrencyDollar className="size-4 text-muted-foreground transition group-hover:text-primary" />
-          </div>
-          <div className="mt-2.5">
-            <div className="text-xs font-semibold text-foreground">
-              SKU Margin & ROAS Simulator
+            <div className="mt-2.5">
+              <div className="text-xs font-semibold text-foreground">
+                {card.title}
+              </div>
+              {card.expandable ? (
+                <details className="mt-1 group">
+                  <summary className="text-[11px] leading-relaxed text-muted-foreground cursor-pointer">
+                    {card.description}
+                  </summary>
+                  <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                    {card.expandedDescription}
+                  </p>
+                </details>
+              ) : (
+                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                  {card.description}
+                </p>
+              )}
             </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-              Launch /commerce-unit-economics with commerce_analyze_margin & commerce_calculate_roas.
-            </p>
-          </div>
-        </button>
-
-        {/* Card 4: Dual-Pane Studio Canvas (/studio) */}
-        <button
-          type="button"
-          onClick={triggerStudio}
-          className="group flex flex-col justify-between rounded-lg border border-border/80 bg-card/90 p-3.5 text-left transition hover:border-emerald-500/70 hover:bg-muted/50"
-        >
-          <div className="flex w-full items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
-              <IconLayoutColumns className="size-3" />
-              <span>STUDIO CANVAS</span>
-            </span>
-            <IconTerminal2 className="size-4 text-muted-foreground transition group-hover:text-emerald-600 dark:group-hover:text-emerald-400" />
-          </div>
-          <div className="mt-2.5">
-            <div className="text-xs font-semibold text-foreground">
-              Dual-Pane Studio Canvas (/studio)
-            </div>
-            <p className="mt-1 font-mono text-[10px] leading-relaxed text-muted-foreground">
-              Web Preview • Bot Terminal • Example Diff • Bot Screen
-            </p>
-          </div>
-        </button>
+          </button>
+        ))}
       </div>
 
       <DuitNowQrDrawer

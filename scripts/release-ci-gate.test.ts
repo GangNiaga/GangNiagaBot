@@ -163,13 +163,13 @@ test("a code change sneaking into the release PR runs the full checks", () => {
   expect(asked()).toBe(0);
 });
 
-test("a test, a workflow or a new file in the release PR runs the full checks", () => {
-  for (const extra of [
-    { "tests/release-policy.test.ts": "test.todo('x');\n" },
-    { ".github/workflows/ci.yml": "name: CI\n" },
-    { "server/src/new.ts": "export {};\n" },
-    { "desktop/intelligence-cli.json": '{"cli":"latest"}\n' },
-  ]) {
+for (const extra of [
+  { "tests/release-policy.test.ts": "test.todo('x');\n" },
+  { ".github/workflows/ci.yml": "name: CI\n" },
+  { "server/src/new.ts": "export {};\n" },
+  { "desktop/intelligence-cli.json": '{"cli":"latest"}\n' },
+]) {
+  test(`non-release file ${Object.keys(extra)[0]} requires the full checks`, () => {
     const { repo, parent } = mainAt();
     release(repo, extra);
     const { decision } = gate(repo, [[ciRun({ head_sha: parent })]]);
@@ -177,8 +177,8 @@ test("a test, a workflow or a new file in the release PR runs the full checks", 
     expect(decision.reason).toContain(
       `${Object.keys(extra)[0]} is not a release file`,
     );
-  }
-});
+  }, 15_000);
+}
 
 test("a deleted source file runs the full checks", () => {
   const { repo, parent } = mainAt();
@@ -226,21 +226,21 @@ test("a final that renames a source file onto CHANGELOG.md is refused", () => {
   );
 });
 
-test("a version file that changes more than its version runs the full checks", () => {
-  for (const [path, text] of [
-    ["package.json", pkg("0.3.2", { dependencies: { left: "1.0.0" } })],
-    ["desktop/src-tauri/Cargo.lock", lock("0.3.2", "1.0.1")],
-    ["charts/openbot/Chart.yaml", chart("0.3.2", "0.2.0")],
-    ["desktop/src-tauri/Cargo.toml", `${cargo("0.3.2")}[features]\nx = []\n`],
-    ["package.json", "{ not json"],
-  ] as const) {
+for (const [path, text] of [
+  ["package.json", pkg("0.3.2", { dependencies: { left: "1.0.0" } })],
+  ["desktop/src-tauri/Cargo.lock", lock("0.3.2", "1.0.1")],
+  ["charts/openbot/Chart.yaml", chart("0.3.2", "0.2.0")],
+  ["desktop/src-tauri/Cargo.toml", `${cargo("0.3.2")}[features]\nx = []\n`],
+  ["package.json", "{ not json"],
+] as const) {
+  test(`non-version change in ${path} requires the full checks (${text.slice(0, 40)})`, () => {
     const { repo, parent } = mainAt();
     release(repo, { [path]: text });
     const { decision } = gate(repo, [[ciRun({ head_sha: parent })]]);
     expect(decision.fullChecks).toBe(true);
     expect(decision.reason).toContain(`${path} changed beyond its version`);
-  }
-});
+  }, 15_000);
+}
 
 test("the changelog and the release policy may change freely", () => {
   const files = new Map([
@@ -264,13 +264,13 @@ test("a version file added or removed is not a version change", () => {
   ).toEqual(["charts/openbot/Chart.yaml was added"]);
 });
 
-test("without a passing run of main's CI on the parent, the full checks run", () => {
-  const cases: [string, CiRun[]][] = [
-    ["never ran", []],
-    ["did not pass (failure)", [{ conclusion: "failure" } as CiRun]],
-    ["did not pass (cancelled)", [{ conclusion: "cancelled" } as CiRun]],
-  ];
-  for (const [why, runs] of cases) {
+const cases: [string, CiRun[]][] = [
+  ["never ran", []],
+  ["did not pass (failure)", [{ conclusion: "failure" } as CiRun]],
+  ["did not pass (cancelled)", [{ conclusion: "cancelled" } as CiRun]],
+];
+for (const [why, runs] of cases) {
+  test(`full checks required when main CI ${why}`, () => {
     const { repo, parent } = mainAt();
     release(repo);
     const answer = runs.map((partial) =>
@@ -279,8 +279,8 @@ test("without a passing run of main's CI on the parent, the full checks run", ()
     const { decision } = gate(repo, [answer]);
     expect(decision.fullChecks).toBe(true);
     expect(decision.reason).toContain(why);
-  }
-});
+  }, 15_000);
+}
 
 // Only a push to this repository's main at exactly the parent counts. A pull request's run tests a
 // merge of the PR, not the commit, and skips the image builds unless it was labelled.

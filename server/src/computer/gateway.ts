@@ -90,10 +90,7 @@ export function createTtlKvStore<V = unknown>(options: {
   defaultTtlMs?: number;
 }) {
   const { now, defaultTtlMs } = options;
-  const entries = new Map<
-    string,
-    { value: V; expiresAt: number | null }
-  >();
+  const entries = new Map<string, { value: V; expiresAt: number | null }>();
 
   return {
     get(key: string): V | undefined {
@@ -105,11 +102,7 @@ export function createTtlKvStore<V = unknown>(options: {
       }
       return entry.value;
     },
-    set(
-      key: string,
-      value: V,
-      options?: { ttlMs?: number },
-    ): V | undefined {
+    set(key: string, value: V, options?: { ttlMs?: number }): V | undefined {
       const previous = this.get(key);
       const ttlMs = options?.ttlMs ?? defaultTtlMs;
       entries.set(key, {
@@ -121,7 +114,10 @@ export function createTtlKvStore<V = unknown>(options: {
   };
 }
 
-export { ScriptBudgetExceededError, ScriptError } from "../automation/script-engine";
+export {
+  ScriptBudgetExceededError,
+  ScriptError,
+} from "../automation/script-engine";
 
 import type { PageFrameStore } from "./page-frames";
 import {
@@ -503,7 +499,10 @@ export function createComputerGateway(
    * One TTL key-value store per seat, so a Bot's code cells share scoped state
    * across runs while entries expire on their time-to-live.
    */
-  const codeKvStores = new Map<string, ReturnType<typeof createTtlKvStore<ScriptValue>>>();
+  const codeKvStores = new Map<
+    string,
+    ReturnType<typeof createTtlKvStore<ScriptValue>>
+  >();
 
   function kvStoreForSeat(seat: ComputerSeat) {
     const key = seatText(seat);
@@ -652,13 +651,15 @@ export function createComputerGateway(
     const raw = await transport.post<{
       origin: string;
       declared: DeclaredSiteTool[];
-      negotiated?: { ready: boolean; capabilities: readonly string[]; protocol: string };
-    }>(
-      at(seat, address),
-      addressOf(seat),
-      "/site-tools",
-      { method: "POST", body: JSON.stringify({ pageUrl }) },
-    );
+      negotiated?: {
+        ready: boolean;
+        capabilities: readonly string[];
+        protocol: string;
+      };
+    }>(at(seat, address), addressOf(seat), "/site-tools", {
+      method: "POST",
+      body: JSON.stringify({ pageUrl }),
+    });
     const tools = await discoverSiteToolsFromDeclared({
       pageUrl,
       fetchDeclaredTools: async () => raw.declared,
@@ -716,10 +717,7 @@ export function createComputerGateway(
       tool,
       args: input.args,
       execution: { toolCallId: input.toolCallId, signal },
-      dispatch: async (
-        t: SiteTool,
-        args: Record<string, unknown>,
-      ) =>
+      dispatch: async (t: SiteTool, args: Record<string, unknown>) =>
         transport.post<unknown>(
           at(seat, address),
           addressOf(seat),
@@ -1904,44 +1902,36 @@ export function createComputerGateway(
       input: RunCodeInput,
       signal?: AbortSignal,
     ): Promise<RunCodeResult> {
-      return govern(
-        "computer_run_code",
-        seat,
-        actor,
-        {},
-        async () => {
-          const engine = createScriptEngine({
-            scope: {
-              kv: kvStoreForSeat(seat),
-              read: async () => {
-                throw new ScriptError("read is not available in code cells.");
-              },
-              log: () => {},
-              emit: () => {
-                throw new ScriptError(
-                  "emit is not available in code cells.",
-                );
-              },
+      return govern("computer_run_code", seat, actor, {}, async () => {
+        const engine = createScriptEngine({
+          scope: {
+            kv: kvStoreForSeat(seat),
+            read: async () => {
+              throw new ScriptError("read is not available in code cells.");
             },
-            budget: input.budget,
-            now: () => new Date(),
-            id: () => crypto.randomUUID(),
-          });
-          const started = Date.now();
-          const result = await engine.run(input.code, new Map(), { signal });
-          return {
-            untrusted: undefined,
-            output: result.output,
-            steps: result.steps,
-            matched: result.matched,
-            events: result.events,
-            writes: result.writes,
-            logs: result.logs,
-            dryRun: result.dryRun,
-            elapsedMs: Date.now() - started,
-          };
-        },
-      );
+            log: () => {},
+            emit: () => {
+              throw new ScriptError("emit is not available in code cells.");
+            },
+          },
+          budget: input.budget,
+          now: () => new Date(),
+          id: () => crypto.randomUUID(),
+        });
+        const started = Date.now();
+        const result = await engine.run(input.code, new Map(), { signal });
+        return {
+          untrusted: undefined,
+          output: result.output,
+          steps: result.steps,
+          matched: result.matched,
+          events: result.events,
+          writes: result.writes,
+          logs: result.logs,
+          dryRun: result.dryRun,
+          elapsedMs: Date.now() - started,
+        };
+      });
     },
   };
 }
@@ -2073,13 +2063,9 @@ export function intentOf(
 export function approvalEffectOf(
   intent: PolicyContext["intent"],
 ): "read" | "write" {
-  return [
-    "activate",
-    "type",
-    "write_file",
-    "run_command",
-    "run_code",
-  ].includes(intent ?? "")
+  return ["activate", "type", "write_file", "run_command", "run_code"].includes(
+    intent ?? "",
+  )
     ? "write"
     : "read";
 }

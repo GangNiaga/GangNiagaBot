@@ -1,9 +1,13 @@
 import { QueryClientContext, useQuery } from "@tanstack/react-query";
 import { useContext } from "react";
-import wordmark from "@/assets/brand/gangniaga-wordmark.png";
+import wordmark from "@/assets/brand/pixel/wordmark.svg";
 import { pluginsPageQueryOptions } from "@/lib/plugins/queries";
 import { setupChecklistQueryOptions } from "@/lib/setup/queries";
 import { OpenBotLogo } from "./openbot-logo";
+import { THE_GANG } from "@/lib/gang-characters";
+import { LivingGangPanel } from "@/components/agents/living-gang";
+import { appConfig } from "@/lib/generated/application-config";
+import "@/components/agents/living-gang.css";
 
 export function BrandLockup({
   compact = false,
@@ -27,10 +31,10 @@ export function BrandLockup({
           className="gangniaga-wordmark"
           data-slot="brand-wordmark"
           height="24"
-          viewBox="40 240 2092 250"
+          viewBox="0 0 242 25"
           width="160"
         >
-          <image height="724" href={wordmark} width="2172" />
+          <image height="25" href={wordmark} width="242" />
         </svg>
       )}
       {!compact && showBadge && (
@@ -103,6 +107,26 @@ export function DashboardBrand() {
           Bring the <strong>GANG.</strong> We’ll handle the{" "}
           <strong>NIAGA.</strong>
         </p>
+        {queryClient && appConfig.brand.tenantId === "gangniaga" ? (
+          <LivingGangPanel />
+        ) : (
+          <div
+            className="niaga-dashboard-gang"
+            aria-label="THE GANG character collection"
+          >
+            <p className="niaga-kicker">THE GANG / SERIES 001</p>
+            {THE_GANG.map((character) => (
+              <img
+                key={character.id}
+                src={character.portrait}
+                alt={character.name}
+                width="32"
+                height="32"
+              />
+            ))}
+            <a href="/welcome">About GANGNIAGA</a>
+          </div>
+        )}
       </div>
     </div>
   );

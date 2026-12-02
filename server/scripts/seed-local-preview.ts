@@ -60,9 +60,7 @@ export function resolveSeederDatabaseUrl(
 export async function assertNoUnownedCanonicalCollisions(
   sql: Sql,
 ): Promise<void> {
-  const unownedAgents = await sql<
-    { id: string; package_id: string | null }[]
-  >`
+  const unownedAgents = await sql<{ id: string; package_id: string | null }[]>`
     SELECT id, package_id
     FROM agents
     WHERE id IN ${sql(CANONICAL_PACKAGE_AGENT_IDS)}

@@ -4,7 +4,7 @@ import {
   IconPlayerPause,
   IconPlayerPlay,
   IconTrash,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Fragment, useState } from "react";
@@ -259,12 +259,18 @@ export function RoutinesList({
   /** The routine a delete is being confirmed for, or null. Its own dialog rather than one per row. */
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [botFilter, setBotFilter] = useState<string>("all");
-  const [statusFilter, setStatusFilter] = useState<"all" | "enabled" | "paused">("all");
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "enabled" | "paused"
+  >("all");
   const scopedRows = (routines.data?.routines ?? []).filter(
     (row) => agentId === undefined || row.agentId === agentId,
   );
   const rows = scopedRows.filter((row) => {
-    if (agentId === undefined && botFilter !== "all" && row.agentId !== botFilter) {
+    if (
+      agentId === undefined &&
+      botFilter !== "all" &&
+      row.agentId !== botFilter
+    ) {
       return false;
     }
     if (statusFilter === "enabled" && !row.enabled) return false;

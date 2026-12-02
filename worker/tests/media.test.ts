@@ -245,7 +245,10 @@ describe("transcribeAudio", () => {
   test("synthesizes segments and words when the transcriber omits them", async () => {
     const result = await transcribeAudio(
       { bytesBase64: audioBase64, egress: "local" },
-      fakeTranscriber({ transcript: "First sentence. Second sentence.", mimeType: "audio/mp4" }),
+      fakeTranscriber({
+        transcript: "First sentence. Second sentence.",
+        mimeType: "audio/mp4",
+      }),
     );
     expect(result.transcript).toBe("First sentence. Second sentence.");
     expect(result.words.length).toBeGreaterThan(0);
@@ -257,14 +260,16 @@ describe("transcribeAudio", () => {
   });
 
   test("persists words and segments in the stored artifact record", async () => {
-    const words: TranscribeWord[] = [
-      { word: "stored", start: 0, end: 0.4 },
-    ];
+    const words: TranscribeWord[] = [{ word: "stored", start: 0, end: 0.4 }];
     const segments: TranscribeSegment[] = [
       { text: "stored transcript", start: 0, end: 0.4, words },
     ];
     const result = await transcribeAudio(
-      { bytesBase64: audioBase64, egress: "local", artifactId: "stored-timecodes" },
+      {
+        bytesBase64: audioBase64,
+        egress: "local",
+        artifactId: "stored-timecodes",
+      },
       fakeTranscriber({
         transcript: "stored transcript",
         mimeType: "audio/mp4",
@@ -290,7 +295,12 @@ describe("transcribeAudio", () => {
 
   test("allows sensitive audio when consent is granted", async () => {
     const result = await transcribeAudio(
-      { bytesBase64: audioBase64, egress: "local", sensitive: true, consentGranted: true },
+      {
+        bytesBase64: audioBase64,
+        egress: "local",
+        sensitive: true,
+        consentGranted: true,
+      },
       fakeTranscriber({ transcript: "consented audio", mimeType: "audio/mp4" }),
     );
     expect(result.transcript).toBe("consented audio");

@@ -4,7 +4,7 @@ import {
   IconExternalLink,
   IconPuzzle,
   IconTool,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import * as React from "react";
@@ -1578,9 +1578,7 @@ export function PluginPage({
               Cancel
             </Button>
             <Button
-              disabled={
-                addCurated.isPending || registerClient.isPending
-              }
+              disabled={addCurated.isPending || registerClient.isPending}
               onClick={() => {
                 if (dialog === "token" || dialog === "instance" || !server) {
                   void add();

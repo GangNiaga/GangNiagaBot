@@ -120,7 +120,10 @@ function RouteComponent() {
   }
 
   const entry = galleryComponent(component.name);
-  const calculator = component.name === "showRevenueSensitivity" || component.name === "showUnitEconomics" || component.name === "showCashForecast";
+  const calculator =
+    component.name === "showRevenueSensitivity" ||
+    component.name === "showUnitEconomics" ||
+    component.name === "showCashForecast";
   return (
     <PageShell
       backButton={BACK}
@@ -134,22 +137,38 @@ function RouteComponent() {
     >
       {calculator && entry?.preview ? (
         <section className="mt-6" aria-label="Interactive component example">
-          <p className="text-xs text-muted-foreground">Example inputs only. Try values locally; no business records are changed.</p>
+          <p className="text-xs text-muted-foreground">
+            Example inputs only. Try values locally; no business records are
+            changed.
+          </p>
           <entry.Component key={entry.name} {...entry.preview} />
         </section>
       ) : (
-      <div className="relative mt-8 aspect-[2/1] overflow-hidden rounded-lg border border-border bg-card">
-        <div className="absolute inset-0">
-          <SettingsItemBackground className="h-full w-full" />
+        <div className="relative mt-8 aspect-[2/1] overflow-hidden rounded-lg border border-border bg-card">
+          <div className="absolute inset-0">
+            <SettingsItemBackground className="h-full w-full" />
+          </div>
+          <div className="absolute inset-0 z-10">
+            <ComponentPreview kind={component.kind} name={component.name} />
+          </div>
         </div>
-        <div className="absolute inset-0 z-10">
-          <ComponentPreview kind={component.kind} name={component.name} />
-        </div>
-      </div>
-
       )}
       <div className="mt-4 flex flex-wrap gap-2">
-        <Button render={<Link to="/" search={{ ask: "Help me use " + component.title + " (" + component.name + ") for my business. Ask for any missing inputs and show the component only when useful." }} />} >
+        <Button
+          render={
+            <Link
+              to="/"
+              search={{
+                ask:
+                  "Help me use " +
+                  component.title +
+                  " (" +
+                  component.name +
+                  ") for my business. Ask for any missing inputs and show the component only when useful.",
+              }}
+            />
+          }
+        >
           Use in CEO chat
         </Button>
         <Button variant="outline" render={<Link to="/automation" />}>

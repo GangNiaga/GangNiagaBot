@@ -11,7 +11,7 @@ import {
   IconSchool,
   IconUsers,
   IconUsersGroup,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import type * as React from "react";
 import { useEffect, useSyncExternalStore } from "react";

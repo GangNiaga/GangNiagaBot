@@ -1,5 +1,21 @@
 # GangNiagaBot handover
 
+<!-- gn-wave-3-checkpoint-20261202 -->
+## Latest execution checkpoint — 2026-12-02 19:15 MYT (Wave 3 Closed -> Ready for Wave 4 & 5 — Read First)
+
+Full execution brief for Kilo Code / Claude Code: [Wave 4–5 Execution Brief](WAVE-4-5-EXECUTION-BRIEF.md).
+Evidence receipts: [Wave 3 Verification & Live Evidence](evidence/wave-3-live-verification-2026-12-02.md) | [Wave 1–2 Checkpoint](evidence/wave-1-2-checkpoint-2026-12-02.md).
+
+- **Wave 3 CLOSED & VERIFIED (do not redo):**
+  1. **PR #2 (`ADR 0008`) MERGED to `main`:** Merge commit **`38881a8c0134005219471c945611e54fc4f66b10`** (`2026-12-02T10:47:58Z`). GitHub `main` now holds the unified **178-card** board (`REL-01 -> RET-01`) and full 409-file evidence baseline (`project-contract` CI PASS).
+  2. **`RET-01` technical retirement implemented & verified live on `:3001`:** `server/src/library/routes.ts` returns **`HTTP 410 Gone`** (`code: "creative_studio_retired"`, `adr: "0006"`) on `/timelines`, `/projects`, `/media/:entryId`, `/transcripts/*`, `/scenes/*`, while preserving shared Library (`/folders` `200`, `library-open-resource` `9/9`) and Slides (`slides.test.ts` `12/12`). New regression suite `server/tests/ret-01-creative-studio-retirement.test.ts` (`3/3`) passed (`24/24` total, `101` assertions); live `:3001` probes confirmed `/api/health` `200`, `/api/library/folders` `200`, and `/timelines`, `/projects`, `/scenes/test`, `/transcripts/test` all `410`.
+  3. **Sibling scoped commits:** `PILOTKIT` **`8973496`** (`16/16` billing tests PASS); `GangNiaga-OpenMuse` **`79a7f00`** (`8/8` security/bridge tests PASS).
+  4. **`PIX-01` verified (`3/3` positive + negative):** `import-the-gang-master.py` passed idempotent re-import (`RC=0`, WebP VP8L `1122x1402`, SHA-256 `ca7b1696...`) and rejected wrong size (`RC=1`) and forged same-size ZIP (`RC=1`).
+  5. **`CEO-01 (P0)` REAL two-Bot roundtrip PROVEN LIVE:** On `channel_25675274-756d-4f52-a4ed-e5dd4e443c31` (`run-4a77b7cb`), `general-assistant` delegated SOP retrieval to `knowledge`, failed closed into approval `44d4ad4c`, auto-retried after rate limit, and delivered **both hops** in `/api/admin/audit-events` (`10:42:05Z` & `10:42:08Z`).
+  6. **`LIVE-01` Hermes bridge recovered & live AG-UI stream observed:** `start-hermes-bridge.ps1` recovered `127.0.0.1:18643` (PID `34120`, `/health` `200`, `0` stderr); live run `run-hermes-live-b8a28f` transitioned `/api/bots/.../activity` to **`localRuntimeActive: true`** and released cleanly.
+- **Active services on NIAGA-HUB (DO NOT seed or kill listeners):** Podman PG (`:55439` `gn_local_preview`), Agent-Computer (`:4100`), Bot API (`:3001` verified `200`), Bot Web App (`:3010`), Hermes core (`:8642`), Hermes Bridge (`:18643`, PID `34120`).
+- **Next executable scope (Wave 4 & Wave 5):** Follow [WAVE-4-5-EXECUTION-BRIEF.md](WAVE-4-5-EXECUTION-BRIEF.md) — start with **Tier 4A** (Sync/checkpoint local branch with merged `38881a8c` + close `LIVE-01` remaining + `PIX-03` + `OPR-01`), then **Tier 4B** (`CEO-01` P1–P6 + `PIX-02` 6 atlases with owner visual QA), then **Tier 4C** (`LIVE-03` Virtual Office + `LIVE-02` Native Desktop Pet serialized), and finally **Wave 5 (`REL-01`)**.
+
 **Concept review branch (`review/current-concept-alignment-20261202`):** See CURRENT-PRODUCT-CONCEPT.md and CONCEPT-ACCEPTANCE-CROSSWALK.md. Full historical and current acceptance evidence/handoff baseline is restored and sanitized in this branch; product source implementation and release acceptance remain gated.
 
 ## Current status as of 2026-11-29T16:18:43+08:00 (live `kilo-fleet` coordinator sync)

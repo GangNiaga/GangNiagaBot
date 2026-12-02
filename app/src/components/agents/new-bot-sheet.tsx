@@ -89,7 +89,9 @@ export function NewBotSheet({
   open,
   onClose,
   onCreated,
+  initialExternalName,
 }: {
+  initialExternalName?: string;
   open: boolean;
   onClose: () => void;
   /** The new Bot's id, so the caller can take the person to it. */
@@ -109,7 +111,10 @@ export function NewBotSheet({
         variant="inset"
       >
         {/* Inside the popup, so it unmounts on close and a reopened sheet starts empty. */}
-        <NewBotFlow onCreated={onCreated} />
+        <NewBotFlow
+          onCreated={onCreated}
+          initialExternalName={initialExternalName}
+        />
       </SheetContent>
     </Sheet>
   );
@@ -181,7 +186,13 @@ function defaultInstructions(name: string, runtime: Runtime): string {
  * The body is the one part of the sheet that scrolls, and it has to say so: a flex child with
  * `min-h-0` and no overflow of its own shrinks and paints over the footer instead.
  */
-function NewBotFlow({ onCreated }: { onCreated: (agentId: string) => void }) {
+function NewBotFlow({
+  onCreated,
+  initialExternalName,
+}: {
+  onCreated: (agentId: string) => void;
+  initialExternalName?: string;
+}) {
   const personal =
     useQuery(deploymentCapabilitiesQueryOptions()).data?.edition === "personal";
   const createAgent = useMutation(createAgentMutationOptions(queryClient));
@@ -204,14 +215,18 @@ function NewBotFlow({ onCreated }: { onCreated: (agentId: string) => void }) {
   const [isolated, setIsolated] = useState(false);
   const [step, setStep] = useState<Step>("about");
   const [direction, setDirection] = useState(1);
-  const [name, setName] = useState("");
+  const [name, setName] = useState(initialExternalName ?? "");
   const [nameError, setNameError] = useState<string>();
   const [instructions, setInstructions] = useState("");
   /** Private until said otherwise: a Bot shown to everybody by accident is the worse mistake. */
   const [visibility, setVisibility] = useState<Visibility>("private");
   /** Run it here unless the person picks otherwise: the answer that needs nothing set up. */
-  const [runtime, setRuntime] = useState<Runtime | null>({ kind: "builtin" });
-  const custom = !builtInAvailable;
+  const [runtime, setRuntime] = useState<Runtime | null>(
+    initialExternalName !== undefined
+      ? { kind: "managed", harness: "byo-url" }
+      : { kind: "builtin" },
+  );
+  const custom = initialExternalName !== undefined || !builtInAvailable;
   const [endpoint, setEndpoint] = useState("");
   const [key, setKey] = useState("");
   /** Whether Continue was pressed on the address, which is when its error becomes worth showing. */

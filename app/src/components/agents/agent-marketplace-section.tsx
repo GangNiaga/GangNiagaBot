@@ -4,7 +4,7 @@ import {
   IconSparkles,
   IconWorld,
   IconLock,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -34,7 +34,9 @@ async function fetchMarketplaceCatalog(): Promise<MarketplaceCatalogAgent[]> {
   if (!response.ok) {
     throw new Error("Could not load Agent Marketplace catalogue.");
   }
-  const data = (await response.json()) as { agents?: MarketplaceCatalogAgent[] };
+  const data = (await response.json()) as {
+    agents?: MarketplaceCatalogAgent[];
+  };
   return Array.isArray(data.agents) ? data.agents : [];
 }
 
@@ -75,7 +77,8 @@ export function AgentMarketplaceSection() {
     },
     onError: (err) => {
       toast.add({
-        title: err instanceof Error ? err.message : "Marketplace install failed.",
+        title:
+          err instanceof Error ? err.message : "Marketplace install failed.",
         type: "error",
       });
     },
@@ -101,7 +104,8 @@ export function AgentMarketplaceSection() {
             Agent Marketplace
           </h2>
           <p className="text-xs text-muted-foreground">
-            Discover pre-configured GangNiaga AI coworkers with pinned versions and install them into your workspace in one click.
+            Discover pre-configured GangNiaga AI coworkers with pinned versions
+            and install them into your workspace in one click.
           </p>
         </div>
         <span className="rounded-md border border-border bg-muted/60 px-2.5 py-1 font-mono text-[11px] text-muted-foreground">

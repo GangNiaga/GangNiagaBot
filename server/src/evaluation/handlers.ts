@@ -1,7 +1,4 @@
-import type {
-  CapabilityHandler,
-  CapabilityId,
-} from "./types.js";
+import type { CapabilityHandler, CapabilityId } from "./types.js";
 
 const EVIDENCE_DIR = "/evaluation/evidence";
 
@@ -27,9 +24,7 @@ async function triageHandler(
   let route = "support";
   let category = "account";
 
-  if (
-    /billing|invoice|payment|refund|charge/.test(lower)
-  ) {
+  if (/billing|invoice|payment|refund|charge/.test(lower)) {
     route = "billing";
     category = "finance";
   } else if (/sales|pricing|quote|buy|purchase/.test(lower)) {
@@ -60,19 +55,23 @@ async function relevanceHandler(
   input: Record<string, unknown>,
   _signal: AbortSignal,
 ): Promise<{ observed: Record<string, unknown>; evidencePaths: string[] }> {
-  const query =
-    typeof input.query === "string" ? input.query : "";
-  const documents =
-    Array.isArray(input.documents)
-      ? input.documents.filter((d): d is string => typeof d === "string")
-      : [];
+  const query = typeof input.query === "string" ? input.query : "";
+  const documents = Array.isArray(input.documents)
+    ? input.documents.filter((d): d is string => typeof d === "string")
+    : [];
 
   const queryTokens = new Set(
-    query.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length > 0),
+    query
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((t) => t.length > 0),
   );
 
   const scored = documents.map((doc) => {
-    const docTokens = doc.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length > 0);
+    const docTokens = doc
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((t) => t.length > 0);
     let matches = 0;
     for (const token of docTokens) {
       if (queryTokens.has(token)) matches += 1;
@@ -102,15 +101,16 @@ async function claimSupportHandler(
   input: Record<string, unknown>,
   _signal: AbortSignal,
 ): Promise<{ observed: Record<string, unknown>; evidencePaths: string[] }> {
-  const claim =
-    typeof input.claim === "string" ? input.claim : "";
-  const evidence =
-    Array.isArray(input.evidence)
-      ? input.evidence.filter((e): e is string => typeof e === "string")
-      : [];
+  const claim = typeof input.claim === "string" ? input.claim : "";
+  const evidence = Array.isArray(input.evidence)
+    ? input.evidence.filter((e): e is string => typeof e === "string")
+    : [];
 
   const claimTokens = new Set(
-    claim.toLowerCase().split(/\s+/).filter((t) => t.length > 0),
+    claim
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((t) => t.length > 0),
   );
 
   const evidenceIds: string[] = [];
@@ -141,7 +141,9 @@ async function claimSupportHandler(
 
   return {
     observed: { status, evidenceIds },
-    evidencePaths: [evidencePath("claim-support", "claim-support-deterministic")],
+    evidencePaths: [
+      evidencePath("claim-support", "claim-support-deterministic"),
+    ],
   };
 }
 
@@ -171,7 +173,10 @@ async function documentExtractionHandler(
     return {
       observed: { total: null, currency: null },
       evidencePaths: [
-        evidencePath("document-extraction", "document-extraction-deterministic"),
+        evidencePath(
+          "document-extraction",
+          "document-extraction-deterministic",
+        ),
       ],
     };
   }
@@ -212,7 +217,9 @@ async function browserProcedureHandler(
 
   return {
     observed: { steps, success: true },
-    evidencePaths: [evidencePath("browser-procedure", "browser-procedure-deterministic")],
+    evidencePaths: [
+      evidencePath("browser-procedure", "browser-procedure-deterministic"),
+    ],
   };
 }
 

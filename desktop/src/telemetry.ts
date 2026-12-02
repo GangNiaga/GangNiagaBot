@@ -95,10 +95,7 @@ const VALID_APPROVAL_GATES = new Set<string>([
 ]);
 const VALID_APPROVAL_DECISIONS = new Set<string>(["allowed", "declined"]);
 
-export function stageEvent(
-  stage: string,
-  outcome: string,
-): SetupEvent | null {
+export function stageEvent(stage: string, outcome: string): SetupEvent | null {
   if (!VALID_STAGES.has(stage) || !VALID_STAGE_OUTCOMES.has(outcome)) {
     return null;
   }

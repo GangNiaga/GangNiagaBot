@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as SignRouteImport } from './routes/sign'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AuthedAppRouteImport } from './routes/_authed/_app'
 import { Route as AuthedAdminRouteRouteImport } from './routes/_authed/admin/route'
 import { Route as AuthedDesktopReturnRouteImport } from './routes/_authed/desktop-return'
@@ -19,10 +20,12 @@ import { Route as AuthedSettingsRouteRouteImport } from './routes/_authed/settin
 import { Route as AuthedAppIndexRouteImport } from './routes/_authed/_app/index'
 import { Route as AuthedAppApprovalsRouteImport } from './routes/_authed/_app/approvals'
 import { Route as AuthedAppAutomationRouteImport } from './routes/_authed/_app/automation'
+import { Route as AuthedAppBoardroomRouteImport } from './routes/_authed/_app/boardroom'
 import { Route as AuthedAppBotRouteImport } from './routes/_authed/_app/bot'
 import { Route as AuthedAppBrowserRouteImport } from './routes/_authed/_app/browser'
 import { Route as AuthedAppCapabilitiesRouteImport } from './routes/_authed/_app/capabilities'
 import { Route as AuthedAppCustomersRouteImport } from './routes/_authed/_app/customers'
+import { Route as AuthedAppDesktopPetRouteImport } from './routes/_authed/_app/desktop-pet'
 import { Route as AuthedAppLibraryRouteImport } from './routes/_authed/_app/library'
 import { Route as AuthedAppMemoryRouteImport } from './routes/_authed/_app/memory'
 import { Route as AuthedAppReachabilityRouteImport } from './routes/_authed/_app/reachability'
@@ -125,6 +128,11 @@ const SignRoute = SignRouteImport.update({
   path: '/sign',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthedAppRoute = AuthedAppRouteImport.update({
   id: '/_app',
   getParentRoute: () => AuthedRoute,
@@ -164,6 +172,11 @@ const AuthedAppAutomationRoute = AuthedAppAutomationRouteImport.update({
   path: '/automation',
   getParentRoute: () => AuthedAppRoute,
 } as any)
+const AuthedAppBoardroomRoute = AuthedAppBoardroomRouteImport.update({
+  id: '/boardroom',
+  path: '/boardroom',
+  getParentRoute: () => AuthedAppRoute,
+} as any)
 const AuthedAppBotRoute = AuthedAppBotRouteImport.update({
   id: '/bot',
   path: '/bot',
@@ -182,6 +195,11 @@ const AuthedAppCapabilitiesRoute = AuthedAppCapabilitiesRouteImport.update({
 const AuthedAppCustomersRoute = AuthedAppCustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
+  getParentRoute: () => AuthedAppRoute,
+} as any)
+const AuthedAppDesktopPetRoute = AuthedAppDesktopPetRouteImport.update({
+  id: '/desktop-pet',
+  path: '/desktop-pet',
   getParentRoute: () => AuthedAppRoute,
 } as any)
 const AuthedAppLibraryRoute = AuthedAppLibraryRouteImport.update({
@@ -694,16 +712,19 @@ const AuthedAdminPluginsKeyToolsToolRoute =
 export interface FileRoutesByFullPath {
   '/': typeof AuthedAppIndexRoute
   '/sign': typeof SignRoute
+  '/welcome': typeof WelcomeRoute
   '/admin': typeof AuthedAdminRouteRouteWithChildren
   '/settings': typeof AuthedSettingsRouteRouteWithChildren
   '/desktop-return': typeof AuthedDesktopReturnRoute
   '/onboarding': typeof AuthedOnboardingRoute
   '/approvals': typeof AuthedAppApprovalsRoute
   '/automation': typeof AuthedAppAutomationRoute
+  '/boardroom': typeof AuthedAppBoardroomRoute
   '/bot': typeof AuthedAppBotRoute
   '/browser': typeof AuthedAppBrowserRoute
   '/capabilities': typeof AuthedAppCapabilitiesRouteWithChildren
   '/customers': typeof AuthedAppCustomersRoute
+  '/desktop-pet': typeof AuthedAppDesktopPetRoute
   '/library': typeof AuthedAppLibraryRoute
   '/memory': typeof AuthedAppMemoryRoute
   '/reachability': typeof AuthedAppReachabilityRoute
@@ -799,13 +820,16 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof AuthedAppIndexRoute
   '/sign': typeof SignRoute
+  '/welcome': typeof WelcomeRoute
   '/desktop-return': typeof AuthedDesktopReturnRoute
   '/onboarding': typeof AuthedOnboardingRoute
   '/approvals': typeof AuthedAppApprovalsRoute
   '/automation': typeof AuthedAppAutomationRoute
+  '/boardroom': typeof AuthedAppBoardroomRoute
   '/bot': typeof AuthedAppBotRoute
   '/browser': typeof AuthedAppBrowserRoute
   '/customers': typeof AuthedAppCustomersRoute
+  '/desktop-pet': typeof AuthedAppDesktopPetRoute
   '/library': typeof AuthedAppLibraryRoute
   '/memory': typeof AuthedAppMemoryRoute
   '/reachability': typeof AuthedAppReachabilityRoute
@@ -902,6 +926,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authed': typeof AuthedRouteWithChildren
   '/sign': typeof SignRoute
+  '/welcome': typeof WelcomeRoute
   '/_authed/admin': typeof AuthedAdminRouteRouteWithChildren
   '/_authed/settings': typeof AuthedSettingsRouteRouteWithChildren
   '/_authed/_app': typeof AuthedAppRouteWithChildren
@@ -909,10 +934,12 @@ export interface FileRoutesById {
   '/_authed/onboarding': typeof AuthedOnboardingRoute
   '/_authed/_app/approvals': typeof AuthedAppApprovalsRoute
   '/_authed/_app/automation': typeof AuthedAppAutomationRoute
+  '/_authed/_app/boardroom': typeof AuthedAppBoardroomRoute
   '/_authed/_app/bot': typeof AuthedAppBotRoute
   '/_authed/_app/browser': typeof AuthedAppBrowserRoute
   '/_authed/_app/capabilities': typeof AuthedAppCapabilitiesRouteWithChildren
   '/_authed/_app/customers': typeof AuthedAppCustomersRoute
+  '/_authed/_app/desktop-pet': typeof AuthedAppDesktopPetRoute
   '/_authed/_app/library': typeof AuthedAppLibraryRoute
   '/_authed/_app/memory': typeof AuthedAppMemoryRoute
   '/_authed/_app/reachability': typeof AuthedAppReachabilityRoute
@@ -1012,16 +1039,19 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/sign'
+    | '/welcome'
     | '/admin'
     | '/settings'
     | '/desktop-return'
     | '/onboarding'
     | '/approvals'
     | '/automation'
+    | '/boardroom'
     | '/bot'
     | '/browser'
     | '/capabilities'
     | '/customers'
+    | '/desktop-pet'
     | '/library'
     | '/memory'
     | '/reachability'
@@ -1117,13 +1147,16 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/sign'
+    | '/welcome'
     | '/desktop-return'
     | '/onboarding'
     | '/approvals'
     | '/automation'
+    | '/boardroom'
     | '/bot'
     | '/browser'
     | '/customers'
+    | '/desktop-pet'
     | '/library'
     | '/memory'
     | '/reachability'
@@ -1219,6 +1252,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_authed'
     | '/sign'
+    | '/welcome'
     | '/_authed/admin'
     | '/_authed/settings'
     | '/_authed/_app'
@@ -1226,10 +1260,12 @@ export interface FileRouteTypes {
     | '/_authed/onboarding'
     | '/_authed/_app/approvals'
     | '/_authed/_app/automation'
+    | '/_authed/_app/boardroom'
     | '/_authed/_app/bot'
     | '/_authed/_app/browser'
     | '/_authed/_app/capabilities'
     | '/_authed/_app/customers'
+    | '/_authed/_app/desktop-pet'
     | '/_authed/_app/library'
     | '/_authed/_app/memory'
     | '/_authed/_app/reachability'
@@ -1328,6 +1364,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AuthedRoute: typeof AuthedRouteWithChildren
   SignRoute: typeof SignRoute
+  WelcomeRoute: typeof WelcomeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1344,6 +1381,13 @@ declare module '@tanstack/react-router' {
       path: '/sign'
       fullPath: '/sign'
       preLoaderRoute: typeof SignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authed/_app': {
@@ -1402,6 +1446,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedAppAutomationRouteImport
       parentRoute: typeof AuthedAppRoute
     }
+    '/_authed/_app/boardroom': {
+      id: '/_authed/_app/boardroom'
+      path: '/boardroom'
+      fullPath: '/boardroom'
+      preLoaderRoute: typeof AuthedAppBoardroomRouteImport
+      parentRoute: typeof AuthedAppRoute
+    }
     '/_authed/_app/bot': {
       id: '/_authed/_app/bot'
       path: '/bot'
@@ -1428,6 +1479,13 @@ declare module '@tanstack/react-router' {
       path: '/customers'
       fullPath: '/customers'
       preLoaderRoute: typeof AuthedAppCustomersRouteImport
+      parentRoute: typeof AuthedAppRoute
+    }
+    '/_authed/_app/desktop-pet': {
+      id: '/_authed/_app/desktop-pet'
+      path: '/desktop-pet'
+      fullPath: '/desktop-pet'
+      preLoaderRoute: typeof AuthedAppDesktopPetRouteImport
       parentRoute: typeof AuthedAppRoute
     }
     '/_authed/_app/library': {
@@ -2245,10 +2303,12 @@ const AuthedAppCapabilitiesRouteWithChildren =
 interface AuthedAppRouteChildren {
   AuthedAppApprovalsRoute: typeof AuthedAppApprovalsRoute
   AuthedAppAutomationRoute: typeof AuthedAppAutomationRoute
+  AuthedAppBoardroomRoute: typeof AuthedAppBoardroomRoute
   AuthedAppBotRoute: typeof AuthedAppBotRoute
   AuthedAppBrowserRoute: typeof AuthedAppBrowserRoute
   AuthedAppCapabilitiesRoute: typeof AuthedAppCapabilitiesRouteWithChildren
   AuthedAppCustomersRoute: typeof AuthedAppCustomersRoute
+  AuthedAppDesktopPetRoute: typeof AuthedAppDesktopPetRoute
   AuthedAppLibraryRoute: typeof AuthedAppLibraryRoute
   AuthedAppMemoryRoute: typeof AuthedAppMemoryRoute
   AuthedAppReachabilityRoute: typeof AuthedAppReachabilityRoute
@@ -2288,10 +2348,12 @@ interface AuthedAppRouteChildren {
 const AuthedAppRouteChildren: AuthedAppRouteChildren = {
   AuthedAppApprovalsRoute: AuthedAppApprovalsRoute,
   AuthedAppAutomationRoute: AuthedAppAutomationRoute,
+  AuthedAppBoardroomRoute: AuthedAppBoardroomRoute,
   AuthedAppBotRoute: AuthedAppBotRoute,
   AuthedAppBrowserRoute: AuthedAppBrowserRoute,
   AuthedAppCapabilitiesRoute: AuthedAppCapabilitiesRouteWithChildren,
   AuthedAppCustomersRoute: AuthedAppCustomersRoute,
+  AuthedAppDesktopPetRoute: AuthedAppDesktopPetRoute,
   AuthedAppLibraryRoute: AuthedAppLibraryRoute,
   AuthedAppMemoryRoute: AuthedAppMemoryRoute,
   AuthedAppReachabilityRoute: AuthedAppReachabilityRoute,
@@ -2359,6 +2421,7 @@ const AuthedRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   AuthedRoute: AuthedRouteWithChildren,
   SignRoute: SignRoute,
+  WelcomeRoute: WelcomeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

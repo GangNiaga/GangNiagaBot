@@ -407,13 +407,34 @@ export function createScriptEngine(deps: ScriptEngineDeps) {
         );
 
       case "binary": {
-        const left = await evaluate(node.left, env, dryRun, writes, events, signal);
-        const right = await evaluate(node.right, env, dryRun, writes, events, signal);
+        const left = await evaluate(
+          node.left,
+          env,
+          dryRun,
+          writes,
+          events,
+          signal,
+        );
+        const right = await evaluate(
+          node.right,
+          env,
+          dryRun,
+          writes,
+          events,
+          signal,
+        );
         return binary(node.operator, left, right);
       }
 
       case "member": {
-        const object = await evaluate(node.object, env, dryRun, writes, events, signal);
+        const object = await evaluate(
+          node.object,
+          env,
+          dryRun,
+          writes,
+          events,
+          signal,
+        );
         if (
           object === null ||
           object === undefined ||
@@ -428,7 +449,14 @@ export function createScriptEngine(deps: ScriptEngineDeps) {
       }
 
       case "call": {
-        const callee = await evaluate(node.callee, env, dryRun, writes, events, signal);
+        const callee = await evaluate(
+          node.callee,
+          env,
+          dryRun,
+          writes,
+          events,
+          signal,
+        );
         const args = await Promise.all(
           node.arguments.map((arg) =>
             evaluate(arg, env, dryRun, writes, events, signal),
@@ -573,7 +601,14 @@ export function createScriptEngine(deps: ScriptEngineDeps) {
       }
 
       case "if": {
-        const test = await evaluate(node.test, env, dryRun, writes, events, signal);
+        const test = await evaluate(
+          node.test,
+          env,
+          dryRun,
+          writes,
+          events,
+          signal,
+        );
         const branch = isTruthy(test) ? node.consequent : node.alternate;
         if (!branch) return {};
         return runStatement(branch, env, dryRun, writes, events, signal);

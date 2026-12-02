@@ -78,9 +78,7 @@ export function CustomersPage() {
     } catch (caught) {
       setCustomers([]);
       setLoadError(
-        caught instanceof Error
-          ? caught.message
-          : "Failed to load customers.",
+        caught instanceof Error ? caught.message : "Failed to load customers.",
       );
     } finally {
       setIsLoadingCustomers(false);
@@ -522,7 +520,9 @@ export function CustomersPage() {
         <h3 className="font-medium mb-2">Merge Lineage</h3>
         <Button
           onClick={() => void handleGetLineage()}
-          disabled={!selectedCustomerId.trim() || companyDisabled || isSubmitting}
+          disabled={
+            !selectedCustomerId.trim() || companyDisabled || isSubmitting
+          }
         >
           Show Lineage
         </Button>

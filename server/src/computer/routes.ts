@@ -36,10 +36,7 @@ import {
   WorkspaceRequestError,
   WorkspaceTooLargeError,
 } from "./gateway";
-import {
-  SiteToolRefusedError,
-  type SiteTool,
-} from "./site-tools";
+import { SiteToolRefusedError, type SiteTool } from "./site-tools";
 import type { PageFrameStore } from "./page-frames";
 import type { ProgramNode, ScriptBudget } from "../automation/script-engine";
 import { ScriptError } from "../automation/script-engine";
@@ -1026,7 +1023,10 @@ export function createComputerRoutes(
   });
 
   routes.get("/:botId/assets/catalogue", async (context) => {
-    return context.json({ assets: LICENSED_ASSETS, engines: SUPPORTED_ENGINES });
+    return context.json({
+      assets: LICENSED_ASSETS,
+      engines: SUPPORTED_ENGINES,
+    });
   });
 
   routes.post("/:botId/assets/import", (context) =>
@@ -1044,16 +1044,28 @@ export function createComputerRoutes(
         } satisfies ImportAssetInput);
         return { asset: findAsset(body.assetId), ...result };
       } catch (error) {
-        if (error instanceof Error && (error as { code?: string }).code === "ASSET_NOT_FOUND") {
+        if (
+          error instanceof Error &&
+          (error as { code?: string }).code === "ASSET_NOT_FOUND"
+        ) {
           return { error: error.message, code: "ASSET_NOT_FOUND" };
         }
-        if (error instanceof Error && (error as { code?: string }).code === "ASSET_NOT_READY") {
+        if (
+          error instanceof Error &&
+          (error as { code?: string }).code === "ASSET_NOT_READY"
+        ) {
           return { error: error.message, code: "ASSET_NOT_READY" };
         }
-        if (error instanceof Error && (error as { code?: string }).code === "TARGET_EXISTS") {
+        if (
+          error instanceof Error &&
+          (error as { code?: string }).code === "TARGET_EXISTS"
+        ) {
           return { error: error.message, code: "TARGET_EXISTS" };
         }
-        if (error instanceof Error && (error as { code?: string }).code === "INVALID_TARGET") {
+        if (
+          error instanceof Error &&
+          (error as { code?: string }).code === "INVALID_TARGET"
+        ) {
           return { error: error.message, code: "INVALID_TARGET" };
         }
         throw error;
@@ -1063,7 +1075,11 @@ export function createComputerRoutes(
 
   routes.post("/:botId/projects/scaffold", (context) =>
     act(context, gateway.seatFor, async (seat, actor, body) => {
-      if (!body || typeof body.engine !== "string" || !isGameEngine(body.engine)) {
+      if (
+        !body ||
+        typeof body.engine !== "string" ||
+        !isGameEngine(body.engine)
+      ) {
         return {
           error: `Engine must be one of: ${SUPPORTED_ENGINES.join(", ")}.`,
         };
@@ -1077,10 +1093,16 @@ export function createComputerRoutes(
           targetPath: body.targetPath.trim(),
         } satisfies ScaffoldProjectInput);
       } catch (error) {
-        if (error instanceof Error && (error as { code?: string }).code === "TARGET_EXISTS") {
+        if (
+          error instanceof Error &&
+          (error as { code?: string }).code === "TARGET_EXISTS"
+        ) {
           return { error: error.message, code: "TARGET_EXISTS" };
         }
-        if (error instanceof Error && (error as { code?: string }).code === "INVALID_TARGET") {
+        if (
+          error instanceof Error &&
+          (error as { code?: string }).code === "INVALID_TARGET"
+        ) {
           return { error: error.message, code: "INVALID_TARGET" };
         }
         throw error;
@@ -1102,10 +1124,16 @@ export function createComputerRoutes(
           targetPath: body.targetPath.trim(),
         } satisfies BuildProjectInput);
       } catch (error) {
-        if (error instanceof Error && (error as { code?: string }).code === "INVALID_TARGET") {
+        if (
+          error instanceof Error &&
+          (error as { code?: string }).code === "INVALID_TARGET"
+        ) {
           return { error: error.message, code: "INVALID_TARGET" };
         }
-        if (error instanceof Error && (error as { code?: string }).code === "INVALID_COMMAND") {
+        if (
+          error instanceof Error &&
+          (error as { code?: string }).code === "INVALID_COMMAND"
+        ) {
           return { error: error.message, code: "INVALID_COMMAND" };
         }
         throw error;
@@ -1127,10 +1155,16 @@ export function createComputerRoutes(
           targetPath: body.targetPath.trim(),
         } satisfies ExportProjectInput);
       } catch (error) {
-        if (error instanceof Error && (error as { code?: string }).code === "INVALID_TARGET") {
+        if (
+          error instanceof Error &&
+          (error as { code?: string }).code === "INVALID_TARGET"
+        ) {
           return { error: error.message, code: "INVALID_TARGET" };
         }
-        if (error instanceof Error && (error as { code?: string }).code === "INVALID_COMMAND") {
+        if (
+          error instanceof Error &&
+          (error as { code?: string }).code === "INVALID_COMMAND"
+        ) {
           return { error: error.message, code: "INVALID_COMMAND" };
         }
         throw error;
@@ -1549,9 +1583,7 @@ function isBudgetCap(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
 
-function asCodeBudget(
-  body: unknown,
-): ScriptBudget | null | undefined {
+function asCodeBudget(body: unknown): ScriptBudget | null | undefined {
   if (!body || typeof body !== "object" || Array.isArray(body))
     return undefined;
   const record = body as Record<string, unknown>;

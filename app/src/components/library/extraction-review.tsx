@@ -83,7 +83,9 @@ export function ExtractionReviewPage({
             : {}),
         })),
       );
-      setMessage(`Field "${field.name}" confirmed with review ${result.reviewId}`);
+      setMessage(
+        `Field "${field.name}" confirmed with review ${result.reviewId}`,
+      );
     } catch (error) {
       setMessage(
         error instanceof Error
@@ -128,7 +130,9 @@ export function ExtractionReviewPage({
                 </span>
               </div>
 
-              <p className={`text-lg font-medium ${getStatusClassName(field.status)}`}>
+              <p
+                className={`text-lg font-medium ${getStatusClassName(field.status)}`}
+              >
                 {field.value ?? "—"}
               </p>
 
@@ -198,7 +202,9 @@ export function ExtractionReviewPage({
               aria-label={`Corrected value for ${confirmingField.field.name}`}
             />
             <DialogFooter>
-              <DialogClose render={<Button variant="secondary">Cancel</Button>} />
+              <DialogClose
+                render={<Button variant="secondary">Cancel</Button>}
+              />
               <Button
                 disabled={isLoading}
                 onClick={() => {

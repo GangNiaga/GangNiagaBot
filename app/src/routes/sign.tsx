@@ -3,6 +3,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import AgentOrb from "@/components/agents/orb/agent-orb";
+import { BrandLockup } from "@/components/edition/gangniaga-brand";
 import { ProviderLogo } from "@/components/auth/provider-logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -175,7 +176,13 @@ function SignScreen() {
   };
 
   return (
-    <div className="flex flex-col h-dvh w-full items-center justify-center -mt-12">
+    <div
+      className={
+        appConfig.brand.tenantId === "gangniaga"
+          ? "niaga-sign-surface niaga-grid-surface flex min-h-dvh w-full flex-col items-center justify-center"
+          : "flex flex-col h-dvh w-full items-center justify-center -mt-12"
+      }
+    >
       <motion.div
         animate="shown"
         className="flex-1 flex w-full max-w-82 flex-col items-center justify-center p-4"
@@ -190,7 +197,11 @@ function SignScreen() {
           variants={{ hidden, shown }}
           className="flex items-center justify-center"
         >
-          <AgentOrb size="56px" />
+          {appConfig.brand.tenantId === "gangniaga" ? (
+            <BrandLockup />
+          ) : (
+            <AgentOrb size="56px" />
+          )}
         </motion.div>
         <motion.h1
           className="text-2xl font-medium tracking-tight text-center mt-8"
@@ -273,6 +284,11 @@ function SignScreen() {
             </p>
           ) : null}
         </motion.div>
+        {appConfig.brand.tenantId === "gangniaga" && (
+          <a className="niaga-sign-about" href="/welcome">
+            Meet THE GANG / About GANGNIAGA
+          </a>
+        )}
       </motion.div>
     </div>
   );

@@ -44,17 +44,25 @@ function isLive(status: StepStatus): boolean {
 }
 
 /** The outgoing edges of a node within a graph. */
-function outgoingEdgesOf(graph: { edges: Array<{ from: string; to: string; branch?: string }> }, from: string) {
+function outgoingEdgesOf(
+  graph: { edges: Array<{ from: string; to: string; branch?: string }> },
+  from: string,
+) {
   return graph.edges.filter((edge) => edge.from === from);
 }
 
 /** The incoming edges of a node within a graph. */
-function incomingEdgesOf(graph: { edges: Array<{ from: string; to: string; branch?: string }> }, to: string) {
+function incomingEdgesOf(
+  graph: { edges: Array<{ from: string; to: string; branch?: string }> },
+  to: string,
+) {
   return graph.edges.filter((edge) => edge.to === to);
 }
 
 /** The config fixed for this run, with safe defaults. */
-function runConfigOf(run: { config?: RunExecutionConfig | null | undefined }): Required<RunExecutionConfig> {
+function runConfigOf(run: {
+  config?: RunExecutionConfig | null | undefined;
+}): Required<RunExecutionConfig> {
   return {
     concurrency: run.config?.concurrency ?? 0,
     mode: run.config?.mode ?? "collect",
@@ -314,14 +322,20 @@ export function createAutomationExecutor(deps: AutomationExecutorDeps) {
       }
 
       case "resume": {
-        if (isTerminal(run.status) && run.status !== "failed" && run.status !== "cancelled") {
+        if (
+          isTerminal(run.status) &&
+          run.status !== "failed" &&
+          run.status !== "cancelled"
+        ) {
           return {
             accepted: false,
             reason: `run is ${run.status}, nothing to resume`,
           };
         }
         const steps = await store.listSteps(input.runId);
-        const toResume = steps.filter((step) => step.status === "failed" || step.status === "pending");
+        const toResume = steps.filter(
+          (step) => step.status === "failed" || step.status === "pending",
+        );
         for (const step of toResume) {
           await store.updateStep(input.runId, step.stepId, {
             status: "pending",

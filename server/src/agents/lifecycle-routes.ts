@@ -29,6 +29,7 @@ import {
 import type { BotReset } from "./lifecycle-reset";
 import type { AgentActor, AgentProfile } from "./profile-types";
 import type { WakeUpStore } from "./wake-up";
+import { runtimeActivity } from "./runtime-activity";
 
 /** The single-user developer's placeholder account, which has no users row to reference. */
 const DEV_ACTOR_EMAIL = "dev@openbot.local";
@@ -265,7 +266,13 @@ export function createBotLifecycleRoutes(
     const agent = await reachable(context);
     if (agent instanceof Response) return agent;
     return context.json({
-      activity: await activity.forBot(context.var.actor.id, agent.id),
+      activity: {
+        ...(await activity.forBot(context.var.actor.id, agent.id)),
+        // Positive evidence only; absence does not establish that another replica is idle.
+        ...(runtimeActivity.hasActive(context.var.actor.id, agent.id)
+          ? { localRuntimeActive: true }
+          : {}),
+      },
     });
   });
 

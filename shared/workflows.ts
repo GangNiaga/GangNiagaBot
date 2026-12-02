@@ -4,7 +4,12 @@ export type OrganizationLanguage = "bm" | "en";
 
 export type LocalizedText = Readonly<Record<OrganizationLanguage, string>>;
 
-export const WorkflowNodeKind = z.enum(["tool", "condition", "approval", "delay"]);
+export const WorkflowNodeKind = z.enum([
+  "tool",
+  "condition",
+  "approval",
+  "delay",
+]);
 export type WorkflowNodeKind = z.infer<typeof WorkflowNodeKind>;
 
 export const WorkflowNode = z.object({
@@ -39,13 +44,17 @@ export const saveWorkflowRevisionSchema = z.object({
   expectedRevision: z.number(),
   graph: WorkflowGraph,
 });
-export type SaveWorkflowRevisionInput = z.infer<typeof saveWorkflowRevisionSchema>;
+export type SaveWorkflowRevisionInput = z.infer<
+  typeof saveWorkflowRevisionSchema
+>;
 
 export const saveWorkflowRevisionResponse = z.object({
   versionId: z.string(),
   revision: z.number(),
 });
-export type SaveWorkflowRevisionOutput = z.infer<typeof saveWorkflowRevisionResponse>;
+export type SaveWorkflowRevisionOutput = z.infer<
+  typeof saveWorkflowRevisionResponse
+>;
 
 export const validateGraphSchema = z.object({
   graph: WorkflowGraph,

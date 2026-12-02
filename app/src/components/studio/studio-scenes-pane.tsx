@@ -1,4 +1,4 @@
-import { IconFrame, IconRefresh } from "@tabler/icons-react";
+import { IconFrame, IconRefresh } from "@/components/edition/niaga-icons";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,7 +50,6 @@ export function StudioScenesPane({ projectId }: ScenesPaneProps) {
     void loadScenes();
   }, [loadScenes]);
 
-
   return (
     <section
       aria-label="Scene contact sheet"
@@ -101,7 +100,8 @@ export function StudioScenesPane({ projectId }: ScenesPaneProps) {
             <p className="text-xs text-muted-foreground">Loading scenes…</p>
           ) : scenes.length === 0 ? (
             <p className="text-xs text-muted-foreground text-center py-4">
-              No saved scenes for this selection. Automatic detection is not available from this panel.
+              No saved scenes for this selection. Automatic detection is not
+              available from this panel.
             </p>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">

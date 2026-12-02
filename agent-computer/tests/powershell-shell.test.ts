@@ -44,7 +44,12 @@ afterEach(async () => {
   for (const made of shells) made.dispose();
   shells = [];
   try {
-    await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 });
+    await rm(root, {
+      recursive: true,
+      force: true,
+      maxRetries: 3,
+      retryDelay: 50,
+    });
   } catch {
     // Left to the system's temporary directory.
   }
@@ -80,14 +85,17 @@ describe("a command as one line PowerShell can run", () => {
     // The text is carried, not guessed: the line rebuilds it exactly.
     const encoded = prepared.line.match(/FromBase64String\('([^']+)'\)/)?.[1];
     expect(encoded).toBeString();
-    expect(
-      Buffer.from(encoded ?? "", "base64").toString("utf16le"),
-    ).toBe(command);
+    expect(Buffer.from(encoded ?? "", "base64").toString("utf16le")).toBe(
+      command,
+    );
   });
 });
 
 /** PowerShell command formatter: encodes multi-line commands for the shell, passes single-line through. */
-function powershellCommand(command: string): { line: string; display?: string } {
+function powershellCommand(command: string): {
+  line: string;
+  display?: string;
+} {
   if (command.includes("\n")) {
     const encoded = Buffer.from(command, "utf16le").toString("base64");
     const line = `FromBase64String('${encoded}')`;
@@ -185,7 +193,9 @@ describe("the Bot's commands in PowerShell", () => {
       expect(slow.timedOut).toBe(true);
       expect(Date.now() - started).toBeLessThan(10_000);
 
-      const after = await live.run({ command: "Write-Output 'still here-after-timeout'" });
+      const after = await live.run({
+        command: "Write-Output 'still here-after-timeout'",
+      });
       expect(after.exitCode).toBe(0);
       expect(after.stdout).toContain("still here-after-timeout");
     },
@@ -226,12 +236,17 @@ describe("the Bot's commands in PowerShell", () => {
     async () => {
       const live = shell();
       const where = await live.run({
-        command: "Write-Output \"PWD=$((Get-Location).Path)\"; Write-Output \"HOME=$env:HOME\"",
+        command:
+          'Write-Output "PWD=$((Get-Location).Path)"; Write-Output "HOME=$env:HOME"',
       });
       expect(where.exitCode).toBe(0);
       const lines = where.stdout.split("\n").map((line) => line.trim());
-      const pwd = lines.find((line) => line.startsWith("PWD=") && !line.includes("$("));
-      const home = lines.find((line) => line.startsWith("HOME=") && !line.includes("$("));
+      const pwd = lines.find(
+        (line) => line.startsWith("PWD=") && !line.includes("$("),
+      );
+      const home = lines.find(
+        (line) => line.startsWith("HOME=") && !line.includes("$("),
+      );
       const folder = root.split(/[\\/]/).pop() ?? "";
       expect(pwd).toContain(folder);
       expect(home).toContain(folder);
@@ -244,7 +259,9 @@ describe("the Bot's commands in PowerShell", () => {
     async () => {
       const live = shell();
       live.terminal.input("Write-Output 'typed-by-a-person'\r");
-      const result = await live.run({ command: "Write-Output 'typed-by-a-person'" });
+      const result = await live.run({
+        command: "Write-Output 'typed-by-a-person'",
+      });
       expect(result.exitCode).toBe(0);
       // The person's own command ran in the same shell, so the Bot's answer can carry it too.
       expect(result.stdout).toContain("typed-by-a-person");
@@ -265,7 +282,10 @@ describe("the Bot's commands in PowerShell", () => {
         timeoutMs: 5_000,
       });
       expect(result.exitCode).toBe(0);
-      const clamped = result.stdout.length > 65_536 ? result.stdout.slice(-65_536) : result.stdout;
+      const clamped =
+        result.stdout.length > 65_536
+          ? result.stdout.slice(-65_536)
+          : result.stdout;
       expect(result.stdout.length).toBeLessThanOrEqual(65_536);
     },
     30_000,

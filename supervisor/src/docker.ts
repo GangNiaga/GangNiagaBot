@@ -584,6 +584,29 @@ function hostConfig(names: ComputerNames, options: EnsureOptions) {
  * messages to one Bot at the same moment must not race into two containers. An existing owned
  * container is started if stopped, and otherwise left exactly as it is.
  */
+/** Verify ownership even if Engine accepts a same-name volume create. */
+export async function ensureOwnedVolume(
+  engine: Pick<Docker, "createVolume" | "getVolume">,
+  names: ComputerNames,
+  volume: string,
+): Promise<void> {
+  try {
+    await engine.createVolume({ Name: volume, Labels: labelsFor(names) });
+  } catch (error) {
+    if (statusOf(error) !== 409) {
+      throw new DockerUnavailableError(String(error));
+    }
+  }
+  // A successful create can reuse an existing foreign volume.
+  const held = await engine
+    .getVolume(volume)
+    .inspect()
+    .catch(() => null);
+  if (!held || !isThisComputer(held.Labels ?? undefined, names)) {
+    throw new NameHeldError(volume);
+  }
+}
+
 export async function ensure(
   names: ComputerNames,
   options: EnsureOptions,
@@ -632,29 +655,7 @@ export async function ensure(
 
     if (!existing) {
       for (const volume of [names.profileVolume, names.workspaceVolume]) {
-        try {
-          await docker.createVolume({
-            Name: volume,
-            Labels: labelsFor(names),
-          });
-        } catch (error) {
-          // Already exists is success for a restarted supervisor, when it is this computer's.
-          if (statusOf(error) !== 409) {
-            throw new DockerUnavailableError(String(error));
-          }
-          /*
-           * But only then. A volume of the same name made for somebody else (an old computer whose
-           * Bot id spells this name, see `isThisComputer`) would be mounted here, and its logins
-           * would become this computer's. Refused, like a container that is not ours.
-           */
-          const held = await docker
-            .getVolume(volume)
-            .inspect()
-            .catch(() => null);
-          if (!held || !isThisComputer(held.Labels ?? undefined, names)) {
-            throw new NameHeldError(volume);
-          }
-        }
+        await ensureOwnedVolume(docker, names, volume);
       }
 
       try {

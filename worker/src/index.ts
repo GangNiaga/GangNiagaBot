@@ -105,7 +105,9 @@ export function renderDiagramArtifact(
     throw new Error("Diagram source exceeds 512 KiB worker limit.");
   }
   const rawFormat =
-    typeof payload.format === "string" ? payload.format.toLowerCase() : "mermaid";
+    typeof payload.format === "string"
+      ? payload.format.toLowerCase()
+      : "mermaid";
   const format =
     rawFormat === "svg" || rawFormat === "dot" || rawFormat === "mermaid"
       ? rawFormat
@@ -132,7 +134,7 @@ export function inspectMediaAsset(
 ): Extract<HeavyJobResult, { kind: typeof HEAVY_MEDIA_JOB_KIND }> {
   const mimeType =
     typeof payload.mimeType === "string"
-      ? payload.mimeType.split(";")[0]?.trim().toLowerCase() ?? ""
+      ? (payload.mimeType.split(";")[0]?.trim().toLowerCase() ?? "")
       : "";
   if (
     !mimeType ||
@@ -141,7 +143,9 @@ export function inspectMediaAsset(
       !mimeType.startsWith("video/") &&
       mimeType !== "application/pdf")
   ) {
-    throw new Error("Media job requires a supported image/audio/video/pdf mimeType.");
+    throw new Error(
+      "Media job requires a supported image/audio/video/pdf mimeType.",
+    );
   }
 
   let bytes: Buffer;
@@ -162,7 +166,9 @@ export function inspectMediaAsset(
     Number.isFinite(payload.sizeBytes) &&
     payload.sizeBytes > 0
   ) {
-    bytes = Buffer.from(`${mimeType}:${payload.sizeBytes}:${String(payload.assetId ?? "")}`);
+    bytes = Buffer.from(
+      `${mimeType}:${payload.sizeBytes}:${String(payload.assetId ?? "")}`,
+    );
     if (payload.sizeBytes > MAX_MEDIA_BYTES) {
       throw new Error("Media asset exceeds 25 MiB worker limit.");
     }
@@ -174,7 +180,9 @@ export function inspectMediaAsset(
       stage: "validated",
     };
   } else {
-    throw new Error("Media job requires 'bytesBase64' or positive 'sizeBytes'.");
+    throw new Error(
+      "Media job requires 'bytesBase64' or positive 'sizeBytes'.",
+    );
   }
 
   if (bytes.byteLength === 0 || bytes.byteLength > MAX_MEDIA_BYTES) {
@@ -238,7 +246,11 @@ export async function processHeavyWorkTick(deps: {
     for (const item of items) {
       try {
         await runHeavyJob(item, deps.handlers);
-        await deps.queue.finish({ kind: item.kind, key: item.key, owner: deps.owner });
+        await deps.queue.finish({
+          kind: item.kind,
+          key: item.key,
+          owner: deps.owner,
+        });
         finished += 1;
       } catch (error) {
         const reason = (
@@ -297,7 +309,9 @@ export async function runOneTick(deps: {
   markBusy();
   let routineError: string | undefined;
   let heavyError: string | undefined;
-  let heavy: { claimed: number; finished: number; released: number } | undefined;
+  let heavy:
+    | { claimed: number; finished: number; released: number }
+    | undefined;
   try {
     try {
       const { offered } = await offerDueRoutines(deps.routineOptions);
@@ -340,10 +354,7 @@ export async function runOneTick(deps: {
       );
     }
 
-    if (
-      deps.tickNumber === 1 ||
-      deps.tickNumber % PURGE_EVERY_N_TICKS === 0
-    ) {
+    if (deps.tickNumber === 1 || deps.tickNumber % PURGE_EVERY_N_TICKS === 0) {
       try {
         const routinePurged = await deps.queue.purge({
           kind: ROUTINE_FIRE_KIND,
@@ -367,8 +378,7 @@ export async function runOneTick(deps: {
         console.warn(
           JSON.stringify({
             type: "routine-sweep-purge-failed",
-            reason:
-              error instanceof Error ? error.message : String(error),
+            reason: error instanceof Error ? error.message : String(error),
           }),
         );
       }

@@ -3,7 +3,7 @@ import {
   IconArrowUp,
   IconCirclePlus,
   IconSearch,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import {
   type ColumnDef,
   type ColumnFiltersState,

@@ -4,7 +4,7 @@ import {
   IconChevronRight,
   IconPlus,
   IconRobot,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
@@ -72,9 +72,7 @@ function BotsPage() {
               type="button"
               role="tab"
               aria-selected={activeTab === "marketplace"}
-              onClick={() =>
-                void navigate({ search: { tab: "marketplace" } })
-              }
+              onClick={() => void navigate({ search: { tab: "marketplace" } })}
               className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
                 activeTab === "marketplace"
                   ? "bg-primary text-primary-foreground"

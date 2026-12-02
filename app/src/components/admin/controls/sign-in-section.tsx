@@ -1,4 +1,7 @@
-import { IconFingerprint, IconShieldLock } from "@tabler/icons-react";
+import {
+  IconFingerprint,
+  IconShieldLock,
+} from "@/components/edition/niaga-icons";
 import { PageRows } from "@/components/layout/page-shell";
 import {
   Item,

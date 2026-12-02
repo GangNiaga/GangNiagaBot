@@ -100,14 +100,19 @@ export async function queryFindDuplicates(
     };
   }
   const params = new URLSearchParams({ companyId, email });
-  const response = await fetch(`/api/customers/duplicates?${params.toString()}`, {
-    method: "GET",
-    headers: companyHeaders(companyId),
-    credentials: "include",
-  });
+  const response = await fetch(
+    `/api/customers/duplicates?${params.toString()}`,
+    {
+      method: "GET",
+      headers: companyHeaders(companyId),
+      credentials: "include",
+    },
+  );
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error((errorData as { error?: string }).error ?? "Failed to check duplicates");
+    throw new Error(
+      (errorData as { error?: string }).error ?? "Failed to check duplicates",
+    );
   }
   return response.json();
 }
@@ -140,9 +145,12 @@ export async function queryApplyMerge(
 export async function queryGetLineage(
   customerId: string,
 ): Promise<CustomerMergeLineage> {
-  const response = await client(`/api/customers/${encodeURIComponent(customerId)}/lineage`, {
-    method: "GET",
-    fallback: "Failed to fetch customer merge lineage.",
-  });
+  const response = await client(
+    `/api/customers/${encodeURIComponent(customerId)}/lineage`,
+    {
+      method: "GET",
+      fallback: "Failed to fetch customer merge lineage.",
+    },
+  );
   return response.json();
 }

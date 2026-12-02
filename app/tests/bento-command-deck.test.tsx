@@ -7,13 +7,22 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  within,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type * as React from "react";
 import {
   BentoCommandDeck,
   buildEmvCoDuitNowPayload,
   LiveSystemTelemetryPill,
+  type FeatureMode,
+  FEATURE_MODES,
+  FEATURE_CARDS,
 } from "@/components/dashboard/bento-command-deck";
 import { StudioCanvas } from "@/components/studio/studio-canvas";
 
@@ -121,7 +130,7 @@ function renderWithProviders(element: React.ReactElement) {
   );
 }
 
-test("BentoCommandDeck renders 4 executive action cards and dispatches 1-click briefing", () => {
+test("BentoCommandDeck renders mode selector + unified cards for ringkas mode", () => {
   installMockFetch();
   const calls: Array<{ text: string; agentId?: string }> = [];
   const view = render(
@@ -130,26 +139,51 @@ test("BentoCommandDeck renders 4 executive action cards and dispatches 1-click b
     />,
   );
 
-  expect(view.getByText("Morning Executive Briefing")).toBeTruthy();
-  expect(
-    view.getByText("Interactive DuitNow QR & B2B Invoice Studio"),
-  ).toBeTruthy();
-  expect(view.getByText("SKU Margin & ROAS Simulator")).toBeTruthy();
-  expect(view.getByText("Dual-Pane Studio Canvas (/studio)")).toBeTruthy();
+  // Mode selector renders with all three mode options
+  FEATURE_MODES.forEach((m) => {
+    expect(view.getByText(m.label)).toBeTruthy();
+  });
 
-  fireEvent.click(view.getByText("Morning Executive Briefing"));
-  expect(calls).toHaveLength(1);
-  expect(calls[0]?.agentId).toBe("finance-specialist");
-  expect(calls[0]?.text).toContain("/b2b-transaction-audit");
+  // Ringkas mode shows cards whose mode includes "ringkas"
+  const ringkasCards = FEATURE_CARDS.filter((c) =>
+    Array.isArray(c.mode) ? c.mode.includes("ringkas") : c.mode === "ringkas",
+  );
+  expect(ringkasCards.length).toBeGreaterThan(0);
+  ringkasCards.forEach((card) => {
+    expect(view.getByText(card.title)).toBeTruthy();
+  });
+
+  // Cards not in ringkas mode are hidden
+  const nonRingkasCards = FEATURE_CARDS.filter(
+    (c) =>
+      !(Array.isArray(c.mode)
+        ? c.mode.includes("ringkas")
+        : c.mode === "ringkas"),
+  );
+  nonRingkasCards.forEach((card) => {
+    expect(view.queryByText(card.title)).toBeNull();
+  });
+});
+
+test("BentoCommandDeck switches modes and filters cards accordingly", () => {
+  installMockFetch();
+  const view = render(<BentoCommandDeck />);
+
+  // Default is ringkas
+  expect(view.getByText("DuitNow QR & B2B Invois Studio")).toBeTruthy();
+  expect(view.queryByText("Dual-Pane Studio Canvas")).toBeNull();
+
+  // Switch to pakar mode
+  fireEvent.click(view.getByText("Pakar"));
+  expect(view.getByText("Dual-Pane Studio Canvas")).toBeTruthy();
+  expect(view.queryByText("Cipta Kemahiran & Ejen AI")).toBeTruthy();
 });
 
 test("Interactive DuitNow QR Drawer updates deterministic EMVCo payload and CRC-16", async () => {
   installMockFetch();
   const user = userEvent.setup({ document });
   const view = render(<BentoCommandDeck />);
-  await user.click(
-    view.getByText("Interactive DuitNow QR & B2B Invoice Studio"),
-  );
+  await user.click(view.getByText("DuitNow QR & B2B Invois Studio"));
 
   const amountInput = view.getByLabelText("Amount (MYR)") as HTMLInputElement;
   const refInput = view.getByLabelText("Invoice Reference") as HTMLInputElement;
@@ -173,9 +207,8 @@ test("Interactive DuitNow QR Drawer updates deterministic EMVCo payload and CRC-
   expect(expected).toContain("INV-RM299");
 });
 
-test("Ctrl+K Omni-Spotlight filters the 15 real GangNiaga skills and runs selection", async () => {
+test("Ctrl+K Omni-Spotlight filters derived GangNiaga cards and runs selection", async () => {
   installMockFetch();
-  const user = userEvent.setup({ document });
   const calls: Array<{ text: string; agentId?: string }> = [];
   const view = render(
     <BentoCommandDeck
@@ -187,12 +220,19 @@ test("Ctrl+K Omni-Spotlight filters the 15 real GangNiaga skills and runs select
   const search = view.getByLabelText(
     "Search skills, coworkers, or studio actions",
   ) as HTMLInputElement;
-  await user.type(search, "duitnow-qr-generator");
+  fireEvent.change(search, { target: { value: "@finance-specialist" } });
 
-  await user.click(view.getByText("/duitnow-qr-generator"));
+  await waitFor(() => {
+    expect(view.getByText("@finance-specialist")).toBeTruthy();
+  });
+  const dialog = view.getByRole("dialog", { name: "GangNiaga Omni-Spotlight" });
+  const btn = within(dialog).getByRole("button", {
+    name: /^@finance-specialist/,
+  });
+  fireEvent.click(btn);
   expect(calls).toHaveLength(1);
   expect(calls[0]?.agentId).toBe("finance-specialist");
-  expect(calls[0]?.text).toContain("/duitnow-qr-generator");
+  expect(calls[0]?.text).toContain("/b2b-transaction-audit");
 });
 
 test("LiveSystemTelemetryPill loads real MCP/setup counts and shows unavailable when probes fail", async () => {
@@ -238,7 +278,9 @@ test("StudioCanvas wires live Bot/plugin queries, removes canned replies, and re
   expect(view.queryByText("Governed Coordinator")).toBeNull();
 
   fireEvent.click(view.getByLabelText("Layout 50:50"));
-  expect(view.getByRole("combobox", { name: "Select Studio Bot" })).toBeTruthy();
+  expect(
+    view.getByRole("combobox", { name: "Select Studio Bot" }),
+  ).toBeTruthy();
   expect(
     view.getByRole("combobox", { name: "Select Studio Conversation" }),
   ).toBeTruthy();

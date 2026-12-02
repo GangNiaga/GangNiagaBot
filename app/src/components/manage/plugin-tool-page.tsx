@@ -1,4 +1,8 @@
-import { IconBolt, IconPlugOff, IconTool } from "@tabler/icons-react";
+import {
+  IconBolt,
+  IconPlugOff,
+  IconTool,
+} from "@/components/edition/niaga-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import {

@@ -148,7 +148,10 @@ test("every layout skin uses GangNiaga accents and meets WCAG contrast in both t
   const style = document.createElement("style");
   style.textContent = ["openduet", "opendots", "openmuse"]
     .map((skin) =>
-      readFileSync(new URL(`../src/skins/${skin}/skin.css`, import.meta.url), "utf8"),
+      readFileSync(
+        new URL(`../src/skins/${skin}/skin.css`, import.meta.url),
+        "utf8",
+      ),
     )
     .concat(readFileSync(new URL("../src/brand.css", import.meta.url), "utf8"))
     .join("\n");
@@ -217,7 +220,9 @@ test("small accent links and desktop titlebar palette meet AA contrast in both t
         const background = getComputedStyle(root)
           .getPropertyValue(surface)
           .trim();
-        expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(
+          4.5,
+        );
       }
     }
   } finally {

@@ -34,7 +34,6 @@ import {
 } from "./studio-launcher";
 import { StudioSideChat } from "./studio-side-chat";
 import { StudioAssets } from "./studio-assets";
-import { StudioProjectsPane } from "./studio-projects-pane";
 import { GameTweakPanel } from "./game-tweak-panel";
 
 export type { StudioTab } from "./studio-launcher";
@@ -905,10 +904,7 @@ function StudioStageInner({
         {activeTab === "files" && (
           <StudioFilesPane agentId={agentId} initialSearch={fileSearch} />
         )}
-        {activeTab === "creative" && <StudioProjectsPane />}
-        {activeTab === "assets" && (
-          <StudioAssets agentId={agentId} />
-        )}
+        {activeTab === "assets" && <StudioAssets agentId={agentId} />}
         {activeTab === "tweak" && (
           <div className="h-full">
             <GameTweakPanel agentId={agentId} />

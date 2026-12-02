@@ -1,3 +1,9 @@
+import {
+  createTelegramTransport,
+  verifyTelegramSecretToken,
+} from "../src/channels/telegram";
+import { createWhatsAppTransport } from "../src/channels/whatsapp";
+import { configuredDeliveryProviders } from "../src/delivery/routes";
 import { expect, test } from "bun:test";
 import { createHmac } from "node:crypto";
 import { createOpenTagTransport } from "../src/delivery/opentag";
@@ -129,6 +135,18 @@ function fixture(
       return { matched: 0, deliveries: [] };
     },
     twilio,
+    whatsapp: createWhatsAppTransport({
+      phoneNumberId: "123",
+      accessToken: "fixture-access",
+      appSecret: SECRET,
+      verifyToken: "fixture-verify",
+      apiVersion: "v22.0",
+      webhookUrl: "https://o.test/api/delivery/webhooks/whatsapp",
+    }),
+    telegram: createTelegramTransport({
+      botToken: "456:fixture-token",
+      secretToken: "fixture-secret",
+    }),
     ...(options.identity ? { identity: options.identity } : {}),
     approvals: {
       store: {
@@ -1112,4 +1130,109 @@ test("a channel message from a colleague who never linked still reaches the owne
       text: "deploy is broken",
     }),
   ]);
+});
+
+test("WhatsApp verifies on the same GET and POST callback path", async () => {
+  const f = fixture();
+  const challenge = await f.routes.request(
+    "/whatsapp?hub.mode=subscribe&hub.challenge=1234&hub.verify_token=fixture-verify",
+  );
+  expect(challenge.status).toBe(200);
+  expect(await challenge.text()).toBe("1234");
+  const denied = await f.routes.request(
+    "/whatsapp?hub.mode=subscribe&hub.challenge=1234&hub.verify_token=wrong",
+  );
+  expect(denied.status).toBe(403);
+  const request = (body: string, valid = true) =>
+    f.routes.request("/whatsapp", {
+      method: "POST",
+      headers: {
+        "x-hub-signature-256":
+          "sha256=" +
+          createHmac("sha256", valid ? SECRET : "wrong")
+            .update(body)
+            .digest("hex"),
+        "content-type": "application/json",
+      },
+      body,
+    });
+  const payload = (phone: string) =>
+    JSON.stringify({
+      entry: [
+        {
+          changes: [
+            {
+              value: {
+                messaging_product: "whatsapp",
+                metadata: { phone_number_id: phone },
+                messages: [
+                  {
+                    id: "wamid.test",
+                    from: "60123456789",
+                    type: "text",
+                    text: { body: "hello" },
+                    timestamp: "123",
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    });
+  expect((await request(payload("123"), false)).status).toBe(401);
+  expect((await request("{")).status).toBe(400);
+  expect((await request(payload("999"))).status).toBe(200);
+  expect(f.calls).toHaveLength(0);
+  expect((await request(payload("123"))).status).toBe(200);
+  expect(f.calls).toEqual([
+    {
+      source: "whatsapp",
+      realm: "123",
+      identity: "60123456789",
+      externalId: "wamid.test",
+      text: "hello",
+    },
+  ]);
+});
+test("Telegram requires webhook secret and never uses bot credential as realm", async () => {
+  const f = fixture();
+  const body = JSON.stringify({
+    update_id: 123,
+    message: { from: { id: 7 }, chat: { id: 7 }, text: "hello", date: 123 },
+  });
+  const request = (content: string, secret?: string) =>
+    f.routes.request("/telegram", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        ...(secret ? { "x-telegram-bot-api-secret-token": secret } : {}),
+      },
+      body: content,
+    });
+  expect(
+    verifyTelegramSecretToken({ signature: null, secretToken: undefined }),
+  ).toBe(false);
+  expect((await request(body)).status).toBe(401);
+  expect((await request(body, "wrong")).status).toBe(401);
+  expect((await request("{", "fixture-secret")).status).toBe(400);
+  expect(f.calls).toHaveLength(0);
+  expect((await request(body, "fixture-secret")).status).toBe(200);
+  expect(f.calls).toEqual([
+    {
+      source: "telegram",
+      realm: "456",
+      identity: "7",
+      address: "7",
+      externalId: "123",
+      text: "hello",
+    },
+  ]);
+});
+test("configured Telegram refuses a token without webhook secret", () => {
+  expect(() =>
+    configuredDeliveryProviders("https://o.test", {
+      TELEGRAM_BOT_TOKEN: "456:fixture-token",
+    }),
+  ).toThrow("TELEGRAM_SECRET_TOKEN");
 });

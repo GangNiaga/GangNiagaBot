@@ -121,9 +121,21 @@
       }
     },
     "gateEquivalents": {
-      "bunx_biome_format_dot": { "command": "bunx biome format .", "exitCode": 1, "meaning": "format:check equivalent — 113 format errors remain" },
-      "bunx_biome_lint_error_on_warnings_dot": { "command": "bunx biome lint --error-on-warnings .", "exitCode": 1, "meaning": "lint equivalent (errors treated as failures) — 217 errors + 424 warnings" },
-      "bunx_biome_lint_dot": { "command": "bunx biome lint .", "exitCode": 1, "meaning": "errors vs warnings only — 217 errors (non-zero exit)" }
+      "bunx_biome_format_dot": {
+        "command": "bunx biome format .",
+        "exitCode": 1,
+        "meaning": "format:check equivalent — 113 format errors remain"
+      },
+      "bunx_biome_lint_error_on_warnings_dot": {
+        "command": "bunx biome lint --error-on-warnings .",
+        "exitCode": 1,
+        "meaning": "lint equivalent (errors treated as failures) — 217 errors + 424 warnings"
+      },
+      "bunx_biome_lint_dot": {
+        "command": "bunx biome lint .",
+        "exitCode": 1,
+        "meaning": "errors vs warnings only — 217 errors (non-zero exit)"
+      }
     }
   },
   "fix02Fix03SanityCheck": {
@@ -138,7 +150,13 @@
     "command": "bunx biome check server/tests/library.integration.test.ts server/src/library/service.ts server/src/library/routes.ts",
     "exitCode": 1,
     "diagnostics": [
-      { "severity": "error", "rule": "assist/source/organizeImports", "fixable": true, "file": "server/tests/library.integration.test.ts:1:1", "message": "Sort these imports." }
+      {
+        "severity": "error",
+        "rule": "assist/source/organizeImports",
+        "fixable": true,
+        "file": "server/tests/library.integration.test.ts:1:1",
+        "message": "Sort these imports."
+      }
     ],
     "note": "1 fixable import-sort error in server/tests/library.integration.test.ts only; server/src/library/service.ts and server/src/library/routes.ts are clean"
   },

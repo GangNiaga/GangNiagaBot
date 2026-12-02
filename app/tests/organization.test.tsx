@@ -31,9 +31,16 @@ function renderPage() {
   );
 }
 
-function mockFetch(handler: (url: string, init?: RequestInit) => Promise<Response>) {
+function mockFetch(
+  handler: (url: string, init?: RequestInit) => Promise<Response>,
+) {
   const customFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-    const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+    const url =
+      typeof input === "string"
+        ? input
+        : input instanceof URL
+          ? input.toString()
+          : input.url;
     return handler(url, init);
   }) as typeof fetch;
   global.fetch = Object.assign(customFetch, {
@@ -47,7 +54,10 @@ test("renders OrganizationPage with 12 default roles and company name", async ()
       return new Response(
         JSON.stringify({
           templates: [
-            { id: "gangniaga-internal", name: { bm: "Operasi Dalaman", en: "Internal" } },
+            {
+              id: "gangniaga-internal",
+              name: { bm: "Operasi Dalaman", en: "Internal" },
+            },
             { id: "my-sme", name: { bm: "PKS Malaysia", en: "SME" } },
           ],
           roles: [],
@@ -110,7 +120,12 @@ test("preview flow calls preview endpoint and renders role breakdown", async () 
             },
           ],
           missingCapabilities: ["Selected specialist Bot grants"],
-          delegationGrants: [{ fromBotId: "gangniaga-coordinator", toBotId: "gangniaga-finance" }],
+          delegationGrants: [
+            {
+              fromBotId: "gangniaga-coordinator",
+              toBotId: "gangniaga-finance",
+            },
+          ],
           auditRecorded: true,
         }),
         { status: 200, headers: { "content-type": "application/json" } },
@@ -133,7 +148,9 @@ test("preview flow calls preview endpoint and renders role breakdown", async () 
 
   const view = renderPage();
 
-  const previewBtn = view.getByRole("button", { name: /Generate Organization Preview/i });
+  const previewBtn = view.getByRole("button", {
+    name: /Generate Organization Preview/i,
+  });
   fireEvent.click(previewBtn);
 
   await waitFor(() => {
@@ -225,7 +242,9 @@ test("install flow triggers installation and confirms auditRecorded", async () =
   const view = renderPage();
 
   // First run preview
-  const previewBtn = view.getByRole("button", { name: /Generate Organization Preview/i });
+  const previewBtn = view.getByRole("button", {
+    name: /Generate Organization Preview/i,
+  });
   fireEvent.click(previewBtn);
 
   await waitFor(() => {
@@ -233,7 +252,9 @@ test("install flow triggers installation and confirms auditRecorded", async () =
   });
 
   // Now Install button is active
-  const installBtn = view.getByRole("button", { name: /Install Organization Now/i });
+  const installBtn = view.getByRole("button", {
+    name: /Install Organization Now/i,
+  });
   expect(installBtn.hasAttribute("disabled")).toBe(false);
   fireEvent.click(installBtn);
 

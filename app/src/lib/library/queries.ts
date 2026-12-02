@@ -108,11 +108,14 @@ export async function libraryFoldersQuery(
     queryParams.append("limit", String(options.limit));
   }
 
-  const response = await fetch(`/api/library/folders?${queryParams.toString()}`, {
-    method: "GET",
-    headers: libraryHeaders(ctx),
-    credentials: "include",
-  });
+  const response = await fetch(
+    `/api/library/folders?${queryParams.toString()}`,
+    {
+      method: "GET",
+      headers: libraryHeaders(ctx),
+      credentials: "include",
+    },
+  );
 
   if (!response.ok) {
     throw new Error(
@@ -142,14 +145,19 @@ export async function librarySearchQuery(
     queryParams.append("limit", String(input.limit));
   }
 
-  const response = await fetch(`/api/library/search?${queryParams.toString()}`, {
-    method: "GET",
-    headers: libraryHeaders(ctx),
-    credentials: "include",
-  });
+  const response = await fetch(
+    `/api/library/search?${queryParams.toString()}`,
+    {
+      method: "GET",
+      headers: libraryHeaders(ctx),
+      credentials: "include",
+    },
+  );
 
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, "Failed to search library"));
+    throw new Error(
+      await readErrorMessage(response, "Failed to search library"),
+    );
   }
 
   const data: unknown = await response.json().catch(() => null);
@@ -164,7 +172,8 @@ export async function librarySearchQuery(
     const record = data as Partial<LibrarySearchResult>;
     return {
       hits: Array.isArray(record.hits) ? record.hits : [],
-      nextCursor: typeof record.nextCursor === "string" ? record.nextCursor : null,
+      nextCursor:
+        typeof record.nextCursor === "string" ? record.nextCursor : null,
       unavailableSources: Array.isArray(record.unavailableSources)
         ? record.unavailableSources
         : [],
@@ -273,7 +282,9 @@ export async function removeRecentMutation(
   );
 
   if (!response.ok) {
-    throw new Error(await readErrorMessage(response, "Failed to remove recent"));
+    throw new Error(
+      await readErrorMessage(response, "Failed to remove recent"),
+    );
   }
 }
 

@@ -228,14 +228,19 @@ async function emitAudit(
   event: AuditEventInput,
 ): Promise<void> {
   const maybeInsert = (
-    auditStore as { insert?: (item: AuditEventInput) => Promise<void> } | undefined
+    auditStore as
+      | { insert?: (item: AuditEventInput) => Promise<void> }
+      | undefined
   )?.insert;
   if (typeof maybeInsert === "function") {
     await maybeInsert.call(auditStore, event);
   }
 }
 
-function ensureOriginAllowed(urlText: string, allowedOrigins: string[]): string {
+function ensureOriginAllowed(
+  urlText: string,
+  allowedOrigins: string[],
+): string {
   let origin: string;
   try {
     origin = new URL(urlText).origin;
@@ -295,7 +300,10 @@ export function sanitizeTrajectorySteps(
             `Step ${idx + 1} (${step.kind}) requires a non-empty semantic target role and name.`,
           );
         }
-        if (step.expectedOrigin && !allowedOrigins.includes(step.expectedOrigin)) {
+        if (
+          step.expectedOrigin &&
+          !allowedOrigins.includes(step.expectedOrigin)
+        ) {
           throw new Error(
             `Step ${idx + 1} expectedOrigin "${step.expectedOrigin}" is outside allowedOrigins.`,
           );
@@ -306,7 +314,9 @@ export function sanitizeTrajectorySteps(
             role: step.target.role.trim(),
             name: step.target.name.trim(),
           },
-          ...(step.expectedOrigin ? { expectedOrigin: step.expectedOrigin } : {}),
+          ...(step.expectedOrigin
+            ? { expectedOrigin: step.expectedOrigin }
+            : {}),
           ...(step.expectedTitlePattern
             ? { expectedTitlePattern: step.expectedTitlePattern }
             : {}),
@@ -319,7 +329,10 @@ export function sanitizeTrajectorySteps(
             `Step ${idx + 1} (${step.kind}) requires a non-empty semantic target role and name.`,
           );
         }
-        if (step.expectedOrigin && !allowedOrigins.includes(step.expectedOrigin)) {
+        if (
+          step.expectedOrigin &&
+          !allowedOrigins.includes(step.expectedOrigin)
+        ) {
           throw new Error(
             `Step ${idx + 1} expectedOrigin "${step.expectedOrigin}" is outside allowedOrigins.`,
           );
@@ -345,7 +358,9 @@ export function sanitizeTrajectorySteps(
               credentialName: step.credentialName.trim(),
             },
             ...(step.submit !== undefined ? { submit: step.submit } : {}),
-            ...(step.expectedOrigin ? { expectedOrigin: step.expectedOrigin } : {}),
+            ...(step.expectedOrigin
+              ? { expectedOrigin: step.expectedOrigin }
+              : {}),
             ...(step.expectedTitlePattern
               ? { expectedTitlePattern: step.expectedTitlePattern }
               : {}),
@@ -385,7 +400,9 @@ export function sanitizeTrajectorySteps(
             },
             input: { source: "parameter", parameterName: paramName },
             ...(step.submit !== undefined ? { submit: step.submit } : {}),
-            ...(step.expectedOrigin ? { expectedOrigin: step.expectedOrigin } : {}),
+            ...(step.expectedOrigin
+              ? { expectedOrigin: step.expectedOrigin }
+              : {}),
             ...(step.expectedTitlePattern
               ? { expectedTitlePattern: step.expectedTitlePattern }
               : {}),
@@ -411,7 +428,9 @@ export function sanitizeTrajectorySteps(
             },
             input: { source: "parameter", parameterName: paramName },
             ...(step.submit !== undefined ? { submit: step.submit } : {}),
-            ...(step.expectedOrigin ? { expectedOrigin: step.expectedOrigin } : {}),
+            ...(step.expectedOrigin
+              ? { expectedOrigin: step.expectedOrigin }
+              : {}),
             ...(step.expectedTitlePattern
               ? { expectedTitlePattern: step.expectedTitlePattern }
               : {}),
@@ -427,7 +446,9 @@ export function sanitizeTrajectorySteps(
             },
             input: { source: "literal", value: step.value },
             ...(step.submit !== undefined ? { submit: step.submit } : {}),
-            ...(step.expectedOrigin ? { expectedOrigin: step.expectedOrigin } : {}),
+            ...(step.expectedOrigin
+              ? { expectedOrigin: step.expectedOrigin }
+              : {}),
             ...(step.expectedTitlePattern
               ? { expectedTitlePattern: step.expectedTitlePattern }
               : {}),
@@ -441,7 +462,9 @@ export function sanitizeTrajectorySteps(
       case "read": {
         return {
           kind: "read",
-          ...(step.expectedOrigin ? { expectedOrigin: step.expectedOrigin } : {}),
+          ...(step.expectedOrigin
+            ? { expectedOrigin: step.expectedOrigin }
+            : {}),
           ...(step.expectedTitlePattern
             ? { expectedTitlePattern: step.expectedTitlePattern }
             : {}),
@@ -451,7 +474,9 @@ export function sanitizeTrajectorySteps(
         return {
           kind: "sign_in",
           ...(step.reason ? { reason: step.reason } : {}),
-          ...(step.expectedOrigin ? { expectedOrigin: step.expectedOrigin } : {}),
+          ...(step.expectedOrigin
+            ? { expectedOrigin: step.expectedOrigin }
+            : {}),
           ...(step.expectedTitlePattern
             ? { expectedTitlePattern: step.expectedTitlePattern }
             : {}),
@@ -498,31 +523,58 @@ export async function persistProcedureFromRecording(
   });
   const serialized = serializeStoredPayload(input.parameters, sanitizedSteps);
   const revision = await ctx.database.transaction(async (tx) => {
-    const [existing] = await tx.select().from(browserProcedures)
-      .where(eq(browserProcedures.id, procedureId)).limit(1);
+    const [existing] = await tx
+      .select()
+      .from(browserProcedures)
+      .where(eq(browserProcedures.id, procedureId))
+      .limit(1);
     if (existing) {
       // Check the original binding before accepting any caller-supplied recording id.
-      const [owner] = await tx.select({ userId: recorderTrajectoryBindings.userId })
+      const [owner] = await tx
+        .select({ userId: recorderTrajectoryBindings.userId })
         .from(recorderTrajectoryBindings)
-        .where(eq(recorderTrajectoryBindings.trajectoryId, existing.recordingId)).limit(1);
-      if (!owner || owner.userId !== input.ownerUserId || existing.recordingId !== input.recordingId) {
+        .where(
+          eq(recorderTrajectoryBindings.trajectoryId, existing.recordingId),
+        )
+        .limit(1);
+      if (
+        !owner ||
+        owner.userId !== input.ownerUserId ||
+        existing.recordingId !== input.recordingId
+      ) {
         throw new Error("Procedure belongs to another recording or owner.");
       }
     }
-    const expected = input.expectedRevision ?? (input.revision === undefined ? undefined : input.revision - 1);
-    if (existing && (!Number.isSafeInteger(expected) || expected !== existing.revision)) {
-      throw new Error("Procedure revision mismatch. Reload before saving changes.");
+    const expected =
+      input.expectedRevision ??
+      (input.revision === undefined ? undefined : input.revision - 1);
+    if (
+      existing &&
+      (!Number.isSafeInteger(expected) || expected !== existing.revision)
+    ) {
+      throw new Error(
+        "Procedure revision mismatch. Reload before saving changes.",
+      );
     }
     const nextRevision = existing ? existing.revision + 1 : 1;
-    if ((input.revision !== undefined && input.revision !== nextRevision) ||
-        (!existing && input.expectedRevision !== undefined && input.expectedRevision !== 0)) {
-      throw new Error("Procedure revision mismatch. Reload before saving changes.");
+    if (
+      (input.revision !== undefined && input.revision !== nextRevision) ||
+      (!existing &&
+        input.expectedRevision !== undefined &&
+        input.expectedRevision !== 0)
+    ) {
+      throw new Error(
+        "Procedure revision mismatch. Reload before saving changes.",
+      );
     }
-    const bound = await createTrajectoryBindingStore(tx as unknown as Database).bind({
+    const bound = await createTrajectoryBindingStore(
+      tx as unknown as Database,
+    ).bind({
       trajectoryId: input.recordingId,
       userId: input.ownerUserId,
     });
-    if (!bound) throw new Error("Procedure belongs to another recording owner.");
+    if (!bound)
+      throw new Error("Procedure belongs to another recording owner.");
     const values = {
       id: procedureId,
       recordingId: input.recordingId,
@@ -533,13 +585,26 @@ export async function persistProcedureFromRecording(
       preconditions: input.preconditions,
     };
     const changed = existing
-      ? await tx.update(browserProcedures).set({ ...values, updatedAt: new Date() })
-          .where(and(eq(browserProcedures.id, procedureId),
-            eq(browserProcedures.recordingId, existing.recordingId),
-            eq(browserProcedures.revision, existing.revision))).returning({ id: browserProcedures.id })
-      : await tx.insert(browserProcedures).values(values).onConflictDoNothing({ target: browserProcedures.id })
+      ? await tx
+          .update(browserProcedures)
+          .set({ ...values, updatedAt: new Date() })
+          .where(
+            and(
+              eq(browserProcedures.id, procedureId),
+              eq(browserProcedures.recordingId, existing.recordingId),
+              eq(browserProcedures.revision, existing.revision),
+            ),
+          )
+          .returning({ id: browserProcedures.id })
+      : await tx
+          .insert(browserProcedures)
+          .values(values)
+          .onConflictDoNothing({ target: browserProcedures.id })
           .returning({ id: browserProcedures.id });
-    if (changed.length !== 1) throw new Error("Procedure revision mismatch. Reload before saving changes.");
+    if (changed.length !== 1)
+      throw new Error(
+        "Procedure revision mismatch. Reload before saving changes.",
+      );
     return nextRevision;
   });
 
@@ -724,13 +789,20 @@ export async function runProcedure(
   }
 
   const actorUserId = actor?.userId ?? actor?.id;
-  if (actorUserId && ctx.isAccessRevoked && (await ctx.isAccessRevoked(actorUserId))) {
+  if (
+    actorUserId &&
+    ctx.isAccessRevoked &&
+    (await ctx.isAccessRevoked(actorUserId))
+  ) {
     await emitAudit(ctx.auditStore, {
       eventType: "computer.action_refused",
       targetType: "browser_procedure",
       targetId: proc.id,
       ...(actor?.userId ? { actorUserId: actor.userId } : {}),
-      payload: { reason: "actor_access_revoked", recordingId: proc.recordingId },
+      payload: {
+        reason: "actor_access_revoked",
+        recordingId: proc.recordingId,
+      },
     });
     throw new Error("Computer access has been revoked for this actor.");
   }
@@ -824,7 +896,10 @@ function validateParameterValues(
       throw new Error(`Missing required procedure parameter "${spec.name}".`);
     }
     const raw = parameters[spec.name];
-    if (spec.kind === "number" && (typeof raw !== "number" || !Number.isFinite(raw))) {
+    if (
+      spec.kind === "number" &&
+      (typeof raw !== "number" || !Number.isFinite(raw))
+    ) {
       throw new Error(
         `Procedure parameter "${spec.name}" must be a finite number.`,
       );
@@ -912,9 +987,7 @@ async function executeProcedureSteps(
     }
 
     if (requiresApproval(step, { effect: "external_mutation" })) {
-      const approved = ctx.approveStep
-        ? await ctx.approveStep(step, i)
-        : false;
+      const approved = ctx.approveStep ? await ctx.approveStep(step, i) : false;
       if (!approved) {
         await emitAudit(ctx.auditStore, {
           eventType: "computer.action_refused",

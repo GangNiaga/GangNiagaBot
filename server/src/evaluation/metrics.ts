@@ -81,10 +81,18 @@ function computePassFail(results: EvaluationResult[]): PassFailMetrics {
   let skipped = 0;
   for (const r of results) {
     switch (r.status) {
-      case "pass": passed += 1; break;
-      case "fail": failed += 1; break;
-      case "blocked": blocked += 1; break;
-      case "skipped": skipped += 1; break;
+      case "pass":
+        passed += 1;
+        break;
+      case "fail":
+        failed += 1;
+        break;
+      case "blocked":
+        blocked += 1;
+        break;
+      case "skipped":
+        skipped += 1;
+        break;
     }
   }
   return {

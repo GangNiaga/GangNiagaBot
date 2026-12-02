@@ -212,8 +212,9 @@ describe("concurrency through expected revisions", () => {
 
     const committed = results.filter((result) => result.status === "fulfilled");
     expect(committed).toHaveLength(1);
-    expect(results.find((result) => result.status === "rejected")?.reason)
-      .toBeInstanceOf(AgentDatabaseConflictError);
+    expect(
+      results.find((result) => result.status === "rejected")?.reason,
+    ).toBeInstanceOf(AgentDatabaseConflictError);
     expect(await first.get("race")).toEqual(committed[0]?.value);
     expect(committed[0]?.value.revision).toBe(revision + 1);
   });
@@ -229,8 +230,9 @@ describe("concurrency through expected revisions", () => {
 
     if (update.status === "fulfilled") {
       expect(deletion.status).toBe("rejected");
-      expect(deletion.status === "rejected" && deletion.reason)
-        .toBeInstanceOf(AgentDatabaseConflictError);
+      expect(deletion.status === "rejected" && deletion.reason).toBeInstanceOf(
+        AgentDatabaseConflictError,
+      );
       expect(await writer.get("race")).toEqual(update.value);
     } else {
       expect(update.reason).toBeInstanceOf(AgentDatabaseConflictError);
@@ -240,19 +242,32 @@ describe("concurrency through expected revisions", () => {
   });
 
   test("times out behind an old lock without removing it, while other owners can write", async () => {
-    const lock = join(root, "personal", "sales-bot", "personal-sales-bot", ".mutation-lock");
+    const lock = join(
+      root,
+      "personal",
+      "sales-bot",
+      "personal-sales-bot",
+      ".mutation-lock",
+    );
     await mkdir(lock, { recursive: true });
     await utimes(lock, 0, 0);
     const db = database();
     const writes = await Promise.allSettled([
       db.set({ key: "held", value: 1 }),
-      database({ ownerId: "support-bot" }).set({ key: "independent", value: 2 }),
+      database({ ownerId: "support-bot" }).set({
+        key: "independent",
+        value: 2,
+      }),
     ]);
 
     expect(writes[0].status).toBe("rejected");
-    expect(writes[0].status === "rejected" && writes[0].reason)
-      .toBeInstanceOf(AgentDatabaseError);
-    expect(writes[1]).toMatchObject({ status: "fulfilled", value: { revision: 1 } });
+    expect(writes[0].status === "rejected" && writes[0].reason).toBeInstanceOf(
+      AgentDatabaseError,
+    );
+    expect(writes[1]).toMatchObject({
+      status: "fulfilled",
+      value: { revision: 1 },
+    });
     expect(await db.get("held")).toBeNull();
     await rm(lock, { recursive: true });
     expect(await db.set({ key: "recovered", value: 3 })).toMatchObject({
@@ -328,9 +343,12 @@ describe("entry and total bounds", () => {
         right.set({ key: "b", value: "2" }),
       ]);
 
-      expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
-      expect(results.find((result) => result.status === "rejected")?.reason)
-        .toBeInstanceOf(AgentDatabaseBoundExceededError);
+      expect(
+        results.filter((result) => result.status === "fulfilled"),
+      ).toHaveLength(1);
+      expect(
+        results.find((result) => result.status === "rejected")?.reason,
+      ).toBeInstanceOf(AgentDatabaseBoundExceededError);
       const stored = await Promise.all([left.get("a"), right.get("b")]);
       expect(stored.filter((record) => record !== null)).toHaveLength(1);
     },

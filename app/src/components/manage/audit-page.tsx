@@ -8,7 +8,7 @@ import {
   IconRefresh,
   IconSearch,
   IconX,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import {
   keepPreviousData,
   useInfiniteQuery,

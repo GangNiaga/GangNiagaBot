@@ -19,6 +19,17 @@ import {
   verifyTwilioRequest,
 } from "./twilio";
 import {
+  createWhatsAppTransport,
+  parseWhatsAppInbound,
+  verifyWhatsAppChallenge,
+  type WhatsAppTransport,
+} from "../channels/whatsapp";
+import {
+  createTelegramTransport,
+  parseTelegramInbound,
+  type TelegramTransport,
+} from "../channels/telegram";
+import {
   DeliveryNotFoundError,
   DeliveryRefusedError,
   type DeliveryScope,
@@ -86,6 +97,8 @@ export function createDeliveryRoutes(deps: {
   /** The OpenTag pairing. Named `slack` for the existing assembly; it serves Slack and Teams. */
   slack?: OpenTagTransport;
   twilio?: TwilioTransport;
+  whatsapp?: WhatsAppTransport;
+  telegram?: TelegramTransport;
   pushProjectId?: string;
 }) {
   const routes = new Hono<{ Variables: AppVariables }>();
@@ -277,6 +290,10 @@ export function createDeliveryWebhookRoutes(deps: {
   /** The OpenTag pairing. Named `slack` for the existing assembly; it serves Slack and Teams. */
   slack?: OpenTagTransport;
   twilio?: TwilioTransport;
+  /** WhatsApp Business Cloud API transport. */
+  whatsapp?: WhatsAppTransport;
+  /** Telegram Bot API transport. */
+  telegram?: TelegramTransport;
   /** Lets a Slack/Teams card decide an approval and a chat reply answer a Bot's question. */
   approvals?: PairedApprovals;
   /** Test seam; production uses the responsibilities lane's `ingestSlackEvent`. */
@@ -386,6 +403,80 @@ export function createDeliveryWebhookRoutes(deps: {
         return c.body(null, 204);
       });
   }
+  if (deps.whatsapp) {
+    const whatsapp = deps.whatsapp;
+    const verify = async (c: Context<{ Variables: AppVariables }>) => {
+      const mode = c.req.query("hub.mode");
+      const challenge = c.req.query("hub.challenge");
+      const token = c.req.query("hub.verify_token");
+      const echoed = verifyWhatsAppChallenge({
+        mode: mode ?? null,
+        challenge: challenge ?? null,
+        token: token ?? null,
+        verifyToken: whatsapp.config.verifyToken,
+      });
+      if (echoed === null)
+        return c.json({ error: "Invalid verification." }, 403);
+      return c.body(echoed, 200, { "content-type": "text/plain" });
+    };
+    routes.get("/whatsapp", verify);
+    routes.get("/whatsapp/verify", verify);
+    routes.post("/whatsapp", async (c) => {
+      const signature = c.req.header("x-hub-signature-256") ?? null;
+      const body = await c.req.text();
+      if (!whatsapp.authenticates({ body, signature }))
+        return c.json({ error: "Invalid WhatsApp signature." }, 401);
+      let decoded: unknown;
+      try {
+        decoded = JSON.parse(body);
+      } catch {
+        return c.json({ error: "Invalid WhatsApp JSON." }, 400);
+      }
+      const messages = parseWhatsAppInbound(
+        decoded,
+        whatsapp.config.phoneNumberId,
+      );
+      if (!messages) return c.body(null, 200);
+      for (const message of messages) {
+        await deps.router.receive({
+          source: "whatsapp",
+          realm: whatsapp.config.phoneNumberId,
+          identity: message.senderId,
+          externalId: message.externalId,
+          text: message.text ?? "",
+        });
+      }
+      return c.body(null, 200);
+    });
+  }
+  if (deps.telegram) {
+    const telegram = deps.telegram;
+    routes.post("/telegram", async (c) => {
+      const secretToken =
+        c.req.header("x-telegram-bot-api-secret-token") ?? null;
+      if (!telegram.authenticates({ signature: secretToken }))
+        return c.json({ error: "Invalid Telegram secret token." }, 401);
+      let decoded: unknown;
+      try {
+        decoded = await c.req.json();
+      } catch {
+        return c.json({ error: "Invalid Telegram JSON." }, 400);
+      }
+      const messages = parseTelegramInbound(decoded);
+      if (!messages) return c.body(null, 200);
+      for (const message of messages) {
+        await deps.router.receive({
+          source: "telegram",
+          realm: telegram.botId,
+          identity: message.senderId,
+          address: message.chatId,
+          externalId: message.externalId,
+          text: message.text ?? "",
+        });
+      }
+      return c.body(null, 200);
+    });
+  }
   return routes;
 }
 
@@ -471,6 +562,41 @@ export function configuredDeliveryProviders(
           accessToken: env.EXPO_ACCESS_TOKEN,
         })
       : undefined,
+    whatsapp: (() => {
+      const values = configured([
+        "WHATSAPP_PHONE_NUMBER_ID",
+        "WHATSAPP_ACCESS_TOKEN",
+        "WHATSAPP_APP_SECRET",
+        "WHATSAPP_VERIFY_TOKEN",
+      ]);
+      if (!values) return undefined;
+      return createWhatsAppTransport({
+        phoneNumberId: values[0] ?? "",
+        accessToken: values[1] ?? "",
+        appSecret: values[2] ?? "",
+        verifyToken: values[3] ?? "",
+        apiVersion: env.WHATSAPP_API_VERSION?.trim() || "v22.0",
+        webhookUrl: `${base}/api/delivery/webhooks/whatsapp`,
+      });
+    })(),
+    telegram: (() => {
+      const token = env.TELEGRAM_BOT_TOKEN?.trim();
+      if (!token) return undefined;
+      const secretToken = env.TELEGRAM_SECRET_TOKEN?.trim();
+      if (!secretToken || !/^[A-Za-z0-9_-]{1,256}$/.test(secretToken))
+        throw new Error(
+          "TELEGRAM_SECRET_TOKEN must be configured with 1-256 URL-safe characters.",
+        );
+      if (!/^\d+:[A-Za-z0-9_-]+$/.test(token))
+        throw new Error("TELEGRAM_BOT_TOKEN has an invalid format.");
+      return createTelegramTransport({
+        botToken: token,
+        secretToken,
+        webhookUrl: env.TELEGRAM_WEBHOOK_URL?.trim()
+          ? `${base}/api/delivery/webhooks/telegram`
+          : undefined,
+      });
+    })(),
     pushProjectId,
   };
 }

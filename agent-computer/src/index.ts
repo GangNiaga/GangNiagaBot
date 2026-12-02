@@ -10,7 +10,9 @@ import {
 } from "../../shared/openbot-browser";
 import { unfinishedAction } from "./action-failure";
 import {
+  computeDelta,
   cutAtCodeUnits,
+  paginateElements,
   parseAriaSnapshot,
   type SnapshotElement,
 } from "./aria-snapshot";
@@ -645,19 +647,24 @@ async function snapshotPage(
   // is the whole page added, which is what the first snapshot says too.
   const previous = session.previousElements;
   session.previousElements = elements;
-  const page = paginateElements(elements, pageSize, pageToken, parsed.truncated);
+  const page = paginateElements(
+    elements,
+    pageSize,
+    pageToken,
+    parsed.truncated,
+  );
   return {
     snapshotId,
     revision: snapshotId,
     url: target.url(),
     title,
     elements: page.elements,
-    ...(page.nextPageToken !== undefined ? { nextPageToken: page.nextPageToken } : {}),
+    ...(page.nextPageToken !== undefined
+      ? { nextPageToken: page.nextPageToken }
+      : {}),
     truncated: page.truncated,
     ax: { available: true },
-    ...(previous
-      ? { delta: computeDelta(previous, elements) }
-      : {}),
+    ...(previous ? { delta: computeDelta(previous, elements) } : {}),
   };
 }
 
@@ -1643,8 +1650,11 @@ serve<StreamData & TerminalSocketData>({
           const origin = new URL(page.url()).origin;
           const declared = await page.evaluate(() => {
             const webMcp =
-              (window as unknown as { webMcp?: { listTools?: () => unknown[] } })
-                .webMcp ??
+              (
+                window as unknown as {
+                  webMcp?: { listTools?: () => unknown[] };
+                }
+              ).webMcp ??
               (navigator as { mcp?: { listTools?: () => unknown[] } }).mcp;
             if (!webMcp?.listTools) return [];
             try {
@@ -1655,9 +1665,13 @@ serve<StreamData & TerminalSocketData>({
           });
           const negotiated = await page.evaluate(() => {
             const webMcp =
-              (window as unknown as { webMcp?: { negotiateCapabilities?: () => unknown } })
-                .webMcp ??
-              (navigator as { mcp?: { negotiateCapabilities?: () => unknown } }).mcp;
+              (
+                window as unknown as {
+                  webMcp?: { negotiateCapabilities?: () => unknown };
+                }
+              ).webMcp ??
+              (navigator as { mcp?: { negotiateCapabilities?: () => unknown } })
+                .mcp;
             if (!webMcp?.negotiateCapabilities)
               return { ready: false, capabilities: [], protocol: "webmcp" };
             try {
@@ -1673,7 +1687,12 @@ serve<StreamData & TerminalSocketData>({
           });
         } catch (error) {
           return json(
-            { error: describe(error, "The page's tools could not be discovered.") },
+            {
+              error: describe(
+                error,
+                "The page's tools could not be discovered.",
+              ),
+            },
             502,
           );
         }
@@ -1699,16 +1718,20 @@ serve<StreamData & TerminalSocketData>({
           const result = await page.evaluate(
             ({ ref, args }: { ref: string; args: unknown }) => {
               const webMcp =
-                (window as unknown as {
-                  webMcp?: {
-                    callTool?: (name: string, args: unknown) => unknown;
-                  };
-                }).webMcp ??
-                (navigator as {
-                  mcp?: {
-                    callTool?: (name: string, args: unknown) => unknown;
-                  };
-                }).mcp;
+                (
+                  window as unknown as {
+                    webMcp?: {
+                      callTool?: (name: string, args: unknown) => unknown;
+                    };
+                  }
+                ).webMcp ??
+                (
+                  navigator as {
+                    mcp?: {
+                      callTool?: (name: string, args: unknown) => unknown;
+                    };
+                  }
+                ).mcp;
               if (!webMcp?.callTool) {
                 throw new Error("The page exposes no WebMCP tool to call.");
               }
@@ -2042,9 +2065,7 @@ serve<StreamData & TerminalSocketData>({
       // caches and prefetchers eventually punish.
       if (url.pathname === "/snapshot" && request.method === "POST") {
         try {
-          const body = (await request
-            .json()
-            .catch(() => null)) as {
+          const body = (await request.json().catch(() => null)) as {
             pageSize?: unknown;
             pageToken?: unknown;
           } | null;
@@ -2055,7 +2076,12 @@ serve<StreamData & TerminalSocketData>({
           const pageToken =
             typeof body?.pageToken === "string" ? body.pageToken : undefined;
           const target = await currentPage(botId);
-          const snapshot = await snapshotPage(session, target, pageSize, pageToken);
+          const snapshot = await snapshotPage(
+            session,
+            target,
+            pageSize,
+            pageToken,
+          );
           return json({
             ...snapshot,
             challenge: await detectChallenge(target, session.control),

@@ -41,9 +41,13 @@ import {
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
 import { useConnectApp } from "@/lib/connections/connect-app";
+import { ConnectAgentsPage } from "@/components/connections/connect-agents-page";
 import { DiscoverConnectors } from "@/components/connections/discover-connectors";
 import { ConnectionTile } from "@/components/connections/connection-tile";
-import { ConnectorBrandLogo, connectorLogo } from "@/components/connections/connector-brand-logo";
+import {
+  ConnectorBrandLogo,
+  connectorLogo,
+} from "@/components/connections/connector-brand-logo";
 import { appConfig } from "@/lib/generated/application-config";
 import { currentUserQueryOptions } from "@/lib/auth/queries";
 import {
@@ -100,7 +104,13 @@ export const Route = createFileRoute("/_authed/_app/connections/")({
    */
   validateSearch: (
     search: Record<string, unknown>,
-  ): { connected?: string; authorized?: string; linked?: string } => ({
+  ): {
+    connected?: string;
+    authorized?: string;
+    linked?: string;
+    view?: "agents";
+  } => ({
+    ...(search.view === "agents" ? { view: "agents" as const } : {}),
     ...searchTextEntry("connected", search.connected),
     /*
      * A CHANNEL OF ITS OWN, BESIDE `?connected=` AND NEVER FOLDED INTO IT. That one is the Composio
@@ -245,6 +255,11 @@ const MARKS: ReadonlyMap<
 const markFor = (key: string) => keyedLookup(MARKS, key);
 
 function RouteComponent() {
+  const { view } = Route.useSearch();
+  return view === "agents" ? <ConnectAgentsPage /> : <ConnectionsPage />;
+}
+
+function ConnectionsPage() {
   const { connected: outcome, authorized, linked } = Route.useSearch();
   /*
    * ALL THREE READ ONCE HERE, AND ALL THREE DROPPED FROM THE URL BELOW — not just `?linked=`.
@@ -419,6 +434,16 @@ function RouteComponent() {
           : "Connect your accounts so Bots can use apps on your behalf."
       }
       title="Connections"
+      action={
+        <Button
+          variant="outline"
+          render={(props) => (
+            <Link {...props} to="/connections" search={{ view: "agents" }} />
+          )}
+        >
+          <IconPlug /> Connect Agents
+        </Button>
+      }
     >
       {/*
        * For `?connected=` only the failure is worth saying. A success needs no sentence: the row it
@@ -460,117 +485,146 @@ function RouteComponent() {
        * One section, so it carries no heading of its own: "Your connections" under "Connections"
        * said the same thing twice, 48px apart, and the description now sits under the page title.
        */}
-      {unified ? <DiscoverConnectors configured={plugins.data?.composioConfigured === true} provider={provider}
-        admin={currentUser.data?.role === "admin"} installed={[...added]} rows={rows}
-        native={plugins.data?.catalogue ?? []} ready={!loading&&!plugins.error&&!connections.error&&!links.error&&!providers.error}
-        renderRow={row=><ConnectionItem row={row} pending={connectApp.pending===row.key}
-          onPress={row.state==="available"&&(row.action==="connect"||row.action==="add")?()=>void connectApp.run(row.key,row.action as "connect"|"add"):undefined}/>}/>
-      : <PageSection>
-        {/*
-         * BOTH APP READS DECIDE THIS. A `/api/plugins` that succeeded beside a
-         * `/api/plugins/connections` that failed would leave the `connected` set empty and every row
-         * asserting "Connect" over accounts somebody already has, so either failure is one sentence:
-         * nothing is listed rather than a list that may be wrong.
-         */}
-        {loading ? null : plugins.error || connections.error ? (
-          <p className="mt-4 text-destructive text-sm" role="alert">
-            Couldn't load your connections. Reload the page, or ask an admin if
-            it keeps happening.
-          </p>
-        ) : rows.length === 0 ? (
-          <PageEmpty icon={IconPlug} title="No apps yet">
-            Apps show up here once an admin turns them on.
-          </PageEmpty>
-        ) : (
-          <>
-            <div className="flex items-center gap-3">
-              <InputGroup className="h-9 flex-1 border-transparent bg-muted/60 shadow-none dark:bg-muted/60">
-                <InputGroupAddon>
-                  <IconSearch aria-hidden="true" className="size-4" />
-                </InputGroupAddon>
-                <InputGroupInput
-                  aria-label="Search connections"
-                  placeholder="Search connections"
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                />
-              </InputGroup>
-              <p className="shrink-0 text-xs text-muted-foreground">
-                {inUse} in use · {rows.length} in all
-              </p>
-            </div>
-            {matching.length === 0 ? (
-              <p className="mt-4 text-sm text-muted-foreground" role="status">
-                Nothing matches “{search.trim()}”.
-              </p>
-            ) : (
-              /*
-               * A grid of separate cards, where every other list is one `PageRows` card of divided
-               * rows. The accepted exception: connections are apps you pick out by their mark, so
-               * they are laid out as tiles two across rather than read down as a list.
-               */
-              <div className="mt-4 grid grid-cols-1 gap-3 @min-[36rem]:grid-cols-2">
-                {matching.map((row) => (
-                  <ConnectionItem
-                    key={row.key}
-                    onPress={
-                      row.state === "available" &&
-                      (row.action === "connect" || row.action === "add")
-                        ? () =>
-                            void connectApp.run(
-                              row.key,
-                              row.action as "connect" | "add",
-                            )
-                        : undefined
-                    }
-                    pending={connectApp.pending === row.key}
-                    row={row}
+      {unified ? (
+        <DiscoverConnectors
+          configured={plugins.data?.composioConfigured === true}
+          provider={provider}
+          admin={currentUser.data?.role === "admin"}
+          installed={[...added]}
+          rows={rows}
+          native={plugins.data?.catalogue ?? []}
+          ready={
+            !loading &&
+            !plugins.error &&
+            !connections.error &&
+            !links.error &&
+            !providers.error
+          }
+          renderRow={(row) => (
+            <ConnectionItem
+              row={row}
+              pending={connectApp.pending === row.key}
+              onPress={
+                row.state === "available" &&
+                (row.action === "connect" || row.action === "add")
+                  ? () =>
+                      void connectApp.run(
+                        row.key,
+                        row.action as "connect" | "add",
+                      )
+                  : undefined
+              }
+            />
+          )}
+        />
+      ) : (
+        <PageSection>
+          {/*
+           * BOTH APP READS DECIDE THIS. A `/api/plugins` that succeeded beside a
+           * `/api/plugins/connections` that failed would leave the `connected` set empty and every row
+           * asserting "Connect" over accounts somebody already has, so either failure is one sentence:
+           * nothing is listed rather than a list that may be wrong.
+           */}
+          {loading ? null : plugins.error || connections.error ? (
+            <p className="mt-4 text-destructive text-sm" role="alert">
+              Couldn't load your connections. Reload the page, or ask an admin
+              if it keeps happening.
+            </p>
+          ) : rows.length === 0 ? (
+            <PageEmpty icon={IconPlug} title="No apps yet">
+              Apps show up here once an admin turns them on.
+            </PageEmpty>
+          ) : (
+            <>
+              <div className="flex items-center gap-3">
+                <InputGroup className="h-9 flex-1 border-transparent bg-muted/60 shadow-none dark:bg-muted/60">
+                  <InputGroupAddon>
+                    <IconSearch aria-hidden="true" className="size-4" />
+                  </InputGroupAddon>
+                  <InputGroupInput
+                    aria-label="Search connections"
+                    placeholder="Search connections"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
                   />
-                ))}
-                {browse ? (
-                  <Item
-                    className="min-h-14 min-w-0 flex-nowrap gap-3 bg-card px-3 py-1.5"
-                    data-testid="account-browse"
-                    render={<Link {...paths.brokerDirectory(provider)} />}
-                    size="sm"
-                    variant="outline"
-                  >
-                    <RowMark className="size-9">
-                      <IconApps className="size-4" />
-                    </RowMark>
-                    <ItemContent className="min-w-0 gap-0.5">
-                      <ItemTitle className="block w-auto truncate">
-                        {browse.title}
-                      </ItemTitle>
-                      <ItemDescription className="line-clamp-1 text-xs">
-                        {browse.description}
-                      </ItemDescription>
-                    </ItemContent>
-                  </Item>
-                ) : null}
+                </InputGroup>
+                <p className="shrink-0 text-xs text-muted-foreground">
+                  {inUse} in use · {rows.length} in all
+                </p>
               </div>
-            )}
-            {needingSetup > 0 && !showSetup && query === "" ? (
-              <Button
-                className="mt-3"
-                onClick={() => setShowSetup(true)}
-                size="sm"
-                type="button"
-                variant="ghost"
-              >
-                Show {needingSetup === 1 ? "1 app" : `${needingSetup} apps`}{" "}
-                that need setup
-              </Button>
-            ) : null}
-          </>
-        )}
-        {links.error || providers.error ? (
-          <p className="mt-4 text-destructive text-sm" role="alert">
-            Couldn't load GitHub and Slack, so they aren't listed. Reload the
-            page.
-          </p>
-        ) : null}
-      </PageSection>}
+              {matching.length === 0 ? (
+                <p className="mt-4 text-sm text-muted-foreground" role="status">
+                  Nothing matches “{search.trim()}”.
+                </p>
+              ) : (
+                /*
+                 * A grid of separate cards, where every other list is one `PageRows` card of divided
+                 * rows. The accepted exception: connections are apps you pick out by their mark, so
+                 * they are laid out as tiles two across rather than read down as a list.
+                 */
+                <div className="mt-4 grid grid-cols-1 gap-3 @min-[36rem]:grid-cols-2">
+                  {matching.map((row) => (
+                    <ConnectionItem
+                      key={row.key}
+                      onPress={
+                        row.state === "available" &&
+                        (row.action === "connect" || row.action === "add")
+                          ? () =>
+                              void connectApp.run(
+                                row.key,
+                                row.action as "connect" | "add",
+                              )
+                          : undefined
+                      }
+                      pending={connectApp.pending === row.key}
+                      row={row}
+                    />
+                  ))}
+                  {browse ? (
+                    <Item
+                      className="min-h-14 min-w-0 flex-nowrap gap-3 bg-card px-3 py-1.5"
+                      data-testid="account-browse"
+                      render={<Link {...paths.brokerDirectory(provider)} />}
+                      size="sm"
+                      variant="outline"
+                    >
+                      <RowMark className="size-9">
+                        <IconApps className="size-4" />
+                      </RowMark>
+                      <ItemContent className="min-w-0 gap-0.5">
+                        <ItemTitle className="block w-auto truncate">
+                          {browse.title}
+                        </ItemTitle>
+                        <ItemDescription className="line-clamp-1 text-xs">
+                          {browse.description}
+                        </ItemDescription>
+                      </ItemContent>
+                    </Item>
+                  ) : null}
+                </div>
+              )}
+              {needingSetup > 0 && !showSetup && query === "" ? (
+                <Button
+                  className="mt-3"
+                  onClick={() => setShowSetup(true)}
+                  size="sm"
+                  type="button"
+                  variant="ghost"
+                >
+                  Show {needingSetup === 1 ? "1 app" : `${needingSetup} apps`}{" "}
+                  that need setup
+                </Button>
+              ) : null}
+            </>
+          )}
+          {links.error || providers.error ? (
+            <p className="mt-4 text-destructive text-sm" role="alert">
+              Couldn't load GitHub and Slack, so they aren't listed. Reload the
+              page.
+            </p>
+          ) : null}
+        </PageSection>
+      )}
       {/*
        * The rest of what a Bot signs in with. Saved logins and keys live under Settings; these rows
        * are a way in from beside the apps that use them, in the personal edition.
@@ -628,12 +682,32 @@ function ConnectionItem({
   pending?: boolean;
 }) {
   return (
-    <ConnectionTile testId={"account-"+row.key} title={row.title} summary={row.summary}
-      render={onPress ? <button disabled={pending} onClick={onPress} type="button" /> : <Link params={{ key: row.key }} to="/connections/$key" />}
-      mark={appConfig.brand.tenantId === "gangniaga" && (connectorLogo(row.key,row.title) || (row.mark.kind==="logo" && row.mark.logo)) ?
-        <ConnectorBrandLogo logo={connectorLogo(row.key,row.title) ?? (row.mark.kind==="logo"?row.mark.logo:undefined)}/> :
-        <ConnectionMark mark={row.mark} name={row.title}/>}
-      action={<ConnectionStateLabel pending={pending} row={row}/>}
+    <ConnectionTile
+      testId={"account-" + row.key}
+      title={row.title}
+      summary={row.summary}
+      render={
+        onPress ? (
+          <button disabled={pending} onClick={onPress} type="button" />
+        ) : (
+          <Link params={{ key: row.key }} to="/connections/$key" />
+        )
+      }
+      mark={
+        appConfig.brand.tenantId === "gangniaga" &&
+        (connectorLogo(row.key, row.title) ||
+          (row.mark.kind === "logo" && row.mark.logo)) ? (
+          <ConnectorBrandLogo
+            logo={
+              connectorLogo(row.key, row.title) ??
+              (row.mark.kind === "logo" ? row.mark.logo : undefined)
+            }
+          />
+        ) : (
+          <ConnectionMark mark={row.mark} name={row.title} />
+        )
+      }
+      action={<ConnectionStateLabel pending={pending} row={row} />}
     />
   );
 }

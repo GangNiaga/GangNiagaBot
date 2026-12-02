@@ -1,6 +1,6 @@
 import type { Icon, IconProps } from "@tabler/icons-react";
 import { forwardRef, useId } from "react";
-import logo from "@/assets/brand/gangniaga-mark.png";
+import logo from "@/assets/brand/pixel/mark.svg";
 
 /**
  * The deployment's monogram keeps the existing Icon contract used by navigation and skins.
@@ -15,31 +15,31 @@ export const OpenBotLogo = forwardRef<SVGSVGElement, IconProps>(
         className={`gangniaga-mark ${className ?? ""}`}
         height={size}
         ref={ref}
-        viewBox="180 220 840 840"
+        viewBox="0 0 39 39"
         width={size}
         xmlns="http://www.w3.org/2000/svg"
         {...props}
       >
         <defs>
           <mask
-            height="1254"
+            height="39"
             id={maskId}
             maskUnits="userSpaceOnUse"
-            width="1254"
+            width="39"
             x="0"
             y="0"
             style={{ maskType: "alpha" }}
           >
-            <image height="1254" href={logo} width="1254" />
+            <image height="39" href={logo} width="39" />
           </mask>
         </defs>
         <rect
           fill="currentColor"
-          x="180"
-          y="220"
-          height="840"
+          x="0"
+          y="0"
+          height="39"
           mask={`url(#${maskId})`}
-          width="840"
+          width="39"
         />
       </svg>
     );

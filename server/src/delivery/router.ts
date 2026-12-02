@@ -109,6 +109,8 @@ export function createDeliveryRouter(deps: {
     slack?: TextTransport;
     teams?: TextTransport;
     sms?: TextTransport;
+    whatsapp?: TextTransport;
+    telegram?: TextTransport;
     push?: ExpoPushTransport;
   };
   /** The person's routing by kind; defaults to the lifecycle lane's `resolveUpdateRoute`. */
@@ -286,7 +288,7 @@ export function createDeliveryRouter(deps: {
     return null;
   }
   async function receive(input: {
-    source: "sms";
+    source: BindingTransport;
     realm: string;
     identity: string;
     address?: string;

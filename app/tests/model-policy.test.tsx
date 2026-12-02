@@ -17,7 +17,10 @@ describe("Model Policy App Integration", () => {
         currency: "USD",
       };
 
-      expect(policy.primary).toEqual({ accountId: "acc-001", modelId: "gpt-4" });
+      expect(policy.primary).toEqual({
+        accountId: "acc-001",
+        modelId: "gpt-4",
+      });
       expect(policy.fallbacks).toHaveLength(1);
       expect(policy.allowPaidFallback).toBe(true);
       expect(policy.maxRunCostMinor).toBe(10000);

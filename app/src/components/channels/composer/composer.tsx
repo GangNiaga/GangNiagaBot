@@ -1,3 +1,4 @@
+import { toast as voiceNotice } from "@/components/ui/toast";
 import {
   type Attachment,
   type AttachmentsConfig,
@@ -139,7 +140,12 @@ export type ComposerProps = {
    */
   editorClassName?: string;
   compact?: boolean;
-  voiceCall?: { active: boolean; supported: boolean; onStart(): void };
+  voiceCall?: {
+    active: boolean;
+    supported: boolean;
+    unavailableReason?: string;
+    onStart(): void;
+  };
   /**
    * The model picker, drawn beside the microphone. Built by the screen, which knows the Bot and the
    * conversation; the composer only gives it a place. Absent draws nothing.
@@ -1458,17 +1464,40 @@ export function Composer({
     </Button>
   ) : callAction ? (
     <Button
-      aria-label={callAction.active ? "Show voice call" : "Start voice call"}
+      aria-label={
+        callAction.active
+          ? "Show voice conversation"
+          : "Start Voice Conversation"
+      }
       title={
         callAction.supported
           ? callAction.active
-            ? "Show voice call"
-            : "Call this Bot"
-          : "Voice calls need a microphone and a secure (HTTPS) connection"
+            ? "Show voice conversation"
+            : "Start Voice Conversation"
+          : (callAction.unavailableReason ??
+            "Voice calls need a microphone and a secure (HTTPS) connection")
       }
-      className={actionClassName}
-      disabled={disabled || dictation.busy || !callAction.supported}
-      onClick={callAction.onStart}
+      data-testid="composer-voice"
+      data-voice-ready={callAction.supported ? "true" : "false"}
+      className={cn(
+        actionClassName,
+        "min-h-11 min-w-11 md:min-h-9 md:min-w-9",
+        !callAction.supported && "opacity-70",
+      )}
+      disabled={disabled || dictation.busy}
+      onClick={() => {
+        if (!callAction.supported) {
+          voiceNotice.add({
+            title: "Voice conversation unavailable",
+            description:
+              callAction.unavailableReason ??
+              "A secure browser and microphone are required.",
+            type: "error",
+          });
+          return;
+        }
+        callAction.onStart();
+      }}
       size="icon"
       type="button"
     >

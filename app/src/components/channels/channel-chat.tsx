@@ -32,6 +32,7 @@ import {
   takeFirstMessage,
   transcriptMessages,
 } from "@/components/channels/transcript-messages";
+import { TurnVoiceWidget } from "@/components/channels/turn-voice-widget";
 import { VoiceCallWidget } from "@/components/channels/voice-call-widget";
 import { HandoffResumeNotice } from "@/components/computer/handoff-resume-notice";
 import { StarterSuggestions } from "@/components/starter-tour/starter-suggestions";
@@ -57,6 +58,10 @@ import {
   turnFinishedAway,
 } from "@/lib/channels/turns-finished-away";
 import { useConversationActivity } from "@/lib/computers/activity";
+import { LivingCharacter } from "@/components/agents/living-gang";
+import "@/components/agents/living-gang.css";
+import { appConfig } from "@/lib/generated/application-config";
+import { gangCharacterFor } from "@/lib/gang-characters";
 import { channelAgentId, useActiveBot } from "@/lib/copilot/active-bot";
 import {
   observeApprovalAgent,
@@ -1308,6 +1313,15 @@ export function ChannelChat({
       .some((message) => message.role === "assistant");
   const botName = botProfile?.name ?? channel.name;
   const botSeed = botProfile?.avatarSeed || runtimeAgentId;
+  const chatCharacter =
+    appConfig.brand.tenantId === "gangniaga" &&
+    channel.active &&
+    channel.agentIds.length === 1 &&
+    channel.agentIds[0] === runtimeAgentId &&
+    botProfile?.avatarSeed === runtimeAgentId
+      ? gangCharacterFor(runtimeAgentId)
+      : undefined;
+  const turnBusy = agent.isRunning || turnsInFlight > 0 || carryingOn;
 
   const sayRef = useRef(say);
   sayRef.current = say;
@@ -1386,6 +1400,9 @@ export function ChannelChat({
     >
       <ConversationProvider ask={askFromComponent}>
         <div className="relative isolate flex min-h-0 min-w-0 flex-1 flex-col">
+          {call.turnBasedOpen ? (
+            <TurnVoiceWidget ask={call.askTurn} onClose={call.closeTurnBased} />
+          ) : null}
           <VoiceCallWidget
             call={call}
             name={
@@ -1398,6 +1415,41 @@ export function ChannelChat({
             }
             taskRunning={agent.isRunning || runsInFlight > 0}
           />
+          {chatCharacter ? (
+            <div
+              className="m-2 w-24 shrink-0 self-end [&_.niaga-living-art]:h-14 [&_.niaga-living-sprite]:h-[52px] [&_.niaga-living-sprite]:w-12 [&_.niaga-living-stage]:min-h-0"
+              role="status"
+            >
+              <LivingCharacter
+                character={chatCharacter}
+                status={
+                  turnBusy
+                    ? {
+                        phase: "working",
+                        label: "Working",
+                        detail: "This chat has an active turn.",
+                      }
+                    : question
+                      ? {
+                          phase: "waiting",
+                          label: "Input needed",
+                          detail: "This chat has an open question.",
+                        }
+                      : runError
+                        ? {
+                            phase: "failed",
+                            label: "Turn failed",
+                            detail: "This chat reported a turn error.",
+                          }
+                        : {
+                            phase: "quiet",
+                            label: "Idle",
+                            detail: "This chat has no active turn.",
+                          }
+                }
+              />
+            </div>
+          ) : null}
           <ConversationView
             // Remounted per conversation, so opening one puts the caret in its composer once.
             autoFocus
@@ -1409,10 +1461,13 @@ export function ChannelChat({
                 : undefined
             }
             voiceCall={
-              call.available
+              channel.active
                 ? {
                     active: call.active,
-                    supported: call.supported,
+                    supported: call.available && call.supported,
+                    unavailableReason: !call.available
+                      ? "Neither realtime voice nor turn-based transcription is configured."
+                      : "Microphone access requires a supported browser and HTTPS or localhost.",
                     onStart: call.open,
                   }
                 : undefined
@@ -1451,7 +1506,7 @@ export function ChannelChat({
              * and `agent.isRunning` alone leaves that gap unmarked — which is the one moment the
              * "Thinking" line exists for. Same value as `pending`, deliberately.
              */
-            busy={agent.isRunning || turnsInFlight > 0 || carryingOn}
+            busy={turnBusy}
             // The `/` menu exposes only skills granted to this Bot.
             commands={skillCommands}
             modelPicker={
@@ -1603,7 +1658,7 @@ export function ChannelChat({
              * middle of an answer: a second turn racing the first on one thread, with a fabricated
              * result stitched over a tool call that is still executing.
              */
-            pending={agent.isRunning || turnsInFlight > 0 || carryingOn}
+            pending={turnBusy}
             /*
              * A channel outlives its turns, so it is the screen where waiting is worth offering. A
              * correction typed mid-answer is held here, in this tab, and runs as one follow-up turn the

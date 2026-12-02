@@ -1,7 +1,11 @@
 "use client";
 
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
-import { IconCheck, IconChevronDown, IconX } from "@tabler/icons-react";
+import {
+  IconCheck,
+  IconChevronDown,
+  IconX,
+} from "@/components/edition/niaga-icons";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import {

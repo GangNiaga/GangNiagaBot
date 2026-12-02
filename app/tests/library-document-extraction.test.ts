@@ -21,10 +21,10 @@ function mockFetchOnce(
   fetchSpy: ReturnType<typeof spyOn>,
   response: Response,
 ): void {
-  fetchSpy.mockImplementationOnce(
-    (async (_input: RequestInfo | URL, _init?: RequestInit) =>
-      Promise.resolve(response)) as unknown as typeof fetch,
-  );
+  fetchSpy.mockImplementationOnce((async (
+    _input: RequestInfo | URL,
+    _init?: RequestInit,
+  ) => Promise.resolve(response)) as unknown as typeof fetch);
 }
 
 describe("documentExtractionService", () => {
@@ -78,13 +78,16 @@ describe("documentExtractionService", () => {
     mockFetchOnce(
       fetchSpy,
       jsonResponse(
-        { error: "No extraction \"ext-missing\" is available to you." },
+        { error: 'No extraction "ext-missing" is available to you.' },
         404,
       ),
     );
 
     await expect(
-      documentExtractionService.readExtractedFields(personalContext, "ext-missing"),
+      documentExtractionService.readExtractedFields(
+        personalContext,
+        "ext-missing",
+      ),
     ).rejects.toThrow(/No extraction/);
   });
 
@@ -148,7 +151,10 @@ describe("documentExtractionService", () => {
       scope: { kind: "company", companyId: "comp_1" },
     };
 
-    await documentExtractionService.readExtractedFields(companyContext, "ext-1");
+    await documentExtractionService.readExtractedFields(
+      companyContext,
+      "ext-1",
+    );
 
     const calls = fetchSpy.mock.calls as [input: unknown, init?: RequestInit][];
     const call = calls[calls.length - 1];

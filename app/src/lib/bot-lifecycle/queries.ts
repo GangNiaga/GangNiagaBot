@@ -67,6 +67,8 @@ export type ActivityItem = {
 };
 
 export type BotActivity = {
+  /** Positive live AG-UI evidence on the answering server; absence is not global idle. */
+  localRuntimeActive?: true;
   inProgress: ActivityItem[];
   scheduled: ActivityItem[];
   /**

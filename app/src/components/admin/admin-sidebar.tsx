@@ -19,7 +19,7 @@ import {
   IconSlash,
   IconUsers,
   IconZoomQuestion,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { Link, type LinkOptions } from "@tanstack/react-router";
 import type * as React from "react";
 import { useState } from "react";

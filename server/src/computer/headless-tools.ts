@@ -171,7 +171,10 @@ export function createHeadlessComputerTools(options: {
         pageSize: z.number().int().positive().optional(),
         pageToken: z.string().min(1).optional(),
       }),
-      async (input) => ({ ok: true, ...(await gateway.snapshot(seat, input.pageSize, input.pageToken)) }),
+      async (input) => ({
+        ok: true,
+        ...(await gateway.snapshot(seat, input.pageSize, input.pageToken)),
+      }),
     ),
     tool(
       "computer_screenshot",

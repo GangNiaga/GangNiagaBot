@@ -373,7 +373,11 @@ describe.skipIf(!enabled)(
     test("installing twice creates no duplicate records and preserves configured rights and the default engine", async () => {
       const { database, profiles, service } = setup();
       const organizationKey = "twice-install";
-      const identity = organizationIdentity(deploymentId, ownerId, organizationKey);
+      const identity = organizationIdentity(
+        deploymentId,
+        ownerId,
+        organizationKey,
+      );
       botIds.push(
         identity.roleId("coordinator"),
         identity.roleId("sales"),
@@ -443,9 +447,9 @@ describe.skipIf(!enabled)(
         .from(pluginGrants)
         .where(eq(pluginGrants.agentId, identity.roleId("coordinator")));
       expect(grantsBefore).toHaveLength(2);
-      expect(
-        grantsBefore.map((grant) => grant.ref).sort(),
-      ).toEqual([identity.roleId("sales"), identity.roleId("finance")].sort());
+      expect(grantsBefore.map((grant) => grant.ref).sort()).toEqual(
+        [identity.roleId("sales"), identity.roleId("finance")].sort(),
+      );
       const replay = await service.install(actor, installInput);
       expect(replay.roles.map((role) => role.state)).toEqual([
         "preserved",

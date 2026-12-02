@@ -126,7 +126,12 @@ export function ConversationView({
   onSubmit: (draft: ComposerDraft) => void | Promise<void>;
   /** Stop the Bot mid-answer; forwarded to turn the send button into a stop button. */
   onStop?: () => void;
-  voiceCall?: { active: boolean; supported: boolean; onStart(): void };
+  voiceCall?: {
+    active: boolean;
+    supported: boolean;
+    unavailableReason?: string;
+    onStart(): void;
+  };
   /** The composer's model picker. See `Composer`. */
   modelPicker?: ReactNode;
   /** The Bot and conversation for the composer's routine clock. See `Composer`. */

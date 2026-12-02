@@ -214,21 +214,21 @@ export function createHostAccessRoutes(options: {
    */
   routes.post("/call", requireUser, async (context) => {
     const actor = context.var.actor;
-    const body = (await context.req.json().catch(() => null)) as
-      | { version?: unknown; requestId?: unknown; [key: string]: unknown }
-      | null;
+    const body = (await context.req.json().catch(() => null)) as {
+      version?: unknown;
+      requestId?: unknown;
+      [key: string]: unknown;
+    } | null;
     if (!body) {
       return context.json(
         { error: "Send a valid host operation request." },
         400,
       );
     }
-    const version =
-      typeof body.version === "number" ? body.version : undefined;
+    const version = typeof body.version === "number" ? body.version : undefined;
     const requestId =
       typeof body.requestId === "string" ? body.requestId : undefined;
-    const kind =
-      typeof body.kind === "string" ? body.kind : undefined;
+    const kind = typeof body.kind === "string" ? body.kind : undefined;
     const botId = typeof body.botId === "string" ? body.botId : "";
     const grantId = typeof body.grantId === "string" ? body.grantId : "";
     const validKinds: readonly HostAccessCallRequest["kind"][] = [
@@ -265,12 +265,10 @@ export function createHostAccessRoutes(options: {
     }
     // Kind-specific required fields, refused before any broker or desktop call.
     if (kind === "send_mail") {
-      const to =
-        typeof body.to === "string" ? body.to.trim() : "";
+      const to = typeof body.to === "string" ? body.to.trim() : "";
       const subject =
         typeof body.subject === "string" ? body.subject.trim() : "";
-      const mailBody =
-        typeof body.body === "string" ? body.body.trim() : "";
+      const mailBody = typeof body.body === "string" ? body.body.trim() : "";
       if (!to || !subject || !mailBody) {
         return context.json(
           { error: "A mail send needs a recipient, subject and body." },
@@ -279,22 +277,13 @@ export function createHostAccessRoutes(options: {
       }
     }
     if (kind === "write_file" && typeof body.content !== "string") {
-      return context.json(
-        { error: "A file write needs content." },
-        400,
-      );
+      return context.json({ error: "A file write needs content." }, 400);
     }
     if (kind === "run_command" && typeof body.command !== "string") {
-      return context.json(
-        { error: "A command run needs a command." },
-        400,
-      );
+      return context.json({ error: "A command run needs a command." }, 400);
     }
     if (!(await canUseBot(actor, botId))) {
-      return context.json(
-        { error: "That Bot is not available to you." },
-        404,
-      );
+      return context.json({ error: "That Bot is not available to you." }, 404);
     }
     try {
       const result = await broker.callHost(
@@ -318,17 +307,13 @@ export function createHostAccessRoutes(options: {
           ...(kind === "send_mail"
             ? {
                 to: typeof body.to === "string" ? body.to.trim() : "",
-                subject: typeof body.subject === "string"
-                  ? body.subject.trim()
-                  : "",
-                body: typeof body.body === "string"
-                  ? body.body.trim()
-                  : "",
+                subject:
+                  typeof body.subject === "string" ? body.subject.trim() : "",
+                body: typeof body.body === "string" ? body.body.trim() : "",
                 ...(Array.isArray(body.attachments)
                   ? {
                       attachments: body.attachments.filter(
-                        (value): value is string =>
-                          typeof value === "string",
+                        (value): value is string => typeof value === "string",
                       ),
                     }
                   : {}),
@@ -361,7 +346,9 @@ export function createHostAccessRoutes(options: {
       return context.json({ ok: true, version, requestId, result });
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "The host operation was refused.";
+        error instanceof Error
+          ? error.message
+          : "The host operation was refused.";
       return context.json(
         { error: message },
         error instanceof HostAccessRefusedError ? 409 : 500,

@@ -73,7 +73,14 @@ export function generateReceipt(
 
   lines.push("", "## Overall Metrics", "");
   const { passFail, latency } = context.metrics?.overall ?? {
-    passFail: { total: 0, passed: 0, failed: 0, blocked: 0, skipped: 0, passRate: 0 },
+    passFail: {
+      total: 0,
+      passed: 0,
+      failed: 0,
+      blocked: 0,
+      skipped: 0,
+      passRate: 0,
+    },
     latency: { count: 0, minMs: 0, maxMs: 0, meanMs: 0, p50Ms: 0, p95Ms: 0 },
   };
   lines.push(`- Total cases: ${passFail.total}`);

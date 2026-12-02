@@ -75,10 +75,7 @@ export async function createEngineSelector(
     acpRuntimes?: readonly string[];
     /** Acp readiness probe. Absent means acp engines are reported as not configured. */
     acpProbe?: {
-      inspect: (input: {
-        runtimeId: string;
-        signal: AbortSignal;
-      }) => Promise<{
+      inspect: (input: { runtimeId: string; signal: AbortSignal }) => Promise<{
         runtimeId: string;
         protocolVersion: string | null;
         advertised: string[];
@@ -93,7 +90,11 @@ export async function createEngineSelector(
 
   for (const agent of agents) {
     if (agent.type === "built_in") {
-      builtIn.push({ id: agent.id, name: agent.name, credentialRef: agent.credentialRef });
+      builtIn.push({
+        id: agent.id,
+        name: agent.name,
+        credentialRef: agent.credentialRef,
+      });
     } else {
       agUi.push({ id: agent.id, name: agent.name, endpoint: agent.endpoint });
     }

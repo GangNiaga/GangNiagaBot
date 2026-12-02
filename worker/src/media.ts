@@ -201,7 +201,9 @@ export async function transcribeAudio(
     );
   }
 
-  const resolvedWords: TranscribeWord[] = Array.isArray(words) ? words : synthesizeWords(transcriptValue);
+  const resolvedWords: TranscribeWord[] = Array.isArray(words)
+    ? words
+    : synthesizeWords(transcriptValue);
   const resolvedSegments: TranscribeSegment[] = Array.isArray(segments)
     ? segments.map((segment) => ({
         text: segment.text,

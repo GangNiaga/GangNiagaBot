@@ -192,11 +192,7 @@ let foundBash: string | undefined;
 
 /** Where a bash may be: the one an operator named, the usual one, then one on PATH. */
 function bashCandidates(): string[] {
-  return [
-    process.env.COMPUTER_BASH,
-    "/bin/bash",
-    Bun.which("bash"),
-  ].filter(
+  return [process.env.COMPUTER_BASH, "/bin/bash", Bun.which("bash")].filter(
     (path): path is string => typeof path === "string" && path.length > 0,
   );
 }
@@ -222,6 +218,7 @@ export function findBash(candidates?: string[]): string {
        */
       continue;
     }
+    if (!probe.stdout) continue;
     const [major, minor] = probe.stdout
       .toString()
       .trim()
@@ -300,7 +297,13 @@ function foregroundGroup(shellPid: number): number | undefined {
   } catch {
     // Not Linux. `ps` says the same thing on a Mac, where the tests run too.
     try {
-      const probe = Bun.spawnSync(["ps", "-o", "tpgid=", "-p", String(shellPid)]);
+      const probe = Bun.spawnSync([
+        "ps",
+        "-o",
+        "tpgid=",
+        "-p",
+        String(shellPid),
+      ]);
       const group = Number(probe.stdout.toString().trim());
       return Number.isInteger(group) && group > 0 && group !== shellPid
         ? group
@@ -546,13 +549,7 @@ export function createLiveShell(options: LiveShellOptions) {
             "-File",
             profileFile,
           ]
-        : [
-            options.bash ?? findBash(),
-            "--noprofile",
-            "--rcfile",
-            rcFile,
-            "-i",
-          ];
+        : [options.bash ?? findBash(), "--noprofile", "--rcfile", rcFile, "-i"];
 
     const child = Bun.spawn(command, {
       cwd: options.cwd,
@@ -738,7 +735,9 @@ export function createLiveShell(options: LiveShellOptions) {
     );
 
     const prepared =
-      kind === "pwsh" ? powershellCommand(input.command) : { line: input.command };
+      kind === "pwsh"
+        ? powershellCommand(input.command)
+        : { line: input.command };
     if (kind === "pwsh" && prepared.display) {
       writeFileSync(shell.displayFile, prepared.display, { mode: 0o600 });
     }

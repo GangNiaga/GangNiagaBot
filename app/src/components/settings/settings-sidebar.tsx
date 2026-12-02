@@ -12,7 +12,7 @@ import {
   IconLock,
   IconSchool,
   IconSettings,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useQuery } from "@tanstack/react-query";
 import { Link, type LinkOptions } from "@tanstack/react-router";
 import type * as React from "react";

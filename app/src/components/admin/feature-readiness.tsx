@@ -15,7 +15,7 @@ import {
   IconRefresh,
   IconShieldCheck,
   IconUsers,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -70,13 +70,11 @@ const STATUS_BADGE: Record<
   },
   ready: {
     label: "Ready",
-    className:
-      "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+    className: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
   },
   needs_setup: {
     label: "Needs Setup",
-    className:
-      "bg-amber-500/10 text-amber-700 dark:text-amber-400",
+    className: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
   },
   unavailable: {
     label: "Unavailable",
@@ -124,9 +122,7 @@ export function FeatureReadinessPanel() {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="font-semibold text-base">
-              Feature Readiness Panel
-            </h2>
+            <h2 className="font-semibold text-base">Feature Readiness Panel</h2>
             {readinessQuery.isPending ? (
               badgeForStatus("loading")
             ) : data ? (
@@ -136,7 +132,8 @@ export function FeatureReadinessPanel() {
             ) : null}
           </div>
           <p className="mt-0.5 text-muted-foreground text-xs">
-            Live checklist and endpoint readiness across 15 core GangNiagaBot capabilities.
+            Live checklist and endpoint readiness across 15 core GangNiagaBot
+            capabilities.
           </p>
           {data ? (
             <div className="mt-2 h-1.5 w-48 max-w-full overflow-hidden rounded-full bg-muted">
@@ -249,7 +246,9 @@ export function FeatureReadinessPanel() {
                       </div>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-medium text-sm">{item.name}</span>
+                          <span className="font-medium text-sm">
+                            {item.name}
+                          </span>
                           {badgeForStatus(item.status)}
                         </div>
                         <p className="mt-1 text-muted-foreground text-xs leading-relaxed">
@@ -273,11 +272,13 @@ export function FeatureReadinessPanel() {
                                 <IconArrowUpRight className="h-3 w-3" />
                               </a>
                             )}
-                            {item.fixAction.envVars && item.fixAction.envVars.length > 0 && (
-                              <span className="font-mono text-muted-foreground text-[10px]">
-                                (Required: {item.fixAction.envVars.join(", ")})
-                              </span>
-                            )}
+                            {item.fixAction.envVars &&
+                              item.fixAction.envVars.length > 0 && (
+                                <span className="font-mono text-muted-foreground text-[10px]">
+                                  (Required: {item.fixAction.envVars.join(", ")}
+                                  )
+                                </span>
+                              )}
                           </div>
                         )}
                       </div>

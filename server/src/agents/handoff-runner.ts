@@ -130,7 +130,8 @@ function asHandoffWork(value: unknown): HandoffWork | null {
     (toName !== undefined && typeof toName !== "string") ||
     (answerIn !== undefined && typeof answerIn !== "string") ||
     (answer !== undefined && typeof answer !== "string")
-  ) return null;
+  )
+    return null;
   return {
     fromBotId,
     toBotId,

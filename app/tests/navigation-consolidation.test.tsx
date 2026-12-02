@@ -91,11 +91,7 @@ test("navigationFor and groupedNavigationFor preserve team/personal and admin/me
     item.kind === "dialog" ? item.id : item.to;
 
   const adminTeam = groupedNavigationFor("admin", "team");
-  expect(adminTeam.work.map(toPath)).toEqual([
-    "/studio",
-    "/bots",
-    "/routines",
-  ]);
+  expect(adminTeam.work.map(toPath)).toEqual(["/studio", "/bots", "/routines"]);
   expect(adminTeam.capabilities.map(toPath)).toEqual([
     "/capabilities",
     "/connections",
@@ -106,11 +102,7 @@ test("navigationFor and groupedNavigationFor preserve team/personal and admin/me
   expect(memberTeam.account.map((i) => i.id)).toEqual(["settings"]);
 
   const personal = groupedNavigationFor("admin", "personal");
-  expect(personal.work.map(toPath)).toEqual([
-    "/studio",
-    "/bots",
-    "/routines",
-  ]);
+  expect(personal.work.map(toPath)).toEqual(["/studio", "/bots", "/routines"]);
   expect(personal.capabilities.map(toPath)).toEqual(["/connections"]);
   expect(personal.account.map((i) => i.id)).toEqual([
     "team-features",

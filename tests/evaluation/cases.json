@@ -40,7 +40,7 @@
     "capabilityId": "document-extraction",
     "locale": "en",
     "input": { "file": "invoice.pdf", "schemaId": "invoice" },
-    "expected": { "total": 100.00, "currency": "USD" },
+    "expected": { "total": 100.0, "currency": "USD" },
     "fixtureVersion": "v1",
     "datasetRevision": "ds1"
   },
@@ -48,7 +48,10 @@
     "id": "browser-procedure-en-001",
     "capabilityId": "browser-procedure",
     "locale": "en",
-    "input": { "procedureId": "login-flow", "parameters": { "username": "test" } },
+    "input": {
+      "procedureId": "login-flow",
+      "parameters": { "username": "test" }
+    },
     "expected": { "steps": ["navigate", "fill", "submit"], "success": true },
     "fixtureVersion": "v1",
     "datasetRevision": "ds1"

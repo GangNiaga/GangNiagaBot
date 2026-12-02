@@ -228,9 +228,7 @@ test("supports selecting source/target duplicates and proposing then applying a 
   );
 
   await waitFor(() =>
-    expect(
-      view.getByText("Merge applied for proposal prop-42"),
-    ).toBeTruthy(),
+    expect(view.getByText("Merge applied for proposal prop-42")).toBeTruthy(),
   );
 
   const proposeCall = calls.find(
@@ -329,7 +327,9 @@ test("links a payment transaction and fetches lineage using selected customerId"
     (call) => call.url === "/api/customers/cust-7/payments",
   );
   expect(paymentCall?.init?.method).toBe("POST");
-  expect(String(paymentCall?.init?.body)).toContain('"transactionId":"txn-555"');
+  expect(String(paymentCall?.init?.body)).toContain(
+    '"transactionId":"txn-555"',
+  );
 
   const lineageCall = calls.find(
     (call) => call.url === "/api/customers/cust-7/lineage",
@@ -407,7 +407,9 @@ test("surfaces initial customer list loading failure instead of showing 0 record
     ),
   );
   expect(
-    view.getByText(`Active Company: ${VERIFIED_COMPANY_ID} (records unavailable)`),
+    view.getByText(
+      `Active Company: ${VERIFIED_COMPANY_ID} (records unavailable)`,
+    ),
   ).toBeTruthy();
 
   shouldFailList = false;

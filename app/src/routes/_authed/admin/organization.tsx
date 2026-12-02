@@ -15,7 +15,7 @@ import {
   IconMessages,
   IconReload,
   IconShieldCheck,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -82,7 +82,9 @@ export function OrganizationPage() {
     if (errorMessage) setErrorMessage(null);
   }
 
-  function handleTemplateChange(nextTemplateId: "gangniaga-internal" | "my-sme") {
+  function handleTemplateChange(
+    nextTemplateId: "gangniaga-internal" | "my-sme",
+  ) {
     invalidatePreview();
     setTemplateId(nextTemplateId);
     if (nextTemplateId === "gangniaga-internal") {
@@ -144,7 +146,9 @@ export function OrganizationPage() {
       setErrorMessage(null);
     },
     onError: (err: Error) => {
-      setErrorMessage(err.message || "Failed to generate organization preview.");
+      setErrorMessage(
+        err.message || "Failed to generate organization preview.",
+      );
       setPreview(null);
     },
   });
@@ -170,7 +174,9 @@ export function OrganizationPage() {
       queryClient.invalidateQueries({ queryKey: ["channels"] });
     },
     onError: (err: Error) => {
-      setErrorMessage(err.message || "Failed to install organization template.");
+      setErrorMessage(
+        err.message || "Failed to install organization template.",
+      );
     },
   });
 
@@ -204,7 +210,10 @@ export function OrganizationPage() {
                   onChange={(e) => {
                     invalidatePreview();
                     setCompanyName(e.target.value);
-                    if (!organizationKey || organizationKey === slugify(companyName)) {
+                    if (
+                      !organizationKey ||
+                      organizationKey === slugify(companyName)
+                    ) {
                       setOrganizationKey(slugify(e.target.value));
                     }
                   }}
@@ -212,7 +221,8 @@ export function OrganizationPage() {
                   value={companyName}
                 />
                 <p className="mt-1 text-muted-foreground text-xs">
-                  Official business name injected into the prompt context of each bot.
+                  Official business name injected into the prompt context of
+                  each bot.
                 </p>
               </div>
 
@@ -230,7 +240,8 @@ export function OrganizationPage() {
                   value={organizationKey}
                 />
                 <p className="mt-1 text-muted-foreground text-xs">
-                  Stable identifier for deterministic bot IDs (lowercase letters, numbers, hyphens).
+                  Stable identifier for deterministic bot IDs (lowercase
+                  letters, numbers, hyphens).
                 </p>
               </div>
 
@@ -285,7 +296,8 @@ export function OrganizationPage() {
                       </span>
                     </div>
                     <p className="mt-1 text-muted-foreground text-xs">
-                      Comprehensive structure covering Management, Finance, Operations, Sales, HR, Compliance, Analytics & QA.
+                      Comprehensive structure covering Management, Finance,
+                      Operations, Sales, HR, Compliance, Analytics & QA.
                     </p>
                   </button>
 
@@ -305,7 +317,8 @@ export function OrganizationPage() {
                       </span>
                     </div>
                     <p className="mt-1 text-muted-foreground text-xs">
-                      Tailored for small & medium enterprises with flexible essential roles.
+                      Tailored for small & medium enterprises with flexible
+                      essential roles.
                     </p>
                   </button>
                 </div>
@@ -314,9 +327,12 @@ export function OrganizationPage() {
               <div className="rounded-lg border bg-card p-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <Label htmlFor="channelsToggle">Department Conversations</Label>
+                    <Label htmlFor="channelsToggle">
+                      Department Conversations
+                    </Label>
                     <p className="text-muted-foreground text-xs">
-                      Automatically create dedicated conversation channels for each department.
+                      Automatically create dedicated conversation channels for
+                      each department.
                     </p>
                   </div>
                   <Switch
@@ -399,22 +415,29 @@ export function OrganizationPage() {
                                     aria-label={`Bind existing bot for role ${role.name[language]}`}
                                     className="mt-1 w-full rounded border bg-background px-2 py-1 text-xs"
                                     onChange={(e) =>
-                                      handleBindingChange(role.key, e.target.value)
+                                      handleBindingChange(
+                                        role.key,
+                                        e.target.value,
+                                      )
                                     }
                                     value={boundBotId}
                                   >
                                     <option value="">
                                       (Create New Governed Bot)
                                     </option>
-                                    {(existingBotsQuery.data || []).map((bot) => (
-                                      <option key={bot.id} value={bot.id}>
-                                        {bot.name} ({bot.id})
-                                      </option>
-                                    ))}
+                                    {(existingBotsQuery.data || []).map(
+                                      (bot) => (
+                                        <option key={bot.id} value={bot.id}>
+                                          {bot.name} ({bot.id})
+                                        </option>
+                                      ),
+                                    )}
                                   </select>
                                   {boundBotId && (
                                     <p className="mt-1 text-amber-600 text-xs dark:text-amber-400">
-                                      Note: Binding preserves the existing bot. Automatic delegation grants from coordinator are omitted for existing bots.
+                                      Note: Binding preserves the existing bot.
+                                      Automatic delegation grants from
+                                      coordinator are omitted for existing bots.
                                     </p>
                                   )}
                                 </div>
@@ -434,7 +457,11 @@ export function OrganizationPage() {
         {/* Action Buttons */}
         <div className="flex flex-wrap items-center gap-4">
           <Button
-            disabled={!isFormValid || previewMutation.isPending || installMutation.isPending}
+            disabled={
+              !isFormValid ||
+              previewMutation.isPending ||
+              installMutation.isPending
+            }
             onClick={() => previewMutation.mutate()}
             variant="outline"
           >
@@ -519,7 +546,8 @@ export function OrganizationPage() {
                     </span>
                   </div>
                   <p className="mt-1 text-muted-foreground text-xs">
-                    Template: {currentResult.templateId} | Language: {currentResult.language.toUpperCase()} | Status:{" "}
+                    Template: {currentResult.templateId} | Language:{" "}
+                    {currentResult.language.toUpperCase()} | Status:{" "}
                     {currentResult.applied ? (
                       <span className="font-medium text-emerald-600 dark:text-emerald-400">
                         Installed
@@ -663,7 +691,9 @@ export function OrganizationPage() {
                   </div>
                   {currentResult.delegationGrants.length === 0 ? (
                     <p className="text-muted-foreground text-xs">
-                      No automatic delegation grants (only applies from new coordinator to new specialists within the same organization).
+                      No automatic delegation grants (only applies from new
+                      coordinator to new specialists within the same
+                      organization).
                     </p>
                   ) : (
                     <div className="space-y-2">

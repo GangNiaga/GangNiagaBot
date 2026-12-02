@@ -8,29 +8,29 @@ import {
   evaluateCases,
   releaseReady,
 } from "../server/src/evaluation/runner.js";
-import {
-  generateReceipt,
-} from "../server/src/evaluation/results.js";
-import {
-  computeMetrics,
-} from "../server/src/evaluation/metrics.js";
-import {
-  CAPABILITY_HANDLERS,
-} from "../server/src/evaluation/handlers.js";
+import { generateReceipt } from "../server/src/evaluation/results.js";
+import { computeMetrics } from "../server/src/evaluation/metrics.js";
+import { CAPABILITY_HANDLERS } from "../server/src/evaluation/handlers.js";
 import type {
   EvaluationCase,
   EvaluationContext,
 } from "../server/src/evaluation/types.js";
 
 const CASES_PATH = join(import.meta.dir, "../tests/evaluation/cases.json");
-const HELDOUT_PATH = join(import.meta.dir, "../tests/evaluation/held-out-cases.json");
+const HELDOUT_PATH = join(
+  import.meta.dir,
+  "../tests/evaluation/held-out-cases.json",
+);
 
 function loadCases(path: string): EvaluationCase[] {
   const raw = JSON.parse(readFileSync(path, "utf8")) as unknown[];
   return raw.map((entry) => createEvaluationCase(entry as never));
 }
 
-function buildContext(sourceRevision: string, datasetRevision: string): EvaluationContext {
+function buildContext(
+  sourceRevision: string,
+  datasetRevision: string,
+): EvaluationContext {
   return {
     sourceRevision,
     datasetRevision,
@@ -50,7 +50,9 @@ function providerBudget(): {
 } | null {
   if (!providerConfigured()) return null;
   const maxCases = Number(process.env.OPENBOT_EVAL_PROVIDER_MAX_CASES ?? "0");
-  const maxDurationMs = Number(process.env.OPENBOT_EVAL_PROVIDER_MAX_DURATION_MS ?? "300000");
+  const maxDurationMs = Number(
+    process.env.OPENBOT_EVAL_PROVIDER_MAX_DURATION_MS ?? "300000",
+  );
   if (!Number.isInteger(maxCases) || maxCases < 1) return null;
   return { maxCases, maxDurationMs };
 }
@@ -74,7 +76,9 @@ async function main(): Promise<number> {
   const context = buildContext(sourceRevision, datasetRevision);
   const controller = new AbortController();
 
-  console.log(`Running offline evaluation: ${cases.length} cases, dataset=${datasetRevision}`);
+  console.log(
+    `Running offline evaluation: ${cases.length} cases, dataset=${datasetRevision}`,
+  );
   const results = await evaluateCases(cases, context, controller.signal);
 
   const metrics = computeMetrics(results, cases);
@@ -89,15 +93,23 @@ async function main(): Promise<number> {
   }
 
   console.log("");
-  console.log(`Overall pass rate: ${(metrics.overall.passFail.passRate * 100).toFixed(2)}%`);
-  console.log(`Latency p50: ${metrics.overall.latency.p50Ms.toFixed(0)}ms, p95: ${metrics.overall.latency.p95Ms.toFixed(0)}ms`);
+  console.log(
+    `Overall pass rate: ${(metrics.overall.passFail.passRate * 100).toFixed(2)}%`,
+  );
+  console.log(
+    `Latency p50: ${metrics.overall.latency.p50Ms.toFixed(0)}ms, p95: ${metrics.overall.latency.p95Ms.toFixed(0)}ms`,
+  );
   console.log("");
   for (const m of metrics.byLocale) {
-    console.log(`Locale ${m.locale}: pass rate ${(m.passFail.passRate * 100).toFixed(2)}%, p50 ${m.latency.p50Ms.toFixed(0)}ms, p95 ${m.latency.p95Ms.toFixed(0)}ms (${m.passFail.total} cases)`);
+    console.log(
+      `Locale ${m.locale}: pass rate ${(m.passFail.passRate * 100).toFixed(2)}%, p50 ${m.latency.p50Ms.toFixed(0)}ms, p95 ${m.latency.p95Ms.toFixed(0)}ms (${m.passFail.total} cases)`,
+    );
   }
   console.log("");
   for (const m of metrics.byCapability) {
-    console.log(`Capability ${m.capabilityId}: pass rate ${(m.passFail.passRate * 100).toFixed(2)}%, p50 ${m.latency.p50Ms.toFixed(0)}ms, p95 ${m.latency.p95Ms.toFixed(0)}ms (${m.passFail.total} cases)`);
+    console.log(
+      `Capability ${m.capabilityId}: pass rate ${(m.passFail.passRate * 100).toFixed(2)}%, p50 ${m.latency.p50Ms.toFixed(0)}ms, p95 ${m.latency.p95Ms.toFixed(0)}ms (${m.passFail.total} cases)`,
+    );
   }
 
   const receipt = generateReceipt(results, {
@@ -106,7 +118,9 @@ async function main(): Promise<number> {
     cwd: process.cwd(),
     skippedCases: [],
     changeset: sourceRevision,
-    providerConfigIdentity: providerConfigured() ? "provider-opt-in" : "offline",
+    providerConfigIdentity: providerConfigured()
+      ? "provider-opt-in"
+      : "offline",
     metrics,
   });
   console.log("");
@@ -114,34 +128,54 @@ async function main(): Promise<number> {
 
   // Held-out validation: run held-out cases separately, do not tune on them
   console.log("");
-  console.log(`Held-out validation: ${heldoutCases.length} cases (not used for threshold tuning)`);
-  const heldoutResults = await evaluateCases(heldoutCases, context, controller.signal);
+  console.log(
+    `Held-out validation: ${heldoutCases.length} cases (not used for threshold tuning)`,
+  );
+  const heldoutResults = await evaluateCases(
+    heldoutCases,
+    context,
+    controller.signal,
+  );
   const heldoutMetrics = computeMetrics(heldoutResults, heldoutCases);
-  console.log(`Held-out pass rate: ${(heldoutMetrics.overall.passFail.passRate * 100).toFixed(2)}%`);
-  console.log(`Held-out latency p50: ${heldoutMetrics.overall.latency.p50Ms.toFixed(0)}ms, p95: ${heldoutMetrics.overall.latency.p95Ms.toFixed(0)}ms`);
+  console.log(
+    `Held-out pass rate: ${(heldoutMetrics.overall.passFail.passRate * 100).toFixed(2)}%`,
+  );
+  console.log(
+    `Held-out latency p50: ${heldoutMetrics.overall.latency.p50Ms.toFixed(0)}ms, p95: ${heldoutMetrics.overall.latency.p95Ms.toFixed(0)}ms`,
+  );
 
   // Provider evaluation is opt-in only
   if (providerConfigured()) {
     const budget = providerBudget();
     if (!budget) {
-      console.error("Provider mode requested but OPENBOT_EVAL_PROVIDER_MAX_CASES is not set or invalid.");
+      console.error(
+        "Provider mode requested but OPENBOT_EVAL_PROVIDER_MAX_CASES is not set or invalid.",
+      );
       return 1;
     }
     console.log("");
-    console.log(`Provider evaluation (opt-in): maxCases=${budget.maxCases}, maxDurationMs=${budget.maxDurationMs}`);
+    console.log(
+      `Provider evaluation (opt-in): maxCases=${budget.maxCases}, maxDurationMs=${budget.maxDurationMs}`,
+    );
     // Provider mode requires explicit configured budget and test-data scope.
     // The runner returns "blocked" for provider mode in the offline slice;
     // provider execution happens through a separately configured evaluator.
-    console.log("Provider evaluation requires a configured provider evaluator; not executed in this slice.");
+    console.log(
+      "Provider evaluation requires a configured provider evaluator; not executed in this slice.",
+    );
   } else {
     console.log("");
-    console.log("Provider evaluation skipped (opt-in: set OPENBOT_EVAL_PROVIDER=1).");
+    console.log(
+      "Provider evaluation skipped (opt-in: set OPENBOT_EVAL_PROVIDER=1).",
+    );
   }
 
   return allPass && releaseOk ? 0 : 1;
 }
 
-main().then((code) => process.exit(code)).catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+main()
+  .then((code) => process.exit(code))
+  .catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });

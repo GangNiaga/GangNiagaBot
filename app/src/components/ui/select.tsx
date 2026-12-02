@@ -4,7 +4,7 @@ import {
   IconChevronDown,
   IconChevronUp,
   IconSelector,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import type * as React from "react";
 import { cn } from "@/lib/utils";
 

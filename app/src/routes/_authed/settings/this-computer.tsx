@@ -12,7 +12,7 @@ import {
   IconServer,
   IconSparkles,
   IconTerminal2,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import * as React from "react";

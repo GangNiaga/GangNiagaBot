@@ -1,4 +1,8 @@
-import { IconChecklist, IconChevronRight, IconPlus } from "@tabler/icons-react";
+import {
+  IconChecklist,
+  IconChevronRight,
+  IconPlus,
+} from "@/components/edition/niaga-icons";
 import { useQuery } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
 import {

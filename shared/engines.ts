@@ -32,10 +32,7 @@ export type EngineDescriptor = {
  * through the shared `AbortSignal`.
  */
 export type AcpReadinessProbe = {
-  inspect: (input: {
-    runtimeId: string;
-    signal: AbortSignal;
-  }) => Promise<{
+  inspect: (input: { runtimeId: string; signal: AbortSignal }) => Promise<{
     runtimeId: string;
     protocolVersion: string | null;
     advertised: string[];
@@ -80,7 +77,9 @@ function isHttpUrl(value: string): boolean {
  * The selector is idempotent: the same input always yields the same output.
  * Cancellation is honoured through `signal`, passed to every acp inspect call.
  */
-export async function selectEngines(input: EngineSelectorInput): Promise<EngineDescriptor[]> {
+export async function selectEngines(
+  input: EngineSelectorInput,
+): Promise<EngineDescriptor[]> {
   const engines: EngineDescriptor[] = [];
 
   for (const agent of input.builtIn) {
@@ -110,7 +109,10 @@ export async function selectEngines(input: EngineSelectorInput): Promise<EngineD
   if (input.acpProbe) {
     for (const runtimeId of input.acpRuntimes) {
       try {
-        await input.acpProbe.inspect({ runtimeId, signal: input.signal ?? new AbortController().signal });
+        await input.acpProbe.inspect({
+          runtimeId,
+          signal: input.signal ?? new AbortController().signal,
+        });
         engines.push({
           id: runtimeId,
           name: runtimeId,
@@ -125,7 +127,9 @@ export async function selectEngines(input: EngineSelectorInput): Promise<EngineD
           kind: "acp",
           available: false,
           reason:
-            caught instanceof Error ? caught.message : "Runtime inspection failed.",
+            caught instanceof Error
+              ? caught.message
+              : "Runtime inspection failed.",
           target: runtimeId,
         });
       }

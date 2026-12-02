@@ -28,7 +28,9 @@ test("a search asks the server and hands the page back", async () => {
   ) => {
     calls.push(String(input));
     return new Response(
-      JSON.stringify(page({ unavailableSources: ["group: Source unavailable"] })),
+      JSON.stringify(
+        page({ unavailableSources: ["group: Source unavailable"] }),
+      ),
       { status: 200, headers: { "content-type": "application/json" } },
     );
   }) as unknown as typeof fetch);
@@ -54,11 +56,13 @@ test("a search asks the server and hands the page back", async () => {
 });
 
 test("a refused search says so instead of pretending it worked", async () => {
-  const fetchSpy = spyOn(globalThis, "fetch").mockImplementation((async () =>
-    new Response(JSON.stringify({ error: "Authentication required." }), {
-      status: 401,
-      headers: { "content-type": "application/json" },
-    })) as unknown as typeof fetch);
+  const fetchSpy = spyOn(globalThis, "fetch").mockImplementation(
+    (async () =>
+      new Response(JSON.stringify({ error: "Authentication required." }), {
+        status: 401,
+        headers: { "content-type": "application/json" },
+      })) as unknown as typeof fetch,
+  );
 
   const received: SearchPage[] = [];
   const view = render(
@@ -83,18 +87,20 @@ test("a refused search says so instead of pretending it worked", async () => {
 });
 
 test("displays unavailableSources details on non-OK responses and places DialogFooter outside DialogBody", async () => {
-  const fetchSpy = spyOn(globalThis, "fetch").mockImplementation((async () =>
-    new Response(
-      JSON.stringify({
-        hits: [],
-        nextCursor: null,
-        unavailableSources: ["file"],
-        indexAsOf: null,
-        truncated: false,
-        paginationSupported: false,
-      }),
-      { status: 400, headers: { "content-type": "application/json" } },
-    )) as unknown as typeof fetch);
+  const fetchSpy = spyOn(globalThis, "fetch").mockImplementation(
+    (async () =>
+      new Response(
+        JSON.stringify({
+          hits: [],
+          nextCursor: null,
+          unavailableSources: ["file"],
+          indexAsOf: null,
+          truncated: false,
+          paginationSupported: false,
+        }),
+        { status: 400, headers: { "content-type": "application/json" } },
+      )) as unknown as typeof fetch,
+  );
 
   const received: SearchPage[] = [];
   const view = render(

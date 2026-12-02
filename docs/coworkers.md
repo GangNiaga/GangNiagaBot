@@ -124,7 +124,7 @@ This Windows installation registers **Hermes Agent** as a private external cowor
 **Local setup and recovery.** The adapter and its tests live in the workspace's `.local-stack` directory, outside this repository, so the host-specific commands below are operator steps rather than a product surface. On a configured host:
 
 1. Check the existing Bot in **Bots → Hermes Agent → Setup**. For a fresh registration choose **Connect a custom agent → An agent you already run**, select private visibility and enter the adapter's AG-UI URL. Use the existing bridge bearer credential from the local credential file under `%LOCALAPPDATA%\GangNiaga`. The adapter separately reads the gateway API key from the installed Hermes profile. Keep both values out of project documents and logs.
-2. Check `curl.exe -fsS http://127.0.0.1:18643/health` from CMD. If the adapter is stopped, run `bun hermes-bridge.mjs` from the `.local-stack` directory in a terminal and leave it open. Starting this adapter requires the configured Hermes gateway and credentials for a working chat.
+2. Check `curl.exe -fsS http://127.0.0.1:18643/health` from CMD. If the adapter is stopped, from the GangNiagaBot repository run `.\scripts\start-hermes-bridge.ps1 -Check` and then `.\scripts\start-hermes-bridge.ps1`. The recovery script validates loopback listeners, reuses local credentials, leaves a healthy bridge unchanged, and never restarts Hermes or stops another process. See [hybrid integration](project/HERMES-HYBRID-INTEGRATION.md). Starting this adapter requires the configured Hermes gateway and credentials for a working chat.
 3. Open **Message Hermes Agent**, send a short prompt asking for a unique reply and verify the assistant's answer in the UI. For adapter regression tests run `bun test hermes-bridge.test.mjs` in the same directory.
 
 **Model selection.** Run `hermes model` in CMD on NIAGA-HUB under the Windows user running this gateway. Choose the provider, authenticate if prompted and select the default model. Start a new Bot conversation for verification. Existing gateway sessions may keep their model. To apply the setting across sessions, finish active work first, then use `hermes gateway restart`. The bridge sends the gateway's `hermes-agent` alias, so its endpoint and Bot registration stay valid. Confirm the selected provider/model in Hermes and verify a new UI reply. [Hermes model configuration](https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models)
@@ -158,6 +158,6 @@ See [architecture.md](architecture.md).
 <!-- gn-alignment-20261129-v2 -->
 ## Current execution alignment (29 November 2026)
 
-CEO is proposed mandate of General Assistant; six specialists and Hermes depend on actual roster/grants. Three candidate roles need recurring demand. No automatic registration or grant.
+CEO is one role; General Assistant remains current direct baseline, Hermes is the proposed scoped agentic runtime pending isolation and latency gates. See [hybrid integration](project/HERMES-HYBRID-INTEGRATION.md). Six specialists and Hermes depend on actual roster/grants. Three candidate roles need recurring demand. No automatic registration or grant.
 
 Related: [CEO-ORCHESTRATION-PLAN.md](project/CEO-ORCHESTRATION-PLAN.md), [OWNER-EXECUTION-ALIGNMENT.md](project/OWNER-EXECUTION-ALIGNMENT.md).

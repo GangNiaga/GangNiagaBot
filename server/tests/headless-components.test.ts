@@ -320,15 +320,34 @@ describe("headless component tools", () => {
   });
 });
 
-
 test("business gallery previews validate and reject unsafe scenario inputs", () => {
   for (const entry of BUSINESS) {
-    const spec = HEADLESS_COMPONENTS.find(item => item.name === entry.name)!;
+    const spec = HEADLESS_COMPONENTS.find((item) => item.name === entry.name)!;
     expect(spec.parameters.safeParse(entry.preview).success).toBe(true);
     expect(spec.parameters.safeParse({}).success).toBe(false);
   }
-  const revenue = HEADLESS_COMPONENTS.find(x => x.name === "showRevenueSensitivity")!;
-  expect(revenue.parameters.safeParse({ title:"T",targetMyr:5000,rateMyrPerThousand:0,basis:"assumption" }).success).toBe(false);
-  const matrix = HEADLESS_COMPONENTS.find(x => x.name === "showOptionMatrix")!;
-  expect(matrix.parameters.safeParse({ title:"T",criteria:["a","b"],options:[{label:"a",assessments:["a"]},{label:"b",assessments:["b"]}] }).success).toBe(false);
+  const revenue = HEADLESS_COMPONENTS.find(
+    (x) => x.name === "showRevenueSensitivity",
+  )!;
+  expect(
+    revenue.parameters.safeParse({
+      title: "T",
+      targetMyr: 5000,
+      rateMyrPerThousand: 0,
+      basis: "assumption",
+    }).success,
+  ).toBe(false);
+  const matrix = HEADLESS_COMPONENTS.find(
+    (x) => x.name === "showOptionMatrix",
+  )!;
+  expect(
+    matrix.parameters.safeParse({
+      title: "T",
+      criteria: ["a", "b"],
+      options: [
+        { label: "a", assessments: ["a"] },
+        { label: "b", assessments: ["b"] },
+      ],
+    }).success,
+  ).toBe(false);
 });

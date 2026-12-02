@@ -4,7 +4,7 @@ import {
   IconRefresh,
   IconSubtitles,
   IconX,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";

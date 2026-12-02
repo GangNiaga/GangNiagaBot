@@ -3,7 +3,7 @@ import {
   IconInfoCircle,
   IconMicrophone,
   IconMicrophoneOff,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useId } from "react";
 import {
   Item,

@@ -144,7 +144,15 @@ export async function createProject(
 export async function listProjects(
   database: Pick<Database, "select">,
   owner: LibraryOwner,
-): Promise<Array<{ id: string; name: string; revision: number; createdAt: string; updatedAt: string }>> {
+): Promise<
+  Array<{
+    id: string;
+    name: string;
+    revision: number;
+    createdAt: string;
+    updatedAt: string;
+  }>
+> {
   const projects = await database
     .select()
     .from(libraryFolders)
@@ -186,18 +194,28 @@ export async function updateProject(
         eq(libraryFolders.revision, expectedRevision),
       ),
     )
-    .returning({ id: libraryFolders.id, name: libraryFolders.name, revision: libraryFolders.revision });
+    .returning({
+      id: libraryFolders.id,
+      name: libraryFolders.name,
+      revision: libraryFolders.revision,
+    });
   if (!project) throw new ProjectNotFoundError(projectId);
   return project;
 }
 
 const mediaMetadataFallback = new Map<
   string,
-  { provenance: MediaProvenance; fileGrants: MediaFileGrant[]; updatedAt: string }
+  {
+    provenance: MediaProvenance;
+    fileGrants: MediaFileGrant[];
+    updatedAt: string;
+  }
 >();
 const ensuredMediaMetadataDbs = new WeakSet<object>();
 
-export async function ensureLibraryMediaMetadataTable(database: unknown): Promise<boolean> {
+export async function ensureLibraryMediaMetadataTable(
+  database: unknown,
+): Promise<boolean> {
   if (
     !database ||
     typeof database !== "object" ||
@@ -370,7 +388,11 @@ export async function listMedia(
 
   const metaByEntry = new Map<
     string,
-    { provenance: MediaProvenance; fileGrants: MediaFileGrant[]; updatedAt: string }
+    {
+      provenance: MediaProvenance;
+      fileGrants: MediaFileGrant[];
+      updatedAt: string;
+    }
   >();
   if (entries.length > 0 && (await ensureLibraryMediaMetadataTable(database))) {
     const idSql = sql.join(
@@ -406,7 +428,8 @@ export async function listMedia(
   }
 
   return entries.map((e) => {
-    const stored = metaByEntry.get(e.entryId) ?? mediaMetadataFallback.get(e.entryId);
+    const stored =
+      metaByEntry.get(e.entryId) ?? mediaMetadataFallback.get(e.entryId);
     return {
       entryId: e.entryId,
       projectId,

@@ -1,4 +1,4 @@
-import { IconKey, IconPlug } from "@tabler/icons-react";
+import { IconKey, IconPlug } from "@/components/edition/niaga-icons";
 import { PageRows } from "@/components/layout/page-shell";
 import {
   Item,

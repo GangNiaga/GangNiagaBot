@@ -11,7 +11,7 @@ import {
   IconPlus,
   IconTrash,
   IconX,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useCallback, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";

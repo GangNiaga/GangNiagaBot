@@ -35,10 +35,13 @@ export async function mutateLinkPayment(
   customerId: string,
   transactionId: string,
 ): Promise<PaymentReference> {
-  const response = await client(`/api/customers/${encodeURIComponent(customerId)}/payments`, {
-    method: "POST",
-    body: { transactionId },
-    fallback: "Failed to link customer payment.",
-  });
+  const response = await client(
+    `/api/customers/${encodeURIComponent(customerId)}/payments`,
+    {
+      method: "POST",
+      body: { transactionId },
+      fallback: "Failed to link customer payment.",
+    },
+  );
   return response.json();
 }

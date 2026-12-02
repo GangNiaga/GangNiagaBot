@@ -12,7 +12,11 @@
  * the page opened it does not, because when it ran is not something the conversation says. The
  * record is still the audit trail on the server; this is the window beside the screen.
  */
-import { IconFile, IconFolder, IconTerminal2 } from "@tabler/icons-react";
+import {
+  IconFile,
+  IconFolder,
+  IconTerminal2,
+} from "@/components/edition/niaga-icons";
 import { useSyncExternalStore } from "react";
 import {
   activityFor,

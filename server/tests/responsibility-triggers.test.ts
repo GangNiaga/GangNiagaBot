@@ -52,11 +52,18 @@ function derLength(n: number): Buffer {
     bytes.unshift(n & 0xff);
     n >>= 8;
   }
-  return Buffer.concat([Buffer.from([0x80 | bytes.length]), Buffer.from(bytes)]);
+  return Buffer.concat([
+    Buffer.from([0x80 | bytes.length]),
+    Buffer.from(bytes),
+  ]);
 }
 
 function derTag(tag: number, content: Buffer): Buffer {
-  return Buffer.concat([Buffer.from([tag]), derLength(content.length), content]);
+  return Buffer.concat([
+    Buffer.from([tag]),
+    derLength(content.length),
+    content,
+  ]);
 }
 
 function derSequence(...contents: Buffer[]): Buffer {
@@ -96,12 +103,11 @@ function derPrintableString(str: string): Buffer {
 
 function derUTCTime(date: Date): Buffer {
   const pad = (n: number) => String(n).padStart(2, "0");
-  const str =
-    `${pad(date.getUTCFullYear() % 100)}${pad(date.getUTCMonth() + 1)}${pad(
-      date.getUTCDate(),
-    )}${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(
-      date.getUTCSeconds(),
-    )}Z`;
+  const str = `${pad(date.getUTCFullYear() % 100)}${pad(date.getUTCMonth() + 1)}${pad(
+    date.getUTCDate(),
+  )}${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(
+    date.getUTCSeconds(),
+  )}Z`;
   return derTag(0x17, Buffer.from(str, "ascii"));
 }
 
@@ -125,7 +131,10 @@ function pemLabel(label: string, der: Buffer): string {
   return `-----BEGIN ${label}-----\n${body}\n-----END ${label}-----\n`;
 }
 
-function createSelfSignedCert(commonName: string): { key: string; cert: string } {
+function createSelfSignedCert(commonName: string): {
+  key: string;
+  cert: string;
+} {
   const { publicKey, privateKey } = generateKeyPairSync("rsa", {
     modulusLength: 2048,
   });
@@ -157,7 +166,10 @@ function createSelfSignedCert(commonName: string): { key: string; cert: string }
   );
 
   return {
-    key: pemLabel("PRIVATE KEY", privateKey.export({ type: "pkcs8", format: "der" })),
+    key: pemLabel(
+      "PRIVATE KEY",
+      privateKey.export({ type: "pkcs8", format: "der" }),
+    ),
     cert: pemLabel("CERTIFICATE", certDer),
   };
 }

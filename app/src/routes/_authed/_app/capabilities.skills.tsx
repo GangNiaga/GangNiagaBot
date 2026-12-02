@@ -1,4 +1,4 @@
-import { IconDots, IconPlus } from "@tabler/icons-react";
+import { IconDots, IconPlus } from "@/components/edition/niaga-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -9,7 +9,10 @@ import { PageRows, PageSection } from "@/components/layout/page-shell";
 import { StaggerItem } from "@/components/layout/stagger";
 import { EditSkill } from "@/components/skills/edit-skill";
 import { NewSkill } from "@/components/skills/new-skill";
-import { SkillCatalogue, skillTemplates } from "@/components/skills/skill-catalogue";
+import {
+  SkillCatalogue,
+  skillTemplates,
+} from "@/components/skills/skill-catalogue";
 import { appConfig } from "@/lib/generated/application-config";
 import { Button } from "@/components/ui/button";
 import {
@@ -98,7 +101,10 @@ function SkillsPage() {
     <DetailPanel
       detail={
         showCreate ? (
-          <NewSkill key={template ?? "new"} template={skillTemplates.find(t=>t.slug===template)} />
+          <NewSkill
+            key={template ?? "new"}
+            template={skillTemplates.find((t) => t.slug === template)}
+          />
         ) : editingSlug ? (
           <EditSkill slug={editingSlug} />
         ) : null
@@ -107,7 +113,14 @@ function SkillsPage() {
       open={showCreate || showEdit}
     >
       <CapabilitiesShell>
-        {appConfig.brand.tenantId==="gangniaga" && <SkillCatalogue installed={skills.map(s=>s.slug)} onSelect={slug=>navigate({search:{new:true,template:slug}})}/>}
+        {appConfig.brand.tenantId === "gangniaga" && (
+          <SkillCatalogue
+            installed={skills.map((s) => s.slug)}
+            onSelect={(slug) =>
+              navigate({ search: { new: true, template: slug } })
+            }
+          />
+        )}
         {error ? (
           <p className="mt-4 text-sm text-destructive" role="alert">
             {error}

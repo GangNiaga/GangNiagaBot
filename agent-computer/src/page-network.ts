@@ -89,7 +89,9 @@ export async function setBrowserAllowedOrigins(
   let origins: Set<string> | undefined;
   if (value !== undefined) {
     if (!Array.isArray(value) || value.length === 0 || value.length > 100) {
-      throw new Error("allowedOrigins must contain between 1 and 100 web origins.");
+      throw new Error(
+        "allowedOrigins must contain between 1 and 100 web origins.",
+      );
     }
     origins = new Set<string>();
     for (const item of value) {
@@ -103,7 +105,9 @@ export async function setBrowserAllowedOrigins(
         throw new Error("allowedOrigins contains an invalid web origin.");
       }
       if (!/^https?:$/.test(url.protocol) || url.origin !== item) {
-        throw new Error("allowedOrigins must contain exact HTTP or HTTPS origins.");
+        throw new Error(
+          "allowedOrigins must contain exact HTTP or HTTPS origins.",
+        );
       }
       origins.add(url.origin);
     }
@@ -111,7 +115,9 @@ export async function setBrowserAllowedOrigins(
   const browser = contextNetworks.get(context);
   if (!browser) {
     if (origins) {
-      throw new Error("This browser cannot enforce procedure origin restrictions.");
+      throw new Error(
+        "This browser cannot enforce procedure origin restrictions.",
+      );
     }
     return;
   }
@@ -137,7 +143,9 @@ export function assertBrowserOriginAllowed(
     // Invalid destinations are refused before any browser action.
   }
   if (!allowed || browser.originRefused) {
-    throw new Error("Procedure attempted a request outside its allowed origins.");
+    throw new Error(
+      "Procedure attempted a request outside its allowed origins.",
+    );
   }
 }
 

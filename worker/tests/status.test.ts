@@ -119,13 +119,17 @@ describe("in-place heavy media and diagram worker integration", () => {
           claimDueRoutines: async () => [],
           claimDue: async () => [],
           reapAbandonedRuns: async () => 0,
-        } as unknown as Parameters<typeof runOneTick>[0]["routineOptions"]["routineStore"],
+        } as unknown as Parameters<
+          typeof runOneTick
+        >[0]["routineOptions"]["routineStore"],
         queue: {
           offer: async () => "already",
           claim: async () => [],
           finish: async () => true,
           release: async () => true,
-        } as unknown as Parameters<typeof runOneTick>[0]["routineOptions"]["queue"],
+        } as unknown as Parameters<
+          typeof runOneTick
+        >[0]["routineOptions"]["queue"],
         dispatch: async () => {},
       },
       queue: {
@@ -189,13 +193,17 @@ describe("worker status reflects real activity, never false ready", () => {
           claimDueRoutines: async () => [],
           claimDue: async () => [],
           reapAbandonedRuns: async () => 0,
-        } as unknown as Parameters<typeof runOneTick>[0]["routineOptions"]["routineStore"],
+        } as unknown as Parameters<
+          typeof runOneTick
+        >[0]["routineOptions"]["routineStore"],
         queue: {
           offer: async () => "already",
           claim: async () => [],
           finish: async () => true,
           release: async () => true,
-        } as unknown as Parameters<typeof runOneTick>[0]["routineOptions"]["queue"],
+        } as unknown as Parameters<
+          typeof runOneTick
+        >[0]["routineOptions"]["queue"],
         dispatch: async () => {},
       },
       queue: delayedQueue,
@@ -257,13 +265,17 @@ describe("worker pause and resume", () => {
           claimDueRoutines: async () => [],
           claimDue: async () => [],
           reapAbandonedRuns: async () => 0,
-        } as unknown as Parameters<typeof runOneTick>[0]["routineOptions"]["routineStore"],
+        } as unknown as Parameters<
+          typeof runOneTick
+        >[0]["routineOptions"]["routineStore"],
         queue: {
           offer: async () => "already",
           claim: async () => [],
           finish: async () => true,
           release: async () => true,
-        } as unknown as Parameters<typeof runOneTick>[0]["routineOptions"]["queue"],
+        } as unknown as Parameters<
+          typeof runOneTick
+        >[0]["routineOptions"]["queue"],
         dispatch: async () => {},
       },
       queue,
@@ -310,13 +322,17 @@ describe("worker pause and resume", () => {
           claimDueRoutines: async () => [],
           claimDue: async () => [],
           reapAbandonedRuns: async () => 0,
-        } as unknown as Parameters<typeof runOneTick>[0]["routineOptions"]["routineStore"],
+        } as unknown as Parameters<
+          typeof runOneTick
+        >[0]["routineOptions"]["routineStore"],
         queue: {
           offer: async () => "already",
           claim: async () => [],
           finish: async () => true,
           release: async () => true,
-        } as unknown as Parameters<typeof runOneTick>[0]["routineOptions"]["queue"],
+        } as unknown as Parameters<
+          typeof runOneTick
+        >[0]["routineOptions"]["queue"],
         dispatch: async () => {},
       },
       queue: slowQueue,
@@ -336,7 +352,10 @@ describe("worker recover lost worker and audit cleanup", () => {
         claimedKinds.push(kind);
         return [];
       },
-    } as unknown as Pick<import("../../server/src/work/queue").WorkQueue, "claim">;
+    } as unknown as Pick<
+      import("../../server/src/work/queue").WorkQueue,
+      "claim"
+    >;
 
     const result = await recoverAbandonedLeases(queue);
     expect(result.recovered).toBe(0);
@@ -353,12 +372,21 @@ describe("worker recover lost worker and audit cleanup", () => {
     let purged = 0;
     let purgedKind: string | undefined;
     const queue = {
-      purge: async ({ kind, olderThanMs }: { kind: string; olderThanMs: number }) => {
+      purge: async ({
+        kind,
+        olderThanMs,
+      }: {
+        kind: string;
+        olderThanMs: number;
+      }) => {
         purgedKind = kind;
         purged = olderThanMs;
         return 42;
       },
-    } as unknown as Pick<import("../../server/src/work/queue").WorkQueue, "purge">;
+    } as unknown as Pick<
+      import("../../server/src/work/queue").WorkQueue,
+      "purge"
+    >;
 
     const count = await cleanupAudit(queue, 7 * 24 * 60 * 60 * 1000);
     expect(count).toBe(42);

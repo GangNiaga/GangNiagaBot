@@ -482,8 +482,9 @@ export function createAgentDatabase(
           );
         }
         if (existing === null) {
-          const entryCount = (await listDirectoryFiles(directory, scope, ownerId))
-            .length;
+          const entryCount = (
+            await listDirectoryFiles(directory, scope, ownerId)
+          ).length;
           if (entryCount >= bounds.maxEntries) {
             throw new AgentDatabaseBoundExceededError(
               `Entry limit of ${bounds.maxEntries} reached for this scope and owner.`,

@@ -54,7 +54,12 @@ test("the review shows what the server extracted, including unreadable fields", 
     return jsonResponse(suggestedFields);
   }) as unknown as typeof fetch);
 
-  const view = render(<ExtractionReviewPage extractionId="ext-1" accessContext={personalContext} />);
+  const view = render(
+    <ExtractionReviewPage
+      extractionId="ext-1"
+      accessContext={personalContext}
+    />,
+  );
 
   await waitFor(() => expect(view.getByText("invoice_total")).toBeTruthy());
   expect(view.getByText("1250.00")).toBeTruthy();
@@ -80,7 +85,12 @@ test("a correction is confirmed against the source revision it was read from", a
     return jsonResponse(suggestedFields);
   }) as unknown as typeof fetch);
 
-  const view = render(<ExtractionReviewPage extractionId="ext-1" accessContext={personalContext} />);
+  const view = render(
+    <ExtractionReviewPage
+      extractionId="ext-1"
+      accessContext={personalContext}
+    />,
+  );
   const person = userEvent.setup({ document: window.document });
 
   await waitFor(() => expect(view.getByText("invoice_total")).toBeTruthy());
@@ -89,9 +99,7 @@ test("a correction is confirmed against the source revision it was read from", a
     name: "Correct & Confirm",
   });
   await person.click(correctButtons[0]);
-  const input = await view.findByLabelText(
-    "Corrected value for invoice_total",
-  );
+  const input = await view.findByLabelText("Corrected value for invoice_total");
   await person.clear(input);
   await person.type(input, "1300.00");
   await person.click(view.getByRole("button", { name: "Confirm" }));
@@ -111,9 +119,17 @@ test("a correction is confirmed against the source revision it was read from", a
 
 test("a failed load is reported instead of showing an empty review", async () => {
   const fetchSpy = spyOn(globalThis, "fetch").mockImplementation((async () =>
-    jsonResponse({ error: "Extraction not found" }, 404)) as unknown as typeof fetch);
+    jsonResponse(
+      { error: "Extraction not found" },
+      404,
+    )) as unknown as typeof fetch);
 
-  const view = render(<ExtractionReviewPage extractionId="missing" accessContext={personalContext} />);
+  const view = render(
+    <ExtractionReviewPage
+      extractionId="missing"
+      accessContext={personalContext}
+    />,
+  );
 
   await waitFor(() =>
     expect(view.getByText("Extraction not found")).toBeTruthy(),
@@ -137,7 +153,12 @@ test("carries forward updated sourceRevision after confirmation without a phanto
     return jsonResponse(suggestedFields);
   }) as unknown as typeof fetch);
 
-  const view = render(<ExtractionReviewPage extractionId="ext-1" accessContext={personalContext} />);
+  const view = render(
+    <ExtractionReviewPage
+      extractionId="ext-1"
+      accessContext={personalContext}
+    />,
+  );
   const person = userEvent.setup({ document: window.document });
 
   await waitFor(() => expect(view.getByText("invoice_total")).toBeTruthy());

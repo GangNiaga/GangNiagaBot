@@ -1,4 +1,4 @@
-import { IconFile, IconX } from "@tabler/icons-react";
+import { IconFile, IconX } from "@/components/edition/niaga-icons";
 import { motion, useReducedMotion } from "motion/react";
 
 import { Skeleton } from "@/components/ui/skeleton";

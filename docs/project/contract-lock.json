@@ -450,9 +450,7 @@
         "CEO-01",
         "OPR-01"
       ],
-      "minimumFeatures": [
-        "F60"
-      ]
+      "minimumFeatures": ["F60"]
     },
     "AGT-01.01": {
       "identity": "8c65deee7563a13428c68004ced3ac826733aaba3c630854e0141ef6463fd9ab",
@@ -1677,9 +1675,7 @@
         "23ff92b53a346a692dfe48f289ddb2ed45c01cefa6304c8de1244dd4ea9e0309",
         "9abd3ffc39118f8379a6b3008e4b96849afe8dfa0422632adc2bdd878509850b"
       ],
-      "minimumDependencies": [
-        "MEX-02"
-      ],
+      "minimumDependencies": ["MEX-02"],
       "minimumFeatures": []
     },
     "PIX-01": {
@@ -1688,51 +1684,31 @@
         "5a5c6edbc7b67ed69c13c4b5a882448a0ca4497de2ec3231a8e362dbc5df0f96"
       ],
       "minimumDependencies": [],
-      "minimumFeatures": [
-        "F55"
-      ]
+      "minimumFeatures": ["F55"]
     },
     "PIX-02": {
       "identity": "14dbe781ce1ab941d95cc9a059b94310da8db1154e2f4e0d889b1e2e64ebda31",
       "minimumAcceptance": [
         "a5d58369d0bb4271491705c7f4be3522545c17313012a77a5bbe9d085ee35337"
       ],
-      "minimumDependencies": [
-        "PIX-01"
-      ],
-      "minimumFeatures": [
-        "F54",
-        "F55"
-      ]
+      "minimumDependencies": ["PIX-01"],
+      "minimumFeatures": ["F54", "F55"]
     },
     "PIX-03": {
       "identity": "3b302cb740797d4e9171b52b3f40387ad757f2b417f58fb3f2590650ae030490",
       "minimumAcceptance": [
         "4467927870b8318f208f54e3cd0e6ef6d0b29b281783ce1a2b9545cd87b80517"
       ],
-      "minimumDependencies": [
-        "UX-01.55"
-      ],
-      "minimumFeatures": [
-        "F55"
-      ]
+      "minimumDependencies": ["UX-01.55"],
+      "minimumFeatures": ["F55"]
     },
     "LIVE-01": {
       "identity": "9b803d0dbaab926d487d65c57f8c6d46b7df72dfd518844fb620ddbd372134c9",
       "minimumAcceptance": [
         "0f982ac22952607f5381a656cbe9595a6403417db9925c777315da0f62e5b056"
       ],
-      "minimumDependencies": [
-        "AGT-01.05",
-        "AGT-01.06",
-        "AGT-01.08"
-      ],
-      "minimumFeatures": [
-        "F05",
-        "F06",
-        "F08",
-        "F54"
-      ]
+      "minimumDependencies": ["AGT-01.05", "AGT-01.06", "AGT-01.08"],
+      "minimumFeatures": ["F05", "F06", "F08", "F54"]
     },
     "LIVE-02": {
       "identity": "5472a03c808b5a1b9d3c280da562865dae3482a6c6219947f10e10b6b67907ff",
@@ -1746,59 +1722,31 @@
         "MOB-01.5",
         "MOB-01.6"
       ],
-      "minimumFeatures": [
-        "F54",
-        "F104",
-        "F105"
-      ]
+      "minimumFeatures": ["F54", "F104", "F105"]
     },
     "LIVE-03": {
       "identity": "1a1e99c91ac33f0bce56e4bdee6cc7d776f285de93351307639490f05ace62c0",
       "minimumAcceptance": [
         "94d8a7e8b9932f504e8181e1080d490079390e96e52016911b43c55cba0bc37a"
       ],
-      "minimumDependencies": [
-        "LIVE-01",
-        "PIX-02",
-        "MAD-01.4",
-        "AGT-01.08"
-      ],
-      "minimumFeatures": [
-        "F08",
-        "F86",
-        "F105"
-      ]
+      "minimumDependencies": ["LIVE-01", "PIX-02", "MAD-01.4", "AGT-01.08"],
+      "minimumFeatures": ["F08", "F86", "F105"]
     },
     "CEO-01": {
       "identity": "5d3b1bd55c92487b784539ecb337af5f4e0414bec18d7f623585658d49a882c5",
       "minimumAcceptance": [
         "0b13564af2ab60d78c4bc5fee02070d1e0722061233be6c4318caae9b105eccf"
       ],
-      "minimumDependencies": [
-        "LIVE-01",
-        "AGT-01.08",
-        "MAD-01.4"
-      ],
-      "minimumFeatures": [
-        "F05",
-        "F08",
-        "F86"
-      ]
+      "minimumDependencies": ["LIVE-01", "AGT-01.08", "MAD-01.4"],
+      "minimumFeatures": ["F05", "F08", "F86"]
     },
     "OPR-01": {
       "identity": "57f570978d3d90b841d45ec1b8e081a5b38fccf37644ffcfe385f8979034406e",
       "minimumAcceptance": [
         "d5c2908f2b436d41da8ba04d98b56c3eb60520aba5e1d3e0b0215d169dfbf067"
       ],
-      "minimumDependencies": [
-        "CMP-01.12",
-        "CMP-01.17",
-        "CMP-01.20"
-      ],
-      "minimumFeatures": [
-        "F12",
-        "F17"
-      ]
+      "minimumDependencies": ["CMP-01.12", "CMP-01.17", "CMP-01.20"],
+      "minimumFeatures": ["F12", "F17"]
     }
   }
 }

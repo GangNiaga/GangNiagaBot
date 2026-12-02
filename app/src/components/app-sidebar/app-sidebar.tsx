@@ -1,4 +1,9 @@
-import { IconChevronDown, IconLogout, IconPlus, IconSearch } from "@tabler/icons-react";
+import {
+  IconChevronDown,
+  IconLogout,
+  IconPlus,
+  IconSearch,
+} from "@/components/edition/niaga-icons";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link, type LinkOptions, useParams } from "@tanstack/react-router";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -276,59 +281,96 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent ref={scrollRoot} className="scroll-fade-b">
         <SidebarMenu>
           <SidebarGroup className="gap-px pb-1">
-            <SidebarGroupLabel render={<button type="button" aria-expanded={workspaceOpen} aria-controls="workspace-nav-items" onClick={() => setWorkspaceOpen(v => !v)} />}>
-              Workspace <IconChevronDown className={workspaceOpen ? "ml-auto size-3" : "ml-auto size-3 -rotate-90"} />
+            <SidebarGroupLabel
+              render={
+                <button
+                  type="button"
+                  aria-expanded={workspaceOpen}
+                  aria-controls="workspace-nav-items"
+                  onClick={() => setWorkspaceOpen((v) => !v)}
+                />
+              }
+            >
+              Workspace{" "}
+              <IconChevronDown
+                className={
+                  workspaceOpen ? "ml-auto size-3" : "ml-auto size-3 -rotate-90"
+                }
+              />
             </SidebarGroupLabel>
             <div id="workspace-nav-items" hidden={!workspaceOpen}>
-            {WORKSPACE_NAV_ITEMS.map((item) => (
-              <SidebarMenuItem key={item.id}>
-                <SidebarMenuButton
-                  className="hover:bg-foreground/5 h-9"
-                  render={(props) => (
-                    <Link
-                      {...props}
-                      to={item.to}
-                      {...(item.search ? { search: item.search } : {})}
-                      onClick={() => setOpenMobile(false)}
-                      activeProps={{ className: "bg-sidebar-accent text-sidebar-accent-foreground font-medium" }}
-                    />
-                  )}
-                >
-                  <div className="size-[24px] flex items-center justify-center shrink-0">
-                    <item.icon />
-                  </div>
-                  <span className="min-w-0 truncate text-sm">{item.label}</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
+              {WORKSPACE_NAV_ITEMS.map((item) => (
+                <SidebarMenuItem key={item.id}>
+                  <SidebarMenuButton
+                    className="hover:bg-foreground/5 h-9"
+                    render={(props) => (
+                      <Link
+                        {...props}
+                        to={item.to}
+                        {...(item.search ? { search: item.search } : {})}
+                        onClick={() => setOpenMobile(false)}
+                        activeProps={{
+                          className:
+                            "bg-sidebar-accent text-sidebar-accent-foreground font-medium",
+                        }}
+                      />
+                    )}
+                  >
+                    <div className="size-[24px] flex items-center justify-center shrink-0">
+                      <item.icon />
+                    </div>
+                    <span className="min-w-0 truncate text-sm">
+                      {item.label}
+                    </span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
             </div>
           </SidebarGroup>
           <SidebarGroup className="gap-px pb-1">
-            <SidebarGroupLabel render={<button type="button" aria-expanded={operationsOpen} aria-controls="operations-nav-items" onClick={() => setOperationsOpen(v => !v)} />}>
-              Operations &amp; Governance <IconChevronDown className={operationsOpen ? "ml-auto size-3" : "ml-auto size-3 -rotate-90"} />
+            <SidebarGroupLabel
+              render={
+                <button
+                  type="button"
+                  aria-expanded={operationsOpen}
+                  aria-controls="operations-nav-items"
+                  onClick={() => setOperationsOpen((v) => !v)}
+                />
+              }
+            >
+              Operations &amp; Governance{" "}
+              <IconChevronDown
+                className={
+                  operationsOpen
+                    ? "ml-auto size-3"
+                    : "ml-auto size-3 -rotate-90"
+                }
+              />
             </SidebarGroupLabel>
             <div id="operations-nav-items" hidden={!operationsOpen}>
-            {OPERATIONS_NAV_ITEMS.filter(
-              (item) => !item.adminOnly || currentUser?.role === "admin",
-            ).map((item) => (
-              <SidebarMenuItem key={item.id}>
-                <SidebarMenuButton
-                  className="hover:bg-foreground/5 h-9"
-                  render={(props) => (
-                    <Link
-                      {...props}
-                      to={item.to}
-                      activeProps={{ className: "bg-foreground/5" }}
-                    />
-                  )}
-                >
-                  <div className="size-[24px] flex items-center justify-center shrink-0">
-                    <item.icon />
-                  </div>
-                  <span className="min-w-0 truncate text-sm">{item.label}</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
+              {OPERATIONS_NAV_ITEMS.filter(
+                (item) => !item.adminOnly || currentUser?.role === "admin",
+              ).map((item) => (
+                <SidebarMenuItem key={item.id}>
+                  <SidebarMenuButton
+                    className="hover:bg-foreground/5 h-9"
+                    render={(props) => (
+                      <Link
+                        {...props}
+                        to={item.to}
+                        activeProps={{ className: "bg-foreground/5" }}
+                      />
+                    )}
+                  >
+                    <div className="size-[24px] flex items-center justify-center shrink-0">
+                      <item.icon />
+                    </div>
+                    <span className="min-w-0 truncate text-sm">
+                      {item.label}
+                    </span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
             </div>
           </SidebarGroup>
           <SidebarGroup className="gangniaga-sidebar-history gap-px">

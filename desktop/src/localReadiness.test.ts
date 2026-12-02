@@ -729,7 +729,10 @@ test("stage and approval gate summaries use plain words and track gate state", (
 
   const needsSignIn = localReadiness({
     ...base,
-    intelligence: report({ outcome: "blocked", reason: "authentication-required" }),
+    intelligence: report({
+      outcome: "blocked",
+      reason: "authentication-required",
+    }),
   });
   expect(localStageSummary(needsSignIn).overall).toBe("blocked");
   expect(approvalGateSummary(needsSignIn).gate).toBe("sign-in");

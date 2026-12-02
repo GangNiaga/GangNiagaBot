@@ -210,7 +210,13 @@ export async function workIn(
       key,
       botId,
       botName: text(isRelay ? original?.toName : payload.toName),
-      ...(hop.lastError ? { retryStatus: hop.lastError.includes("model provider is limiting") ? "provider_limit" as const : "retrying" as const } : {}),
+      ...(hop.lastError
+        ? {
+            retryStatus: hop.lastError.includes("model provider is limiting")
+              ? ("provider_limit" as const)
+              : ("retrying" as const),
+          }
+        : {}),
       since: (isRelay ? hop.askedAt : null) ?? hop.createdAt,
     });
   }

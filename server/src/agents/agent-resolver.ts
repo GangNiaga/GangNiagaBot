@@ -25,6 +25,7 @@ import { NameContextMiddleware } from "../people/name-context";
 import { isProactiveInitiator } from "../proactive/initiator";
 import type { ProductTelemetry } from "../telemetry/product";
 import type { AgentActor } from "./profile-types";
+import { runtimeActivity } from "./runtime-activity";
 
 export type AgentResolutionContext = {
   initiator?: AuditInitiator;
@@ -182,6 +183,14 @@ export function createActorAgentResolver(
           if (registeredAgent.type !== "built_in") continue;
           agents[registeredAgent.id]?.use(
             new NameContextMiddleware(() => loadName(actor.id)),
+          );
+        }
+      }
+      // Observe actual asked runs without depending on optional analytics or changing admission.
+      if (!checkIn) {
+        for (const [agentId, agent] of Object.entries(agents)) {
+          agent.use(
+            runtimeActivity.middleware(actor.id, agentId, context?.holdsTools),
           );
         }
       }

@@ -1,5 +1,9 @@
 # GangNiagaBot technical reference (OpenBot-derived documentation)
 
+**Official handbook:** [GANGNIAGA Product & Operations Handbook](GANGNIAGA.md) — the main product and operating guide; technical references below retain their existing authority.
+
+**Latest direction:** [Hermes hybrid integration](project/HERMES-HYBRID-INTEGRATION.md) and [ADR 0005](project/adr/0005-hermes-hybrid-capability-engine.md) — reuse-first, direct baseline, gated agentic execution, Desktop/Webapp, messaging and Android.
+
 **Owner execution crosswalk:** [OWNER-EXECUTION-ALIGNMENT.md](project/OWNER-EXECUTION-ALIGNMENT.md) is the navigation bridge for runtime, CEO/workforce, Company Brain and proposed Data Fabric. Existing feature ownership and canonical engineering rules are unchanged.
 
 **Live board is authoritative.** Card and feature counts live in [project/kanban.json](project/kanban.json) and [project/feature-registry.json](project/feature-registry.json). Do not read a count printed in any document as current state — snapshots in the 79-, 95-, 146-, 154-, 158-, 164- and 167-card ranges are all historical.

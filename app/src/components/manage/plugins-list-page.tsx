@@ -8,7 +8,7 @@ import {
   IconRefresh,
   IconSearch,
   IconX,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
@@ -338,7 +338,10 @@ export function PluginsListPage({
                 Pick one from the list below.
               </PageEmpty>
             ) : filteredServers.length === 0 ? (
-              <PageEmpty icon={IconSearch} title="No matching connected plugins">
+              <PageEmpty
+                icon={IconSearch}
+                title="No matching connected plugins"
+              >
                 Clear the filter to see all {servers.length} connected plugins.
               </PageEmpty>
             ) : (
@@ -401,11 +404,7 @@ export function PluginsListPage({
                             </span>
                           ) : null}
                           <span className="text-muted-foreground text-xs tabular-nums">
-                            {summaryFor(
-                              server,
-                              auth,
-                              connected.has(server.id),
-                            )}
+                            {summaryFor(server, auth, connected.has(server.id))}
                           </span>
                           <IconChevronRight className="size-4 shrink-0 text-muted-foreground" />
                         </ItemActions>
@@ -427,7 +426,10 @@ export function PluginsListPage({
                 Every plugin in the catalogue is connected.
               </PageEmpty>
             ) : filteredExplore.length === 0 ? (
-              <PageEmpty icon={IconSearch} title="No matching plugins in catalogue">
+              <PageEmpty
+                icon={IconSearch}
+                title="No matching plugins in catalogue"
+              >
                 Clear the filter to see all {explore.length} catalogue plugins.
               </PageEmpty>
             ) : (

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { recordingSupported } from "@/lib/dictation/recording";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
 import { queryClient } from "@/query-client";
 import { saveVoiceSession } from "./archive";
@@ -36,6 +37,11 @@ export function useVoiceCall(options: {
     session.getSnapshot,
   );
   const [minimized, setMinimized] = useState(false);
+  const [turnBasedOpen, setTurnBasedOpen] = useState(false);
+  const turnBased = data?.voice !== true && data?.transcription === true;
+  useEffect(() => {
+    if (options.disabled || !turnBased) setTurnBasedOpen(false);
+  }, [options.disabled, turnBased]);
   useEffect(() => {
     if (options.disabled || !data?.voice) session.end();
     window.addEventListener("pagehide", session.end);
@@ -50,12 +56,21 @@ export function useVoiceCall(options: {
     state,
     minimized,
     setMinimized,
-    active,
-    available: data?.voice === true,
-    supported: voiceSupported(),
+    active: active || turnBasedOpen,
+    available: data?.voice === true || turnBased,
+    supported: turnBased ? recordingSupported() : voiceSupported(),
+    turnBasedOpen,
+    closeTurnBased: () => setTurnBasedOpen(false),
+    askTurn: (text: string, signal: AbortSignal) =>
+      callbacks.current.askAgent(text, signal),
     open() {
+      if (options.disabled) return;
+      if (turnBased) {
+        setTurnBasedOpen(true);
+        return;
+      }
       setMinimized(false);
-      if (!active) void session.start();
+      if (!active && data?.voice === true) void session.start();
     },
   };
 }

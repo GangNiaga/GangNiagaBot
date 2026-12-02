@@ -8,7 +8,9 @@ const agUi = [
   { id: "risk", name: "Risk", endpoint: "https://risk.example/ag-ui" },
 ];
 
-function input(overrides: Partial<EngineSelectorInput> = {}): EngineSelectorInput {
+function input(
+  overrides: Partial<EngineSelectorInput> = {},
+): EngineSelectorInput {
   return {
     builtIn,
     agUi,
@@ -43,9 +45,11 @@ test("ag-ui engines are available with a valid http(s) endpoint", async () => {
 });
 
 test("ag-ui engines are unavailable with an invalid endpoint", async () => {
-  const engines = await selectEngines(input({
-    agUi: [{ id: "risk", name: "Risk", endpoint: "ftp://risk.example" }],
-  }));
+  const engines = await selectEngines(
+    input({
+      agUi: [{ id: "risk", name: "Risk", endpoint: "ftp://risk.example" }],
+    }),
+  );
   const engine = engines.find((e) => e.kind === "ag-ui");
   expect(engine?.available).toBe(false);
   expect(engine?.reason).toBe("AG-UI endpoint is invalid.");
@@ -54,16 +58,18 @@ test("ag-ui engines are unavailable with an invalid endpoint", async () => {
 
 test("acp engines are available when the probe answers", async () => {
   const inspected: string[] = [];
-  const engines = await selectEngines(input({
-    acpRuntimes: ["claude-acp"],
-    acpProbe: {
-      inspect: async ({ runtimeId, signal }) => {
-        inspected.push(runtimeId);
-        expect(signal.aborted).toBe(false);
-        return { runtimeId, protocolVersion: "1.0", advertised: ["stream"] };
+  const engines = await selectEngines(
+    input({
+      acpRuntimes: ["claude-acp"],
+      acpProbe: {
+        inspect: async ({ runtimeId, signal }) => {
+          inspected.push(runtimeId);
+          expect(signal.aborted).toBe(false);
+          return { runtimeId, protocolVersion: "1.0", advertised: ["stream"] };
+        },
       },
-    },
-  }));
+    }),
+  );
   const engine = engines.find((e) => e.kind === "acp");
   expect(engine?.available).toBe(true);
   expect(engine?.target).toBe("claude-acp");
@@ -72,17 +78,21 @@ test("acp engines are available when the probe answers", async () => {
 });
 
 test("acp engines are unavailable when the probe fails", async () => {
-  const engines = await selectEngines(input({
-    acpRuntimes: ["claude-acp"],
-    acpProbe: {
-      inspect: async () => {
-        throw new Error("No runtime adapter is configured as \"claude-acp\".");
+  const engines = await selectEngines(
+    input({
+      acpRuntimes: ["claude-acp"],
+      acpProbe: {
+        inspect: async () => {
+          throw new Error('No runtime adapter is configured as "claude-acp".');
+        },
       },
-    },
-  }));
+    }),
+  );
   const engine = engines.find((e) => e.kind === "acp");
   expect(engine?.available).toBe(false);
-  expect(engine?.reason).toBe('No runtime adapter is configured as "claude-acp".');
+  expect(engine?.reason).toBe(
+    'No runtime adapter is configured as "claude-acp".',
+  );
   expect(engine?.target).toBe("claude-acp");
 });
 
@@ -108,16 +118,18 @@ test("is idempotent: same input yields the same output", async () => {
 test("passes the cancellation signal to every acp inspect call", async () => {
   const signals: AbortSignal[] = [];
   const controller = new AbortController();
-  await selectEngines(input({
-    acpRuntimes: ["one", "two"],
-    acpProbe: {
-      inspect: async ({ signal }) => {
-        signals.push(signal);
-        return { runtimeId: "x", protocolVersion: null, advertised: [] };
+  await selectEngines(
+    input({
+      acpRuntimes: ["one", "two"],
+      acpProbe: {
+        inspect: async ({ signal }) => {
+          signals.push(signal);
+          return { runtimeId: "x", protocolVersion: null, advertised: [] };
+        },
       },
-    },
-    signal: controller.signal,
-  }));
+      signal: controller.signal,
+    }),
+  );
   expect(signals).toHaveLength(2);
   for (const signal of signals) {
     expect(signal).toBe(controller.signal);

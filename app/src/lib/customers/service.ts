@@ -6,10 +6,8 @@ import {
 } from "./queries";
 import { mutateLinkPayment as linkCustomerToPayment } from "./mutations";
 
-export const findCustomersWithDuplicates = (
-  companyId: string,
-  email: string,
-) => queryFindDuplicates(email, companyId);
+export const findCustomersWithDuplicates = (companyId: string, email: string) =>
+  queryFindDuplicates(email, companyId);
 
 export {
   proposeCustomerMerge,

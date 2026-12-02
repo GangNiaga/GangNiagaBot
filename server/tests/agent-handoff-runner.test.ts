@@ -357,12 +357,25 @@ describe("delivering a hop", () => {
     for (const bad of [
       { initiator: null },
       { initiator: { kind: "routine" } },
-      { initiator: { kind: "handoff", id: "a", origin: { kind: "handoff", id: "b" } } },
+      {
+        initiator: {
+          kind: "handoff",
+          id: "a",
+          origin: { kind: "handoff", id: "b" },
+        },
+      },
       { answer: { text: "not a string" } },
       { constraints: 123 },
     ]) {
       const { runner: sweep, delivered } = runner({
-        claimed: [{ kind: "bot.message", key: "bad", payload: { ...WORK, ...bad }, attempts: 1 }],
+        claimed: [
+          {
+            kind: "bot.message",
+            key: "bad",
+            payload: { ...WORK, ...bad },
+            attempts: 1,
+          },
+        ],
       });
       const report = await sweep.sweep();
       expect(delivered).toHaveLength(0);

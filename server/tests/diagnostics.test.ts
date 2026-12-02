@@ -102,14 +102,24 @@ test("authenticated diagnostics report a degraded database without exposing erro
 });
 
 test("single-user diagnostics use the existing local access boundary and real database probe", async () => {
-  const config = { ...loadConfig(testEnvironment()), singleUser: true,
-    singleUserAccess: { thisMachineOnly: true, hosts: [] } };
+  const config = {
+    ...loadConfig(testEnvironment()),
+    singleUser: true,
+    singleUserAccess: { thisMachineOnly: true, hosts: [] },
+  };
   const seen: string[] = [];
   const roles: RoleRepository = {
-    rolesForUser: async (id) => { seen.push(id); return ["admin"]; },
+    rolesForUser: async (id) => {
+      seen.push(id);
+      return ["admin"];
+    },
   };
   const app = createApp(config, undefined, roles);
-  const local = await app.request("http://localhost:3001/api/health", {}, { caller: { address: "127.0.0.1" } });
+  const local = await app.request(
+    "http://localhost:3001/api/health",
+    {},
+    { caller: { address: "127.0.0.1" } },
+  );
   expect(local.status).toBe(200);
   expect((await local.json()).checks.database).toBe(true);
   expect(seen).toEqual(["dev-local-user"]);
@@ -117,10 +127,16 @@ test("single-user diagnostics use the existing local access boundary and real da
     ["http://localhost:3001/api/health", "192.0.2.1"],
     ["http://untrusted.example/api/health", "127.0.0.1"],
   ]) {
-    expect((await app.request(url, {}, { caller: { address } })).status).toBe(403);
+    expect((await app.request(url, {}, { caller: { address } })).status).toBe(
+      403,
+    );
   }
   expect(seen).toEqual(["dev-local-user"]);
-  const failed = createApp(config, undefined, { rolesForUser: async () => { throw new Error("private db error"); } });
+  const failed = createApp(config, undefined, {
+    rolesForUser: async () => {
+      throw new Error("private db error");
+    },
+  });
   const response = await failed.request("/api/health");
   expect(response.status).toBe(503);
   expect((await response.json()).checks.database).toBe(false);

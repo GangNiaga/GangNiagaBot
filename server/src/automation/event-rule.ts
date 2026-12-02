@@ -12,9 +12,7 @@
  * external effects that require explicit approval; `preview` dry-runs the script with no writes.
  */
 
-import {
-  createScriptEngine,
-} from "./script-engine";
+import { createScriptEngine } from "./script-engine";
 import type {
   ProgramNode,
   ScriptBudget,

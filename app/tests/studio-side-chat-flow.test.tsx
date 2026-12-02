@@ -23,30 +23,31 @@ test("the first question creates a separate authenticated channel and reopens it
   };
   const side = { ...main, id: "side", threadId: "thread-side", name: "Side" };
   const posts: RequestInit[] = [];
-  const network = spyOn(globalThis, "fetch").mockImplementation(
-    (async (input: RequestInfo | URL, init?: RequestInit) => {
-      const path = String(input);
-      if (path === "/api/me")
-        return NativeResponse.json({
-          user: { id: "viewer", onboarding: null },
-        });
-      if (path === "/api/channels/parent")
-        return NativeResponse.json({ channel: main });
-      if (path === "/api/channels/side")
-        return NativeResponse.json({ channel: side });
-      if (path === "/api/copilotkit/threads/thread-parent/messages?agentId=bot")
-        return NativeResponse.json({
-          messages: [
-            { id: "a", role: "assistant", content: "October estimates" },
-          ],
-        });
-      if (path === "/api/channels" && init?.method === "POST") {
-        posts.push(init);
-        return NativeResponse.json({ channel: side });
-      }
-      return new NativeResponse(null, { status: 404 });
-    }) as typeof fetch,
-  );
+  const network = spyOn(globalThis, "fetch").mockImplementation((async (
+    input: RequestInfo | URL,
+    init?: RequestInit,
+  ) => {
+    const path = String(input);
+    if (path === "/api/me")
+      return NativeResponse.json({
+        user: { id: "viewer", onboarding: null },
+      });
+    if (path === "/api/channels/parent")
+      return NativeResponse.json({ channel: main });
+    if (path === "/api/channels/side")
+      return NativeResponse.json({ channel: side });
+    if (path === "/api/copilotkit/threads/thread-parent/messages?agentId=bot")
+      return NativeResponse.json({
+        messages: [
+          { id: "a", role: "assistant", content: "October estimates" },
+        ],
+      });
+    if (path === "/api/channels" && init?.method === "POST") {
+      posts.push(init);
+      return NativeResponse.json({ channel: side });
+    }
+    return new NativeResponse(null, { status: 404 });
+  }) as typeof fetch);
   const chats = spyOn(transcript, "ChannelChat").mockImplementation(
     ({ channel }) => <div>{channel.threadId}</div>,
   );

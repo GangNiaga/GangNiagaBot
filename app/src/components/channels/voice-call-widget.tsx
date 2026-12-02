@@ -82,7 +82,7 @@ export function VoiceCallWidget({
       initial={{ opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : -8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={transition}
-      className="absolute top-4 right-4 z-20 w-[min(22.95rem,calc(100%-2rem))] rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-lg dark:border-transparent"
+      className="absolute top-2 right-2 z-20 max-h-[calc(100%-1rem)] w-[min(22.95rem,calc(100%-1rem))] overflow-y-auto rounded-2xl border border-border bg-card p-3 text-card-foreground shadow-lg sm:top-4 sm:right-4 sm:max-h-[calc(100%-2rem)] sm:w-[min(22.95rem,calc(100%-2rem))] sm:p-4 dark:border-transparent"
     >
       <div className="mb-3 flex items-center justify-between gap-3 px-1 text-[0.65rem] text-muted-foreground">
         <span className="truncate" role="status" title={status}>
@@ -105,6 +105,7 @@ export function VoiceCallWidget({
             title="Expand call"
             variant="ghost"
             size="icon-sm"
+            className="min-h-11 min-w-11"
             onClick={() => setMinimized(false)}
           >
             <IconWaveform className="size-4" />
@@ -114,7 +115,7 @@ export function VoiceCallWidget({
             title="End call"
             variant="destructive"
             size="icon-sm"
-            className="rounded-full"
+            className="min-h-11 min-w-11 rounded-full"
             onClick={session.end}
           >
             <IconX className="size-4" />
@@ -180,7 +181,7 @@ export function VoiceCallWidget({
               )}
             </div>
           </div>
-          <div className="mt-4 flex items-center justify-between gap-4 px-4">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:justify-between sm:gap-3 sm:px-2">
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={

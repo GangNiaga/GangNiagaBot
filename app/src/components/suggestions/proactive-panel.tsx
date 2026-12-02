@@ -5,7 +5,7 @@ import {
   IconClock,
   IconPlus,
   IconRadar,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Fragment, useId, useState } from "react";

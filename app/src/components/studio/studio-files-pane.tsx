@@ -3,7 +3,7 @@ import {
   IconFile,
   IconFolder,
   IconFolderUp,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { z } from "zod";

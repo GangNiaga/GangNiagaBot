@@ -46,7 +46,12 @@ afterEach(async () => {
   for (const made of shells) made.dispose();
   shells = [];
   try {
-    await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 });
+    await rm(root, {
+      recursive: true,
+      force: true,
+      maxRetries: 3,
+      retryDelay: 50,
+    });
   } catch {
     // Left to the system's temporary directory.
   }
@@ -86,7 +91,9 @@ describe("an arrow key is a keypress, not a command", () => {
       // The arrow key's characters and the command share one line, because the line is only ended
       // when the Enter arrives.
       live.terminal.input(up);
-      const result = await live.run({ command: "Write-Output 'command-after-arrow'" });
+      const result = await live.run({
+        command: "Write-Output 'command-after-arrow'",
+      });
       expect(result.exitCode).toBe(0);
       expect(result.stdout.trim()).toBe("command-after-arrow");
     },

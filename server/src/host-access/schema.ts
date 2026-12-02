@@ -118,12 +118,12 @@ export const HOST_ACCESS_TERMINAL_TTL_MS = 10 * 60 * 1000;
  */
 export function validateHostRelativePath(relativePath: unknown): string {
   if (typeof relativePath !== "string" || !relativePath) {
-    throw new HostAccessRefusedError("A path relative to the granted folder is required.");
+    throw new HostAccessRefusedError(
+      "A path relative to the granted folder is required.",
+    );
   }
   if (relativePath.includes("\0")) {
-    throw new HostAccessRefusedError(
-      "A path must not contain null bytes.",
-    );
+    throw new HostAccessRefusedError("A path must not contain null bytes.");
   }
   if (
     relativePath.startsWith("/") ||

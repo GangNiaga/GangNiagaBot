@@ -165,7 +165,7 @@ describe("WorkflowEditor behavioral suite", () => {
     expect(view.getByText("Syarat")).toBeTruthy();
     expect(view.getByText("Kelulusan")).toBeTruthy();
     expect(view.getByText("Pencetus")).toBeTruthy();
-    await user.click(view.getByRole("button", {name:"Sejarah"}));
+    await user.click(view.getByRole("button", { name: "Sejarah" }));
     expect(view.container.textContent).toContain("tidak boleh diubah");
     expect(rootDirEl?.getAttribute("dir")).toBe("ltr");
   });
@@ -212,6 +212,59 @@ describe("WorkflowEditor behavioral suite", () => {
     expect(validateButton.disabled).toBe(false);
   });
 
+  test("undo redo layout zoom palette and list view preserve graph relationships", async () => {
+    const user = userEvent.setup({ document });
+    const view = render(
+      <QueryClientProvider client={createClient()}>
+        <WorkflowEditor workflowId="wf-1" />
+      </QueryClientProvider>,
+    );
+    await view.findByRole("heading", { name: "Workflow Definition Editor" });
+    await user.click(view.getByRole("button", { name: "Add Tool" }));
+    await user.click(view.getByRole("button", { name: "Add Condition" }));
+    const target = view.getByRole("combobox", {
+      name: "Select target node",
+    }) as HTMLSelectElement;
+    await user.selectOptions(target, target.options[1]!.value);
+    await user.click(view.getByRole("button", { name: "Connect Node" }));
+    expect(view.getByText("2 steps · 1 connections")).toBeTruthy();
+    await user.click(view.getByRole("button", { name: /^Undo$/ }));
+    expect(view.getByText("2 steps · 0 connections")).toBeTruthy();
+    await user.click(view.getByRole("button", { name: /^Redo$/ }));
+    expect(view.getByText("2 steps · 1 connections")).toBeTruthy();
+    await user.click(view.getByRole("button", { name: "Auto arrange" }));
+    expect(view.getByText("2 steps · 1 connections")).toBeTruthy();
+    const canvas = view.getByRole("grid", { name: "Workflow graph canvas" });
+    expect(canvas.querySelectorAll("line")).toHaveLength(1);
+    const nodes = Array.from(
+      canvas.querySelectorAll<HTMLElement>('[aria-label^="Node "]'),
+    );
+    expect(nodes.map((n) => n.style.left).sort()).toEqual(
+      ["234px", "24px"].sort(),
+    );
+    await user.click(view.getByRole("button", { name: "Zoom in" }));
+    expect(
+      view.getByRole("button", { name: "Reset zoom" }).textContent,
+    ).toContain("125%");
+    await user.click(view.getByRole("button", { name: "Reset zoom" }));
+    const palette = view.getByRole("textbox", { name: "Search step types" });
+    await user.type(palette, "approval");
+    expect(view.queryByRole("button", { name: "Add Tool" })).toBeNull();
+    expect(view.getByRole("button", { name: "Add Approval" })).toBeTruthy();
+    await user.clear(palette);
+    await user.click(view.getByRole("button", { name: "List view" }));
+    expect(
+      view.queryByRole("grid", { name: "Workflow graph canvas" }),
+    ).toBeNull();
+    expect(view.getByText("2 steps · 1 connections")).toBeTruthy();
+    await user.click(view.getByRole("button", { name: "Canvas view" }));
+    expect(
+      view
+        .getByRole("grid", { name: "Workflow graph canvas" })
+        .querySelectorAll("line"),
+    ).toHaveLength(1);
+  });
+
   test("restores and deletes a specific version from the version history list", async () => {
     const user = userEvent.setup({ document });
     const client = createClient();
@@ -224,7 +277,7 @@ describe("WorkflowEditor behavioral suite", () => {
 
     await view.findByRole("heading", { name: "Workflow Definition Editor" });
 
-    await user.click(view.getByRole("button", {name:"History"}));
+    await user.click(view.getByRole("button", { name: "History" }));
     const restoreV1 = await view.findByRole("button", {
       name: "Restore version 1",
     });
@@ -246,7 +299,7 @@ describe("WorkflowEditor behavioral suite", () => {
     });
 
     await user.click(deleteV1);
-    await user.click(view.getByRole("button",{name:"Confirm delete"}));
+    await user.click(view.getByRole("button", { name: "Confirm delete" }));
     await waitFor(() => {
       expect(
         requests.some(
@@ -272,8 +325,10 @@ describe("WorkflowEditor behavioral suite", () => {
     expect(view.container.querySelector("main")).toBeNull();
     expect(view.container.querySelector("section")).not.toBeNull();
 
-    expect(view.queryByRole("heading",{name:"Workflow Definition Editor"})).toBeNull();
-    expect(requests.some(req=>req.url.endsWith("/validate"))).toBe(false);
+    expect(
+      view.queryByRole("heading", { name: "Workflow Definition Editor" }),
+    ).toBeNull();
+    expect(requests.some((req) => req.url.endsWith("/validate"))).toBe(false);
 
     const tablist = view.getByRole("tablist", {
       name: "Automation Hub sections",
@@ -293,10 +348,16 @@ describe("WorkflowEditor behavioral suite", () => {
     expect(
       await view.findByRole("heading", { name: "Workflow Definition Editor" }),
     ).toBeTruthy();
-    await user.click(view.getByRole("button",{name:"Add Tool"}));
-    await user.click(view.getByRole("button",{name:"Validate workflow graph"}));
+    await user.click(view.getByRole("button", { name: "Add Tool" }));
+    await user.click(
+      view.getByRole("button", { name: "Validate workflow graph" }),
+    );
     expect(await view.findByText(/disconnected_node/)).toBeTruthy();
-    const validated=requests.find(req=>req.url==="/api/automation/validate");
-    expect((validated?.body as {graph:{nodes:unknown[]}}).graph.nodes.length).toBe(1);
+    const validated = requests.find(
+      (req) => req.url === "/api/automation/validate",
+    );
+    expect(
+      (validated?.body as { graph: { nodes: unknown[] } }).graph.nodes.length,
+    ).toBe(1);
   });
 });

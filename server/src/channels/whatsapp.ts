@@ -79,7 +79,10 @@ export function verifyWhatsAppChallenge(input: {
 }
 
 /** Normalise one WhatsApp webhook into the messages it carries, newest first. Returns null when the webhook has no messages. */
-export function parseWhatsAppInbound(body: unknown): WhatsAppInbound[] | null {
+export function parseWhatsAppInbound(
+  body: unknown,
+  expectedPhoneNumberId?: string,
+): WhatsAppInbound[] | null {
   if (!isRecord(body)) return null;
   const entry = body.entry;
   if (!Array.isArray(entry)) return null;
@@ -93,6 +96,12 @@ export function parseWhatsAppInbound(body: unknown): WhatsAppInbound[] | null {
       const value = change.value;
       if (!isRecord(value)) continue;
       if (value.messaging_product !== "whatsapp") continue;
+      if (
+        expectedPhoneNumberId &&
+        (!isRecord(value.metadata) ||
+          value.metadata.phone_number_id !== expectedPhoneNumberId)
+      )
+        continue;
       const messagesList = value.messages;
       if (!Array.isArray(messagesList)) continue;
       for (const message of messagesList) {

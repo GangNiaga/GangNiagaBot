@@ -5,7 +5,7 @@ import {
   IconShare,
   IconUsers,
   IconUsersGroup,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Fragment, useId, useState } from "react";
 import {

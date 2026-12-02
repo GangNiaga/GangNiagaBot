@@ -16,7 +16,10 @@ import {
   type ScriptValue,
   type StatementNode,
 } from "../src/automation/script-engine";
-import { createTtlKvStore, ScriptCancelledError } from "../src/computer/gateway";
+import {
+  createTtlKvStore,
+  ScriptCancelledError,
+} from "../src/computer/gateway";
 
 function lit(value: ScriptValue): ExpressionNode {
   return { kind: "literal", value };
@@ -411,9 +414,7 @@ describe("createScriptEngine - errors", () => {
     const engine = engineWith(scope);
     await expect(
       engine.run(
-        program(
-          expr({ kind: "nope" as ExpressionNode["kind"] }),
-        ),
+        program(expr({ kind: "nope" as ExpressionNode["kind"] })),
         new Map(),
       ),
     ).rejects.toBeInstanceOf(ScriptError);
@@ -603,7 +604,9 @@ describe("createScriptEngine - cancellation", () => {
     const controller = new AbortController();
     controller.abort();
     await expect(
-      engine.run(program(ret(lit(1))), new Map(), { signal: controller.signal }),
+      engine.run(program(ret(lit(1))), new Map(), {
+        signal: controller.signal,
+      }),
     ).rejects.toBeInstanceOf(ScriptCancelledError);
   });
 
@@ -611,9 +614,7 @@ describe("createScriptEngine - cancellation", () => {
     const { scope } = makeScope();
     const engine = engineWith(scope);
     const code = program(
-      ...Array.from({ length: 50 }, (index) =>
-        assign(`x${index}`, lit(index)),
-      ),
+      ...Array.from({ length: 50 }, (index) => assign(`x${index}`, lit(index))),
       ret(ident("x49")),
     );
     const controller = new AbortController();
@@ -626,11 +627,9 @@ describe("createScriptEngine - cancellation", () => {
     const { scope } = makeScope();
     const engine = engineWith(scope);
     const controller = new AbortController();
-    const result = await engine.run(
-      program(ret(lit(7))),
-      new Map(),
-      { signal: controller.signal },
-    );
+    const result = await engine.run(program(ret(lit(7))), new Map(), {
+      signal: controller.signal,
+    });
     expect(result.output).toBe(7);
     controller.abort();
   });
@@ -690,7 +689,13 @@ describe("adversarial sandbox - no escape from the cell", () => {
   test("a script cannot reach require, process or globalThis", async () => {
     const { scope } = makeScope();
     const engine = engineWith(scope);
-    for (const name of ["require", "process", "globalThis", "Function", "eval"]) {
+    for (const name of [
+      "require",
+      "process",
+      "globalThis",
+      "Function",
+      "eval",
+    ]) {
       await expect(
         engine.run(program(expr(ident(name))), new Map()),
       ).rejects.toBeInstanceOf(ScriptError);
@@ -701,10 +706,7 @@ describe("adversarial sandbox - no escape from the cell", () => {
     const { scope } = makeScope();
     const engine = engineWith(scope);
     await expect(
-      engine.run(
-        program(expr(call(ident("setTimeout"), lit(1)))),
-        new Map(),
-      ),
+      engine.run(program(expr(call(ident("setTimeout"), lit(1)))), new Map()),
     ).rejects.toBeInstanceOf(ScriptError);
   });
 
@@ -718,4 +720,3 @@ describe("adversarial sandbox - no escape from the cell", () => {
     expect(result.output).toBeNull();
   });
 });
-

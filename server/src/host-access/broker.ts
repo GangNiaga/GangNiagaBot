@@ -85,7 +85,10 @@ export function createHostAccessBroker(
   /** In-flight requests keyed by `requestId`, so a replay returns the same pending operation. */
   const inflight = new Map<string, Promise<unknown>>();
   /** Settled requests keyed by `requestId`, so a replay after completion returns its cached result. */
-  const settled = new Map<string, { ok: boolean; value?: unknown; error?: Error }>();
+  const settled = new Map<
+    string,
+    { ok: boolean; value?: unknown; error?: Error }
+  >();
   /** Live terminal sessions, keyed by the opaque id the server hands to callers. */
   const terminals = new Map<string, TerminalState>();
 
@@ -449,7 +452,8 @@ export function createHostAccessBroker(
       // When a grant explicitly marks the folder read-only (`writable: false`), writes and writable
       // commands are refused before reaching the desktop.
       if (
-        (input.kind === "write_file" || (input.kind === "run_command" && input.writable === true)) &&
+        (input.kind === "write_file" ||
+          (input.kind === "run_command" && input.writable === true)) &&
         grant.writable === false
       ) {
         throw new HostAccessRefusedError(
@@ -475,12 +479,14 @@ export function createHostAccessBroker(
           actorId: input.actorId,
           botId: input.botId,
           toolRef: `host/${input.kind}`,
-          effect:
-            ["write_file", "run_command", "send_mail", "write_terminal"].includes(
-              input.kind,
-            )
-              ? "write"
-              : "read",
+          effect: [
+            "write_file",
+            "run_command",
+            "send_mail",
+            "write_terminal",
+          ].includes(input.kind)
+            ? "write"
+            : "read",
           scope: input.grantId,
           args: input,
           target: {
@@ -535,8 +541,7 @@ export function createHostAccessBroker(
         if (input.requestId)
           settled.set(input.requestId, {
             ok: false,
-            error:
-              error instanceof Error ? error : new Error(String(error)),
+            error: error instanceof Error ? error : new Error(String(error)),
           });
         throw error;
       } finally {
@@ -753,7 +758,9 @@ export function createHostAccessBroker(
           : validateHostRelativePath(input.cwd);
       const rows = input.rows ?? HOST_ACCESS_DEFAULT_ROWS;
       const cols = input.cols ?? HOST_ACCESS_DEFAULT_COLS;
-      if (openTerminalsForGrant(input.grantId).length >= HOST_ACCESS_MAX_TERMINALS) {
+      if (
+        openTerminalsForGrant(input.grantId).length >= HOST_ACCESS_MAX_TERMINALS
+      ) {
         throw new HostAccessRefusedError(
           "This folder already has the maximum number of open terminals.",
         );
@@ -858,9 +865,10 @@ export function createHostAccessBroker(
     },
 
     /** Send input to an open terminal. Requires the writable permission. */
-    async writeTerminal(input: { terminalId: string; data: string }): Promise<
-      void
-    > {
+    async writeTerminal(input: {
+      terminalId: string;
+      data: string;
+    }): Promise<void> {
       expireDesktopLeaseIfNeeded();
       const state = terminalFor(input.terminalId);
       if (!state) {

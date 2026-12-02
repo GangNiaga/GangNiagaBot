@@ -319,10 +319,7 @@ export function createShell(
             readableOutput(outcome.raw),
             outcome.echo,
             outcome.display,
-          ) +
-          (outcome.incomplete
-            ? incompleteCommand(live.kind)
-            : "");
+          ) + (outcome.incomplete ? incompleteCommand(live.kind) : "");
       const out = clamp(text);
       return {
         command: input.command,

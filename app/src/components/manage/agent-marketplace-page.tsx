@@ -1,4 +1,4 @@
-import { IconDownload } from "@tabler/icons-react";
+import { IconDownload } from "@/components/edition/niaga-icons";
 import {
   type QueryClient,
   useMutation,

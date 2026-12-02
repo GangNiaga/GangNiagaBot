@@ -204,12 +204,17 @@ function Sidebar({
   variant?: "sidebar" | "floating" | "inset";
   collapsible?: "offcanvas" | "icon" | "none";
 }) {
-  const { isMobile, state, openMobile, setOpenMobile, hoverExpand } = useSidebar();
+  const { isMobile, state, openMobile, setOpenMobile, hoverExpand } =
+    useSidebar();
   const panelRef = React.useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = React.useState(false);
   const [keyboardFocus, setKeyboardFocus] = React.useState(false);
   const hoverMode = hoverExpand && collapsible !== "none";
-  const peek = hoverMode && !isMobile && state === "collapsed" && (hovered || keyboardFocus);
+  const peek =
+    hoverMode &&
+    !isMobile &&
+    state === "collapsed" &&
+    (hovered || keyboardFocus);
   const displayedState = peek ? "expanded" : state;
   const collapseMode = hoverMode ? "icon" : collapsible;
   // Track actual mouse coordinates, not synthetic enter/leave events bubbling
@@ -220,20 +225,30 @@ function Sidebar({
       setKeyboardFocus(false);
       return;
     }
-    const clear = () => { setHovered(false); setKeyboardFocus(false); };
+    const clear = () => {
+      setHovered(false);
+      setKeyboardFocus(false);
+    };
     const track = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return;
       const panel = panelRef.current;
       if (!panel) return;
       const bounds = panel.getBoundingClientRect();
-      const inside = event.clientX >= bounds.left && event.clientX < bounds.right &&
-        event.clientY >= bounds.top && event.clientY < bounds.bottom;
+      const inside =
+        event.clientX >= bounds.left &&
+        event.clientX < bounds.right &&
+        event.clientY >= bounds.top &&
+        event.clientY < bounds.bottom;
       setHovered(inside);
       // A mouse interaction ends keyboard-only peeking, including after navigation.
       setKeyboardFocus(false);
     };
-    const exit = (event: PointerEvent) => { if (!event.relatedTarget) clear(); };
-    const visibility = () => { if (document.hidden) clear(); };
+    const exit = (event: PointerEvent) => {
+      if (!event.relatedTarget) clear();
+    };
+    const visibility = () => {
+      if (document.hidden) clear();
+    };
     window.addEventListener("pointermove", track, true);
     window.addEventListener("pointerdown", track, true);
     window.addEventListener("pointerout", exit, true);
@@ -325,11 +340,20 @@ function Sidebar({
         data-slot="sidebar-container"
         data-side={side}
         ref={panelRef}
-        onFocusCapture={event => {
-          if (hoverMode && event.target instanceof Element && event.target.matches(":focus-visible")) setKeyboardFocus(true);
+        onFocusCapture={(event) => {
+          if (
+            hoverMode &&
+            event.target instanceof Element &&
+            event.target.matches(":focus-visible")
+          )
+            setKeyboardFocus(true);
         }}
-        onBlurCapture={event => {
-          if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setKeyboardFocus(false);
+        onBlurCapture={(event) => {
+          if (
+            !(event.relatedTarget instanceof Node) ||
+            !event.currentTarget.contains(event.relatedTarget)
+          )
+            setKeyboardFocus(false);
         }}
         className={cn(
           "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] md:flex",

@@ -9,7 +9,7 @@ import {
   IconSearch,
   IconTrash,
   IconUsersGroup,
-} from "@tabler/icons-react";
+} from "@/components/edition/niaga-icons";
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useRef, useState } from "react";

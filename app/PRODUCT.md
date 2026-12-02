@@ -1,6 +1,7 @@
 # Product
 
-**Current approved product direction:** See ../docs/project/CURRENT-PRODUCT-CONCEPT.md and ADR 0006/0007. NIAGA/PIXEL across all surfaces, original THE GANG, Petdex Living Agent, native Desktop Pet, Virtual Office, autonomous CEO and Computer Use. Dedicated Creative Studio is retired; shared tools remain. Prior visual references historical. Actual feature delivery not asserted by this review.
+<!-- gn-master-alignment-20261202 -->
+**Current owner-approved direction (2 December 2026):** Read [CURRENT-PRODUCT-CONCEPT.md](../docs/project/CURRENT-PRODUCT-CONCEPT.md), [ADR 0007](../docs/project/adr/0007-niaga-pixel-identity.md), [ADR 0006](../docs/project/adr/0006-remove-creative-studio.md). NIAGA/PIXEL is shared product identity; THE GANG, Living Agent, native desktop/Virtual Office and autonomous CEO are approved direction with incomplete acceptance. Preserve employee/admin workflows and security. Prior dated design references are historical.
 
 <!-- impeccable:product-schema 1 -->
 
@@ -26,7 +27,7 @@ Bots are coworkers, and you own them. Each Bot has a computer of its own (a real
 ## Operating Context
 
 - The web app in `app/` is the main surface. A Tauri desktop app and a mobile client use the same frame.
-- Main areas: chat with a chosen Bot, the Bot's own computer and browser, Studio, Bots, skills, routines, connections, memory, approvals, audit, admin and settings.
+- Main areas: chat, authorized computer/browser and shared Developer Studio tools, Bots, skills, routines, connections, memory, approvals, audit, admin and settings. Target CEO/Project Room/Boardroom and Living Agent follows current concept; dedicated Creative Studio is retired.
 - GangNiagaBot supports configurable branding (`brand.yaml`, `app/src/brand.css`).
 - A person can pick a skin per account: the default `openbot` skin, OpenDuet, OpenDots or OpenMuse.
 
@@ -43,7 +44,7 @@ Bots are coworkers, and you own them. Each Bot has a computer of its own (a real
 - The visual system is opinionated: `#ff7a00` orange primary fills with `#0a0a0a` foreground, high-contrast link tokens (`#a94700` light / `#ffb347` dark), and neutral light/dark surfaces (`#f5f5f5`/`#ffffff` light, `#0a0a0a`/`#161616` dark).
 - The design must move away from the generic shadcn look (gray neutrals, Inter, default components).
 - The user named Grok and Muse as references for simplicity, polish and elegance. The result must be unique, not a copy of either.
-- Current GangNiaga brand direction (2026-11-18): retain the existing orange `#ff7a00` identity with neutral surfaces in light and dark modes. Shared controls and alternate skin chrome use `app/src/brand.css`; semantic status, diff and syntax colors retain their meaning. This supersedes the older CopilotKit lavender/mint palette direction for the GangNiaga brand.
+- Historical baseline (2026-11-18; current NIAGA/PIXEL direction in ADR 0007): retain the existing orange `#ff7a00` identity with neutral surfaces in light and dark modes. Shared controls and alternate skin chrome use `app/src/brand.css`; semantic status, diff and syntax colors retain their meaning. This supersedes the older CopilotKit lavender/mint palette direction for the GangNiaga brand.
 - Direction rounds 1 and 2 were rejected as generic. The user likes bold directions, except extreme ones such as a hand-drawn newsprint catalog.
 
 ## Evidence on Hand

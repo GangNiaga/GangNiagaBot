@@ -76,9 +76,14 @@ export function SidebarToggle({ className }: { className?: string }) {
   const { isMobile, open, openMobile, toggleSidebar } = sidebar;
 
   // The label says what the click will do, not what is on screen.
-  const label = !isMobile && sidebar.hoverExpand
-    ? open ? "Unpin sidebar" : "Pin sidebar"
-    : (isMobile ? openMobile : open) ? "Hide sidebar" : "Show sidebar";
+  const label =
+    !isMobile && sidebar.hoverExpand
+      ? open
+        ? "Unpin sidebar"
+        : "Pin sidebar"
+      : (isMobile ? openMobile : open)
+        ? "Hide sidebar"
+        : "Show sidebar";
 
   return (
     <Tooltip>

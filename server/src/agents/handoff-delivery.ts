@@ -618,21 +618,19 @@ export function createHandoffDelivery(options: {
            * lapses: the person cannot type in it and the next hop to the same Bot is refused, while a
            * lock somebody else may be holding on the asking side is dropped from under them.
            */
-          await lock
-            .release({ threadId: where.threadId, runId })
-            .catch(() => {
-              // The turn happened and is on record; a failed release only
-              // means the lock outlives this hop until its TTL. Log static
-              // fields only — never the raw error text, which can carry
-              // driver or platform internals into observability output.
-              console.error(
-                JSON.stringify({
-                  type: "handoff-lock-release-failed",
-                  threadId: where.threadId,
-                  runId,
-                }),
-              );
-            });
+          await lock.release({ threadId: where.threadId, runId }).catch(() => {
+            // The turn happened and is on record; a failed release only
+            // means the lock outlives this hop until its TTL. Log static
+            // fields only — never the raw error text, which can carry
+            // driver or platform internals into observability output.
+            console.error(
+              JSON.stringify({
+                type: "handoff-lock-release-failed",
+                threadId: where.threadId,
+                runId,
+              }),
+            );
+          });
         }
       } finally {
         if (lightsAskingChannel) {

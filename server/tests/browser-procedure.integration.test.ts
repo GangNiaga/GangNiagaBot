@@ -1,9 +1,16 @@
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import { eq, inArray } from "drizzle-orm";
 import { Hono } from "hono";
-import { createAuditStore, type AuditEventInput, type AuditStore } from "../src/audit";
+import {
+  createAuditStore,
+  type AuditEventInput,
+  type AuditStore,
+} from "../src/audit";
 import type { ComputerSeat } from "../src/computer/computer-key";
-import { createComputerGateway, type ComputerGateway } from "../src/computer/gateway";
+import {
+  createComputerGateway,
+  type ComputerGateway,
+} from "../src/computer/gateway";
 import type { SnapshotElement } from "../src/computer/schema";
 import { createDatabase, type Database } from "../src/db/client";
 import { auditEvents, users } from "../src/db/schema";
@@ -102,7 +109,12 @@ function createGovernedBrowserHarness(options?: {
     type: async (
       _seat: ComputerSeat,
       _actor: unknown,
-      input: { snapshotId: number; ref: string; text: string; submit?: boolean },
+      input: {
+        snapshotId: number;
+        ref: string;
+        text: string;
+        submit?: boolean;
+      },
     ) => {
       actions.push({
         kind: "type",
@@ -314,7 +326,9 @@ describe("I03 / ADV-01.7: Governed Recorded Browser Procedures", () => {
       ).toBe(false);
 
       const vault = new Map<string, string>([["portal-pass", "s3cr3t-value"]]);
-      expect(await resolveCredential(vault, "portal-pass")).toBe("s3cr3t-value");
+      expect(await resolveCredential(vault, "portal-pass")).toBe(
+        "s3cr3t-value",
+      );
       await expect(resolveCredential(vault, "missing")).rejects.toThrow(
         "Credential 'missing' not found in vault",
       );
@@ -331,7 +345,11 @@ describe("I03 / ADV-01.7: Governed Recorded Browser Procedures", () => {
           [
             {
               kind: "type",
-              target: { role: "textbox", name: "Password", inputType: "password" },
+              target: {
+                role: "textbox",
+                name: "Password",
+                inputType: "password",
+              },
               value: "raw-leaked-password-123",
             },
           ],
@@ -411,7 +429,11 @@ describe("I03 / ADV-01.7: Governed Recorded Browser Procedures", () => {
             },
             {
               kind: "fill",
-              target: { role: "textbox", name: "Password", inputType: "password" },
+              target: {
+                role: "textbox",
+                name: "Password",
+                inputType: "password",
+              },
               credentialName: "portal-login-password",
               value: "MUST_NEVER_BE_STORED_RAW",
             },
@@ -458,7 +480,11 @@ describe("I03 / ADV-01.7: Governed Recorded Browser Procedures", () => {
 
       await expect(
         previewProcedure(
-          { database: db, auditStore: realAuditStore, computerGateway: gateway },
+          {
+            database: db,
+            auditStore: realAuditStore,
+            computerGateway: gateway,
+          },
           { procedureId: GOVERNED_PROC_ID, actorUserId: OTHER_USER_ID },
         ),
       ).rejects.toThrow("belongs to another recording owner");
@@ -815,7 +841,10 @@ describe("I03 / ADV-01.7: Governed Recorded Browser Procedures", () => {
               elapsedMs: 5,
             });
           }
-          if (url.pathname === "/snapshot" && (req.method === "POST" || req.method === "GET")) {
+          if (
+            url.pathname === "/snapshot" &&
+            (req.method === "POST" || req.method === "GET")
+          ) {
             snapId += 1;
             return Response.json({
               snapshotId: snapId,
@@ -1011,7 +1040,10 @@ describe("I03 / ADV-01.7: Governed Recorded Browser Procedures", () => {
           },
         );
         const approvedRunText = await approvedRun.text();
-        expect({ status: approvedRun.status, body: approvedRunText }).toMatchObject({
+        expect({
+          status: approvedRun.status,
+          body: approvedRunText,
+        }).toMatchObject({
           status: 200,
         });
         const runJson = JSON.parse(approvedRunText) as {

@@ -23,7 +23,6 @@ export const STUDIO_VIEWS = {
   diff: { label: "Example Diff", icon: IconGitCompare },
   vision: { label: "Computer Screen", icon: IconDeviceDesktop },
   dock: { label: "Dock", icon: IconLayoutSidebar },
-  creative: { label: "Creative Studio", icon: IconFiles },
   assets: { label: "Game Assets", icon: IconDeviceGamepad2 },
   tweak: { label: "Game Tweak", icon: IconSettings },
 } as const;
@@ -166,7 +165,13 @@ export function StudioLauncher({
 }) {
   const [term, setTerm] = useState("");
   const [error, setError] = useState("");
-  const shortcuts = ["creative", "terminal", "files", "side-chat", "browser", "assets"] as const;
+  const shortcuts = [
+    "terminal",
+    "files",
+    "side-chat",
+    "browser",
+    "assets",
+  ] as const;
   const secondary = ["preview", "vision", "diff", "dock", "tweak"] as const;
 
   function submit(event: React.FormEvent) {

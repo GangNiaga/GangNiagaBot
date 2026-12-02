@@ -79,81 +79,84 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
   const [error, setError] = useState<string | null>(null);
   const [retryAction, setRetryAction] = useState<(() => void) | null>(null);
 
-  const loadWorkspaceOverview = useCallback(async (ctxOverride?: AccessContext) => {
-    setIsLoading(true);
-    setError(null);
-    setRetryAction(null);
-    try {
-      let targetCtx = ctxOverride;
-      if (!targetCtx) {
-        const resolved =
-          (await fetchServerAccessContext("company")) ??
-          (await fetchServerAccessContext("personal"));
-        if (!resolved?.scope) {
-          throw new Error("Failed to load library access scope.");
+  const loadWorkspaceOverview = useCallback(
+    async (ctxOverride?: AccessContext) => {
+      setIsLoading(true);
+      setError(null);
+      setRetryAction(null);
+      try {
+        let targetCtx = ctxOverride;
+        if (!targetCtx) {
+          const resolved =
+            (await fetchServerAccessContext("company")) ??
+            (await fetchServerAccessContext("personal"));
+          if (!resolved?.scope) {
+            throw new Error("Failed to load library access scope.");
+          }
+          targetCtx = {
+            ...(resolved.actor ? { actor: resolved.actor } : {}),
+            ...(resolved.actorId ? { actorId: resolved.actorId } : {}),
+            scope: resolved.scope,
+            ...(resolved.requestId ? { requestId: resolved.requestId } : {}),
+          };
+          setAccessContext(targetCtx);
         }
-        targetCtx = {
-          ...(resolved.actor ? { actor: resolved.actor } : {}),
-          ...(resolved.actorId ? { actorId: resolved.actorId } : {}),
-          scope: resolved.scope,
-          ...(resolved.requestId ? { requestId: resolved.requestId } : {}),
-        };
-        setAccessContext(targetCtx);
-      }
 
-      const [fldsResult, favsResult, recsResult] = await Promise.allSettled([
-        libraryFoldersQuery(targetCtx),
-        getFavoritesQuery(targetCtx),
-        getRecentQuery(targetCtx),
-      ]);
+        const [fldsResult, favsResult, recsResult] = await Promise.allSettled([
+          libraryFoldersQuery(targetCtx),
+          getFavoritesQuery(targetCtx),
+          getRecentQuery(targetCtx),
+        ]);
 
-      const failures: string[] = [];
-      if (fldsResult.status === "fulfilled") {
-        setFolders(fldsResult.value);
-      } else {
-        failures.push(
-          fldsResult.reason instanceof Error
-            ? fldsResult.reason.message
-            : "Failed to fetch library folders",
+        const failures: string[] = [];
+        if (fldsResult.status === "fulfilled") {
+          setFolders(fldsResult.value);
+        } else {
+          failures.push(
+            fldsResult.reason instanceof Error
+              ? fldsResult.reason.message
+              : "Failed to fetch library folders",
+          );
+        }
+
+        if (favsResult.status === "fulfilled") {
+          setFavorites(favsResult.value);
+        } else {
+          failures.push(
+            favsResult.reason instanceof Error
+              ? favsResult.reason.message
+              : "Failed to fetch favorites",
+          );
+        }
+
+        if (recsResult.status === "fulfilled") {
+          setRecent(recsResult.value);
+        } else {
+          failures.push(
+            recsResult.reason instanceof Error
+              ? recsResult.reason.message
+              : "Failed to fetch recent items",
+          );
+        }
+
+        if (failures.length > 0) {
+          const savedCtx = targetCtx;
+          setError(failures.join("; "));
+          setRetryAction(() => () => void loadWorkspaceOverview(savedCtx));
+        }
+      } catch (caught) {
+        setError(
+          caught instanceof Error
+            ? caught.message
+            : "Failed to load library workspace.",
         );
+        setRetryAction(() => () => void loadWorkspaceOverview());
+      } finally {
+        setIsLoading(false);
       }
-
-      if (favsResult.status === "fulfilled") {
-        setFavorites(favsResult.value);
-      } else {
-        failures.push(
-          favsResult.reason instanceof Error
-            ? favsResult.reason.message
-            : "Failed to fetch favorites",
-        );
-      }
-
-      if (recsResult.status === "fulfilled") {
-        setRecent(recsResult.value);
-      } else {
-        failures.push(
-          recsResult.reason instanceof Error
-            ? recsResult.reason.message
-            : "Failed to fetch recent items",
-        );
-      }
-
-      if (failures.length > 0) {
-        const savedCtx = targetCtx;
-        setError(failures.join("; "));
-        setRetryAction(() => () => void loadWorkspaceOverview(savedCtx));
-      }
-    } catch (caught) {
-      setError(
-        caught instanceof Error
-          ? caught.message
-          : "Failed to load library workspace.",
-      );
-      setRetryAction(() => () => void loadWorkspaceOverview());
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!autoLoad) return;
@@ -227,9 +230,7 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
         setFavorites(favs);
       } catch (caught) {
         setError(
-          caught instanceof Error
-            ? caught.message
-            : "Failed to add favorite.",
+          caught instanceof Error ? caught.message : "Failed to add favorite.",
         );
       }
     },
@@ -289,9 +290,7 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
         setOpenGuidance(payload?.error ?? payload?.guidance ?? null);
       } catch (caught) {
         setError(
-          caught instanceof Error
-            ? caught.message
-            : "Failed to open resource.",
+          caught instanceof Error ? caught.message : "Failed to open resource.",
         );
       }
     },
@@ -308,7 +307,8 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
               : "Library (Personal)"}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Unified Knowledge Hub: Documents, Field Extraction Review, SOP Skills &amp; Memory
+            Unified Knowledge Hub: Documents, Field Extraction Review, SOP
+            Skills &amp; Memory
           </p>
         </div>
 
@@ -377,7 +377,10 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
               Load Extraction
             </Button>
           </div>
-          <ExtractionReviewPage extractionId={activeExtractionId} accessContext={accessContext} />
+          <ExtractionReviewPage
+            extractionId={activeExtractionId}
+            accessContext={accessContext}
+          />
         </section>
       ) : activeTab === "knowledge" ? (
         <section
@@ -385,9 +388,12 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
           className="grid grid-cols-1 sm:grid-cols-2 gap-4"
         >
           <div className="rounded-lg border border-border bg-card p-4 space-y-2">
-            <h2 className="text-lg font-semibold">Reusable SOPs &amp; Skills</h2>
+            <h2 className="text-lg font-semibold">
+              Reusable SOPs &amp; Skills
+            </h2>
             <p className="text-sm text-muted-foreground">
-              Manage reusable SOP instructions and playbooks that Bots follow across conversations.
+              Manage reusable SOP instructions and playbooks that Bots follow
+              across conversations.
             </p>
             <Button
               variant="outline"
@@ -400,7 +406,8 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
           <div className="rounded-lg border border-border bg-card p-4 space-y-2">
             <h2 className="text-lg font-semibold">Company &amp; Bot Memory</h2>
             <p className="text-sm text-muted-foreground">
-              Inspect and curate facts, context, and preferences your Bots remember.
+              Inspect and curate facts, context, and preferences your Bots
+              remember.
             </p>
             <Button
               variant="outline"
@@ -413,208 +420,210 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
         </section>
       ) : (
         <div>
-      {error ? (
-        <div
-          role="alert"
-          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive"
-        >
-          <span>{error}</span>
-          {retryAction ? (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={retryAction}
-              disabled={isLoading}
-            >
-              Retry
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
-
-      {/* Favorites section */}
-      <div className="mb-6">
-        <h2 className="text-xl font-medium mb-3">Favorites</h2>
-        <div className="grid grid-cols-2 gap-3">
-          {favorites.map((fav) => (
+          {error ? (
             <div
-              key={fav.resourceRefId}
-              className="flex items-center justify-between p-3 rounded border hover:bg-gray-100 dark:hover:bg-gray-800"
+              role="alert"
+              className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive"
             >
-              <span className="font-medium">{fav.resourceRefId}</span>
-              <button
-                type="button"
-                onClick={() => void handleRemoveFavorite(fav.resourceRefId)}
-                className="text-sm text-red-600 hover:underline"
-              >
-                Remove
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Recent section */}
-      <div className="mb-6">
-        <h2 className="text-xl font-medium mb-3">Recent</h2>
-        <div className="grid grid-cols-2 gap-3">
-          {recent.map((rec) => (
-            <div
-              key={rec.resourceRefId}
-              className="flex items-center justify-between p-3 rounded border hover:bg-gray-100 dark:hover:bg-gray-800"
-            >
-              <span className="font-medium">{rec.resourceRefId}</span>
-              <button
-                type="button"
-                onClick={() => void handleRemoveRecent(rec.resourceRefId)}
-                className="text-sm text-red-600 hover:underline"
-              >
-                Remove
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Search section */}
-      <div className="mb-6">
-        <h2 className="text-xl font-medium mb-3">Search Library</h2>
-        <Input
-          placeholder="Search library..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          disabled={isLoading}
-        />
-        <Button
-          onClick={() => void handleSearch()}
-          disabled={isLoading || !query.trim()}
-          className="mt-2"
-        >
-          Search
-        </Button>
-      </div>
-
-      {/* Folders section */}
-      {isLoading ? (
-        <p>Loading folders...</p>
-      ) : (
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-xl font-medium">Folders</h2>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => void loadFolders()}
-              disabled={isLoading}
-            >
-              Load Folders
-            </Button>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            {folders.map((folder) => (
-              <button
-                type="button"
-                key={folder.id}
-                onClick={() => {
-                  setQuery(folder.name);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    setQuery(folder.name);
-                  }
-                }}
-                className="flex flex-col p-3 rounded border hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
-              >
-                <span className="font-medium">{folder.name}</span>
-                <span className="text-sm text-gray-500 dark:text-gray-400">
-                  Revision: {folder.revision}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {unavailableSources.length > 0 ? (
-        <p className="mt-4 text-sm text-orange-600">
-          Unavailable sources: {unavailableSources.join(", ")}
-        </p>
-      ) : null}
-
-      {/* Search results */}
-      {hits.length > 0 && (
-        <div className="mt-6">
-          <h2 className="text-xl font-medium mb-3">Results</h2>
-          <div className="grid grid-cols-1 gap-3">
-            {hits.map((hit) => {
-              const hitId = getResourceRefId(hit.ref);
-              return (
-                <div
-                  key={`${hit.ref.kind}-${hitId}`}
-                  className="flex items-start justify-between gap-3 p-3 rounded border hover:bg-gray-100 dark:hover:bg-gray-800"
+              <span>{error}</span>
+              {retryAction ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={retryAction}
+                  disabled={isLoading}
                 >
+                  Retry
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+
+          {/* Favorites section */}
+          <div className="mb-6">
+            <h2 className="text-xl font-medium mb-3">Favorites</h2>
+            <div className="grid grid-cols-2 gap-3">
+              {favorites.map((fav) => (
+                <div
+                  key={fav.resourceRefId}
+                  className="flex items-center justify-between p-3 rounded border hover:bg-gray-100 dark:hover:bg-gray-800"
+                >
+                  <span className="font-medium">{fav.resourceRefId}</span>
                   <button
                     type="button"
-                    className="flex-1 cursor-pointer"
-                    onClick={() => void handleOpenResource(hit.ref, "read")}
+                    onClick={() => void handleRemoveFavorite(fav.resourceRefId)}
+                    className="text-sm text-red-600 hover:underline"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Recent section */}
+          <div className="mb-6">
+            <h2 className="text-xl font-medium mb-3">Recent</h2>
+            <div className="grid grid-cols-2 gap-3">
+              {recent.map((rec) => (
+                <div
+                  key={rec.resourceRefId}
+                  className="flex items-center justify-between p-3 rounded border hover:bg-gray-100 dark:hover:bg-gray-800"
+                >
+                  <span className="font-medium">{rec.resourceRefId}</span>
+                  <button
+                    type="button"
+                    onClick={() => void handleRemoveRecent(rec.resourceRefId)}
+                    className="text-sm text-red-600 hover:underline"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Search section */}
+          <div className="mb-6">
+            <h2 className="text-xl font-medium mb-3">Search Library</h2>
+            <Input
+              placeholder="Search library..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              disabled={isLoading}
+            />
+            <Button
+              onClick={() => void handleSearch()}
+              disabled={isLoading || !query.trim()}
+              className="mt-2"
+            >
+              Search
+            </Button>
+          </div>
+
+          {/* Folders section */}
+          {isLoading ? (
+            <p>Loading folders...</p>
+          ) : (
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-xl font-medium">Folders</h2>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => void loadFolders()}
+                  disabled={isLoading}
+                >
+                  Load Folders
+                </Button>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                {folders.map((folder) => (
+                  <button
+                    type="button"
+                    key={folder.id}
+                    onClick={() => {
+                      setQuery(folder.name);
+                    }}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" || event.key === " ") {
                         event.preventDefault();
-                        void handleOpenResource(hit.ref, "read");
+                        setQuery(folder.name);
                       }
                     }}
+                    className="flex flex-col p-3 rounded border hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
                   >
-                    <span className="font-medium">{hit.title}</span>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
-                      {hit.snippet}
-                    </p>
-                    <span className="text-xs text-gray-400">
-                      {hit.sourceRevision}
+                    <span className="font-medium">{folder.name}</span>
+                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                      Revision: {folder.revision}
                     </span>
                   </button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => void handleAddFavorite(hitId)}
-                  >
-                    Add to Favorites
-                  </Button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+                ))}
+              </div>
+            </div>
+          )}
 
-      {/* Open resource dialog */}
-      <Dialog
-        open={Boolean(selectedResource)}
-        onOpenChange={(open) => {
-          if (!open) {
-            setSelectedResource(null);
-            setOpenGuidance(null);
-          }
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Open Resource</DialogTitle>
-            <DialogDescription>
-              {openGuidance ??
-                (selectedResource
-                  ? `Requested access to ${selectedResource.kind} (${getResourceRefId(selectedResource)}).`
-                  : "")}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <DialogClose render={<Button variant="secondary">Close</Button>} />
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          {unavailableSources.length > 0 ? (
+            <p className="mt-4 text-sm text-orange-600">
+              Unavailable sources: {unavailableSources.join(", ")}
+            </p>
+          ) : null}
+
+          {/* Search results */}
+          {hits.length > 0 && (
+            <div className="mt-6">
+              <h2 className="text-xl font-medium mb-3">Results</h2>
+              <div className="grid grid-cols-1 gap-3">
+                {hits.map((hit) => {
+                  const hitId = getResourceRefId(hit.ref);
+                  return (
+                    <div
+                      key={`${hit.ref.kind}-${hitId}`}
+                      className="flex items-start justify-between gap-3 p-3 rounded border hover:bg-gray-100 dark:hover:bg-gray-800"
+                    >
+                      <button
+                        type="button"
+                        className="flex-1 cursor-pointer"
+                        onClick={() => void handleOpenResource(hit.ref, "read")}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            void handleOpenResource(hit.ref, "read");
+                          }
+                        }}
+                      >
+                        <span className="font-medium">{hit.title}</span>
+                        <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+                          {hit.snippet}
+                        </p>
+                        <span className="text-xs text-gray-400">
+                          {hit.sourceRevision}
+                        </span>
+                      </button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => void handleAddFavorite(hitId)}
+                      >
+                        Add to Favorites
+                      </Button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Open resource dialog */}
+          <Dialog
+            open={Boolean(selectedResource)}
+            onOpenChange={(open) => {
+              if (!open) {
+                setSelectedResource(null);
+                setOpenGuidance(null);
+              }
+            }}
+          >
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Open Resource</DialogTitle>
+                <DialogDescription>
+                  {openGuidance ??
+                    (selectedResource
+                      ? `Requested access to ${selectedResource.kind} (${getResourceRefId(selectedResource)}).`
+                      : "")}
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <DialogClose
+                  render={<Button variant="secondary">Close</Button>}
+                />
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
       )}
     </div>

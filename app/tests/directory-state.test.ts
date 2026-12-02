@@ -40,7 +40,9 @@ function server(overrides: Partial<PluginServer> = {}): PluginServer {
   };
 }
 
-function connection(overrides: Partial<PluginConnection> = {}): PluginConnection {
+function connection(
+  overrides: Partial<PluginConnection> = {},
+): PluginConnection {
   return {
     serverId: "gmail",
     scope: "",

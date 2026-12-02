@@ -12,7 +12,11 @@ import {
   schemeKind,
 } from "../src/plugins/broker";
 import { catalogueEntry, summaryFor } from "../src/plugins/catalogue";
-import { ALWAYS_ON_APP, ALWAYS_ON_REFUSAL, EVERY_BOT_ASKS_REFUSAL } from "../src/plugins/personal-defaults";
+import {
+  ALWAYS_ON_APP,
+  ALWAYS_ON_REFUSAL,
+  EVERY_BOT_ASKS_REFUSAL,
+} from "../src/plugins/personal-defaults";
 import type { AccountRef } from "../src/plugins/shared-accounts";
 import {
   CatalogueEntryUnknownError,
@@ -3675,14 +3679,17 @@ describe("turning an always-on app off is refused", () => {
     ["routines", ALWAYS_ON_APP],
     ["commerce-marketing", "commerce-marketing"],
     ["gangniaga-finance", "gangniaga-finance"],
-  ])("refuses to remove %s with 403 and never reaches the store", async (_n, serverId) => {
-    const removal = removalAlwaysOnApp(serverId);
-    const response = await removal.request();
+  ])(
+    "refuses to remove %s with 403 and never reaches the store",
+    async (_n, serverId) => {
+      const removal = removalAlwaysOnApp(serverId);
+      const response = await removal.request();
 
-    expect(response.status).toBe(403);
-    expect(await response.json()).toEqual({ error: ALWAYS_ON_REFUSAL });
-    expect(removal.asked()).toBe(false);
-  });
+      expect(response.status).toBe(403);
+      expect(await response.json()).toEqual({ error: ALWAYS_ON_REFUSAL });
+      expect(removal.asked()).toBe(false);
+    },
+  );
 
   test("a non-administrator is refused before the guard is even reached", async () => {
     const removal = removalAlwaysOnApp(ALWAYS_ON_APP, "user");

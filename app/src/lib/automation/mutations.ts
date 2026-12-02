@@ -52,7 +52,10 @@ export interface ValidateGraphResponse {
   errors: Array<{ nodeId?: string; code: string }>;
 }
 
-async function readError(response: Response, fallback: string): Promise<string> {
+async function readError(
+  response: Response,
+  fallback: string,
+): Promise<string> {
   const body: unknown = await response.json().catch(() => null);
   if (body && typeof body === "object" && "error" in body) {
     return String((body as { error: unknown }).error);
@@ -93,7 +96,12 @@ export const useSaveWorkflowRevision = () => {
         queryKey: ["automation", "workflows", variables.workflowId],
       });
       void queryClient.invalidateQueries({
-        queryKey: ["automation", "workflows", variables.workflowId, "revisions"],
+        queryKey: [
+          "automation",
+          "workflows",
+          variables.workflowId,
+          "revisions",
+        ],
       });
     },
   });
@@ -130,7 +138,12 @@ export const useRestoreWorkflowVersion = () => {
         queryKey: ["automation", "workflows", variables.workflowId],
       });
       void queryClient.invalidateQueries({
-        queryKey: ["automation", "workflows", variables.workflowId, "revisions"],
+        queryKey: [
+          "automation",
+          "workflows",
+          variables.workflowId,
+          "revisions",
+        ],
       });
     },
   });
@@ -167,7 +180,12 @@ export const useDeleteWorkflowVersion = () => {
         queryKey: ["automation", "workflows", variables.workflowId],
       });
       void queryClient.invalidateQueries({
-        queryKey: ["automation", "workflows", variables.workflowId, "revisions"],
+        queryKey: [
+          "automation",
+          "workflows",
+          variables.workflowId,
+          "revisions",
+        ],
       });
     },
   });

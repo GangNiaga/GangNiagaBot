@@ -1,4 +1,8 @@
-import { IconFile, IconFolder, IconPlus } from "@tabler/icons-react";
+import {
+  IconFile,
+  IconFolder,
+  IconPlus,
+} from "@/components/edition/niaga-icons";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -260,18 +264,33 @@ export function StudioProjectsPane() {
       </div>
 
       {activeProject && (
-        <nav aria-label="Creative project tools" className="flex shrink-0 flex-wrap gap-1 border-t p-2">
+        <nav
+          aria-label="Creative project tools"
+          className="flex shrink-0 flex-wrap gap-1 border-t p-2"
+        >
           {(["media", "transcripts", "scenes"] as const).map((tool) => (
-            <Button key={tool} size="sm" variant={view === tool ? "default" : "outline"}
-              aria-pressed={view === tool} onClick={() => setView(tool)}>
-              {tool === "media" ? "Media" : tool === "transcripts" ? "Transcripts" : "Scenes"}
+            <Button
+              key={tool}
+              size="sm"
+              variant={view === tool ? "default" : "outline"}
+              aria-pressed={view === tool}
+              onClick={() => setView(tool)}
+            >
+              {tool === "media"
+                ? "Media"
+                : tool === "transcripts"
+                  ? "Transcripts"
+                  : "Scenes"}
             </Button>
           ))}
         </nav>
       )}
       {activeProject && view === "transcripts" && (
         <div className="flex-1 min-h-0 overflow-auto">
-          <StudioTranscriptsPane key={activeProject} projectId={activeProject} />
+          <StudioTranscriptsPane
+            key={activeProject}
+            projectId={activeProject}
+          />
         </div>
       )}
       {activeProject && view === "scenes" && (

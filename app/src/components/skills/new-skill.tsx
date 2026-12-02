@@ -10,7 +10,11 @@ import { type SkillFormValues, emptySkillForm } from "@/lib/skills/form";
  * The panel rather than a page of its own, so the skills you already have stay on screen while you
  * write the next one — the usual reason to open this is to make a variant of one that exists.
  */
-export function NewSkill({ template }: { template?: SkillFormValues & { reference?: string } } = {}) {
+export function NewSkill({
+  template,
+}: {
+  template?: SkillFormValues & { reference?: string };
+} = {}) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -26,9 +30,32 @@ export function NewSkill({ template }: { template?: SkillFormValues & { referenc
         </p>
       </header>
 
-      {template?.reference && <p className="text-sm text-muted-foreground">Original GANGNIAGA adaptation. <a href={template.reference} target="_blank" rel="noreferrer" className="underline">Upstream reference</a>. Review instructions and tools before saving.</p>}
+      {template?.reference && (
+        <p className="text-sm text-muted-foreground">
+          Original GANGNIAGA adaptation.{" "}
+          <a
+            href={template.reference}
+            target="_blank"
+            rel="noreferrer"
+            className="underline"
+          >
+            Upstream reference
+          </a>
+          . Review instructions and tools before saving.
+        </p>
+      )}
       <SkillFields
-        defaultValues={template ? { slug:template.slug,title:template.title,summary:template.summary,instructions:template.instructions,tools:template.tools } : emptySkillForm}
+        defaultValues={
+          template
+            ? {
+                slug: template.slug,
+                title: template.title,
+                summary: template.summary,
+                instructions: template.instructions,
+                tools: template.tools,
+              }
+            : emptySkillForm
+        }
         error={createSkill.error}
         onSubmit={async (values) => {
           await createSkill.mutateAsync(values);
