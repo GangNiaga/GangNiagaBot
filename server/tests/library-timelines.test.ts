@@ -597,42 +597,35 @@ describe("Timeline service — undo", () => {
   });
 });
 
-describe("Timeline routes — HTTP", () => {
-  test("creates a timeline through HTTP", async () => {
+describe("Timeline routes — HTTP (retired under ADR 0006)", () => {
+  test("POST /api/library/timelines returns 410 Gone", async () => {
     const app = buildApp();
     const res = await app.request("/api/library/timelines", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ projectId: "proj-1", name: "HTTP Timeline" }),
     });
-    expect(res.status).toBe(201);
+    expect(res.status).toBe(410);
     const body = await res.json();
-    expect(body.timeline.name).toBe("HTTP Timeline");
-    expect(body.timeline.projectId).toBe("proj-1");
-    expect(body.timeline.revision).toBe(1);
+    expect(body.code).toBe("creative_studio_retired");
+    expect(body.adr).toBe("0006");
   });
 
-  test("lists timelines through HTTP", async () => {
+  test("GET /api/library/timelines with projectId returns 410 Gone", async () => {
     const app = buildApp();
-    await createTimeline(fakeDb, "proj-1", "Route Timeline A");
-    await createTimeline(fakeDb, "proj-1", "Route Timeline B");
-
     const res = await app.request("/api/library/timelines?projectId=proj-1");
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.timelines.map((t: { name: string }) => t.name).sort()).toEqual([
-      "Route Timeline A",
-      "Route Timeline B",
-    ]);
+    expect(res.status).toBe(410);
+    expect((await res.json()).code).toBe("creative_studio_retired");
   });
 
-  test("lists timelines rejects missing projectId", async () => {
+  test("GET /api/library/timelines without projectId returns 410 Gone", async () => {
     const app = buildApp();
     const res = await app.request("/api/library/timelines");
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(410);
+    expect((await res.json()).code).toBe("creative_studio_retired");
   });
 
-  test("applies edit batch through HTTP", async () => {
+  test("POST /api/library/timelines/:id/edits returns 410 Gone", async () => {
     const app = buildApp();
     const created = await createTimeline(fakeDb, "proj-1", "HTTP Edit");
 
@@ -643,29 +636,15 @@ describe("Timeline routes — HTTP", () => {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           expectedRevision: created.revision,
-          operations: [
-            {
-              kind: "add",
-              clip: {
-                trackId: "video-1",
-                trackKind: "video",
-                startTime: 0,
-                duration: 10,
-                sourceRef: "studio://import/http.mp4",
-              },
-            },
-          ],
+          operations: [],
         }),
       },
     );
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.dryRun).toBe(false);
-    expect(body.revision).toBe(2);
-    expect(body.applied).toHaveLength(1);
+    expect(res.status).toBe(410);
+    expect((await res.json()).code).toBe("creative_studio_retired");
   });
 
-  test("dry-run through HTTP does not persist", async () => {
+  test("dry-run POST /api/library/timelines/:id/edits returns 410 Gone and does not mutate", async () => {
     const app = buildApp();
     const created = await createTimeline(fakeDb, "proj-1", "HTTP Dry");
 
@@ -677,27 +656,11 @@ describe("Timeline routes — HTTP", () => {
         body: JSON.stringify({
           expectedRevision: created.revision,
           dryRun: true,
-          operations: [
-            {
-              kind: "add",
-              clip: {
-                trackId: "video-1",
-                trackKind: "video",
-                startTime: 0,
-                duration: 5,
-                sourceRef: "studio://import/dry.mp4",
-              },
-            },
-          ],
+          operations: [],
         }),
       },
     );
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.dryRun).toBe(true);
-    expect(body.revision).toBe(1);
-    expect(body.preview?.clips).toHaveLength(1);
-
+    expect(res.status).toBe(410);
     const inspected = await inspectTimeline(fakeDb, created.timelineId);
     expect(inspected?.revision).toBe(1);
     expect(inspected?.clips).toHaveLength(0);

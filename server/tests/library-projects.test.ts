@@ -253,7 +253,7 @@ describe("Library project and media routes — with fake database", () => {
     }),
   } as unknown as Database;
 
-  test("projects CRUD through HTTP routes", async () => {
+  test("projects CRUD HTTP routes are retired with 410 Gone under ADR 0006", async () => {
     const app = new Hono<{ Variables: AppVariables }>();
     app.route(
       "/api/library",
@@ -269,15 +269,17 @@ describe("Library project and media routes — with fake database", () => {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ name: "Route Project" }),
     });
-    expect(createRes.status).toBe(201);
+    expect(createRes.status).toBe(410);
+    expect((await createRes.json()).code).toBe("creative_studio_retired");
 
     const listRes = await app.request("/api/library/projects", {
       method: "GET",
     });
-    expect(listRes.status).toBe(200);
+    expect(listRes.status).toBe(410);
+    expect((await listRes.json()).adr).toBe("0006");
   });
 
-  test("media ingest rejects unsupported file via HTTP", async () => {
+  test("media ingest HTTP route is retired with 410 Gone under ADR 0006", async () => {
     const app = new Hono<{ Variables: AppVariables }>();
     app.route(
       "/api/library",
@@ -299,6 +301,7 @@ describe("Library project and media routes — with fake database", () => {
         sourceRef: "studio://upload/notes.txt",
       }),
     });
-    expect(ingestRes.status).toBe(415);
+    expect(ingestRes.status).toBe(410);
+    expect((await ingestRes.json()).code).toBe("creative_studio_retired");
   });
 });

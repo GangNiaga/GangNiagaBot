@@ -31,31 +31,32 @@ import {
   readExtractedFields,
 } from "./document-fields";
 import {
+  BoundedJobs,
+  detectScenes,
+  inspectScene,
+  listScenes,
+  SceneValidationError,
+} from "./scenes";
+import {
   buildMediaProvenance,
   createProject,
+  findOwnedFolder,
   ingestMedia,
   inspectMedia,
-  listMedia,
-  listProjects,
-  MediaFileGrant,
-  MediaProvenance,
-  MediaStaleVersionError,
-  MediaUnsupportedError,
-  ProjectNotFoundError,
-  ProjectMediaEntry,
-  SUPPORTED_MEDIA_EXTENSIONS,
-  SUPPORTED_MEDIA_TYPES,
-  updateProject,
-  validateMediaFile,
-  findOwnedFolder,
   LibraryConflictError,
   LibraryNotFoundError,
   LibraryValidationError,
   libraryOwnerFromAccessContext,
+  listMedia,
+  listProjects,
+  MediaUnsupportedError,
   moveLibraryEntry,
   type OpenLibraryResourceDeps,
   openLibraryResource,
+  ProjectNotFoundError,
   undoLibraryMove,
+  updateProject,
+  validateMediaFile,
 } from "./service";
 import {
   generateSlideArtifact,
@@ -63,43 +64,29 @@ import {
   registerSlideArtifact,
   slideArtifactStore,
 } from "./slides";
+import { generateSubtitles, type SubtitleFormat } from "./subtitles";
 import {
   applyEditBatch,
   createTimeline,
   deleteTimeline,
+  type EditBatchInput,
   inspectTimeline,
   listTimelines,
   renameTimeline,
-  type EditBatchInput,
   TimelineConflictError,
   TimelineNotFoundError,
   TimelineValidationError,
   undoTimelineEdit,
 } from "./timeline";
 import {
-  importTranscript,
-  listTranscripts,
-  inspectTranscript,
   editTranscript,
-  TranscriptNotFoundError,
+  importTranscript,
+  inspectTranscript,
+  listTranscripts,
   TranscriptConflictError,
+  TranscriptNotFoundError,
   TranscriptValidationError,
-  type ImportTranscriptInput,
-  type EditTranscriptInput,
 } from "./transcripts";
-import {
-  generateSubtitles,
-  type SubtitleFormat,
-} from "./subtitles";
-import {
-  detectScenes,
-  listScenes,
-  inspectScene,
-  SceneNotFoundError,
-  SceneValidationError,
-  type SceneDetectionInput,
-} from "./scenes";
-import { BoundedJobs } from "./scenes";
 
 export interface LibraryRouteDeps {
   database: Database;
@@ -167,7 +154,6 @@ const slideRegisterSchema = z.object({
   name: z.string().trim().min(1).max(200),
 });
 
-
 function escapeLikePattern(value: string): string {
   return value.replace(/[\\%_]/g, "\\$&");
 }
@@ -216,6 +202,30 @@ export function createLibraryRoutes(deps: LibraryRouteDeps) {
       throw error;
     }
   });
+
+  // ADR 0006 (RET-01): Dedicated Creative Studio endpoints (F94–F99) are retired.
+  // Preserve shared Library, resource open, slides, and document extraction endpoints.
+  for (const retiredPath of [
+    "/timelines",
+    "/timelines/*",
+    "/projects",
+    "/projects/*",
+    "/media/:entryId",
+    "/transcripts/*",
+    "/scenes/*",
+  ]) {
+    router.all(retiredPath, (context) =>
+      context.json(
+        {
+          error:
+            "Dedicated Creative Studio endpoints are retired under ADR 0006.",
+          code: "creative_studio_retired",
+          adr: "0006",
+        },
+        410,
+      ),
+    );
+  }
 
   /**
    * GET /api/library/folders - List all folders for the authenticated scope
@@ -770,7 +780,10 @@ export function createLibraryRoutes(deps: LibraryRouteDeps) {
       .safeParse(rawBody);
     if (!parsed.success) {
       return context.json(
-        { error: "Invalid timeline rename payload.", details: parsed.error.issues },
+        {
+          error: "Invalid timeline rename payload.",
+          details: parsed.error.issues,
+        },
         400,
       );
     }
@@ -812,7 +825,10 @@ export function createLibraryRoutes(deps: LibraryRouteDeps) {
       .safeParse(rawBody);
     if (!parsed.success) {
       return context.json(
-        { error: "Invalid timeline delete payload.", details: parsed.error.issues },
+        {
+          error: "Invalid timeline delete payload.",
+          details: parsed.error.issues,
+        },
         400,
       );
     }
@@ -862,9 +878,7 @@ export function createLibraryRoutes(deps: LibraryRouteDeps) {
                 fadeIn: z.number().nonnegative().optional(),
                 fadeOut: z.number().nonnegative().optional(),
                 keyframes: z
-                  .array(
-                    z.object({ time: z.number(), value: z.number() }),
-                  )
+                  .array(z.object({ time: z.number(), value: z.number() }))
                   .optional(),
                 title: z.string().optional(),
               }),
@@ -1013,7 +1027,10 @@ export function createLibraryRoutes(deps: LibraryRouteDeps) {
     const parsed = slideExportSchema.safeParse(rawBody);
     if (!parsed.success) {
       return context.json(
-        { error: "Invalid slide export payload.", details: parsed.error.issues },
+        {
+          error: "Invalid slide export payload.",
+          details: parsed.error.issues,
+        },
         400,
       );
     }
@@ -1039,18 +1056,17 @@ export function createLibraryRoutes(deps: LibraryRouteDeps) {
     const parsed = slideRegisterSchema.safeParse(rawBody);
     if (!parsed.success) {
       return context.json(
-        { error: "Invalid slide register payload.", details: parsed.error.issues },
+        {
+          error: "Invalid slide register payload.",
+          details: parsed.error.issues,
+        },
         400,
       );
     }
 
     const accessContext = context.var.accessContext;
     const owner = libraryOwnerFromAccessContext(accessContext);
-    const folder = await findOwnedFolder(
-      database,
-      parsed.data.folderId,
-      owner,
-    );
+    const folder = await findOwnedFolder(database, parsed.data.folderId, owner);
     if (!folder) {
       return context.json(
         { error: "Folder not found in your library scope." },
@@ -1235,7 +1251,10 @@ export function createLibraryRoutes(deps: LibraryRouteDeps) {
       .safeParse(rawBody);
     if (!parsed.success) {
       return context.json(
-        { error: "Invalid project update payload.", details: parsed.error.issues },
+        {
+          error: "Invalid project update payload.",
+          details: parsed.error.issues,
+        },
         400,
       );
     }
@@ -1296,7 +1315,10 @@ export function createLibraryRoutes(deps: LibraryRouteDeps) {
       .safeParse(rawBody);
     if (!parsed.success) {
       return context.json(
-        { error: "Invalid media ingest payload.", details: parsed.error.issues },
+        {
+          error: "Invalid media ingest payload.",
+          details: parsed.error.issues,
+        },
         400,
       );
     }
@@ -1437,7 +1459,11 @@ export function createLibraryRoutes(deps: LibraryRouteDeps) {
             z.object({
               text: z.string().trim().min(1).max(4000),
               start: z.number().finite().nonnegative(),
-              end: z.number().finite().nonnegative().refine((val) => val > 0, "end must be greater than start"),
+              end: z
+                .number()
+                .finite()
+                .nonnegative()
+                .refine((val) => val > 0, "end must be greater than start"),
               words: z
                 .array(
                   z.object({
@@ -1458,7 +1484,10 @@ export function createLibraryRoutes(deps: LibraryRouteDeps) {
       .safeParse(rawBody);
     if (!parsed.success) {
       return context.json(
-        { error: "Invalid transcript import payload.", details: parsed.error.issues },
+        {
+          error: "Invalid transcript import payload.",
+          details: parsed.error.issues,
+        },
         400,
       );
     }
@@ -1495,7 +1524,11 @@ export function createLibraryRoutes(deps: LibraryRouteDeps) {
       return context.json({ error: "Transcript not found." }, 404);
     }
     const owner = libraryOwnerFromAccessContext(context.var.accessContext);
-    const project = await findOwnedFolder(database, transcript.projectId, owner);
+    const project = await findOwnedFolder(
+      database,
+      transcript.projectId,
+      owner,
+    );
     if (!project) {
       return context.json({ error: "Transcript not found." }, 404);
     }
@@ -1519,7 +1552,11 @@ export function createLibraryRoutes(deps: LibraryRouteDeps) {
             z.object({
               word: z.string().trim().min(1).max(100),
               start: z.number().finite().nonnegative(),
-              end: z.number().finite().nonnegative().refine((val) => val > 0, "end must be greater than start"),
+              end: z
+                .number()
+                .finite()
+                .nonnegative()
+                .refine((val) => val > 0, "end must be greater than start"),
             }),
           )
           .max(10000, "words array exceeds maximum length")
@@ -1529,7 +1566,11 @@ export function createLibraryRoutes(deps: LibraryRouteDeps) {
             z.object({
               text: z.string().trim().min(1).max(4000),
               start: z.number().finite().nonnegative(),
-              end: z.number().finite().nonnegative().refine((val) => val > 0, "end must be greater than start"),
+              end: z
+                .number()
+                .finite()
+                .nonnegative()
+                .refine((val) => val > 0, "end must be greater than start"),
               words: z
                 .array(
                   z.object({
@@ -1549,7 +1590,10 @@ export function createLibraryRoutes(deps: LibraryRouteDeps) {
       .safeParse(rawBody);
     if (!parsed.success) {
       return context.json(
-        { error: "Invalid transcript edit payload.", details: parsed.error.issues },
+        {
+          error: "Invalid transcript edit payload.",
+          details: parsed.error.issues,
+        },
         400,
       );
     }
@@ -1559,7 +1603,11 @@ export function createLibraryRoutes(deps: LibraryRouteDeps) {
         return context.json({ error: "Transcript not found." }, 404);
       }
       const owner = libraryOwnerFromAccessContext(context.var.accessContext);
-      const project = await findOwnedFolder(database, transcript.projectId, owner);
+      const project = await findOwnedFolder(
+        database,
+        transcript.projectId,
+        owner,
+      );
       if (!project) {
         return context.json({ error: "Transcript not found." }, 404);
       }
@@ -1599,7 +1647,11 @@ export function createLibraryRoutes(deps: LibraryRouteDeps) {
       return context.json({ error: "Transcript not found." }, 404);
     }
     const owner = libraryOwnerFromAccessContext(context.var.accessContext);
-    const project = await findOwnedFolder(database, transcript.projectId, owner);
+    const project = await findOwnedFolder(
+      database,
+      transcript.projectId,
+      owner,
+    );
     if (!project) {
       return context.json({ error: "Transcript not found." }, 404);
     }
@@ -1651,12 +1703,24 @@ export function createLibraryRoutes(deps: LibraryRouteDeps) {
           .array(
             z.object({
               start: z.number().finite().nonnegative(),
-              end: z.number().finite().nonnegative().refine((val) => val > 0, "end must be greater than start"),
+              end: z
+                .number()
+                .finite()
+                .nonnegative()
+                .refine((val) => val > 0, "end must be greater than start"),
               label: z.string().trim().max(200).optional(),
-              thumbnail: z.string().trim().max(65535).optional().refine(
-                (val) => val === undefined || /^data:[\w/.-]+;base64,/.test(val) || /^https?:\/\//i.test(val),
-                "thumbnail must be a data URL, HTTP URL, or undefined",
-              ),
+              thumbnail: z
+                .string()
+                .trim()
+                .max(65535)
+                .optional()
+                .refine(
+                  (val) =>
+                    val === undefined ||
+                    /^data:[\w/.-]+;base64,/.test(val) ||
+                    /^https?:\/\//i.test(val),
+                  "thumbnail must be a data URL, HTTP URL, or undefined",
+                ),
             }),
           )
           .max(1000, "scenes array exceeds maximum length of 1000"),
@@ -1664,15 +1728,28 @@ export function createLibraryRoutes(deps: LibraryRouteDeps) {
       .safeParse(rawBody);
     if (!parsed.success) {
       return context.json(
-        { error: "Invalid scene detection payload.", details: parsed.error.issues },
+        {
+          error: "Invalid scene detection payload.",
+          details: parsed.error.issues,
+        },
         400,
       );
     }
-    const boundedJobs = new BoundedJobs({ maxConcurrent: 2, ttlMs: 5 * 60 * 1000 });
+    const boundedJobs = new BoundedJobs({
+      maxConcurrent: 2,
+      ttlMs: 5 * 60 * 1000,
+    });
     try {
-      const claimResult = boundedJobs.claim("media.detect-scenes", libraryOwnerFromAccessContext(context.var.accessContext).scopedUserId ?? "unknown");
+      const claimResult = boundedJobs.claim(
+        "media.detect-scenes",
+        libraryOwnerFromAccessContext(context.var.accessContext).scopedUserId ??
+          "unknown",
+      );
       if (!claimResult) {
-        return context.json({ error: "Scene detection at capacity: too many concurrent jobs." }, 429);
+        return context.json(
+          { error: "Scene detection at capacity: too many concurrent jobs." },
+          429,
+        );
       }
       const created = await detectScenes(database, {
         projectId,
