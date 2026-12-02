@@ -88,6 +88,11 @@ import {
   parseSignInCode,
   parseSignInFill,
 } from "./sign-in";
+import {
+  createTerminalSockets,
+  TERMINAL_UNAVAILABLE,
+  type TerminalSocketData,
+} from "./terminal-socket";
 import { startVirtualDisplay } from "./virtual-display";
 import { applyWebBotAuthPush } from "./web-bot-auth";
 import {
@@ -96,11 +101,6 @@ import {
   WorkspaceFileTooLargeError,
   WorkspacePathError,
 } from "./workspace";
-import {
-  createTerminalSockets,
-  TERMINAL_UNAVAILABLE,
-  type TerminalSocketData,
-} from "./terminal-socket";
 import { createWorkspaces } from "./workspaces";
 
 /**

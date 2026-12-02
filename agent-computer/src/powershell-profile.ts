@@ -49,11 +49,7 @@ export function findPwsh(): string {
         return candidate;
       }
     } catch {
-      /*
-       * A candidate that is not there cannot be probed, and `Bun.spawnSync` throws for that rather
-       * than reporting a failed run. A candidate that cannot be started is simply not a candidate.
-       */
-      continue;
+      // A candidate that cannot be started is simply not a candidate.
     }
   }
   throw new Error("The computer's shell needs PowerShell, and none was found.");

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { join, normalize, relative, resolve } from "node:path";
+import { join, normalize } from "node:path";
 import {
   isPlainBotId,
   isUsableSeatId,

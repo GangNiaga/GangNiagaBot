@@ -16,7 +16,7 @@
 import type { Dirent, Stats } from "node:fs";
 import { copyFile, mkdir, readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { isUsableSeatId, profileDirectoryFor } from "./bot-id";
+import { isUsableSeatId } from "./bot-id";
 
 /** A category of data a profile holds, and whether it is sensitive (the person may redact it). */
 export type ProfileDataCategory =
@@ -180,7 +180,7 @@ export async function inspectProfile(
   >;
   let migratableBytes = 0;
   for (const category of Object.keys(CATEGORY_FILES) as ProfileDataCategory[]) {
-    const { paths, sensitive } = CATEGORY_FILES[category];
+    const { paths } = CATEGORY_FILES[category];
     const preview = await categoryPreview(
       paths.map((path) => join(dir, path)),
       category,
@@ -326,9 +326,8 @@ async function importCategory(
   const { paths } = CATEGORY_FILES[category];
   const dir = directoryFor(root, seatId);
   const source = join(bundleDir, category);
-  let stat_: Stats;
   try {
-    stat_ = await stat(source);
+    await stat(source);
   } catch {
     return { category, status: "skipped-absent", bytes: 0, reason: null };
   }

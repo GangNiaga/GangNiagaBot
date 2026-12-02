@@ -2,10 +2,6 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { reservePort } from "../../tests/support/reserved-port";
-import type { BotBrowserState } from "../../shared/bot-browser";
-import type { ComputerControlState } from "../../shared/computer-control";
-import type { LauncherConnection } from "../../shared/openbot-browser";
 import type { MiddlewareHandler } from "hono";
 import type { AuditEventInput, AuditStore } from "../../server/src/audit";
 import type {
@@ -16,6 +12,10 @@ import { createComputerGateway } from "../../server/src/computer/gateway";
 import type { PolicyStore } from "../../server/src/computer/policy-store";
 import type { ComputerProvider } from "../../server/src/computer/provider";
 import { createComputerRoutes } from "../../server/src/computer/routes";
+import type { BotBrowserState } from "../../shared/bot-browser";
+import type { ComputerControlState } from "../../shared/computer-control";
+import type { LauncherConnection } from "../../shared/openbot-browser";
+import { reservePort } from "../../tests/support/reserved-port";
 import {
   NOT_ITS_OWN_COMPUTER,
   NOT_ITS_OWN_COMPUTER_RECORD,
@@ -270,9 +270,9 @@ describe.skipIf(!asked)(
         url: string;
         elements: { role: string; name: string }[];
       }>("/snapshot", { body: {} });
-      expect(snapshot.status).toBe(200);
-      expect(snapshot.json.url).toBe(page("start"));
-      expect(snapshot.json.elements).toContainEqual(
+      const taken = answered("/snapshot", snapshot);
+      expect(taken.url).toBe(page("start"));
+      expect(taken.elements).toContainEqual(
         expect.objectContaining({ role: "textbox", name: "Amount" }),
       );
       const screenshot = await call<{ url: string; base64: string }>(
@@ -826,7 +826,10 @@ describe.skipIf(!asked)("what a person types while they hold the wheel", () => {
     elements: { ref: string; role: string; name: string; value?: string }[];
   };
   const snapshot = async (botId: string) =>
-    (await call<Snapshot>("/snapshot", { body: {}, botId })).json;
+    answered(
+      "/snapshot",
+      await call<Snapshot>("/snapshot", { body: {}, botId }),
+    );
   const field = (taken: Snapshot, name: string) =>
     taken.elements.find((element) => element.name === name);
   const FILLED = "[hidden: filled in by the person]";

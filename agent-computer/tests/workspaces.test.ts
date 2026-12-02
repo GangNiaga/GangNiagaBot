@@ -39,7 +39,7 @@ if (isWin32) {
     // Ensure the shell process is fully terminated before cleanup.
     await new Promise<void>((resolve) => setTimeout(resolve, 1000));
     // Explicitly kill the shell process to release the cwd.
-    if (shell.terminal && shell.terminal.process) {
+    if (shell.terminal?.process) {
       try {
         shell.terminal.process.kill();
       } catch {}

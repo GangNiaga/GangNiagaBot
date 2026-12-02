@@ -98,7 +98,7 @@ export function describeTarget(target: SemanticTarget): string {
 type SearchContainer = Page | FrameLocator;
 
 /** Exactness, only when the caller asked for it. */
-function exactOf(exact: boolean | undefined): { exact: boolean } | {} {
+function exactOf(exact: boolean | undefined): { exact?: boolean } {
   return exact === undefined ? {} : { exact };
 }
 
@@ -197,19 +197,19 @@ export function observePage(
   const removals: (() => void)[] = [];
   if (handlers.onNavigation) {
     const listener = (frame: Frame) => {
-      if (frame === page.mainFrame()) handlers.onNavigation!(frame.url());
+      if (frame === page.mainFrame()) handlers.onNavigation?.(frame.url());
     };
     page.on("framenavigated", listener);
     removals.push(() => page.off("framenavigated", listener));
   }
   if (handlers.onDownload) {
-    const listener = (download: unknown) => handlers.onDownload!(download);
+    const listener = (download: unknown) => handlers.onDownload?.(download);
     page.on("download", listener);
     removals.push(() => page.off("download", listener));
   }
   if (handlers.onFileChooser) {
     const listener = (filechooser: FileChooser) =>
-      handlers.onFileChooser!(filechooser);
+      handlers.onFileChooser?.(filechooser);
     page.on("filechooser", listener);
     removals.push(() => page.off("filechooser", listener));
   }

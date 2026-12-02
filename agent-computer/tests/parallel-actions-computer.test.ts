@@ -81,11 +81,19 @@ type Snapshot = {
   elements: Array<{ ref: string; role: string; name: string; value?: string }>;
 };
 
+async function takeSnapshot(): Promise<Snapshot> {
+  const { status, json } = await call<Snapshot>("/snapshot", {});
+  if (status !== 200) {
+    throw new Error(
+      `/snapshot answered ${status}, expected 200. The computer said: ${JSON.stringify(json)}`,
+    );
+  }
+  return json;
+}
+
 async function openForm(): Promise<Snapshot> {
   expect((await call("/navigate", { url: `${origin}/new` })).status).toBe(200);
-  const { status, json } = await call<Snapshot>("/snapshot", {});
-  expect(status).toBe(200);
-  return json;
+  return takeSnapshot();
 }
 
 function refOf(snap: Snapshot, name: string): string {
@@ -95,7 +103,7 @@ function refOf(snap: Snapshot, name: string): string {
 }
 
 async function values(): Promise<Record<string, string | undefined>> {
-  const { json } = await call<Snapshot>("/snapshot", {});
+  const json = await takeSnapshot();
   return Object.fromEntries(
     FIELDS.map((name) => [
       name,

@@ -141,7 +141,7 @@ describe.skipIf(!asked)("paginated snapshots and delta revision", () => {
   });
 
   test("paging to the end returns no token", async () => {
-    const all = await snapshot();
+    await snapshot();
     const lastPage = await snapshot({ pageSize: 100, pageToken: "99999" });
     expect(lastPage.elements).toEqual([]);
     expect(lastPage.nextPageToken).toBeUndefined();

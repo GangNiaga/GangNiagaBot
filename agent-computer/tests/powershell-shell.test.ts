@@ -6,10 +6,10 @@
  * PowerShell is the shell they know.
  */
 
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { findPwsh } from "../src/powershell-profile";
 import { createShell, type ShellResult } from "../src/shell";
 
@@ -185,6 +185,8 @@ describe("the Bot's commands in PowerShell", () => {
     async () => {
       const live = shell();
       const before = await live.run({ command: "Write-Output 'before-slow'" });
+      expect(before.exitCode).toBe(0);
+      expect(before.stdout).toContain("before-slow");
       const started = Date.now();
       const slow = await live.run({
         command: "Start-Sleep -Seconds 5",
@@ -282,10 +284,7 @@ describe("the Bot's commands in PowerShell", () => {
         timeoutMs: 5_000,
       });
       expect(result.exitCode).toBe(0);
-      const clamped =
-        result.stdout.length > 65_536
-          ? result.stdout.slice(-65_536)
-          : result.stdout;
+
       expect(result.stdout.length).toBeLessThanOrEqual(65_536);
     },
     30_000,
