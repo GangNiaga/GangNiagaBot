@@ -794,7 +794,7 @@
       "allowedPaths": [
         "docs/project/**"
       ],
-      "status": "backlog",
+      "status": "ready",
       "kind": "task",
       "owner": null,
       "branch": null,
@@ -9314,16 +9314,31 @@
         "app/tests/**",
         "docs/project/**"
       ],
-      "status": "ready",
+      "status": "done",
       "kind": "task",
-      "owner": null,
-      "branch": null,
-      "worktree": null,
-      "baseSha": null,
-      "claimedAt": null,
-      "evidence": [],
-      "review": null,
-      "handoff": null
+      "owner": "antigravity-coord",
+      "branch": "feat/reconcile-wave1-4-20261202",
+      "worktree": "D:/ChatGPT/GN-worktrees/GN-RECONCILE-20261202",
+      "baseSha": "f0fe3310792ecad0e06534c0a84c9294247b0c83",
+      "claimedAt": "2026-12-03T03:16:05+08:00",
+      "evidence": [
+        "docs/project/evidence/live-02-verification-2026-12-03.md"
+      ],
+      "review": "ses_dc7d7a458ffe8ndmriG7wo41wK (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "handoff": "docs/project/handoffs/LIVE-02-2026-12-03.md",
+      "coordinationRun": "live-02-verified-20261203",
+      "nextStep": "",
+      "integration": {
+        "checkedAt": "2026-12-03T03:16:05+08:00",
+        "files": {
+          "desktop/src-tauri/src/desktop_pet.rs": "cf10f7ac3037bf0f4753dea97d258562126150241af0f3c0805c7d8b301aa671",
+          "app/src/components/desktop/desktop-pet-overlay.tsx": "dcbd7c420488821166cf4e632e029f114e4bd5f0c2b8852765689b05c0e5df18",
+          "app/tests/desktop-pet-overlay.test.tsx": "7f997d48d7ec80c467fa0e1e2d026dc61925321622aa95fc8bee0ea939fe2cd0",
+          "docs/project/evidence/live-02-verification-2026-12-03.md": "2cc2883e2c7a103b9ad3e0fd5d3a12489ac2f0744eceeee969f9151e71d79934",
+          "docs/project/handoffs/LIVE-02-2026-12-03.md": "3dff97cdd2aae6df902970542622d1b2dd24be2027ba401b6a39a2dc1226200f"
+        },
+        "runId": "live-02-verified-20261203"
+      }
     },
     {
       "id": "LIVE-03",

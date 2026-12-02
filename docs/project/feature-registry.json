@@ -659,7 +659,7 @@
       "id": "F60",
       "title": "Update/release management",
       "classification": "expand",
-      "anchors": "resources/app-update.yml; docs/releasing.md",
+      "anchors": "desktop/src-tauri/tauri.updater.conf.json; desktop/src-tauri/src/app_update.rs; docs/desktop-updates.md; docs/releasing.md",
       "acceptance": "Build/sign/verify update channel and recovery; no forced update or unverified binary",
       "status": "unverified",
       "evidence": []
@@ -2527,7 +2527,7 @@
       "parentId": "F60",
       "title": "Update/release management — selectable contract, readiness and boundary verification",
       "classification": "expand",
-      "anchors": "resources/app-update.yml; docs/releasing.md",
+      "anchors": "desktop/src-tauri/tauri.updater.conf.json; desktop/src-tauri/src/app_update.rs; docs/desktop-updates.md; docs/releasing.md",
       "acceptance": "Build/sign/verify update channel and recovery; no forced update or unverified binary (Update/release management — selectable contract, readiness and boundary verification)",
       "status": "unverified",
       "evidence": []
