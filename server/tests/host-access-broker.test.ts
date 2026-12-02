@@ -674,7 +674,7 @@ describe("host access broker", () => {
     test("different requestIds queue separate operations", async () => {
       const broker = createHostAccessBroker();
       broker.rememberGrant(grant());
-      broker.callHost({
+      const first = broker.callHost({
         version: 1,
         requestId: "req-a",
         kind: "list_files",
@@ -683,7 +683,7 @@ describe("host access broker", () => {
         grantId: "grant-1",
         relativePath: ".",
       });
-      broker.callHost({
+      const second = broker.callHost({
         version: 1,
         requestId: "req-b",
         kind: "read_file",
@@ -692,10 +692,36 @@ describe("host access broker", () => {
         grantId: "grant-1",
         relativePath: "notes.txt",
       });
-      const lease = broker.nextDesktopOperation();
-      expect(lease?.operations[0]).toMatchObject({ kind: "list_files" });
-      const next = broker.nextDesktopOperation();
-      expect(next?.operations[0]).toMatchObject({ kind: "read_file" });
+      // Own both promises before leasing: an assertion failure must not leak a
+      // later desktop-disconnect rejection into an unrelated test suite.
+      const settled = Promise.allSettled([first, second]);
+      try {
+        const lease = broker.nextDesktopOperation();
+        expect(lease?.operations[0]).toMatchObject({ kind: "list_files" });
+        const next = broker.nextDesktopOperation();
+        expect(next?.operations[0]).toMatchObject({ kind: "read_file" });
+        expect(lease!.operations[0]!.operationId).not.toBe(
+          next!.operations[0]!.operationId,
+        );
+        broker.resolveDesktopOperation({
+          operationId: lease!.operations[0]!.operationId,
+          ok: true,
+          result: { files: ["a.txt"] },
+        });
+        broker.resolveDesktopOperation({
+          operationId: next!.operations[0]!.operationId,
+          ok: true,
+          result: { content: "hello" },
+        });
+        expect(await settled).toEqual([
+          { status: "fulfilled", value: { files: ["a.txt"] } },
+          { status: "fulfilled", value: { content: "hello" } },
+        ]);
+        expect(broker.statusFor("user-a").pending).toEqual([]);
+      } finally {
+        if (broker.statusFor("user-a").pending.length) broker.stop("user-a");
+        await settled;
+      }
     });
   });
 });
