@@ -1,0 +1,9 @@
+# Manus expansion initialization ? 2026-11-20
+
+Owner-authorized scope via ADR 0002. HEAD observed unchanged: 92e0037062505ec6b694c57017bef9f214c65182. All 95 previous cards retained; 49 new capability records F61?F109 and 59 new board entries (8 epics, 49 draft implementation tickets, 2 gates). Total 109 feature records, 154 cards (38 top-level, 116 child), 24 legacy workstreams, 15 audit findings. Only BASE-01 and REA-01 READY. All feature acceptance remains unverified.
+
+Exact report snapshot SHA-256: 348dc5e3434857cb8e7285f4f9d5914917cc57f3523c17d4c24b1869493d6806; workspace research/manus-studio-v2.1.5-2026-11-20/. Original and snapshot hashes independently compared via Node crypto SHA-256. 12 bundled add-ons, 14 Data API provider families/47 reported read-only operations, 12 Windows-unsupported add-ons assessed as discovery candidates. Named managed add-on operations traced in reference TOOL-INVENTORY.md; full IPC/native/runtime and raw REA trace pending MEX-01.
+
+Observed checks: node docs/project/check-project.mjs --self-test ? exit 0; bun same ? exit 0; eleven negative fixtures rejected; targeted Biome lint ? exit 0; canonical guard passes original mission/architecture/legacy locks plus new scope locks. Initial creation script emitted a ReferenceError in its final logging expression after successful writes; subsequent independent readback verified counts, source digest, mappings and guard. Get-FileHash cmdlet unavailable; Node SHA-256 used instead. No app runtime, live integration or full test suite run.
+
+No runtime code, database, installation, dependencies, original report or locked constitution/architecture/brand modified; no commit/push/deploy. Provider/license/security and independent review pending. MEX-01 and MEX-02 are gates, not completed work. Existing P0 remediation remains first.

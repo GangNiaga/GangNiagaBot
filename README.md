@@ -307,7 +307,7 @@ Untuk memvalidasi keseluruhan stack merangkumi repositori GitHub, pangkalan data
 
 ```powershell
 # Jalankan audit keselamatan dan kesihatan stack penuh (Mod Ketat)
-C:/Users/megat/Scripts/agy-verify.cmd --cwd G:\PILOTKIT -- pwsh -NoProfile -File G:\PILOTKIT\scripts\verify-stack.ps1 -Check -Strict
+pwsh -NoProfile -File PILOTKIT/scripts/verify-stack.ps1 -Check -Strict
 ```
 
 ---
