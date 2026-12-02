@@ -19,7 +19,8 @@ mod zoom;
 mod test_support;
 
 use openbot_desktop_lib::{
-    acquire, app_update, deployment, deployment_release, docker_config, early_downloads, engine,
+    acquire, app_update, deployment, deployment_release, desktop_pet, docker_config,
+    early_downloads, engine,
     engine_versions, env as openbot_env, harness, host_access, install, local_eval,
     local_eval_state, logging, own_machine, preparation,
     problem::{LeftoverReset, Problem},
@@ -6852,6 +6853,143 @@ fn show_status_in_app(app: &tauri::AppHandle) -> bool {
     true
 }
 
+fn pet_data_dir(app: &tauri::AppHandle) -> PathBuf {
+    app.path()
+        .app_local_data_dir()
+        .unwrap_or_else(|_| stack::default_root())
+}
+
+#[tauri::command]
+fn desktop_pet_state(app: tauri::AppHandle) -> desktop_pet::DesktopPetState {
+    desktop_pet::load_state(&pet_data_dir(&app))
+}
+
+#[tauri::command]
+fn open_desktop_pet(app: tauri::AppHandle) -> Result<desktop_pet::DesktopPetState, String> {
+    let dir = pet_data_dir(&app);
+    let mut state = desktop_pet::load_state(&dir);
+    state.enabled = true;
+    state.visible = true;
+    state.clamp(None);
+
+    if let Some(window) = app.get_webview_window(desktop_pet::PET_WINDOW_LABEL) {
+        let _ = window.show();
+        let _ = window.unminimize();
+        let _ = desktop_pet::save_state(&dir, &state);
+        return Ok(state);
+    }
+
+    let root = cleanup_root(&app.state::<Shell>(), &stack::default_root());
+    let mut url = ports_for_shell(&app)
+        .ok()
+        .and_then(|ports| owned_app_url(&app.state::<Shell>(), &root, &ports))
+        .and_then(|raw| raw.parse::<tauri::Url>().ok())
+        .ok_or_else(|| "OpenBot app must be running before opening the Desktop Pet.".to_string())?;
+    url.set_path("/desktop-pet");
+    trust_owned_app(&app, url.as_str());
+
+    tauri::WebviewWindowBuilder::new(
+        &app,
+        desktop_pet::PET_WINDOW_LABEL,
+        tauri::WebviewUrl::External(url),
+    )
+    .title("GANGNIAGA Desktop Pet")
+    .inner_size(state.width, state.height)
+    .min_inner_size(desktop_pet::MIN_PET_WIDTH, desktop_pet::MIN_PET_HEIGHT)
+    .max_inner_size(desktop_pet::MAX_PET_WIDTH, desktop_pet::MAX_PET_HEIGHT)
+    .position(state.x, state.y)
+    .decorations(false)
+    .always_on_top(true)
+    .skip_taskbar(true)
+    .resizable(true)
+    .build()
+    .map_err(|error| format!("Could not open native Desktop Pet window: {error}"))?;
+
+    let _ = desktop_pet::save_state(&dir, &state);
+    Ok(state)
+}
+
+#[tauri::command]
+fn hide_desktop_pet(app: tauri::AppHandle) -> Result<desktop_pet::DesktopPetState, String> {
+    let dir = pet_data_dir(&app);
+    let mut state = desktop_pet::load_state(&dir);
+    state.visible = false;
+    if let Some(window) = app.get_webview_window(desktop_pet::PET_WINDOW_LABEL) {
+        let _ = window.hide();
+    }
+    desktop_pet::save_state(&dir, &state).map_err(|e| e.to_string())?;
+    Ok(state)
+}
+
+#[tauri::command]
+fn close_desktop_pet(app: tauri::AppHandle) -> Result<desktop_pet::DesktopPetState, String> {
+    let dir = pet_data_dir(&app);
+    let mut state = desktop_pet::load_state(&dir);
+    state.enabled = false;
+    state.visible = false;
+    if let Some(window) = app.get_webview_window(desktop_pet::PET_WINDOW_LABEL) {
+        let _ = window.close();
+    }
+    desktop_pet::save_state(&dir, &state).map_err(|e| e.to_string())?;
+    Ok(state)
+}
+
+#[tauri::command]
+fn update_desktop_pet_bounds(
+    app: tauri::AppHandle,
+    x: Option<f64>,
+    y: Option<f64>,
+    width: Option<f64>,
+    height: Option<f64>,
+) -> Result<desktop_pet::DesktopPetState, String> {
+    let dir = pet_data_dir(&app);
+    let mut state = desktop_pet::load_state(&dir);
+    if let Some(nx) = x {
+        state.x = nx;
+    }
+    if let Some(ny) = y {
+        state.y = ny;
+    }
+    if let Some(nw) = width {
+        state.width = nw;
+    }
+    if let Some(nh) = height {
+        state.height = nh;
+    }
+    state.clamp(None);
+    if let Some(window) = app.get_webview_window(desktop_pet::PET_WINDOW_LABEL) {
+        let _ = window.set_size(tauri::LogicalSize::new(state.width, state.height));
+        if x.is_some() || y.is_some() {
+            let _ = window.set_position(tauri::LogicalPosition::new(state.x, state.y));
+        }
+    }
+    desktop_pet::save_state(&dir, &state).map_err(|e| e.to_string())?;
+    Ok(state)
+}
+
+#[tauri::command]
+fn set_desktop_pet_preferences(
+    app: tauri::AppHandle,
+    roaming: Option<bool>,
+    reduced_motion: Option<bool>,
+    character_id: Option<String>,
+) -> Result<desktop_pet::DesktopPetState, String> {
+    let dir = pet_data_dir(&app);
+    let mut state = desktop_pet::load_state(&dir);
+    if let Some(r) = roaming {
+        state.roaming = r;
+    }
+    if let Some(rm) = reduced_motion {
+        state.reduced_motion = rm;
+    }
+    if let Some(cid) = character_id {
+        state.set_character(&cid)?;
+    }
+    state.clamp(None);
+    desktop_pet::save_state(&dir, &state).map_err(|e| e.to_string())?;
+    Ok(state)
+}
+
 /// What the Status window shows. Read fresh each time; nothing here is kept.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -10349,6 +10487,12 @@ fn main() {
             open_log_folder,
             troubleshooting_logs,
             save_troubleshooting_logs,
+            desktop_pet_state,
+            open_desktop_pet,
+            hide_desktop_pet,
+            close_desktop_pet,
+            update_desktop_pet_bounds,
+            set_desktop_pet_preferences,
         ])
         // A packaged application is not a browser tab. Left alone, WebView2 answers a right-click
         // with Back, Refresh, Save as and Print: Back walks the window out of OpenBot with nothing

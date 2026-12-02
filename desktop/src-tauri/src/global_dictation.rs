@@ -134,7 +134,7 @@ impl GlobalDictationSession {
     pub fn insert_allowed(&self) -> bool {
         self.is_listening()
             && matches!(self.confirmation, Confirmation::Confirmed)
-            && self.target.is_some_and(|target| target.insertable())
+            && self.target.as_ref().is_some_and(|target| target.insertable())
     }
 
     /// The person confirms the target and transcript.

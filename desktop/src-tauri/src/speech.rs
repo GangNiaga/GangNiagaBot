@@ -441,7 +441,7 @@ pub fn global_dictation_available(language: &str) -> Availability {
 pub fn global_dictation_start(
     language: &str,
     clipboard: ClipboardHandling,
-    send: impl Fn(speech::Event) -> bool + Send + 'static,
+    send: impl Fn(Event) -> bool + Send + 'static,
 ) -> Option<u64> {
     let Some(tag) = language_tag(language) else {
         return None;
@@ -452,14 +452,14 @@ pub fn global_dictation_start(
     };
     *GLOBAL_DICTATION.lock().unwrap() =
         Some(GlobalDictationSession::new(dictation_language, clipboard));
-    if let Some((before, _)) = GLOBAL_DICTATION_SPEECH.lock().unwrap().take() {
+    if let Some(before) = GLOBAL_DICTATION_SPEECH.lock().unwrap().take() {
         control(before, Control::Abort);
     }
     let id = NEXT_SESSION.fetch_add(1, Ordering::SeqCst);
     let speech_id = start(
         &tag,
-        move |event: speech::Event| -> bool {
-            if let speech::Event::Result { text, is_final, .. } = &event {
+        move |event: Event| -> bool {
+            if let Event::Result { text, is_final, .. } = &event {
                 if *is_final {
                     if let Ok(mut session) = GLOBAL_DICTATION.lock() {
                         if let Some(session) = session.as_mut() {

@@ -6,6 +6,7 @@ pub mod cli_release;
 pub mod composio;
 pub mod deployment;
 pub mod deployment_release;
+pub mod desktop_pet;
 pub mod docker_config;
 pub mod docker_desktop;
 pub mod docker_desktop_update;
