@@ -51,6 +51,7 @@ export default defineConfig({
     "./src/db/schema/library.ts",
     "./src/db/schema/model-policy.ts",
     "./src/db/schema/search.ts",
+    "./src/tasks/projects/schema.ts",
   ],
   out: "./drizzle",
   dbCredentials: {

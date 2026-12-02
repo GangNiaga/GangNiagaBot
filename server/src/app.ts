@@ -187,7 +187,12 @@ import {
 import { createRecorderRoutes } from "./recorder/routes";
 import type { RecorderExtensionDeps } from "./recorder/wiring";
 import { createReleaseStatusRoutes } from "./release-status";
-import { callerOf, createOriginGuard, createSingleUserGate, singleUserRefusal } from "./request-trust";
+import {
+  callerOf,
+  createOriginGuard,
+  createSingleUserGate,
+  singleUserRefusal,
+} from "./request-trust";
 import type { ResponsibilityBindingStore } from "./responsibilities/bindings";
 import type { ResponsibilityEngine } from "./responsibilities/engine";
 import { createGithubResponsibilityRoutes } from "./responsibilities/github";
@@ -203,6 +208,9 @@ import { createCoworkerRoutingService } from "./routing/service";
 import { createSearchRoutes } from "./search/routes";
 import type { SelfHostBanner } from "./self-host-banner";
 import { createSetupRoutes, type SetupSources } from "./setup/checklist";
+import { createCeoMandateRoutes } from "./tasks/projects/ceo-mandate";
+import type { ProjectStore } from "./tasks/projects/contracts";
+import { createProjectRoutes } from "./tasks/projects/routes";
 import { createTaskRoutes } from "./tasks/routes";
 import type { TaskRunner } from "./tasks/runner";
 import type { TaskStore } from "./tasks/store";
@@ -220,6 +228,7 @@ import type { UserPreferencesStore } from "./user-preferences";
 import { userPreferencesRoutes } from "./user-preferences-routes";
 import { createVoiceProvider } from "./voice/provider";
 import { createVoiceRoutes } from "./voice/routes";
+import { createTtsRoutes } from "./voice/tts";
 import type { VoiceSessionServices } from "./voice/session-routes";
 import {
   DIRECTORY_PATH as WEB_BOT_AUTH_DIRECTORY_PATH,
@@ -529,6 +538,8 @@ export function createApp(
     proactive?: { store: ProactiveStore; engine: ProactiveEngine };
     /** Started items, each run as a task in a conversation of its own. See tasks/runner.ts. */
     tasks?: { store: TaskStore; runner: TaskRunner };
+    /** Scoped Project Rooms, project tasks, and CEO mandate/boardroom records. */
+    projects?: ProjectStore;
     responsibilities?: {
       store: ResponsibilityStore;
       engine: ResponsibilityEngine;
@@ -811,7 +822,9 @@ export function createApp(
     let userId: string;
     if (config.singleUser && !auth) {
       const refused = singleUserRefusal(
-        context.req.raw, callerOf(context), config.singleUserAccess,
+        context.req.raw,
+        callerOf(context),
+        config.singleUserAccess,
       );
       if (refused) return context.json({ error: refused }, 403);
       userId = DEV_ACTOR.id;
@@ -834,7 +847,8 @@ export function createApp(
           503,
         );
       }
-      if (!session) return context.json({ error: "Authentication required." }, 401);
+      if (!session)
+        return context.json({ error: "Authentication required." }, 401);
       userId = session.user.id;
     }
     let database: boolean | null = null;
@@ -925,6 +939,7 @@ export function createApp(
         : undefined,
     ),
   );
+  app.route("/api/tts", createTtsRoutes(requireUser, config.tts));
   app.route(
     "/api/voice",
     createVoiceRoutes(
@@ -1281,10 +1296,7 @@ export function createApp(
             "localPreviewCompanyId requires single-user mode without organization authority.",
           );
         }
-        assertLocalPreviewDatabaseUrl(
-          config.databaseUrl,
-          "config.databaseUrl",
-        );
+        assertLocalPreviewDatabaseUrl(config.databaseUrl, "config.databaseUrl");
         return {
           companyId: config.localPreviewCompanyId,
           databaseUrl: config.databaseUrl,
@@ -2409,6 +2421,16 @@ export function createApp(
         requireUser,
       ),
     );
+  if (coworker?.projects) {
+    app.route(
+      "/api/projects",
+      createProjectRoutes(coworker.projects, requireUser),
+    );
+    app.route(
+      "/api/ceo",
+      createCeoMandateRoutes(coworker.projects, requireUser),
+    );
+  }
   if (coworker?.memory)
     app.route(
       "/api/memory",
@@ -2524,7 +2546,25 @@ export function createApp(
    * and transport; tools are registered from the plugin store on each request.
    */
   if (pluginStore) {
-    app.all("/mcp", requireUser, createMcpServerHandler(pluginStore));
+    app.all(
+      "/mcp",
+      requireUser,
+      createMcpServerHandler(pluginStore, {
+        ownsBot: async (actor, botId) => {
+          const bot = await agentProfileStore?.get(actor, botId);
+          return bot?.ownerUserId === actor.id && !bot.systemOwned;
+        },
+        mayUseBots: async (actor) => {
+          if (peopleStore && (await peopleStore.find(actor.id))?.revoked)
+            return false;
+          const controls = enterpriseControls();
+          return (
+            !controls || (await controls.capabilityFor(actor.id, "useBots"))
+          );
+        },
+        allowedOrigins: config.browserOrigins,
+      }),
+    );
   }
 
   /*

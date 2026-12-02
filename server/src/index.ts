@@ -340,6 +340,7 @@ import {
 import { createSelfHostBanner } from "./self-host-banner";
 import { createSetupSources, modelKeyOf } from "./setup/checklist";
 import { createComputerCheck } from "./setup/computer-check";
+import { createProjectStore } from "./tasks/projects/store";
 import { createTaskRunner } from "./tasks/runner";
 import { createTaskStore } from "./tasks/store";
 import { createTaskTurn } from "./tasks/turn";
@@ -3359,6 +3360,8 @@ const app = createApp(
           }),
         slack: deliveryProviders.slack,
         twilio: deliveryProviders.sms,
+        whatsapp: deliveryProviders.whatsapp,
+        telegram: deliveryProviders.telegram,
         pushProjectId: deliveryProviders.pushProjectId,
       },
       webhooks: {
@@ -3368,12 +3371,15 @@ const app = createApp(
         scopeFor: deliveryScopeFor,
         slack: deliveryProviders.slack,
         twilio: deliveryProviders.sms,
+        whatsapp: deliveryProviders.whatsapp,
+        telegram: deliveryProviders.telegram,
         identity: slackCodeRedeemer(identityStore, bootAuditStore),
       },
     },
     memory: { store: personalMemoryStore, ingestion: memoryIngestion },
     proactive: { store: proactiveStore, engine: proactiveEngine },
     tasks: { store: taskStore, runner: taskRunner },
+    projects: createProjectStore(database),
     responsibilities: {
       store: responsibilityStore,
       engine: responsibilityEngine,

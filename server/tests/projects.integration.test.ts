@@ -15,64 +15,11 @@ const suite = randomUUID().slice(0, 8);
 const people: string[] = [];
 
 beforeAll(async () => {
-  await database.execute(sql`
-    CREATE TABLE IF NOT EXISTS projects (
-      id text PRIMARY KEY,
-      owner_user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      title text NOT NULL,
-      description text,
-      idempotency_key text,
-      status text NOT NULL DEFAULT 'open',
-      created_at timestamp with time zone NOT NULL DEFAULT now(),
-      updated_at timestamp with time zone NOT NULL DEFAULT now()
-    );
-    CREATE INDEX IF NOT EXISTS projects_owner_idx ON projects(owner_user_id);
-    CREATE UNIQUE INDEX IF NOT EXISTS projects_idempotency_key_idx
-      ON projects(owner_user_id, idempotency_key);
-
-    CREATE TABLE IF NOT EXISTS project_tasks (
-      id text PRIMARY KEY,
-      project_id text NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
-      owner_user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      title text NOT NULL,
-      description text,
-      status text NOT NULL DEFAULT 'open',
-      idempotency_key text,
-      created_at timestamp with time zone NOT NULL DEFAULT now(),
-      updated_at timestamp with time zone NOT NULL DEFAULT now()
-    );
-    CREATE INDEX IF NOT EXISTS project_tasks_project_idx ON project_tasks(project_id);
-    CREATE INDEX IF NOT EXISTS project_tasks_owner_idx ON project_tasks(owner_user_id);
-    CREATE UNIQUE INDEX IF NOT EXISTS project_tasks_idempotency_key_idx
-      ON project_tasks(owner_user_id, idempotency_key);
-
-    CREATE TABLE IF NOT EXISTS project_messages (
-      id text PRIMARY KEY,
-      project_id text NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
-      task_id text REFERENCES project_tasks(id) ON DELETE CASCADE,
-      owner_user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      content text NOT NULL,
-      created_at timestamp with time zone NOT NULL DEFAULT now()
-    );
-    CREATE INDEX IF NOT EXISTS project_messages_project_idx ON project_messages(project_id);
-    CREATE INDEX IF NOT EXISTS project_messages_task_idx ON project_messages(task_id);
-    CREATE INDEX IF NOT EXISTS project_messages_owner_idx ON project_messages(owner_user_id);
-
-    CREATE TABLE IF NOT EXISTS project_attachments (
-      id text PRIMARY KEY,
-      project_id text NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
-      task_id text REFERENCES project_tasks(id) ON DELETE CASCADE,
-      owner_user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-      name text NOT NULL,
-      mime_type text,
-      size integer,
-      url text,
-      created_at timestamp with time zone NOT NULL DEFAULT now()
-    );
-    CREATE INDEX IF NOT EXISTS project_attachments_project_idx ON project_attachments(project_id);
-    CREATE INDEX IF NOT EXISTS project_attachments_task_idx ON project_attachments(task_id);
-    CREATE INDEX IF NOT EXISTS project_attachments_owner_idx ON project_attachments(owner_user_id);
-  `);
+  // The dedicated fixture must be migrated by the real migration runner.
+  const rows = await database.execute(
+    sql`select count(*)::int as count from information_schema.tables where table_schema='public' and table_name in ('projects','project_tasks','project_messages','project_attachments')`,
+  );
+  expect(Number(rows[0]?.count)).toBe(4);
 });
 
 const requireUser: MiddlewareHandler<{ Variables: AppVariables }> = async (
