@@ -4,15 +4,14 @@ import {
   recheckAccessContext,
   resolveAccessContext,
 } from "../src/access/context";
-import { decideFromSnapshot } from "../src/admin/controls";
-import type { Snapshot } from "../src/admin/settings-store";
+import { decideFromSnapshot, type EnterpriseSnapshot } from "../src/admin/controls";
+import type { NetworkPolicyRow } from "../src/admin/settings-store";
 import { DEV_ACTOR } from "../src/auth/dev-actor";
 import type { AuthenticatedActor } from "../src/auth/guards";
 import {
   type EgressPolicy,
   effectiveNetworkPolicy,
   egressDecision,
-  type NetworkPolicyRow,
   withPolicyPushOnWake,
 } from "../src/computer/policy-network";
 import type { OrganizationCompanyBinding } from "../src/config";
@@ -73,7 +72,8 @@ function authority(
   };
 }
 
-function mockDatabase(): Database & {
+function mockDatabase(): {
+  db: Database;
   inserts: Reservation[];
   updates: { status: string; actualMinor: number | null }[];
 } {
@@ -138,7 +138,9 @@ describe("SEC-01: two-tenant and personal/company access isolation", () => {
       }),
     });
     expect(ctx.scope.kind).toBe("company");
-    expect(ctx.scope.companyId).toBe("comp_alpha");
+    expect(ctx.scope.kind === "company" ? ctx.scope.companyId : undefined).toBe(
+      "comp_alpha",
+    );
   });
 
   test("Alpha actor cannot bind Beta company (wrong_company)", async () => {
@@ -280,8 +282,12 @@ describe("SEC-01: two-tenant and personal/company access isolation", () => {
         }),
       },
     );
-    expect(alphaCtx.scope.companyId).toBe("comp_alpha");
-    expect(betaCtx.scope.companyId).toBe("comp_beta");
+    expect(alphaCtx.scope.kind === "company" ? alphaCtx.scope.companyId : undefined).toBe(
+      "comp_alpha",
+    );
+    expect(betaCtx.scope.kind === "company" ? betaCtx.scope.companyId : undefined).toBe(
+      "comp_beta",
+    );
     expect(alphaCtx.requestId).not.toBe(betaCtx.requestId);
   });
 });
@@ -292,7 +298,7 @@ describe("SEC-01: account-bound key pool and paid-fallback budget isolation", ()
     pool.registerKey("openai", "key-a", "acc-tenant-a");
     pool.registerKey("openai", "key-b", "acc-tenant-b");
 
-    const firstA = pool.acquireKey("openai", "acc-tenant-a");
+    const firstA = pool.acquireKey("openai", "acc-tenant-a")!;
     expect(firstA?.key).toBe("key-a");
 
     pool.recordRateLimit(firstA, 60_000);
@@ -559,7 +565,7 @@ describe("SEC-01: deny-by-default production policy", () => {
   test("Subscription plan model rejects with ModelNotConfiguredError when excluded by modelPolicy", async () => {
     const complete = createModelCompleter({
       model: {
-        provider: "chatgpt",
+        provider: "openai",
         defaultModel: "gpt-4",
         plan: {
           provider: "chatgpt",
@@ -674,7 +680,7 @@ describe("SEC-01: computer and network egress isolation", () => {
   });
 
   test("decideFromSnapshot refuses with network:none when no policy", () => {
-    const snapshot: Snapshot | undefined = {
+    const snapshot: EnterpriseSnapshot | undefined = {
       rows: [],
       admins: new Set<string>(),
       groupsByUser: new Map<string, string[]>(),
@@ -683,7 +689,7 @@ describe("SEC-01: computer and network egress isolation", () => {
         mcpAllowlist: { enabled: false, servers: [] },
       },
       network: [],
-    } as unknown as Snapshot;
+    } as unknown as EnterpriseSnapshot;
     const refusal = decideFromSnapshot(snapshot, {
       intent: "navigate",
       tool: { name: "computer_navigate" },
@@ -709,7 +715,7 @@ describe("SEC-01: computer and network egress isolation", () => {
         botId === "bot-1"
           ? ({ mode: "deny_all", rules: [] } as EgressPolicy)
           : undefined,
-      fetchImpl: (async (input) => {
+      fetchImpl: (async (input: unknown) => {
         const url = String(input);
         if (url.includes("/egress-policy")) pushedBots.push(url);
         return new Response("ok");

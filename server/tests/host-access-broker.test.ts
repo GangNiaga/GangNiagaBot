@@ -7,7 +7,7 @@ import {
   createHostAccessBroker,
   HostAccessRefusedError,
 } from "../src/host-access/broker";
-import type { HostAccessDesktopOperation } from "../src/host-access/schema";
+import type { HostAccessDesktopOperation, HostAccessRequestVersion } from "../src/host-access/schema";
 
 describe("host access broker", () => {
   test("a folder grant request queues a native picker operation and stores only the returned opaque grant", async () => {
@@ -535,7 +535,10 @@ describe("host access broker", () => {
 
   test("an approval gate replay returns the cached result without the desktop", async () => {
     const broker = createHostAccessBroker(Date.now, {
-      approvalGate: async () => ({ replay: { cached: true } }),
+      approvalGate: async () => ({
+        replay: { cached: true },
+        complete: async () => undefined,
+      }),
     });
     broker.rememberGrant({
       id: "grant-1",
@@ -572,7 +575,7 @@ describe("host access broker", () => {
       broker.rememberGrant(grant());
       await expect(
         broker.callHost({
-          version: 9,
+          version: 9 as unknown as HostAccessRequestVersion,
           requestId: "req-1",
           kind: "list_files",
           botId: "bot-a",

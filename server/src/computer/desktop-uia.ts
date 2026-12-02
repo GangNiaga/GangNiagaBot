@@ -196,6 +196,21 @@ function psStringExpr(value: string): string {
   return `[System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String('${b64}'))`;
 }
 
+/**
+ * Emits a structured, non-secret diagnostic note for silent catch boundaries.
+ * Never logs credentials, API keys, personal paths, or payload data. Only
+ * component, event, action/stage and error type/message are recorded.
+ */
+function uiaDiagnostic(event: string, detail: Record<string, unknown>): void {
+  console.debug(
+    JSON.stringify({
+      component: "desktop-uia",
+      event,
+      ...detail,
+    }),
+  );
+}
+
 function resolveWebBridgeApiKey(): string {
   if (process.env.GANGNIAGA_API_KEY) {
     return process.env.GANGNIAGA_API_KEY;
@@ -213,8 +228,12 @@ function resolveWebBridgeApiKey(): string {
           return data.apiKey;
         }
       }
-    } catch {
-      // Ignore fallback errors when reading local auth file
+    } catch (err) {
+      uiaDiagnostic("webbridge_auth_file_read_failed", {
+        errorName: err instanceof Error ? err.name : String(err),
+        errorMessage: err instanceof Error ? err.message : String(err),
+      });
+      // Ignore fallback errors when reading local auth file; no credentials are logged.
     }
   }
   return "";
@@ -335,7 +354,9 @@ foreach ($w in $wins) {
             $win = $w
             break
         }
-    } catch {}
+    } catch {
+        # Diagnostic: a single UIA element/window property read may throw; skip it and continue.
+    }
 }
 
 if (-not $win) {
@@ -357,7 +378,9 @@ foreach ($el in $descendants) {
             $target = $el
             break
         }
-    } catch {}
+    } catch {
+        # Diagnostic: a single UIA element/window property read may throw; skip it and continue.
+    }
 }
 
 if (-not $target) {
@@ -368,7 +391,9 @@ if (-not $target) {
                 $target = $el
                 break
             }
-        } catch {}
+        } catch {
+        # Diagnostic: a single UIA element/window property read may throw; skip it and continue.
+    }
     }
 }
 
@@ -476,7 +501,9 @@ foreach ($w in $wins) {
             $win = $w
             break
         }
-    } catch {}
+    } catch {
+        # Diagnostic: a single UIA element/window property read may throw; skip it and continue.
+    }
 }
 
 if (-not $win) {
@@ -493,7 +520,9 @@ foreach ($el in $descendants) {
             $target = $el
             break
         }
-    } catch {}
+    } catch {
+        # Diagnostic: a single UIA element/window property read may throw; skip it and continue.
+    }
 }
 
 if (-not $target) {
@@ -507,7 +536,9 @@ if ($target.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Patte
     $pattern.SetValue($val)
     $method = "ValuePattern"
 } else {
-    try { $target.SetFocus() } catch {}
+    try { $target.SetFocus() } catch {
+        # Diagnostic: focusing the target may throw; fall back to SendKeys without focus.
+    }
     $escapedVal = [regex]::Replace($val, '([+^%~(){}[]])', '{$1}')
     [System.Windows.Forms.SendKeys]::SendWait($escapedVal)
     $method = "SendKeys"
@@ -575,7 +606,9 @@ foreach ($w in $wins) {
             $win = $w
             break
         }
-    } catch {}
+    } catch {
+        # Diagnostic: a single UIA element/window property read may throw; skip it and continue.
+    }
 }
 
 if (-not $win) {
@@ -594,7 +627,9 @@ if ($tblSel) {
                 $table = $el
                 break
             }
-        } catch {}
+        } catch {
+        # Diagnostic: a single UIA element/window property read may throw; skip it and continue.
+    }
     }
 }
 
@@ -606,7 +641,9 @@ if (-not $table) {
                 $table = $el
                 break
             }
-        } catch {}
+        } catch {
+        # Diagnostic: a single UIA element/window property read may throw; skip it and continue.
+    }
     }
 }
 
@@ -740,7 +777,9 @@ foreach ($w in $wins) {
             $matched = $w
             break
         }
-    } catch {}
+    } catch {
+        # Diagnostic: a single UIA element/window property read may throw; skip it and continue.
+    }
 }
 
 if (-not $matched) {
@@ -845,7 +884,9 @@ foreach ($w in $wins) {
             $matched = $w
             break
         }
-    } catch {}
+    } catch {
+        # Diagnostic: a single UIA element/window property read may throw; skip it and continue.
+    }
 }
 
 if (-not $matched) {
@@ -990,7 +1031,9 @@ foreach ($w in $wins) {
             $win = $w
             break
         }
-    } catch {}
+    } catch {
+        # Diagnostic: a single UIA element/window property read may throw; skip it and continue.
+    }
 }
 if (-not $win) {
     @{ ok = $false; error = "WINDOW_NOT_FOUND: $title" } | ConvertTo-Json -Compress
@@ -1023,7 +1066,9 @@ foreach ($el in $desc) {
                 height = [int]$rect.Height
             }
         }
-    } catch {}
+    } catch {
+        # Diagnostic: a single UIA element/window property read may throw; skip it and continue.
+    }
 }
 @{
     ok = $true
@@ -1397,7 +1442,12 @@ foreach ($el in $desc) {
           details: json.details,
         },
       };
-    } catch {
+    } catch (err) {
+      uiaDiagnostic("webbridge_call_failed", {
+        action,
+        errorName: err instanceof Error ? err.name : String(err),
+        errorMessage: err instanceof Error ? err.message : String(err),
+      });
       return { attempted: false };
     } finally {
       clearTimeout(timer);
@@ -1469,7 +1519,13 @@ foreach ($el in $desc) {
           const timer = setTimeout(() => {
             try {
               child.kill();
-            } catch {}
+            } catch (err) {
+              uiaDiagnostic("powershell_process_kill_failed", {
+                action,
+                stage: "timeout",
+                errorName: err instanceof Error ? err.name : String(err),
+              });
+            }
             finish({
               stdout: out,
               stderr: err ? `${err} (timeout)` : "Execution timed out",
@@ -1485,7 +1541,13 @@ foreach ($el in $desc) {
               overflowed = true;
               try {
                 child.kill();
-              } catch {}
+              } catch (err) {
+                uiaDiagnostic("powershell_process_kill_failed", {
+                  action,
+                  stage: "stdout_overflow",
+                  errorName: err instanceof Error ? err.name : String(err),
+                });
+              }
               finish({
                 stdout: "",
                 stderr: `PowerShell stdout exceeded ${MAX_PS_OUTPUT_BYTES} byte limit`,
@@ -1504,7 +1566,13 @@ foreach ($el in $desc) {
               overflowed = true;
               try {
                 child.kill();
-              } catch {}
+              } catch (err) {
+                uiaDiagnostic("powershell_process_kill_failed", {
+                  action,
+                  stage: "stderr_overflow",
+                  errorName: err instanceof Error ? err.name : String(err),
+                });
+              }
               finish({
                 stdout: "",
                 stderr: `PowerShell stderr exceeded ${MAX_PS_OUTPUT_BYTES} byte limit`,
@@ -1556,7 +1624,8 @@ foreach ($el in $desc) {
               error: parsed.error,
             };
           } catch {
-            // Try next candidate line
+            // Try next candidate line; a single malformed line must not discard valid output.
+            uiaDiagnostic("powershell_json_line_parse_skipped", { action });
           }
         }
       }

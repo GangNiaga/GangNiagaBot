@@ -46,7 +46,10 @@ function makeStep(
   };
 }
 
-function fakeStore(): AutomationStore {
+function fakeStore(): AutomationStore & {
+  setGraph(nodes: unknown[], edges: unknown[]): void;
+  setRunStatus(runId: string, status: RunStatus): void;
+} {
   const runs = new Map<string, RunRecord>();
   const steps = new Map<string, StepRecord>();
   const graphs = new Map<string, { nodes: unknown[]; edges: unknown[] }>();
@@ -118,7 +121,7 @@ function fakeStore(): AutomationStore {
   };
 }
 
-function fakeQueue() {
+function fakeQueue(): AutomationQueue & { offeredKeys(): string[] } {
   const offered = new Set<string>();
   return {
     async offerStep(input) {
@@ -133,7 +136,7 @@ function fakeQueue() {
   };
 }
 
-function fakeReceipts() {
+function fakeReceipts(): ReceiptStore {
   const intents: DispatchIntent[] = [];
   const receipts: ExternalReceipt[] = [];
   return {
@@ -148,6 +151,9 @@ function fakeReceipts() {
     },
     async listReceipts(runId) {
       return receipts.filter((r) => r.runId === runId);
+    },
+    async unreconciled() {
+      return [];
     },
   };
 }
@@ -272,8 +278,11 @@ describe("reconcileIntent", () => {
 });
 
 async function startedRun(
-  store: AutomationStore,
-  queue: AutomationQueue,
+  store: AutomationStore & {
+    setGraph(nodes: unknown[], edges: unknown[]): void;
+    setRunStatus(runId: string, status: RunStatus): void;
+  },
+  queue: AutomationQueue & { offeredKeys(): string[] },
   receipts: ReceiptStore,
   graphNodes: Array<{ id: string; kind: string; effect: StepEffect }>,
   edges: Array<{ from: string; to: string }>,

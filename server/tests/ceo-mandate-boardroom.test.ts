@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
-import { CASH_FORECAST_EXAMPLE } from "@openbot/shared/ceo-cash-forecast";
+import {
+  CASH_FORECAST_EXAMPLE,
+  calculateForecast,
+} from "@openbot/shared/ceo-cash-forecast";
 import { Hono, type MiddlewareHandler } from "hono";
 import type { AppVariables } from "../src/auth/guards";
 import { createCeoMandateRoutes } from "../src/tasks/projects/ceo-mandate";
@@ -498,5 +501,138 @@ describe("CEO-01 P1–P4: Mandate, Project Room, Proposal & Boardroom", () => {
     );
     expect(blockedProposal.status).toBe(403);
     expect((await blockedProposal.json()).code).toBe("mandate_revoked");
+  });
+
+  test("P5 · RM0 pilot harness: zero fabricated revenue, no unapproved spend, replay-rejected unlock", async () => {
+    const now = new Date("2026-12-02T12:00:00.000Z");
+    const { call, store } = makeApp(() => now);
+
+    // RM0 mandate: exactly one Project Room & one Task, idempotent on repeat
+    const mRes = await call("owner-1", "POST", "/mandates", {
+      objective: "YouTube RM5,000/month RM0 pilot",
+      budgetCapSen: 0,
+      idempotencyKey: "rm0-pilot-001",
+    });
+    expect(mRes.status).toBe(201);
+    const { mandate } = await mRes.json();
+    expect(mandate.budgetCapSen).toBe(0);
+    expect(await store.listProjects("owner-1")).toHaveLength(1);
+    expect(await store.listTasks("owner-1", mandate.projectId)).toHaveLength(1);
+
+    // RM0 proposal: zero additional cash spend -> not breached
+    const rm0Forecast = structuredClone(CASH_FORECAST_EXAMPLE);
+    const pRes = await call(
+      "owner-1",
+      "POST",
+      `/mandates/${mandate.mandateId}/proposals`,
+      {
+        summary: "RM0 organic digital work tutorials (BM)",
+        recommendation: "Publish 8 native demos per month at RM0 cash spend",
+        alternatives: ["Defer until channel eligibility"],
+        assumptions: ["Eligible from month 4"],
+        sources: [
+          {
+            label: "YouTube Partner Program",
+            ref: "https://support.google.com/youtube/answer/72851",
+          },
+        ],
+        cashForecast: rm0Forecast,
+      },
+    );
+    expect(pRes.status).toBe(201);
+    const { proposal: rm0 } = await pRes.json();
+    expect(rm0.forecastComputed.mandateBudgetBreached).toBe(false);
+
+    // Approve RM0 proposal with future expiry; unlock once; replay rejected
+    const expiresAt = new Date(
+      Date.parse("2026-12-02T12:00:00.000Z") + 3_600_000,
+    ).toISOString();
+    const dRes = await call(
+      "owner-1",
+      "POST",
+      `/mandates/${mandate.mandateId}/decisions`,
+      {
+        proposalVersion: rm0.version,
+        proposalDigest: rm0.digest,
+        decision: "approve",
+        expiresAt,
+      },
+    );
+    expect(dRes.status).toBe(201);
+    const { decision } = await dRes.json();
+
+    const unlockOk = await call(
+      "owner-1",
+      "POST",
+      `/mandates/${mandate.mandateId}/unlock`,
+      {
+        decisionId: decision.decisionId,
+        proposalVersion: rm0.version,
+        proposalDigest: rm0.digest,
+        actionSummary: "RM0 pilot production plan",
+      },
+    );
+    expect(unlockOk.status).toBe(200);
+
+    const replay = await call(
+      "owner-1",
+      "POST",
+      `/mandates/${mandate.mandateId}/unlock`,
+      {
+        decisionId: decision.decisionId,
+        proposalVersion: rm0.version,
+        proposalDigest: rm0.digest,
+        actionSummary: "Replay attempt",
+      },
+    );
+    expect(replay.status).toBe(409);
+    expect((await replay.json()).code).toBe("decision_replay_rejected");
+
+    // Unapproved spend under RM0 cap: RM1/month additional spend -> breached, approve refused
+    const breaching = structuredClone(CASH_FORECAST_EXAMPLE);
+    breaching.scenarios.base.monthlyAdditionalCashSen = 100;
+    const bRes = await call(
+      "owner-1",
+      "POST",
+      `/mandates/${mandate.mandateId}/proposals`,
+      {
+        summary: "Paid ads draft",
+        recommendation: "Spend RM1/mo",
+        alternatives: ["Organic BM tutorials"],
+        assumptions: ["RM5 effective RPM"],
+        cashForecast: breaching,
+      },
+    );
+    expect(bRes.status).toBe(201);
+    const { proposal: breach } = await bRes.json();
+    expect(breach.forecastComputed.mandateBudgetBreached).toBe(true);
+    const blocked = await call(
+      "owner-1",
+      "POST",
+      `/mandates/${mandate.mandateId}/decisions`,
+      {
+        proposalVersion: breach.version,
+        proposalDigest: breach.digest,
+        decision: "approve",
+      },
+    );
+    expect(blocked.status).toBe(403);
+    expect((await blocked.json()).code).toBe("mandate_budget_breached");
+
+    // No fabricated revenue: unknown/null rate -> requiredViews null, monthly revenue null
+    const unknownRate = structuredClone(CASH_FORECAST_EXAMPLE);
+    unknownRate.scenarios.base.rateSenPerThousand = null;
+    const fr = calculateForecast(unknownRate, "base");
+    expect(fr.requiredViews).toBeNull();
+    expect(fr.rows[3]?.revenueSen).toBeNull();
+    expect(fr.rows[4]?.collectedSen).toBeNull();
+
+    // Non-member cannot inspect the mandate or its room
+    const otherRes = await call(
+      "outsider-2",
+      "GET",
+      `/mandates/${mandate.mandateId}`,
+    );
+    expect(otherRes.status).toBe(404);
   });
 });

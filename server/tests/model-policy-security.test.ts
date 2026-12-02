@@ -26,6 +26,7 @@ function mockDatabase(initialRow: ReservationRow | null = null): Database & {
     actualMinor: number | null;
     settledAt: Date | null;
   } | null;
+  row: ReservationRow | null;
 } {
   let capturedSet: {
     status: string;
@@ -35,25 +36,32 @@ function mockDatabase(initialRow: ReservationRow | null = null): Database & {
   let row = initialRow;
   return {
     insert: () => ({
-      values: (vals: unknown) => {
+      values: (vals: Record<string, unknown>) => {
         row = {
-          ...(row ?? {}),
-          ...vals,
+          ...(row ?? {
+            runId: "",
+            maximumMinor: 0,
+            currency: "USD",
+            actualMinor: null,
+            status: "reserved",
+          }),
+          ...(vals as Partial<ReservationRow>),
           actualMinor: null,
-        } as ReservationRow;
+        };
         return {
           returning: () => Promise.resolve([{ id: "res-1", ...vals }]),
         };
       },
     }),
     update: () => ({
-      set: (vals: unknown) => {
+      set: (vals: Record<string, unknown>) => {
         capturedSet = {
-          status: String((vals as { status?: unknown }).status ?? ""),
-          actualMinor: (vals as { actualMinor?: unknown }).actualMinor ?? null,
-          settledAt: (vals as { settledAt?: unknown }).settledAt ?? null,
+          status: String(vals.status ?? ""),
+          actualMinor:
+            typeof vals.actualMinor === "number" ? vals.actualMinor : null,
+          settledAt: vals.settledAt instanceof Date ? vals.settledAt : null,
         };
-        if (row) {
+        if (row && capturedSet) {
           row = {
             ...row,
             status: capturedSet.status,

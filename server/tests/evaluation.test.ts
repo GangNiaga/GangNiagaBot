@@ -1148,7 +1148,11 @@ describe("real capability handlers", () => {
       },
       new AbortController().signal,
     );
-    expect(result.observed.ranked[0]).toBe("billing_faq.pdf");
+    const ranked = result.observed.ranked;
+    expect(Array.isArray(ranked)).toBe(true);
+    if (Array.isArray(ranked)) {
+      expect(ranked[0]).toBe("billing_faq.pdf");
+    }
     expect(result.observed.score).toBeGreaterThan(0);
     expect(result.evidencePaths.length).toBeGreaterThan(0);
   });

@@ -48,7 +48,7 @@ test("authentication and the remote-control header precede provider access", asy
     },
   };
   const unauthorized = createRemoteControlRoutes(
-    (context) => context.json({ error: "Unauthorized" }, 401),
+    async (context) => context.json({ error: "Unauthorized" }, 401),
     provider,
   );
   expect((await unauthorized.request("/session", request())).status).toBe(401);

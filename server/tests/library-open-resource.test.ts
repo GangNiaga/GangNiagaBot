@@ -22,8 +22,12 @@ const otherActorContext: AccessContext = {
 
 function fakeGateway(readFileText = "file contents"): ComputerGateway {
   return {
-    seatFor: async () => ({}) as never,
-    readFile: async (_seat, _actor, input) => {
+    seatFor: (async () => ({}) as never) as ComputerGateway["seatFor"],
+    readFile: (async (
+      _seat: unknown,
+      _actor: unknown,
+      input: { path: string },
+    ) => {
       return {
         untrusted: undefined,
         path: input.path,
@@ -31,8 +35,8 @@ function fakeGateway(readFileText = "file contents"): ComputerGateway {
         truncated: false,
         bytes: new TextEncoder().encode(readFileText).length,
       };
-    },
-    downloadFile: async (_seat, _actor, _input) => {
+    }) as ComputerGateway["readFile"],
+    downloadFile: (async () => {
       const stream = new ReadableStream<Uint8Array>({
         start(controller) {
           controller.enqueue(new TextEncoder().encode("file bytes"));
@@ -40,7 +44,7 @@ function fakeGateway(readFileText = "file contents"): ComputerGateway {
         },
       });
       return { body: stream, bytes: 10, name: "notes.txt" };
-    },
+    }) as unknown as ComputerGateway["downloadFile"],
   } as unknown as ComputerGateway;
 }
 

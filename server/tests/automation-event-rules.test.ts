@@ -6,6 +6,7 @@ import {
   EventRuleRefusedError,
   matchesRule,
   type Rule,
+  type RuleExecution,
   type RuleLeaf,
 } from "../src/automation/event-rule";
 import { verifyWebhookDelivery } from "../src/automation/webhook";
@@ -63,7 +64,7 @@ function fakeStore(): {
   listHistory: (
     ruleId: string,
     options?: { cursor?: string | null; limit?: number },
-  ) => Promise<{ executions: unknown[]; nextCursor: string | null }>;
+  ) => Promise<{ executions: RuleExecution[]; nextCursor: string | null }>;
   recordExecution: (input: {
     ruleId: string;
     eventId: string;

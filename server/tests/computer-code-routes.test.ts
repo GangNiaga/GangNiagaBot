@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { MiddlewareHandler } from "hono";
 import type { AppVariables, AuthenticatedActor } from "../src/auth/guards";
-import type { ProgramNode } from "../src/automation/script-engine";
+import type { ProgramNode, ScriptValue } from "../src/automation/script-engine";
 import { personSeat } from "../src/computer/computer-key";
 import type { ComputerGateway } from "../src/computer/gateway";
 import {
@@ -11,6 +11,7 @@ import {
 } from "../src/computer/gateway";
 import type { PolicyStore } from "../src/computer/policy-store";
 import { createComputerRoutes } from "../src/computer/routes";
+import type { BotAccessCheck } from "../src/agents/profile-policy";
 import type { RunCodeInput, RunCodeResult } from "../src/computer/schema";
 
 const member: AuthenticatedActor = {
@@ -28,19 +29,13 @@ function asActor(): MiddlewareHandler<{ Variables: AppVariables }> {
 
 function appFor(
   gateway: ComputerGateway,
-  canUseBot: (
-    actor: AuthenticatedActor,
-    botId: string,
-  ) => Promise<boolean> = async () => true,
+  canUseBot: BotAccessCheck = async () => true,
 ) {
   return createComputerRoutes(gateway, {} as PolicyStore, asActor(), canUseBot);
 }
 
 function gatewayWith(
-  runCode: (input: {
-    code: unknown;
-    budget?: unknown;
-  }) => Promise<RunCodeResult>,
+  runCode: (input: RunCodeInput) => Promise<RunCodeResult>,
 ): ComputerGateway {
   const gateway = {
     seatFor: async (_botId: string, _personId: string) =>
@@ -48,13 +43,13 @@ function gatewayWith(
     runCode: (
       _seat: unknown,
       _actor: unknown,
-      input: { code: unknown; budget?: unknown },
+      input: RunCodeInput,
     ) => runCode(input),
   } as unknown as ComputerGateway;
   return gateway;
 }
 
-function cell(value: unknown): ProgramNode {
+function cell(value: ScriptValue): ProgramNode {
   return {
     kind: "program",
     body: [{ kind: "return", expression: { kind: "literal", value } }],

@@ -275,7 +275,10 @@ describe("callSiteTool", () => {
         dispatched += 1;
         return { done: true };
       },
-      approvalGate: async () => ({ replay: { already: true } }),
+      approvalGate: async () => ({
+        replay: { already: true },
+        complete: async () => undefined,
+      }),
       candidate: {
         actorId: "user-1",
         botId: "bot-1",
@@ -343,5 +346,40 @@ describe("callSiteTool", () => {
         dispatch: async () => "a string",
       }),
     ).rejects.toThrow(SiteToolOutputError);
+  });
+});
+
+describe("Site tool allowlist boundaries", () => {
+  test("does not mark a tool ready unless capability negotiation agrees (no blanket readiness grant)", async () => {
+    const tools = await discoverSiteTools({
+      pageUrl: PAGE_URL,
+      fetchDeclaredTools: async () => [declared()],
+    });
+
+    expect(tools).toHaveLength(1);
+    expect(tools[0]?.ready).toBe(false);
+    expect(tools[0]?.negotiated).toBeUndefined();
+  });
+
+  test("refuses a consequential site write as a denied unauthorized target without an approval permit", async () => {
+    const writeTool: SiteTool = {
+      ref: "https://example.com/fetch_invoices",
+      name: "fetch_invoices",
+      description: "Fetches invoices.",
+      inputSchema: {
+        type: "object",
+        properties: { limit: { type: "number" } },
+      },
+      origin: "https://example.com",
+      effect: "write",
+      ready: true,
+    };
+    await expect(
+      callSiteTool({
+        tool: writeTool,
+        args: {},
+        dispatch: async () => ({ done: true }),
+      }),
+    ).rejects.toThrow(ApprovalRequiredError);
   });
 });

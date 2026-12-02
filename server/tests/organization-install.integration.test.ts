@@ -391,7 +391,7 @@ describe.skipIf(!enabled)(
       const installInput = {
         ...input,
         organizationKey,
-        roleKeys: ["coordinator", "sales", "finance"] as const,
+        roleKeys: ["coordinator" as const, "sales" as const, "finance" as const],
         createDepartmentConversations: true,
       };
       const before = await service.preview(actor, installInput);

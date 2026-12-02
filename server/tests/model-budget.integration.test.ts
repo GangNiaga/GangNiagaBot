@@ -19,19 +19,20 @@ function mockDatabase(
     status: string;
     actualMinor: number | null;
     settledAt: Date | null;
-  } | null = null;
+  } = { status: "", actualMinor: null, settledAt: null };
   return {
     insert: () => ({
-      values: (vals: unknown) => ({
+      values: (vals: Record<string, unknown>) => ({
         returning: () => Promise.resolve([{ id: "res-1", ...vals }]),
       }),
     }),
     update: () => ({
-      set: (vals: unknown) => {
+      set: (vals: Record<string, unknown>) => {
         capturedSet = {
-          status: String((vals as { status?: unknown }).status ?? ""),
-          actualMinor: (vals as { actualMinor?: unknown }).actualMinor ?? null,
-          settledAt: (vals as { settledAt?: unknown }).settledAt ?? null,
+          status: String(vals.status ?? ""),
+          actualMinor:
+            typeof vals.actualMinor === "number" ? vals.actualMinor : null,
+          settledAt: vals.settledAt instanceof Date ? vals.settledAt : null,
         };
         return { where: () => Promise.resolve(undefined) };
       },
@@ -44,7 +45,13 @@ function mockDatabase(
     get capturedSet() {
       return capturedSet;
     },
-  } as unknown as Database;
+  } as unknown as Database & {
+    capturedSet: {
+      status: string;
+      actualMinor: number | null;
+      settledAt: Date | null;
+    };
+  };
 }
 
 describe("Model Budget Types and Logic", () => {

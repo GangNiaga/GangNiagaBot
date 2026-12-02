@@ -901,6 +901,10 @@ describe("I03 / ADV-01.7: Governed Recorded Browser Procedures", () => {
             name: "shared",
             isolation: "shared",
             locate: async () => targetOrigin,
+            status: async () => ({ botId: "bot-1", state: "ready" }),
+            stop: async () => ({ wasRunning: false }),
+            reset: async () => ({ cleared: false }),
+            list: async () => [],
           },
           auditStore: realAuditStore,
           policy: () => ({

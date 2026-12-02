@@ -114,7 +114,7 @@ async function json(response: Response) {
 describe("agent marketplace", () => {
   test("discovers the agents this person may see, each with its reviewed version", async () => {
     const app = appFor({
-      list: async () => AGENTS,
+      list: async () => [...AGENTS],
       get: async () => null,
     });
     const response = await app.request("http://openbot.test/marketplace");

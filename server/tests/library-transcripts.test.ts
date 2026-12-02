@@ -15,7 +15,7 @@ import {
   transcriptPreview,
 } from "../src/library/transcripts";
 
-const noDb = {} as unknown;
+const noDb = {} as unknown as Parameters<typeof importTranscript>[0];
 
 const baseWords: TranscriptWord[] = [
   { word: "Hello", start: 0, end: 0.5 },

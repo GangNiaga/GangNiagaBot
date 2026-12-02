@@ -64,7 +64,7 @@ function mockComputer(
     },
   });
   servers.push(server);
-  return { port: server.port, calls };
+  return { port: server.port ?? 0, calls };
 }
 
 const actor: AuthenticatedActor = {

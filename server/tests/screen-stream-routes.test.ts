@@ -43,7 +43,7 @@ test("authentication and the screen-stream header precede provider access", asyn
     },
   };
   const unauthorized = createScreenStreamRoutes(
-    (context) => context.json({ error: "Unauthorized" }, 401),
+    async (context) => context.json({ error: "Unauthorized" }, 401),
     provider,
   );
   expect((await unauthorized.request("/stream", request())).status).toBe(401);

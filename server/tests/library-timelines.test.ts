@@ -365,8 +365,9 @@ describe("Timeline service — edit batch operations", () => {
         },
       ],
     });
-    const clipId = addResult.preview?.clips[0].clipId;
+    const clipId = addResult.preview?.clips[0]?.clipId;
     expect(clipId).toBeDefined();
+    if (!clipId) throw new Error("missing clipId");
 
     const trimmed = await applyEditBatch(fakeDb, {
       timelineId: created.timelineId,
@@ -399,7 +400,9 @@ describe("Timeline service — edit batch operations", () => {
         },
       ],
     });
-    const clipId = addResult.preview?.clips[0].clipId;
+    const clipId = addResult.preview?.clips[0]?.clipId;
+    expect(clipId).toBeDefined();
+    if (!clipId) throw new Error("missing clipId");
 
     const moved = await applyEditBatch(fakeDb, {
       timelineId: created.timelineId,
@@ -434,6 +437,7 @@ describe("Timeline service — edit batch operations", () => {
       ],
     });
     const clipId = addResult.preview?.clips[0].clipId;
+    if (!clipId) throw new Error("missing clipId");
 
     const lifted = await applyEditBatch(fakeDb, {
       timelineId: created.timelineId,
@@ -465,6 +469,7 @@ describe("Timeline service — edit batch operations", () => {
       ],
     });
     const clipId = addResult.preview?.clips[0].clipId;
+    if (!clipId) throw new Error("missing clipId");
 
     const rippled = await applyEditBatch(fakeDb, {
       timelineId: created.timelineId,

@@ -577,3 +577,116 @@ describe("Desktop UIA Observe-Plan-Batch-Verify + Cache Integration", () => {
     expect(names).toContain("desktop_execute_batch");
   });
 });
+
+describe("Desktop UIA failure isolation and credential safety", () => {
+  test("returns a refused result instead of throwing when WebBridge and PowerShell both fail", async () => {
+    const customFetch = (async () => {
+      throw new Error("ECONNREFUSED 127.0.0.1:10087");
+    }) as unknown as typeof fetch;
+    const customPowerShellRunner = async () => {
+      throw new Error("powershell runner unavailable");
+    };
+    const bridge = new DesktopUIABridge({
+      customFetch,
+      customPowerShellRunner,
+    });
+
+    const res = await bridge.clickElement("AutoCount Accounting", "btnSave");
+
+    expect(res.ok).toBe(false);
+    expect(res.error).toBeDefined();
+    expect(res.source).toBe("powershell");
+  });
+
+  test("falls back to PowerShell when WebBridge returns a non-ok status", async () => {
+    const customFetch = (async () => {
+      return new Response("bridge error", { status: 500 });
+    }) as unknown as typeof fetch;
+    const customPowerShellRunner = async () => ({
+      success: true,
+      stdout: JSON.stringify({
+        ok: true,
+        action: "desktop_click_element",
+        windowTitle: "AutoCount Accounting",
+        data: { clicked: true, method: "InvokePattern", selector: "btnSave" },
+      }),
+      stderr: "",
+      exitCode: 0,
+    });
+    const bridge = new DesktopUIABridge({
+      customFetch,
+      customPowerShellRunner,
+    });
+
+    const res = await bridge.clickElement("AutoCount Accounting", "btnSave");
+
+    expect(res.ok).toBe(true);
+    expect(res.source).toBe("powershell");
+    expect(res.data?.clicked).toBe(true);
+  });
+
+  test("falls back to PowerShell when the fetch is aborted", async () => {
+    const customFetch = (async () => {
+      throw new DOMException("The operation was aborted.", "AbortError");
+    }) as unknown as typeof fetch;
+    const customPowerShellRunner = async () => ({
+      success: true,
+      stdout: JSON.stringify({
+        ok: true,
+        action: "desktop_focus_window",
+        windowTitle: "Excel",
+        data: { focused: true, handle: 42 },
+      }),
+      stderr: "",
+      exitCode: 0,
+    });
+    const bridge = new DesktopUIABridge({
+      customFetch,
+      customPowerShellRunner,
+    });
+
+    const res = await bridge.focusWindow("Excel");
+
+    expect(res.ok).toBe(true);
+    expect(res.source).toBe("powershell");
+  });
+
+  test("recovers from unparseable PowerShell output without throwing", async () => {
+    const customFetch = (async () => {
+      throw new Error("down");
+    }) as unknown as typeof fetch;
+    const customPowerShellRunner = async () => ({
+      success: true,
+      stdout: "garbage output\nnot json either",
+      stderr: "",
+      exitCode: 0,
+    });
+    const bridge = new DesktopUIABridge({
+      customFetch,
+      customPowerShellRunner,
+    });
+
+    const res = await bridge.clickElement("AutoCount Accounting", "btnPost");
+
+    expect(res).toBeDefined();
+    expect(res.source).toBe("powershell");
+  });
+
+  test("never leaks the WebBridge API key in error results", async () => {
+    const secret = "gwb_api_key_must_not_appear_in_errors";
+    const customFetch = (async () => {
+      throw new Error("down");
+    }) as unknown as typeof fetch;
+    const bridge = new DesktopUIABridge({
+      webBridgeUrl: "http://127.0.0.1:10087",
+      apiKey: secret,
+      customFetch,
+    });
+
+    const res = await bridge.clickElement("AutoCount Accounting", "btnSave");
+
+    expect(res.ok).toBe(false);
+    expect(res.error).not.toContain(secret);
+    expect(JSON.stringify(res)).not.toContain(secret);
+  });
+});

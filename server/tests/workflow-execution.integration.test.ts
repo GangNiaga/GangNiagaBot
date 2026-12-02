@@ -5,9 +5,11 @@ import {
 } from "../src/automation";
 import { WorkflowNotFoundError } from "../src/automation/executor";
 import type {
+  AutomationQueue,
   AutomationStore,
   DispatchIntent,
   ExternalReceipt,
+  ReceiptStore,
   RunRecord,
   RunStatus,
   StepEffect,
@@ -51,7 +53,17 @@ function makeStep(
   };
 }
 
-function fakeStore(): AutomationStore {
+function fakeStore(): AutomationStore & {
+  setGraph(nodes: unknown[], edges: unknown[]): void;
+  setGraphFor(
+    workflowId: string,
+    versionId: number,
+    nodes: unknown[],
+    edges: unknown[],
+  ): void;
+  setRunStatus(runId: string, status: RunStatus): void;
+  setRunStarted(runId: string): void;
+} {
   const runs = new Map<string, RunRecord>();
   const steps = new Map<string, StepRecord>();
   const graphs = new Map<string, { nodes: unknown[]; edges: unknown[] }>();
@@ -135,7 +147,7 @@ function fakeStore(): AutomationStore {
   };
 }
 
-function fakeQueue() {
+function fakeQueue(): AutomationQueue & { offeredKeys(): string[] } {
   const offered = new Set<string>();
   return {
     async offerStep(input) {
@@ -150,7 +162,7 @@ function fakeQueue() {
   };
 }
 
-function fakeReceipts() {
+function fakeReceipts(): ReceiptStore {
   const intents: DispatchIntent[] = [];
   const receipts: ExternalReceipt[] = [];
   return {
@@ -165,6 +177,9 @@ function fakeReceipts() {
     },
     async listReceipts(runId) {
       return receipts.filter((r) => r.runId === runId);
+    },
+    async unreconciled() {
+      return [];
     },
   };
 }

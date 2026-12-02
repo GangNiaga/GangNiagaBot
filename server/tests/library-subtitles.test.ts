@@ -1,8 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import {
-  generateSubtitles,
-  type TranscriptSegment,
-} from "../src/library/subtitles";
+import { generateSubtitles } from "../src/library/subtitles";
+import type { TranscriptSegment } from "../src/library/transcripts";
 
 const segments: TranscriptSegment[] = [
   { text: "Hello world", start: 0, end: 1.5 },

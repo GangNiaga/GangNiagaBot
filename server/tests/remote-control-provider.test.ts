@@ -16,6 +16,7 @@ const input = {
   target: "install-abc123",
   signal: new AbortController().signal,
 };
+const answer = "session-1\nwss://control.example.com/control";
 
 describe("remote-control target and capability validation", () => {
   test("accepts a valid target and rejects invalid ones", () => {

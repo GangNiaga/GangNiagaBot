@@ -11,7 +11,7 @@ import {
   SceneValidationError,
 } from "../src/library/scenes";
 
-const noDb = {} as unknown;
+const noDb = {} as unknown as Parameters<typeof detectScenes>[0];
 
 const sceneInput: SceneDetectionInput = {
   projectId: "proj-1",

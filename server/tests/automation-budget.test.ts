@@ -132,7 +132,11 @@ describe("createRunBudget - settle and release", () => {
     const b = budget({ maxCalls: 10 });
     const reservation = await b.reserve({ calls: 5 });
     expect(b.snapshot().calls).toBe(5);
-    await b.settle(reservation.reservationId, { calls: 2 });
+    await b.settle(reservation.reservationId, {
+      calls: 2,
+      tokens: 0,
+      cost: 0,
+    });
     expect(b.snapshot().calls).toBe(2);
     expect(b.snapshot().concurrency).toBe(0);
   });
@@ -141,15 +145,19 @@ describe("createRunBudget - settle and release", () => {
     const b = budget({ maxConcurrency: 3, maxCalls: 10 });
     const reservation = await b.reserve({ calls: 1, concurrency: 3 });
     expect(b.snapshot().concurrency).toBe(3);
-    await b.settle(reservation.reservationId, { calls: 1 });
+    await b.settle(reservation.reservationId, {
+      calls: 1,
+      tokens: 0,
+      cost: 0,
+    });
     expect(b.snapshot().concurrency).toBe(0);
   });
 
   test("settling an unknown reservation is refused", async () => {
     const b = budget({});
-    await expect(b.settle("no-such-reservation", { calls: 0 })).rejects.toThrow(
-      /No reservation found/,
-    );
+    await expect(
+      b.settle("no-such-reservation", { calls: 0, tokens: 0, cost: 0 }),
+    ).rejects.toThrow(/No reservation found/);
   });
 
   test("releaseConcurrency frees in-flight without settling actuals", async () => {
@@ -160,7 +168,7 @@ describe("createRunBudget - settle and release", () => {
     expect(b.snapshot().concurrency).toBe(0);
     // A released reservation cannot be settled again.
     await expect(
-      b.settle(reservation.reservationId, { calls: 0 }),
+      b.settle(reservation.reservationId, { calls: 0, tokens: 0, cost: 0 }),
     ).rejects.toThrow(/No reservation found/);
   });
 });

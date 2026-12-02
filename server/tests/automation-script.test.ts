@@ -2,6 +2,9 @@ import { describe, expect, test } from "bun:test";
 import {
   createEventEngine,
   type EventRule,
+  EventRuleNotFoundError,
+  type EventRuleStore,
+  type RuleExecution,
 } from "../src/automation/event-rule";
 import {
   type BinaryNode,
@@ -246,7 +249,8 @@ describe("createScriptEngine - scoped KV and read APIs", () => {
     ]);
     const scope: ScriptScope = {
       kv: { get: () => undefined, set: () => undefined },
-      read: async ({ url }) => readValues.get(url),
+      read: async ({ url }) =>
+        (readValues.get(url) ?? null) as ScriptValue | null,
       log: () => {},
       emit: () => {},
     };
@@ -403,7 +407,7 @@ describe("createScriptEngine - errors", () => {
     const engine = engineWith(scope);
     await expect(
       engine.run(
-        program({ kind: "nope" as StatementNode["kind"], body: [] }),
+        program({ kind: "nope", body: [] } as unknown as StatementNode),
         new Map(),
       ),
     ).rejects.toBeInstanceOf(ScriptError);
@@ -414,7 +418,7 @@ describe("createScriptEngine - errors", () => {
     const engine = engineWith(scope);
     await expect(
       engine.run(
-        program(expr({ kind: "nope" as ExpressionNode["kind"] })),
+        program(expr({ kind: "nope" } as unknown as ExpressionNode)),
         new Map(),
       ),
     ).rejects.toBeInstanceOf(ScriptError);
@@ -433,49 +437,58 @@ describe("createEventEngine - script triggers", () => {
       secret: null,
       cursor: null,
       enabled: true,
+      createdAt: new Date("2026-11-26T12:00:00Z"),
+      updatedAt: new Date("2026-11-26T12:00:00Z"),
       ...overrides,
     };
   }
 
-  function fakeStore() {
-    const executions: Array<{
-      eventId: string;
-      matched: boolean;
-      runId: string | null;
-    }> = [];
+  function fakeStore(): EventRuleStore {
+    const executions: RuleExecution[] = [];
     return {
-      executions,
+      async list() {
+        return [];
+      },
+      async get() {
+        return null;
+      },
+      async create() {
+        throw new EventRuleNotFoundError("rule");
+      },
+      async update() {
+        throw new EventRuleNotFoundError("rule");
+      },
+      async setEnabled() {
+        throw new EventRuleNotFoundError("rule");
+      },
+      async remove() {},
+      async setCursor() {},
       async listHistory() {
         return { executions: [], nextCursor: null };
       },
-      async recordExecution(input) {
-        executions.push(input);
-        return { id: "exec-1", ...input, createdAt: new Date() };
+      async recordExecution(input: {
+        ruleId: string;
+        eventId: string;
+        matched: boolean;
+        runId: string | null;
+      }) {
+        const execution: RuleExecution = {
+          id: "exec-1",
+          ...input,
+          createdAt: new Date(),
+        };
+        executions.push(execution);
+        return execution;
       },
-    } as unknown as {
-      executions: typeof executions;
-      listHistory: (
-        ruleId: string,
-        options?: { cursor?: string | null; limit?: number },
-      ) => Promise<{ executions: unknown[]; nextCursor: string | null }>;
-      recordExecution: (input: {
-        ruleId: string;
-        eventId: string;
-        matched: boolean;
-        runId: string | null;
-      }) => Promise<{
-        id: string;
-        ruleId: string;
-        eventId: string;
-        matched: boolean;
-        runId: string | null;
-        createdAt: Date;
-      }>;
     };
   }
 
   function fakeExecutor() {
-    const runs: Array<{ input: unknown; idempotencyKey: string }> = [];
+    const runs: Array<{
+      id: string;
+      input: unknown;
+      idempotencyKey: string;
+    }> = [];
     return {
       runs,
       async startWorkflow(input: {
@@ -614,7 +627,9 @@ describe("createScriptEngine - cancellation", () => {
     const { scope } = makeScope();
     const engine = engineWith(scope);
     const code = program(
-      ...Array.from({ length: 50 }, (index) => assign(`x${index}`, lit(index))),
+      ...Array.from({ length: 50 }, (_unused, index) =>
+        assign(`x${index}`, lit(index)),
+      ),
       ret(ident("x49")),
     );
     const controller = new AbortController();

@@ -204,6 +204,7 @@ describe("Slide artifact routes", () => {
       folderId: string;
       entryId: string;
       entryType: string;
+      revision: number;
     }>;
   }): Database {
     const storedEntries = [...entries];
@@ -366,7 +367,12 @@ describe("Slide artifact routes", () => {
       makeRouteDatabase({
         folders: [],
         entries: [
-          { folderId: "folder-1", entryId: artifactId, entryType: "file" },
+          {
+            folderId: "folder-1",
+            entryId: artifactId,
+            entryType: "file",
+            revision: 1,
+          },
         ],
       }),
     );

@@ -440,7 +440,7 @@ const computer = Bun.serve<{ bot: string }>({
         const held = standInDownloads.get(downloadId);
         if (!held)
           return Response.json({ error: "No such download." }, { status: 404 });
-        return new Response(held.stub, {
+        return new Response(new Blob([Uint8Array.from(held.stub)]), {
           status: 200,
           headers: {
             "content-type": "application/pdf",

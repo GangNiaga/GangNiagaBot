@@ -40,7 +40,9 @@ function makeStep(
   };
 }
 
-function fakeStore(): AutomationStore {
+function fakeStore(): AutomationStore & {
+  setGraph(nodes: unknown[], edges: unknown[]): void;
+} {
   const runs = new Map<string, RunRecord>();
   const steps = new Map<string, StepRecord>();
   const graphs = new Map<string, { nodes: unknown[]; edges: unknown[] }>();
@@ -108,7 +110,9 @@ function fakeStore(): AutomationStore {
   };
 }
 
-function fakeQueue() {
+function fakeQueue(): AutomationQueue & {
+  offeredKeys(): string[];
+} {
   const offered: string[] = [];
   return {
     async offerStep(input) {
@@ -118,11 +122,11 @@ function fakeQueue() {
     offeredKeys() {
       return [...offered];
     },
-  } as unknown as AutomationQueue;
+  };
 }
 
 async function startedRun(
-  store: AutomationStore,
+  store: AutomationStore & { setGraph(nodes: unknown[], edges: unknown[]): void },
   queue: AutomationQueue,
   ids: string[],
 ) {
@@ -140,6 +144,9 @@ async function startedRun(
         return [];
       },
       async listReceipts() {
+        return [];
+      },
+      async unreconciled() {
         return [];
       },
     },
@@ -171,6 +178,9 @@ describe("controlWorkflow - pause", () => {
         async listReceipts() {
           return [];
         },
+        async unreconciled() {
+          return [];
+        },
       },
       now: () => NOW,
     });
@@ -198,6 +208,9 @@ describe("controlWorkflow - pause", () => {
           return [];
         },
         async listReceipts() {
+          return [];
+        },
+        async unreconciled() {
           return [];
         },
       },
@@ -230,6 +243,9 @@ describe("controlWorkflow - pause", () => {
         async listReceipts() {
           return [];
         },
+        async unreconciled() {
+          return [];
+        },
       },
       now: () => NOW,
     });
@@ -254,6 +270,9 @@ describe("controlWorkflow - pause", () => {
           return [];
         },
         async listReceipts() {
+          return [];
+        },
+        async unreconciled() {
           return [];
         },
       },
@@ -284,6 +303,9 @@ describe("controlWorkflow - pause", () => {
         async listReceipts() {
           return [];
         },
+        async unreconciled() {
+          return [];
+        },
       },
       now: () => NOW,
     });
@@ -310,6 +332,9 @@ describe("controlWorkflow - pause", () => {
           return [];
         },
         async listReceipts() {
+          return [];
+        },
+        async unreconciled() {
           return [];
         },
       },
@@ -340,6 +365,9 @@ describe("controlWorkflow - continue", () => {
           return [];
         },
         async listReceipts() {
+          return [];
+        },
+        async unreconciled() {
           return [];
         },
       },
@@ -378,6 +406,9 @@ describe("controlWorkflow - continue", () => {
         async listReceipts() {
           return [];
         },
+        async unreconciled() {
+          return [];
+        },
       },
       now: () => NOW,
     });
@@ -412,6 +443,9 @@ describe("controlWorkflow - continue", () => {
         async listReceipts() {
           return [];
         },
+        async unreconciled() {
+          return [];
+        },
       },
       now: () => NOW,
     });
@@ -435,6 +469,9 @@ describe("controlWorkflow - continue", () => {
           return [];
         },
         async listReceipts() {
+          return [];
+        },
+        async unreconciled() {
           return [];
         },
       },
@@ -463,6 +500,9 @@ describe("controlWorkflow - continue", () => {
           return [];
         },
         async listReceipts() {
+          return [];
+        },
+        async unreconciled() {
           return [];
         },
       },
