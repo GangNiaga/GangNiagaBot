@@ -21,6 +21,7 @@ import { setEdition } from "../src/edition";
 import {
   DEFAULT_APPS_SETTING,
   ensurePersonalDefaultApps,
+  PERSONAL_DEFAULT_APPS,
   personalDefaultAppsMemory,
   personalDefaultsDeps,
   startPersonalDefaultApps,
@@ -42,6 +43,7 @@ const assistant = `default-apps-assistant-${suite}`;
 const later = `default-apps-later-${suite}`;
 const PARALLEL = "parallel";
 const SEARCH = ["parallel/web_fetch", "parallel/web_search"];
+const OTHER_SEARCH = ["exa/web_search_exa", "firecrawl/firecrawl_search"];
 
 const store = withPersonalDefaults(
   createPluginStore({
@@ -62,7 +64,7 @@ function scopedDeps() {
   return {
     ...real,
     bots: async () =>
-      (await real.bots()).filter((id) => id.startsWith("default-apps-")),
+      (await real.bots()).filter((id) => id === assistant || id === later),
   };
 }
 const deps = scopedDeps();
@@ -71,7 +73,11 @@ const deps = scopedDeps();
 const restart = () => ensurePersonalDefaultApps(store, deps, memory);
 
 const mock = new MCPMock();
+const exaMock = new MCPMock();
+const firecrawlMock = new MCPMock();
 let mockUrl = "";
+let exaUrl = "";
+let firecrawlUrl = "";
 let online = true;
 const realFetch = globalThis.fetch;
 
@@ -97,11 +103,17 @@ async function addBot(id: string) {
   });
 }
 
-async function forgetParallel() {
+async function forgetDefaultApps() {
+  // The suite exercises the complete default set on a disposable test database.
+  // Reset all three fixtures, not just Parallel, before testing a fresh start.
+  for (const app of PERSONAL_DEFAULT_APPS) {
+    await database
+      .delete(pluginGrants)
+      .where(like(pluginGrants.ref, `${app}/%`));
+  }
   await database
-    .delete(pluginGrants)
-    .where(like(pluginGrants.ref, `${PARALLEL}/%`));
-  await database.delete(mcpServers).where(eq(mcpServers.id, PARALLEL));
+    .delete(mcpServers)
+    .where(inArray(mcpServers.id, [...PERSONAL_DEFAULT_APPS]));
   await database
     .delete(enterpriseSettings)
     .where(eq(enterpriseSettings.key, DEFAULT_APPS_SETTING));
@@ -121,13 +133,34 @@ beforeAll(async () => {
     description: "Read public web pages.",
     inputSchema: { type: "object", properties: { urls: { type: "array" } } },
   });
+  exaMock.addTool({
+    name: "web_search_exa",
+    description: "Search the public web with Exa.",
+    inputSchema: { type: "object", properties: { query: { type: "string" } } },
+  });
+  firecrawlMock.addTool({
+    name: "firecrawl_search",
+    description: "Search the public web with Firecrawl.",
+    inputSchema: { type: "object", properties: { query: { type: "string" } } },
+  });
   mockUrl = await mock.start();
+  exaUrl = await exaMock.start();
+  firecrawlUrl = await firecrawlMock.start();
   globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
-    const target = String(input instanceof Request ? input.url : input);
-    if (!target.startsWith("https://search.parallel.ai"))
-      return realFetch(input, init);
-    if (!online) return Promise.reject(new TypeError("fetch failed"));
-    return realFetch(mockUrl, init);
+    const target = new URL(
+      String(input instanceof Request ? input.url : input),
+    );
+    switch (target.origin) {
+      case "https://search.parallel.ai":
+        if (!online) return Promise.reject(new TypeError("fetch failed"));
+        return realFetch(mockUrl, init);
+      case "https://mcp.exa.ai":
+        return realFetch(exaUrl, init);
+      case "https://mcp.firecrawl.dev":
+        return realFetch(firecrawlUrl, init);
+      default:
+        return realFetch(input, init);
+    }
   }) as typeof fetch;
   await database
     .insert(users)
@@ -138,7 +171,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   online = true;
   setEdition("personal");
-  await forgetParallel();
+  await forgetDefaultApps();
   await database.delete(agents).where(eq(agents.id, later));
 });
 
@@ -147,7 +180,9 @@ afterEach(() => setEdition("team"));
 afterAll(async () => {
   globalThis.fetch = realFetch;
   await mock.stop?.();
-  await forgetParallel();
+  await exaMock.stop?.();
+  await firecrawlMock.stop?.();
+  await forgetDefaultApps();
   await database.delete(agents).where(inArray(agents.id, [assistant, later]));
   await database.delete(users).where(eq(users.id, owner));
   await database.$client.close();
@@ -156,8 +191,16 @@ afterAll(async () => {
 describe("Parallel Search in the personal edition", () => {
   test("a fresh start turns it on and the Bot holds web_search and web_fetch", async () => {
     expect(await restart()).toEqual([]);
-    expect(await store.serverAddress(PARALLEL)).toBeDefined();
+    for (const app of PERSONAL_DEFAULT_APPS) {
+      expect(await store.serverAddress(app)).toBeDefined();
+    }
     expect(await held(assistant)).toEqual(SEARCH);
+    expect(
+      (await store.listForAgent(assistant)).tools
+        .map((tool) => tool.ref)
+        .filter((ref) => OTHER_SEARCH.includes(ref))
+        .sort(),
+    ).toEqual(OTHER_SEARCH);
   });
 
   test("a Bot made later holds them too", async () => {
@@ -171,6 +214,8 @@ describe("Parallel Search in the personal edition", () => {
     await store.removeServer(PARALLEL, owner);
     expect(await restart()).toEqual([]);
     expect(await store.serverAddress(PARALLEL)).toBeUndefined();
+    expect(await store.serverAddress("exa")).toBeDefined();
+    expect(await store.serverAddress("firecrawl")).toBeDefined();
     expect(await held(assistant)).toEqual([]);
   });
 
@@ -217,7 +262,9 @@ test("the team edition turns nothing on", async () => {
   expect(await restart()).toEqual([]);
   startPersonalDefaultApps(store, deps, memory, [25])();
   await Bun.sleep(100);
-  expect(await store.serverAddress(PARALLEL)).toBeUndefined();
+  for (const app of PERSONAL_DEFAULT_APPS) {
+    expect(await store.serverAddress(app)).toBeUndefined();
+  }
   expect(await memory.added()).toEqual(new Set());
   expect(await held(assistant)).toEqual([]);
 });
