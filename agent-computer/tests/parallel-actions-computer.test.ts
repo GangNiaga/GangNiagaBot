@@ -158,11 +158,31 @@ beforeAll(async () => {
 
 afterAll(async () => {
   if (!asked) return;
-  child?.kill();
-  if (child) await child.exited;
-  await site?.stop(true);
-  await rm(root, { recursive: true, force: true });
-});
+  try {
+    // Close the test-owned browser before terminating its host. On Windows,
+    // killing the host first can leave Chromium holding the temporary profile.
+    if (child && child.exitCode === null) {
+      const stopped = await call(
+        "/computers/stop",
+        {},
+        AbortSignal.timeout(20_000),
+      );
+      expect(stopped.status).toBe(200);
+    }
+  } finally {
+    child?.kill();
+    if (child) await child.exited;
+    await site?.stop(true);
+    if (root) {
+      await rm(root, {
+        recursive: true,
+        force: true,
+        maxRetries: 5,
+        retryDelay: 100,
+      });
+    }
+  }
+}, 30_000);
 
 describe.skipIf(!asked)("actions sent together, on one browser", () => {
   test("a field that shows a placeholder reads back what was typed in it", async () => {
