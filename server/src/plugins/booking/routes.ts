@@ -22,7 +22,6 @@ import { BOOKING_CAPABILITY, providersForRegion } from "./capability";
 import {
   type BookingServiceDeps,
   type BookingStore,
-  bookingErrorStatus,
   cancelBooking,
   createBookingDeps,
   decideBooking,
@@ -54,11 +53,6 @@ interface BookingRouteDeps {
 }
 
 const requireRegionSchema = z.object({
-  region: z.string().trim().min(1).max(16),
-});
-
-const requireServiceIdSchema = z.object({
-  serviceId: z.string().trim().min(1),
   region: z.string().trim().min(1).max(16),
 });
 

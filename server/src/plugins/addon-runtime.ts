@@ -304,7 +304,7 @@ function freshState(): RuntimeState {
   return { addons: new Map() };
 }
 
-function freshAddOn(id: AddonId, pack: AddonPackage, now: Date): LoadedAddOn {
+function freshAddOn(id: AddonId, pack: AddonPackage, _now: Date): LoadedAddOn {
   return {
     id,
     package_: pack,
@@ -389,7 +389,7 @@ export function createAddonRuntime(
       return Object.freeze(visible);
     },
 
-    createJob: async (addonId, input) => {
+    createJob: async (addonId, _input) => {
       const entry = state.addons.get(addonId);
       if (!entry) throw new AddonNotLoadedError(addonId);
       if (entry.status === "failed") {

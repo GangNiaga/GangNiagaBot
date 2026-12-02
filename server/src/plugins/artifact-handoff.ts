@@ -208,10 +208,10 @@ export function createArtifactHandoffService(
       if (!recipientTenantId) {
         throw new ArtifactInvalidGrantError("recipientTenantId is required.");
       }
-      if (!input.name || !input.name.trim()) {
+      if (!input.name?.trim()) {
         throw new ArtifactInvalidGrantError("name is required.");
       }
-      if (!input.mimeType || !input.mimeType.trim()) {
+      if (!input.mimeType?.trim()) {
         throw new ArtifactInvalidGrantError("mimeType is required.");
       }
       if (!input.plaintext || input.plaintext.length === 0) {

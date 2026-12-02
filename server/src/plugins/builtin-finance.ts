@@ -871,19 +871,19 @@ export async function callTool(
     }
 
     try {
-      const existing = await db
+      const [existing] = await db
         .select()
         .from(paymentTransactions)
         .where(eq(paymentTransactions.idempotencyKey, idempotencyKey))
         .limit(1);
 
-      if (existing.length > 0) {
+      if (existing) {
         return asResult(
           JSON.stringify(
             {
               status: "existing",
               idempotentReplay: true,
-              transaction: projectTransaction(existing[0]!),
+              transaction: projectTransaction(existing),
             },
             null,
             2,
@@ -891,7 +891,7 @@ export async function callTool(
         );
       }
 
-      const inserted = await db
+      const [created] = await db
         .insert(paymentTransactions)
         .values({
           companyId,
@@ -909,13 +909,13 @@ export async function callTool(
         .onConflictDoNothing({ target: paymentTransactions.idempotencyKey })
         .returning();
 
-      if (inserted.length === 0) {
-        const replay = await db
+      if (!created) {
+        const [replay] = await db
           .select()
           .from(paymentTransactions)
           .where(eq(paymentTransactions.idempotencyKey, idempotencyKey))
           .limit(1);
-        if (replay.length === 0) {
+        if (!replay) {
           return structuredFailure(
             "PAYMENT_INTENT_CONFLICT",
             "Idempotency conflict occurred, but existing transaction could not be read.",
@@ -926,7 +926,7 @@ export async function callTool(
             {
               status: "existing",
               idempotentReplay: true,
-              transaction: projectTransaction(replay[0]!),
+              transaction: projectTransaction(replay),
             },
             null,
             2,
@@ -934,7 +934,6 @@ export async function callTool(
         );
       }
 
-      const created = inserted[0]!;
       await db
         .insert(paymentEvents)
         .values({

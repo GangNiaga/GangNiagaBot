@@ -10,10 +10,8 @@
 
 import type {
   BookingCapabilityDescriptor,
-  BookingCostTier,
   BookingOperation,
   BookingProvider,
-  BookingReadiness,
   BookingRegion,
 } from "./types";
 
