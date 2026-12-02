@@ -168,6 +168,18 @@ export async function seedWhatIf(database: Database): Promise<void> {
     },
     ADMIN.id,
   );
+  // Explicit unlocked organization allow_all (required under SEC-01 fail-closed default)
+  // so non-sales groups reach boundary rules while whatif-sales still overrides with allowlist_only.
+  await enterprise.setNetworkPolicy(
+    {
+      scopeKind: "organization",
+      scopeId: "",
+      mode: "allow_all",
+      rules: [],
+      locked: false,
+    },
+    ADMIN.id,
+  );
   // The sales group's Bots open only Google Mail and LinkedIn.
   await enterprise.setNetworkPolicy(
     {
@@ -195,9 +207,15 @@ export async function clearWhatIf(database: Database): Promise<void> {
   await database
     .delete(networkPolicies)
     .where(
-      and(
-        eq(networkPolicies.scopeKind, "group"),
-        eq(networkPolicies.scopeId, "whatif-sales"),
+      or(
+        and(
+          eq(networkPolicies.scopeKind, "organization"),
+          eq(networkPolicies.scopeId, ""),
+        ),
+        and(
+          eq(networkPolicies.scopeKind, "group"),
+          eq(networkPolicies.scopeId, "whatif-sales"),
+        ),
       ),
     );
   await database
