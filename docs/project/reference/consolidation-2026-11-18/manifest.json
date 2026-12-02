@@ -1,0 +1,50 @@
+{
+  "scope": "Immutable 2026-11-18 reference snapshots; commands, paths, checkboxes and dates are historical; no status authority. Exact byte copies, relative links retain original context.",
+  "files": [
+    {
+      "source": "docs/superpowers/plans/2026-11-18-openbot-01-foundation.md",
+      "snapshot": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-01-foundation.md",
+      "sha256": "4623eb86e35087377f2ca4cbb6d0feeba824f110054bb14f03495adc46032c20"
+    },
+    {
+      "source": "docs/superpowers/plans/2026-11-18-openbot-02-automation.md",
+      "snapshot": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-02-automation.md",
+      "sha256": "bc949b1ea06cd1dbbeaecea7dcb85c628ea3f8b1588efe5f6df7814c090d8ecc"
+    },
+    {
+      "source": "docs/superpowers/plans/2026-11-18-openbot-03-business.md",
+      "snapshot": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-03-business.md",
+      "sha256": "5f3ed8d75cd64105835868fa09aec170af3d8440f43d93cf1051b306b7d70a3b"
+    },
+    {
+      "source": "docs/superpowers/plans/2026-11-18-openbot-04-connections.md",
+      "snapshot": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-04-connections.md",
+      "sha256": "d71281e719198a86546b6f21a5f001ee9ec22d32a556000fe71c2edb4cc1841a"
+    },
+    {
+      "source": "docs/superpowers/plans/2026-11-18-openbot-05-runtime.md",
+      "snapshot": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-05-runtime.md",
+      "sha256": "a1e1210bbec7194aaab20a776ef22e67ab0c16ec5e773d21adae9b78608fe6df"
+    },
+    {
+      "source": "docs/superpowers/plans/2026-11-18-openbot-06-intelligence.md",
+      "snapshot": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-06-intelligence.md",
+      "sha256": "c83824d99dc33d893582e95b5624f31c9a73fba0ac8ebcd27c1637c248bd22f4"
+    },
+    {
+      "source": "docs/superpowers/plans/2026-11-18-openbot-checklist-audit.md",
+      "snapshot": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-checklist-audit.md",
+      "sha256": "73e53448c048cfe5ff1a55d87658aa6242a359791e27312c2c7ec766c67105b5"
+    },
+    {
+      "source": "docs/superpowers/plans/2026-11-18-openbot-consolidation-master.md",
+      "snapshot": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-consolidation-master.md",
+      "sha256": "603ba812d61069ae393ad0c8c93816502aa69b6e0f6e158599512f9671ca6d58"
+    },
+    {
+      "source": "docs/superpowers/specs/2026-11-18-openbot-capability-consolidation.md",
+      "snapshot": "docs/project/reference/consolidation-2026-11-18/specs/2026-11-18-openbot-capability-consolidation.md",
+      "sha256": "a2401e1d434612a9d9ae4acf46d5463127fd95a0a649e169ae6bc56ecc05f750"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+# Exact-byte historical snapshots must not be normalized on checkout.
+*.md -text

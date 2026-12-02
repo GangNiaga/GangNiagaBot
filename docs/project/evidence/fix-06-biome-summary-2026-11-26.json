@@ -1,0 +1,150 @@
+{
+  "timestamp": "2026-11-26T20:00:00Z",
+  "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
+  "branch": "implementation/openbot-consolidation-acp",
+  "toolVersion": "biome 2.5.10",
+  "cwd": "D:\\ChatGPT\\GangNiaga\\GangNiagaBot",
+  "fix06Verification": {
+    "fix06_1": {
+      "file": "server/src/plugins/builtin-finance.ts",
+      "sha256": "4957C2574D26DFA8A84381E07EFFE79B6AF5B6225EC65C63616958982FD45DDD",
+      "recordedGreenSha256": "4957C2574D26DFA8A84381E07EFFE79B6AF5B6225EC65C63616958982FD45DDD",
+      "shaMatch": true,
+      "lintCommand": "bunx biome lint server/src/plugins/builtin-finance.ts server/src/search/routes.ts",
+      "lintErrors": 0,
+      "lintWarnings": 3,
+      "lintInfos": 0,
+      "lintExitCode": 0,
+      "warningRules": { "style/noNonNullAssertion": 3 },
+      "warningNote": "3 pre-existing noNonNullAssertion warnings in builtin-finance.ts:866, 909, 917 — unchanged from GREEN baseline, documented without waiver"
+    },
+    "fix06_2": {
+      "file": "server/src/search/routes.ts",
+      "sha256": "ADBF710FA0548D384216111D1B9CA98B79D8FF9E0F0E1C5183FD665BE1C00BBA",
+      "recordedGreenSha256": "ADBF710FA0548D384216111D1B9CA98B79D8FF9E0F0E1C5183FD665BE1C00BBA",
+      "shaMatch": true,
+      "lintCommand": "bunx biome lint server/src/plugins/builtin-finance.ts server/src/search/routes.ts",
+      "lintErrors": 0,
+      "lintWarnings": 0,
+      "lintInfos": 0,
+      "lintExitCode": 0
+    },
+    "serverTests": {
+      "command": "bun --no-env-file test server/tests/builtin-finance.test.ts server/tests/search-routes.test.ts",
+      "pass": 43,
+      "fail": 0,
+      "expectCalls": 163,
+      "files": 2,
+      "exitCode": 0
+    }
+  },
+  "repoWideBiome": {
+    "lint": {
+      "command": "bunx biome lint --reporter=json --max-diagnostics=10000 .",
+      "exitCode": 1,
+      "summary": {
+        "changed": 0,
+        "unchanged": 3164,
+        "matches": 0,
+        "errors": 217,
+        "warnings": 424,
+        "infos": 50,
+        "skipped": 0,
+        "suggestedFixesSkipped": 0,
+        "diagnosticsNotPrinted": 0
+      },
+      "byTopLevelDirectory": {
+        "landing": { "errors": 188, "warnings": 299, "infos": 42 },
+        "server": { "errors": 2, "warnings": 116, "infos": 8 },
+        "app": { "errors": 27, "warnings": 9, "infos": 0 }
+      },
+      "topErrorRules": {
+        "a11y/noSvgWithoutTitle": 81,
+        "a11y/useButtonType": 46,
+        "suspicious/noAssignInExpressions": 30,
+        "a11y/useKeyWithClickEvents": 12,
+        "a11y/noStaticElementInteractions": 12,
+        "a11y/noLabelWithoutControl": 9,
+        "a11y/useSemanticElements": 8,
+        "suspicious/noArrayIndexKey": 4,
+        "suspicious/noUnknownAtRules": 3,
+        "a11y/useValidAnchor": 2,
+        "correctness/noInnerDeclarations": 2,
+        "suspicious/noThenProperty": 2,
+        "a11y/noInteractiveElementToNoninteractiveRole": 1,
+        "a11y/noAutofocus": 1,
+        "correctness/useExhaustiveDependencies": 1
+      },
+      "topWarningRules": {
+        "complexity/useArrowFunction": 101,
+        "complexity/noCommaOperator": 72,
+        "style/useConst": 57,
+        "correctness/noUnusedFunctionParameters": 43,
+        "correctness/noUnusedVariables": 39,
+        "correctness/noUnusedImports": 32,
+        "suspicious/noExplicitAny": 24,
+        "complexity/noImportantStyles": 22,
+        "complexity/useOptionalChain": 9,
+        "style/noNonNullAssertion": 8,
+        "complexity/useRegexLiterals": 5,
+        "suspicious/noGlobalIsNan": 3,
+        "style/useImportType": 3,
+        "suspicious/noPrototypeBuiltins": 2,
+        "suspicious/noRedundantUseStrict": 1
+      }
+    },
+    "format": {
+      "command": "bunx biome format --reporter=json --max-diagnostics=10000 .",
+      "exitCode": 1,
+      "summary": {
+        "changed": 0,
+        "unchanged": 3124,
+        "matches": 0,
+        "errors": 113,
+        "warnings": 0,
+        "infos": 0,
+        "skipped": 0,
+        "suggestedFixesSkipped": 0,
+        "diagnosticsNotPrinted": 0
+      },
+      "byTopLevelDirectory": {
+        "server": { "errors": 61 },
+        "app": { "errors": 34 },
+        "desktop": { "errors": 4 },
+        "landing": { "errors": 6 },
+        "shared": { "errors": 2 },
+        "worker": { "errors": 2 },
+        "docs": { "errors": 1 },
+        "tests": { "errors": 1 },
+        "agent-computer": { "errors": 1 },
+        "run-migrate.ts": { "errors": 1 }
+      }
+    },
+    "gateEquivalents": {
+      "bunx_biome_format_dot": { "command": "bunx biome format .", "exitCode": 1, "meaning": "format:check equivalent — 113 format errors remain" },
+      "bunx_biome_lint_error_on_warnings_dot": { "command": "bunx biome lint --error-on-warnings .", "exitCode": 1, "meaning": "lint equivalent (errors treated as failures) — 217 errors + 424 warnings" },
+      "bunx_biome_lint_dot": { "command": "bunx biome lint .", "exitCode": 1, "meaning": "errors vs warnings only — 217 errors (non-zero exit)" }
+    }
+  },
+  "fix02Fix03SanityCheck": {
+    "command": "bun --no-env-file test server/tests/library-open-resource.test.ts app/tests/library.test.tsx",
+    "pass": 13,
+    "fail": 0,
+    "expectCalls": 37,
+    "files": 2,
+    "exitCode": 0
+  },
+  "fix02Fix03BiomeCheck": {
+    "command": "bunx biome check server/tests/library.integration.test.ts server/src/library/service.ts server/src/library/routes.ts",
+    "exitCode": 1,
+    "diagnostics": [
+      { "severity": "error", "rule": "assist/source/organizeImports", "fixable": true, "file": "server/tests/library.integration.test.ts:1:1", "message": "Sort these imports." }
+    ],
+    "note": "1 fixable import-sort error in server/tests/library.integration.test.ts only; server/src/library/service.ts and server/src/library/routes.ts are clean"
+  },
+  "disposition": {
+    "preExistingInheritedDebt": "All 217 lint errors, 424 warnings, 50 infos, and 113 format errors are pre-existing inherited findings in untouched files across landing/, server/, app/, desktop/, shared/, worker/, docs/, tests/, agent-computer/, and root. Documented without waiver.",
+    "massFormatting": "No mass-formatting of inherited work performed. No --write flags used. All biome invocations were read-only.",
+    "fix06GateStatus": "blocked — repo-wide biome lint (exit 1) and biome format (exit 1) gates remain non-zero due to pre-existing inherited lint/format debt requiring ownership-split child cards beyond FIX-06.1/FIX-06.2 scope."
+  }
+}

@@ -1,5 +1,7 @@
 # GangNiagaBot (`gangniaga.my`)
 
+**Current GANGNIAGA concept:** [CURRENT-PRODUCT-CONCEPT.md](docs/project/CURRENT-PRODUCT-CONCEPT.md) and [acceptance crosswalk](docs/project/CONCEPT-ACCEPTANCE-CROSSWALK.md). Read before developing. This draft documentation revision does not contain all local implementation changes.
+
 ## GANGNIAGA product and engineering entry
 
 **Bring the GANG. We'll handle the NIAGA.** This is the primary product repository, not a fresh OpenBot clone. Preserve existing capabilities plus approved OpenBot/Manus parity and legacy acceptance.
@@ -8,7 +10,7 @@
 - **Runtime:** verify existing Owner preview identity before restart; keep disposable tests separate. See [configuration](docs/configuration.md).
 - **Knowledge:** [owner execution alignment](docs/project/OWNER-EXECUTION-ALIGNMENT.md) specifies proposed owner-only Company Brain and local analytical exports without a second transactional authority.
 - **Developer:** [START-HERE](docs/project/START-HERE.md), [SESSION-PROMPT](docs/project/SESSION-PROMPT.md), [live board](docs/project/kanban.json), [verification](docs/project/VERIFICATION.md). Use independent scoped worktrees and existing Kilo fleet; don't edit locked documents or promote tasks without receipts.
-- **Release:** read [release checklist](docs/project/RELEASE-CHECKLIST.md); current feature counts are not production acceptance. Workspace overview: [root README](../README.md).
+- **Release:** read [release checklist](docs/project/RELEASE-CHECKLIST.md); current feature counts are not production acceptance. Workspace overview: root README (workspace reference; not bundled).
 
 **Current workspace execution:** [Owner execution alignment](docs/project/OWNER-EXECUTION-ALIGNMENT.md) connects the owner direction to existing canonical tasks and product contracts. No production-ready claim follows from this document.
 
@@ -305,7 +307,7 @@ Untuk memvalidasi keseluruhan stack merangkumi repositori GitHub, pangkalan data
 
 ```powershell
 # Jalankan audit keselamatan dan kesihatan stack penuh (Mod Ketat)
-C:/Users/megat/Scripts/agy-verify.cmd --cwd G:\PILOTKIT -- pwsh -NoProfile -File G:\PILOTKIT\scripts\verify-stack.ps1 -Check -Strict
+pwsh -NoProfile -File PILOTKIT/scripts/verify-stack.ps1 -Check -Strict
 ```
 
 ---

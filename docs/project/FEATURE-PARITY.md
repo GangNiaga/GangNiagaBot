@@ -1,5 +1,7 @@
 # Feature parity — candidate registry
 
+**Scope:** ADR 0006 retires F94–F99 dedicated Studio; preserve shared capabilities. Current concept and CONCEPT-ACCEPTANCE-CROSSWALK.md describe approved deltas. Candidate board records new gates as backlog, not verified.
+
 **New requirements crosswalk:** [Owner execution alignment](OWNER-EXECUTION-ALIGNMENT.md) maps candidate workflows to existing cards. Reuse and verify overlap before creating additional cards. Canonical registry status stays in live JSON.
 
 **Scope crosswalk:** Prefix displayed feature IDs with PARITY: when communicating across plans. Original LEGACY:F01 is Access Context, not Agent Management. Retain original 24 workstreams, G/X/C-UI scope and detailed acceptance via legacy-requirements.json and ALIGNMENT.md; the 60 original OpenBot domains alone are not the full project scope. F61–F109 extend Manus capabilities with the same registry and Kanban; do not confuse them with LEGACY IDs. Read MANUS-EXPANSION.md.

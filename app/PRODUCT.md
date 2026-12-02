@@ -1,5 +1,7 @@
 # Product
 
+**Current approved product direction:** See ../docs/project/CURRENT-PRODUCT-CONCEPT.md and ADR 0006/0007. NIAGA/PIXEL across all surfaces, original THE GANG, Petdex Living Agent, native Desktop Pet, Virtual Office, autonomous CEO and Computer Use. Dedicated Creative Studio is retired; shared tools remain. Prior visual references historical. Actual feature delivery not asserted by this review.
+
 <!-- impeccable:product-schema 1 -->
 
 ## Platform

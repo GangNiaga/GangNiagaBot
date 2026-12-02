@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "observed": "2026-12-02 MYT",
+  "authority": "ADR 0007 / CURRENT-PRODUCT-CONCEPT.md",
+  "masterCharacterSource": {
+    "status": "recovered_in_conversation_not_installed",
+    "file": "the_gang_pixel_streetwear_lineup.png",
+    "archiveEntry": "GANGNIAGA_Brand_Kit_v1.0.zip::assets/the-gang-series-001-master.png",
+    "dimensions": [1122, 1402],
+    "bytes": 1336890,
+    "sha256": "ca7b169651ead1c53f7fcfbfd4841b812ee2a64ff22965c561769da5a8bf54ff",
+    "target": "docs/project/assets/the-gang-series-001-master.png",
+    "provenance": "ASSET-MASTER-SOURCE.md"
+  },
+  "fullAtlasStatus": "No full atlas verified",
+  "assets": [
+    {
+      "path": "app/src/assets/brand/gangniaga-logo-reference.png",
+      "kind": "logo reference only",
+      "sha256": "71684d2fd7ee36cda36091726339ebadc517c2e7c893ef7c6b2e6400a35f2216",
+      "dimensions": [1024, 1024],
+      "viewBox": null,
+      "source": null,
+      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+    },
+    {
+      "path": "app/src/assets/brand/gangniaga-mark.png",
+      "kind": "GN monogram original",
+      "sha256": "638cc06223bed977343fe18ff9da8c8c3611ca210c5c3be04f45b0b6a261f75d",
+      "dimensions": [1254, 1254],
+      "viewBox": null,
+      "source": null,
+      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+    },
+    {
+      "path": "app/src/assets/brand/gangniaga-pattern-monochrome.png",
+      "kind": "pattern original",
+      "sha256": "c41d6b80addaaccbe8c54876ac065cd9a13e7b2065d264745936fa996af3f6c1",
+      "dimensions": [1254, 1254],
+      "viewBox": null,
+      "source": null,
+      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+    },
+    {
+      "path": "app/src/assets/brand/gangniaga-wordmark.png",
+      "kind": "wordmark original",
+      "sha256": "3a53a02d0ec4a19781c1e821b3fc6527d28f7d1158e87e1bfc5ba7268766ca20",
+      "dimensions": [2172, 724],
+      "viewBox": null,
+      "source": null,
+      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+    },
+    {
+      "path": "app/src/assets/brand/pixel/archivist-portrait.png",
+      "kind": "character display derivative",
+      "sha256": "17c480d29376288a102a608160f6f2df241b824f9422ba9e1117176fd7b4e7c5",
+      "dimensions": [36, 36],
+      "viewBox": null,
+      "source": null,
+      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+    },
+    {
+      "path": "app/src/assets/brand/pixel/archivist.png",
+      "kind": "character display derivative",
+      "sha256": "5cf5d7f7478e77064c2b14bfd355ebea255e62920c2982e8714098e9ebe88783",
+      "dimensions": [36, 64],
+      "viewBox": null,
+      "source": null,
+      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+    },
+    {
+      "path": "app/src/assets/brand/pixel/boss-portrait.png",
+      "kind": "character display derivative",
+      "sha256": "98e7d2f5576bbfea7d286bdbc7b777946cbecc6e3da215b7faf993a8c745bbdf",
+      "dimensions": [36, 36],
+      "viewBox": null,
+      "source": null,
+      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+    },
+    {
+      "path": "app/src/assets/brand/pixel/boss.png",
+      "kind": "character display derivative",
+      "sha256": "07368d82bd3273cd2a7b0a41c72d72d5fbf6a88aa1dadac57c1a0556028feb72",
+      "dimensions": [36, 64],
+      "viewBox": null,
+      "source": null,
+      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+    },
+    {
+      "path": "app/src/assets/brand/pixel/broker-portrait.png",
+      "kind": "character display derivative",
+      "sha256": "b4a96545d28c82a9a6751aee75a972a577b2022e27d75091de0c1d3fc2ce4ec8",
+      "dimensions": [36, 36],
+      "viewBox": null,
+      "source": null,
+      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+    },
+    {
+      "path": "app/src/assets/brand/pixel/broker.png",
+      "kind": "character display derivative",
+      "sha256": "570a56d228a74c9e4280be2fd394447e901738fe0c0a5b1ef0b20adca48e9785",
+      "dimensions": [36, 64],
+      "viewBox": null,
+      "source": null,
+      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+    },
+    {
+      "path": "app/src/assets/brand/pixel/engineer-portrait.png",
+      "kind": "character display derivative",
+      "sha256": "8dbca1710237377420bc6ad29fb4ea48ff3f6e56af533cdb6b7aae7b63d489c7",
+      "dimensions": [36, 36],
+      "viewBox": null,
+      "source": null,
+      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+    },
+    {
+      "path": "app/src/assets/brand/pixel/engineer.png",
+      "kind": "character display derivative",
+      "sha256": "95c983d2a7c375a46963c19e511f544b5f94bcf30e0f6ea22f0be7b563a607d7",
+      "dimensions": [36, 64],
+      "viewBox": null,
+      "source": null,
+      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+    },
+    {
+      "path": "app/src/assets/brand/pixel/living/boss-working.png",
+      "kind": "six-frame working pilot",
+      "sha256": "86f71cd627db727914a8f87df254777a5bd8060d7e8a48e735ed7584f9473693",
+      "dimensions": [1152, 208],
+      "viewBox": null,
+      "source": null,
+      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+    },
+    {
+      "path": "app/src/assets/brand/pixel/mark.svg",
+      "kind": "direct pixel conversion",
+      "sha256": "6013c20b69416585cb605218a8be3c0725ba0a95feaad9ee52d09dec0e6944d9",
+      "dimensions": null,
+      "viewBox": "0 0 39 39",
+      "source": "app/src/assets/brand/gangniaga-mark.png",
+      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+    },
+    {
+      "path": "app/src/assets/brand/pixel/operator-portrait.png",
+      "kind": "character display derivative",
+      "sha256": "d9153304c0b3cf5b1f060d55ff8ac68e8b788857a25b691395d1676a9ab960cd",
+      "dimensions": [36, 36],
+      "viewBox": null,
+      "source": null,
+      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+    },
+    {
+      "path": "app/src/assets/brand/pixel/operator.png",
+      "kind": "character display derivative",
+      "sha256": "07636f42c2cb59094fc029fa5a36d5b5ea9920faa38e574b0b84d1be86b2cc1a",
+      "dimensions": [36, 64],
+      "viewBox": null,
+      "source": null,
+      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+    },
+    {
+      "path": "app/src/assets/brand/pixel/pattern.svg",
+      "kind": "direct pixel conversion",
+      "sha256": "1d7112fbef810b5ba04dd697e07bdc771a254fadb2eff273be0435a10617d802",
+      "dimensions": null,
+      "viewBox": "0 0 114 114",
+      "source": "app/src/assets/brand/gangniaga-pattern-monochrome.png",
+      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+    },
+    {
+      "path": "app/src/assets/brand/pixel/runner-portrait.png",
+      "kind": "character display derivative",
+      "sha256": "10a0f1c9dbb07ccb2e17ed36d15481716d19126780d674bd505fe503265db9db",
+      "dimensions": [36, 36],
+      "viewBox": null,
+      "source": null,
+      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+    },
+    {
+      "path": "app/src/assets/brand/pixel/runner.png",
+      "kind": "character display derivative",
+      "sha256": "dc47bc6164aa8f426d3a79ad006daed3e4fb11c7d5b8ab461b2f9d0c7343b363",
+      "dimensions": [36, 64],
+      "viewBox": null,
+      "source": null,
+      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+    },
+    {
+      "path": "app/src/assets/brand/pixel/wordmark.svg",
+      "kind": "direct pixel conversion",
+      "sha256": "9c7313d38bda6b4e87833425b77b9d4edf18c3f3334d0b6f0576e15abcfb4fec",
+      "dimensions": null,
+      "viewBox": "0 0 242 25",
+      "source": "app/src/assets/brand/gangniaga-wordmark.png",
+      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+    }
+  ]
+}
