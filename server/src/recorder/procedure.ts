@@ -1,4 +1,3 @@
-import { isPersonBrowserId } from "@openbot/shared/openbot-browser";
 import { and, eq } from "drizzle-orm";
 import type { AuditEventInput, AuditStore } from "../audit";
 import type { ActionActor, ComputerGateway } from "../computer/gateway";
@@ -483,6 +482,7 @@ export function sanitizeTrajectorySteps(
         };
       }
     }
+    throw new Error(`Step ${idx + 1} has an unsupported kind.`);
   });
 }
 

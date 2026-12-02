@@ -52,13 +52,6 @@ function requireNonEmpty(value: string | undefined, field: string): string {
   return value.trim();
 }
 
-function requirePositiveInteger(value: unknown, field: string): number {
-  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
-    throw new BookingValidationError(`${field} must be a positive number.`);
-  }
-  return Math.trunc(value);
-}
-
 function catalogServices(
   deps: BookingServiceDeps,
   region?: BookingRegion,
@@ -452,7 +445,7 @@ export function moveBooking(
     "",
   );
   const target = slots.find((slot) => slot.slotId === slotId);
-  if (!target || !target.available) {
+  if (!target?.available) {
     throw new BookingNotFoundError(
       `Slot ${slotId} is not available for service ${booking.serviceId} in region ${booking.region}.`,
     );
@@ -493,13 +486,13 @@ type DecideInput = {
  * Each approval id is single-use.
  */
 export function decideBooking(
-  deps: BookingServiceDeps,
+  _deps: BookingServiceDeps,
   store: BookingStore,
   input: DecideInput,
 ): BookingOutcome {
   const approvalId = requireNonEmpty(input.approvalId, "approvalId");
   const companyId = requireNonEmpty(input.companyId, "companyId");
-  const actorId = requireNonEmpty(input.actorId, "actorId");
+  requireNonEmpty(input.actorId, "actorId");
 
   const pendingAction = store.getPendingAction(approvalId);
   if (!pendingAction) {
