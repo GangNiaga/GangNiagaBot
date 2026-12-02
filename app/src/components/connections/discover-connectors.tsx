@@ -154,7 +154,10 @@ export function DiscoverConnectors({
   return (
     <PageSection>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1" aria-label="Connection filters">
+        <fieldset
+          className="flex flex-wrap gap-1 border-0 p-0"
+          aria-label="Connection filters"
+        >
           {(
             [
               ["all", "All apps (" + entries.length.toLocaleString() + ")"],
@@ -179,7 +182,7 @@ export function DiscoverConnectors({
               {label}
             </Button>
           ))}
-        </div>
+        </fieldset>
         {canManage && (
           <Button
             className="min-h-11"
@@ -226,7 +229,7 @@ export function DiscoverConnectors({
             : "No apps match this search."}
         </p>
       ) : (
-        <div
+        <section
           className="mt-4 grid grid-cols-1 gap-3 @min-[36rem]:grid-cols-2"
           aria-label="Connector catalogue"
         >
@@ -259,6 +262,7 @@ export function DiscoverConnectors({
                   }
                   render={
                     setup ?? (
+                      // biome-ignore lint/a11y/useAnchorContent: ConnectionTile injects accessible title and summary children via Base UI render prop
                       <a href={e.docsUrl} target="_blank" rel="noreferrer" />
                     )
                   }
@@ -275,7 +279,7 @@ export function DiscoverConnectors({
                 />
               );
             })}
-        </div>
+        </section>
       )}
       {pages > 1 && (
         <div className="mt-3 flex items-center justify-between gap-2">

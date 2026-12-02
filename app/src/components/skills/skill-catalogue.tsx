@@ -113,7 +113,7 @@ export function SkillCatalogue({
           ? "Reference only — compatibility and license review required"
           : "Original GANGNIAGA instructions — review before saving"}
       </p>
-      <div
+      <section
         className="mt-3 grid min-w-0 grid-cols-1 gap-2 @min-[36rem]:grid-cols-2"
         aria-label="Skill catalogue results"
       >
@@ -130,6 +130,7 @@ export function SkillCatalogue({
                 e.slug && !saved ? (
                   <button type="button" onClick={() => onSelect(e.slug)} />
                 ) : (
+                  // biome-ignore lint/a11y/useAnchorContent: ConnectionTile injects accessible title and summary children via Base UI render prop
                   <a href={e.url} target="_blank" rel="noreferrer" />
                 )
               }
@@ -141,7 +142,7 @@ export function SkillCatalogue({
             />
           );
         })}
-      </div>
+      </section>
       {!filtered.length && (
         <p className="py-6 text-sm text-muted-foreground">
           No matching skills.

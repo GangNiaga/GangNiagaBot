@@ -187,7 +187,7 @@ describe("WorkflowEditor behavioral suite", () => {
 
     const canvas = view.getByRole("grid", { name: "Workflow graph canvas" });
     const nodeButtons = Array.from(
-      canvas.querySelectorAll<HTMLElement>('[role="button"][tabindex="0"]'),
+      canvas.querySelectorAll<HTMLElement>('button[tabindex="0"]'),
     );
     expect(nodeButtons).toHaveLength(2);
     expect(nodeButtons[0]?.className).toContain("absolute");
@@ -356,8 +356,10 @@ describe("WorkflowEditor behavioral suite", () => {
     const validated = requests.find(
       (req) => req.url === "/api/automation/validate",
     );
-    expect(
-      (validated?.body as { graph: { nodes: unknown[] } }).graph.nodes.length,
-    ).toBe(1);
+    expect(validated).toBeDefined();
+    const validatedBody = (validated?.body ?? {}) as {
+      graph?: { nodes?: unknown[] };
+    };
+    expect(validatedBody.graph?.nodes?.length).toBe(1);
   });
 });

@@ -110,7 +110,7 @@ export function DashboardBrand() {
         {queryClient && appConfig.brand.tenantId === "gangniaga" ? (
           <LivingGangPanel />
         ) : (
-          <div
+          <section
             className="niaga-dashboard-gang"
             aria-label="THE GANG character collection"
           >
@@ -125,7 +125,7 @@ export function DashboardBrand() {
               />
             ))}
             <a href="/welcome">About GANGNIAGA</a>
-          </div>
+          </section>
         )}
       </div>
     </div>

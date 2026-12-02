@@ -100,7 +100,7 @@ export function GangniagaLanding() {
               Meet the GANG
             </Button>
           </div>
-          <div
+          <section
             className="niaga-terminal-preview"
             aria-label="Illustrative workflow"
           >
@@ -124,7 +124,7 @@ export function GangniagaLanding() {
               Example only. Available actions depend on your deployment and
               grants.
             </p>
-          </div>
+          </section>
         </div>
       </section>
       <section className="niaga-section" id="the-gang">

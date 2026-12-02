@@ -256,9 +256,9 @@ function Editor({
     }
     graph.nodes
       .filter((n) => !layout.has(n.id))
-      .forEach((n, i) =>
-        layout.set(n.id, { x: 24 + layer * 210, y: 24 + i * 90 }),
-      );
+      .forEach((n, i) => {
+        layout.set(n.id, { x: 24 + layer * 210, y: 24 + i * 90 });
+      });
     change({
       ...graph,
       nodes: graph.nodes.map((n) => ({
@@ -539,7 +539,7 @@ function Editor({
         </span>
       </div>
       {listMode ? (
-        <div
+        <section
           className="space-y-2 rounded-lg border p-2"
           aria-label="Workflow step list"
         >
@@ -553,8 +553,9 @@ function Editor({
               {i + 1}. {names[n.kind]} · {n.id.slice(0, 6)}
             </Button>
           ))}
-        </div>
+        </section>
       ) : (
+        // biome-ignore lint/a11y/useSemanticElements: interactive drag-and-drop workflow canvas uses grid role intentionally
         <div
           className="min-w-0 max-h-[65vh] overflow-auto rounded-lg border bg-muted/20"
           role="grid"
@@ -577,12 +578,13 @@ function Editor({
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 h-full w-full overflow-hidden"
               >
-                {graph.edges.map((e, i) => {
+                {graph.edges.map((e) => {
                   const a = positions.get(e.from),
                     b = positions.get(e.to);
                   return a && b ? (
+                    // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: SVG connector line is purely decorative
                     <line
-                      key={i}
+                      key={`${e.from}->${e.to}`}
                       role="presentation"
                       x1={a.x + 76}
                       y1={a.y + 56}
@@ -609,7 +611,6 @@ function Editor({
                   <button
                     key={n.id}
                     type="button"
-                    role="button"
                     tabIndex={0}
                     aria-label={"Node " + n.id + ": " + names[n.kind]}
                     aria-pressed={n.id === selected}
@@ -699,9 +700,12 @@ function Editor({
               </span>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <label className="text-sm">
-                X position
+              <div className="text-sm">
+                <label className="block" htmlFor={`step-x-${node.id}`}>
+                  X position
+                </label>
                 <Input
+                  id={`step-x-${node.id}`}
                   aria-label="Step X position"
                   type="number"
                   min={0}
@@ -718,10 +722,13 @@ function Editor({
                       );
                   }}
                 />
-              </label>
-              <label className="text-sm">
-                Y position
+              </div>
+              <div className="text-sm">
+                <label className="block" htmlFor={`step-y-${node.id}`}>
+                  Y position
+                </label>
                 <Input
+                  id={`step-y-${node.id}`}
                   aria-label="Step Y position"
                   type="number"
                   min={0}
@@ -738,7 +745,7 @@ function Editor({
                       );
                   }}
                 />
-              </label>
+              </div>
             </div>
             <NodeConfig
               key={
@@ -878,8 +885,8 @@ function Editor({
             <p>Graph is valid</p>
           ) : (
             <div role="alert" className="text-destructive">
-              {validate.data.errors.map((e, i) => (
-                <p key={i}>
+              {validate.data.errors.map((e) => (
+                <p key={`${e.nodeId ?? "graph"}-${e.code}`}>
                   {e.nodeId ? e.nodeId + ": " : ""}
                   {e.code}
                 </p>
@@ -887,15 +894,22 @@ function Editor({
             </div>
           ))}
       </div>
-      {[save.error, restore.error, remove.error, validate.error]
-        .filter(Boolean)
-        .map((e, i) => (
+      {(
+        [
+          ["save", save.error],
+          ["restore", restore.error],
+          ["remove", remove.error],
+          ["validate", validate.error],
+        ] as const
+      )
+        .filter((entry): entry is readonly [string, Error] => Boolean(entry[1]))
+        .map(([label, e]) => (
           <p
-            key={i}
+            key={label}
             role="alert"
             className="break-words text-sm text-destructive"
           >
-            {e?.message}
+            {e.message}
           </p>
         ))}
       {history && (

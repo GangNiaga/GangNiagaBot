@@ -90,7 +90,7 @@ export function AutomationPage() {
       }
       className="@container min-w-0"
     >
-      <nav
+      <div
         role="tablist"
         aria-label="Automation Hub sections"
         className="mt-6 flex flex-wrap items-center gap-1"
@@ -119,7 +119,7 @@ export function AutomationPage() {
             {label}
           </Button>
         ))}
-      </nav>
+      </div>
       <div
         role="tabpanel"
         id={"automation-" + tab}
@@ -178,9 +178,15 @@ export function AutomationPage() {
                     );
                   }}
                 >
-                  <label className="block space-y-1 text-sm">
-                    <span>{bm ? "Nama aliran kerja" : "Workflow name"}</span>
+                  <div className="space-y-1 text-sm">
+                    <label
+                      className="block"
+                      htmlFor="automation-new-workflow-name"
+                    >
+                      {bm ? "Nama aliran kerja" : "Workflow name"}
+                    </label>
                     <Input
+                      id="automation-new-workflow-name"
                       className="min-h-11"
                       value={name}
                       maxLength={200}
@@ -188,7 +194,7 @@ export function AutomationPage() {
                       autoFocus
                       onChange={(e) => N(e.target.value)}
                     />
-                  </label>
+                  </div>
                   <label className="block space-y-1 text-sm">
                     <span>{bm ? "Keterangan" : "Description"}</span>
                     <textarea

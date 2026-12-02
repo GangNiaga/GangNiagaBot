@@ -101,7 +101,7 @@ function List({ values }: { values: string[] }) {
   return values.length ? (
     <ul className="list-disc space-y-1 pl-5">
       {values.map((v, i) => (
-        <li key={i}>{v}</li>
+        <li key={`${v}-${i}`}>{v}</li>
       ))}
     </ul>
   ) : (
@@ -124,7 +124,10 @@ function Evidence({
   return (
     <ul className="divide-y">
       {entries.map((e, i) => (
-        <li key={i} className="space-y-1 py-2 break-words">
+        <li
+          key={`${e.label}-${e.reference}-${i}`}
+          className="space-y-1 py-2 break-words"
+        >
           <div className="flex flex-wrap justify-between gap-2">
             <span className="font-medium">{e.label}</span>
             <span className="text-xs text-muted-foreground">{e.status}</span>
@@ -165,8 +168,11 @@ function Timeline(p: z.infer<typeof ProjectTimelineProps>) {
       caption="Reported milestones; does not change task state"
     >
       <ol className="divide-y text-sm">
-        {p.milestones.map((m, i) => (
-          <li key={i} className="space-y-1 py-3 break-words">
+        {p.milestones.map((m) => (
+          <li
+            key={`${m.label}-${m.due}-${m.owner}`}
+            className="space-y-1 py-3 break-words"
+          >
             <div className="flex flex-wrap justify-between gap-2">
               <strong>{m.label}</strong>
               <span className="text-xs text-muted-foreground">
@@ -195,21 +201,24 @@ function Matrix(p: z.infer<typeof OptionMatrixProps>) {
               <th scope="col" className="p-2">
                 Option
               </th>
-              {p.criteria.map((c, i) => (
-                <th scope="col" key={i} className="p-2">
+              {p.criteria.map((c) => (
+                <th scope="col" key={c} className="p-2">
                   {c}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {p.options.map((o, i) => (
-              <tr key={i} className="border-t">
+            {p.options.map((o) => (
+              <tr key={o.label} className="border-t">
                 <th scope="row" className="p-2">
                   {o.label}
                 </th>
                 {o.assessments.map((v, j) => (
-                  <td key={j} className="min-w-24 p-2 break-words">
+                  <td
+                    key={`${o.label}-${p.criteria[j] ?? v}`}
+                    className="min-w-24 p-2 break-words"
+                  >
                     {v}
                   </td>
                 ))}
@@ -402,7 +411,10 @@ function Briefing(p: z.infer<typeof ExecutiveBriefingProps>) {
       <div className="space-y-3 text-sm">
         <ul className="divide-y">
           {p.findings.map((f, i) => (
-            <li key={i} className="space-y-1 py-2 break-words">
+            <li
+              key={`${f.area}-${f.reference}-${i}`}
+              className="space-y-1 py-2 break-words"
+            >
               <div className="flex flex-wrap justify-between">
                 <strong>{f.area}</strong>
                 <span className="text-xs text-muted-foreground">
@@ -520,9 +532,8 @@ function CashForecast(p: CashForecastInput) {
             </dd>
           </div>
         </dl>
-        <div
+        <section
           className="max-w-full overflow-x-auto"
-          tabIndex={0}
           aria-label="Monthly cash forecast"
         >
           <table className="w-full whitespace-nowrap text-left text-xs">
@@ -547,13 +558,15 @@ function CashForecast(p: CashForecastInput) {
                   <th scope="row" className="p-2">
                     {row.month}
                   </th>
-                  {[
-                    row.revenueSen,
-                    row.collectedSen,
-                    row.costSen,
-                    row.closingCashSen,
-                  ].map((n, i) => (
-                    <td key={i} className="p-2 tabular-nums">
+                  {(
+                    [
+                      ["revenue", row.revenueSen],
+                      ["collected", row.collectedSen],
+                      ["cost", row.costSen],
+                      ["closing", row.closingCashSen],
+                    ] as const
+                  ).map(([col, n]) => (
+                    <td key={col} className="p-2 tabular-nums">
                       {amount(n)}
                     </td>
                   ))}
@@ -561,7 +574,7 @@ function CashForecast(p: CashForecastInput) {
               ))}
             </tbody>
           </table>
-        </div>
+        </section>
       </div>
     </GalleryFrame>
   );

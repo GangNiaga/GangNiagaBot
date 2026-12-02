@@ -55,7 +55,7 @@ export function ExtractionReviewPage({
     } finally {
       setIsLoading(false);
     }
-  }, [extractionId]);
+  }, [accessContext, extractionId]);
 
   useEffect(() => {
     void load();
