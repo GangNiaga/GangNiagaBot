@@ -59,7 +59,7 @@ function depsWith(
       Promise.resolve(signature === "valid-sig"),
     isGranted: async (_addonId: string, toolRef: string) => {
       const set = granted.get("acme-calendar");
-      return set?.has(toolRef);
+      return set?.has(toolRef) ?? false;
     },
     enforceLimit,
     runIsolated,
@@ -199,8 +199,7 @@ describe("createAddonRuntime — constrained service", () => {
   });
 
   test("refuses to load a signature when no verifier is configured", async () => {
-    const d = depsWith();
-    delete d.verifySignature;
+    const { verifySignature: _verifySignature, ...d } = depsWith();
     const runtime = createAddonRuntime("runtime-1", d);
     await expect(
       runtime.load("acme-calendar", validBytes(), {

@@ -408,7 +408,11 @@ describe("travel_search_all", () => {
     expect(parsed.query).toBe("Kuala Lumpur");
     expect(parsed.currency).toBe("MYR");
     expect(parsed.count).toBe(3);
-    expect(parsed.results.map((r) => r.id)).toEqual(["fl_1", "ht_1", "at_1"]);
+    expect(parsed.results.map((r: { id: string }) => r.id)).toEqual([
+      "fl_1",
+      "ht_1",
+      "at_1",
+    ]);
     expect(parsed.source).toBe("independent-provider");
     expect(parsed.note).toContain("does not invent prices");
   });

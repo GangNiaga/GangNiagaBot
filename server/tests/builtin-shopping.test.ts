@@ -180,7 +180,10 @@ describe("shopping_compare", () => {
     expect(res.isError).toBe(false);
     const parsed = JSON.parse(res.text);
     expect(parsed.productCount).toBe(2);
-    expect(parsed.rows.map((row) => row.id)).toEqual(["sku_1", "sku_3"]);
+    expect(parsed.rows.map((row: { id: string }) => row.id)).toEqual([
+      "sku_1",
+      "sku_3",
+    ]);
     expect(parsed.rows[0].price).toBe(45);
     expect(parsed.rows[1].price).toBe(79);
     expect(parsed.rows[0].attributes.brand).toBe("Acme");

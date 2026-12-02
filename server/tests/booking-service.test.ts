@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import {
-  type BookingOutcome,
   cancelBooking,
   createBookingDeps,
   decideBooking,
@@ -11,7 +10,6 @@ import {
   moveBooking,
   quote,
   requestBooking,
-  type Service,
 } from "../src/plugins/booking/service";
 import {
   type BookingStore,
@@ -19,8 +17,10 @@ import {
 } from "../src/plugins/booking/store";
 import {
   BookingNotFoundError,
+  type BookingOutcome,
   BookingRegionUnavailableError,
   BookingValidationError,
+  type Service,
 } from "../src/plugins/booking/types";
 
 const SG_SERVICE: Service = {
@@ -55,6 +55,13 @@ function makeStore(): BookingStore {
 
 function makeDeps(services: readonly Service[]) {
   return createBookingDeps(makeCatalog(services));
+}
+
+function bookingOf(outcome: BookingOutcome) {
+  if (!("booking" in outcome)) {
+    throw new Error(`Expected a booking, received ${outcome.kind}.`);
+  }
+  return outcome.booking;
 }
 
 function isCompleted(
@@ -165,12 +172,12 @@ describe("F108 service booking connector — booking request (write, needs appro
     });
 
     expect(isNeedsApproval(outcome)).toBe(true);
-    expect(outcome.booking.status).toBe("pending");
-    expect(outcome.booking.companyId).toBe("comp_1");
-    expect(outcome.booking.actorId).toBe("actor_1");
-    expect(outcome.booking.providerId).toBe("booking-sg");
+    expect(bookingOf(outcome).status).toBe("pending");
+    expect(bookingOf(outcome).companyId).toBe("comp_1");
+    expect(bookingOf(outcome).actorId).toBe("actor_1");
+    expect(bookingOf(outcome).providerId).toBe("booking-sg");
 
-    const stored = store.getBooking(outcome.booking.bookingId);
+    const stored = store.getBooking(bookingOf(outcome).bookingId);
     expect(stored?.status).toBe("pending");
   });
 
@@ -237,7 +244,7 @@ describe("F108 service booking connector — booking request (write, needs appro
     });
 
     expect(second.kind).toBe(first.kind);
-    expect(second.booking.bookingId).toBe(first.booking.bookingId);
+    expect(bookingOf(second).bookingId).toBe(bookingOf(first).bookingId);
     const all = store.listBookingsByCompany("comp_1");
     expect(all).toHaveLength(1);
   });
@@ -287,13 +294,13 @@ describe("F108 service booking connector — cancel and move (write, needs appro
     });
 
     const cancelled = cancelBooking(deps, store, {
-      bookingId: requested.booking.bookingId,
+      bookingId: bookingOf(requested).bookingId,
       idempotencyKey: "key-cancel",
       companyId: "comp_1",
       actorId: "actor_1",
     });
     expect(isNeedsApproval(cancelled)).toBe(true);
-    expect(cancelled.booking.status).toBe("confirmed");
+    expect(bookingOf(cancelled).status).toBe("confirmed");
   });
 
   test("cancel refuses a booking that is not confirmed", () => {
@@ -310,7 +317,7 @@ describe("F108 service booking connector — cancel and move (write, needs appro
     // status is "pending", not "confirmed"
     expect(() =>
       cancelBooking(deps, store, {
-        bookingId: requested.booking.bookingId,
+        bookingId: bookingOf(requested).bookingId,
         idempotencyKey: "key-cancel2",
         companyId: "comp_1",
         actorId: "actor_1",
@@ -331,7 +338,7 @@ describe("F108 service booking connector — cancel and move (write, needs appro
     });
     expect(() =>
       cancelBooking(deps, store, {
-        bookingId: requested.booking.bookingId,
+        bookingId: bookingOf(requested).bookingId,
         idempotencyKey: "key-cancel3",
         companyId: "comp_other",
         actorId: "actor_1",
@@ -366,7 +373,7 @@ describe("F108 service booking connector — cancel and move (write, needs appro
     });
 
     const moved = moveBooking(deps, store, {
-      bookingId: requested.booking.bookingId,
+      bookingId: bookingOf(requested).bookingId,
       slotId: targetSlot,
       idempotencyKey: "key-move",
       companyId: "comp_1",
@@ -394,7 +401,7 @@ describe("F108 service booking connector — cancel and move (write, needs appro
     });
     expect(() =>
       moveBooking(deps, store, {
-        bookingId: requested.booking.bookingId,
+        bookingId: bookingOf(requested).bookingId,
         slotId: "slot-does-not-exist",
         idempotencyKey: "key-move2",
         companyId: "comp_1",
@@ -423,7 +430,7 @@ describe("F108 service booking connector — approval decision", () => {
       actorId: "actor_1",
     });
     expect(isCompleted(outcome)).toBe(true);
-    expect(outcome.booking.status).toBe("confirmed");
+    expect(bookingOf(outcome).status).toBe("confirmed");
   });
 
   test("deny cancels a requested booking", () => {
@@ -444,7 +451,7 @@ describe("F108 service booking connector — approval decision", () => {
       actorId: "actor_1",
     });
     expect(isCompleted(outcome)).toBe(true);
-    expect(outcome.booking.status).toBe("cancelled");
+    expect(bookingOf(outcome).status).toBe("cancelled");
   });
 
   test("denying a cancellation or move leaves the booking unchanged", () => {
@@ -466,7 +473,7 @@ describe("F108 service booking connector — approval decision", () => {
     });
 
     const _cancelled = cancelBooking(deps, store, {
-      bookingId: requested.booking.bookingId,
+      bookingId: bookingOf(requested).bookingId,
       idempotencyKey: "key-cancel6",
       companyId: "comp_1",
       actorId: "actor_1",
@@ -478,7 +485,7 @@ describe("F108 service booking connector — approval decision", () => {
       actorId: "actor_1",
     });
     expect(isCompleted(outcome)).toBe(true);
-    expect(outcome.booking.status).toBe("confirmed");
+    expect(bookingOf(outcome).status).toBe("confirmed");
   });
 
   test("an approval id is single-use", () => {
@@ -521,13 +528,13 @@ describe("F108 service booking connector — approval decision", () => {
     });
     expect(
       getStatus(store, {
-        bookingId: requested.booking.bookingId,
+        bookingId: bookingOf(requested).bookingId,
         companyId: "comp_1",
       }),
     ).not.toBeNull();
     expect(
       getStatus(store, {
-        bookingId: requested.booking.bookingId,
+        bookingId: bookingOf(requested).bookingId,
         companyId: "comp_other",
       }),
     ).toBeNull();

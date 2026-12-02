@@ -3667,7 +3667,7 @@ describe("turning an always-on app off is refused", () => {
     );
 
     return {
-      request: () =>
+      request: async () =>
         app.request(`http://openbot.test/api/plugins/servers/${serverId}`, {
           method: "DELETE",
         }),
