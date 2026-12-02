@@ -1,4 +1,6 @@
 # GANGNIAGA design contract
+
+**Current visual precedence — ADR 0007:** NIAGA/PIXEL supersedes old aesthetic references for current product UI, without changing security, route, accessibility, skin or semantic color contracts. Honcho/RASTER are references only. Use original direct-converted GN/wordmark/pattern and approved THE GANG identity; Departure Mono display, Schibsted Grotesk headings, Inter body; typed pixel icons with semantic fallback. Read CURRENT-PRODUCT-CONCEPT.md, THE-GANG-CHARACTER-BIBLE.md, BRAND-ASSET-REGISTRY.json, LIVING-AGENT-SPEC.md and UI-SURFACE-ALIGNMENT.md. No generated substitute or fake status.
 Locked brand: GANGNIAGA — "Bring the GANG. We'll handle the NIAGA."
 Source of implemented tokens: app/src/brand.css, theme.css, assets/brand and app/PRODUCT.md. Orange #FF7A00 with #0A0A0A text; matte black #0A0A0A, dark surface #161616, off-white #F5F5F5, light surface #FFFFFF; link contrast light #A94700, dark #FFB347. Heading Schibsted Grotesk, body Inter Variable. Monogram/wordmark reference assets PNG; SVG wrapper is not true vector. Do not redesign the mark or silently swap colors. True SVG vector work is separate reviewed asset task.
  

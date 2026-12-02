@@ -1,5 +1,7 @@
 # GANGNIAGA — Owner execution alignment
 
+**Current direction:** Read CURRENT-PRODUCT-CONCEPT.md and CONCEPT-ACCEPTANCE-CROSSWALK.md. Owner directs actual scoped implementation, not waiting on workers. Keep CEO and engineering roles separate. Creative Studio retired under ADR 0006; NIAGA/PIXEL under ADR 0007.
+
 **Bring the GANG. We'll handle the NIAGA.**
 
 29 November 2026 · Active navigation and execution interpretation. This document reconciles existing instructions; it is not a new board, ADR approval, product-readiness assertion or replacement for protected acceptance.
@@ -49,7 +51,7 @@ No new service, dependency, database, sync provider or recurring spend is author
 
 ## 6. Kilo engineering execution
 
-Read the [workspace runbook](../../../GANGNIAGA-ACP-EXECUTION.md) and [delegation contract](../../../GANGNIAGA-AGENT-DELEGATION.md). Use existing .autopilot fleet and watchdog; no duplicate daemon. Owner-selected implementer primary nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b, fallback nvidia/minimaxai/minimax-m3.1-flash. Both are in the local catalog; MiniMax standalone inference probe passed. Independent reviewer policy remains separate. No silent paid escalation. Existing active processes may retain old settings until next run. Fresh CLI standalone; attachment is optional. Failed attachment before any execution retries the same model; uncertain write/timeout requires delta inspection, never blind replay. Parallelism uses disjoint write scopes, live dependency graph, WIP and actual memory/commit capacity. Read-only audit is not implementation. Record blocked cases and fill independent eligible slots.
+Read the workspace runbook (workspace reference; not bundled) and delegation contract (workspace reference; not bundled). Use existing .autopilot fleet and watchdog; no duplicate daemon. Owner-selected implementer primary nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b, fallback nvidia/minimaxai/minimax-m3.1-flash. Both are in the local catalog; MiniMax standalone inference probe passed. Independent reviewer policy remains separate. No silent paid escalation. Existing active processes may retain old settings until next run. Fresh CLI standalone; attachment is optional. Failed attachment before any execution retries the same model; uncertain write/timeout requires delta inspection, never blind replay. Parallelism uses disjoint write scopes, live dependency graph, WIP and actual memory/commit capacity. Read-only audit is not implementation. Record blocked cases and fill independent eligible slots.
 
 ## 7. Branding, verification and handover
 

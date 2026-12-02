@@ -1,5 +1,7 @@
 # GANGNIAGA — Coding Agent Execution Order
 
+**Current concept:** Read CURRENT-PRODUCT-CONCEPT.md, CONCEPT-ACCEPTANCE-CROSSWALK.md and applicable specs before selecting work. Retired Creative Studio cannot be dispatched; keep original artwork and all approved new scope. Do not use this draft as task authority.
+
 **Active execution correction:** Read [Owner execution alignment](OWNER-EXECUTION-ALIGNMENT.md). A dated task example never overrides live status. Dispatch independent eligible cards concurrently, maintain one accountable claim per card and preserve exact acceptance. New candidate gaps require mapping and authorized scope, not a new queue.
 
 > This is an actionable execution instruction, not a request to write another roadmap. Work in `D:/ChatGPT/GangNiaga/GangNiagaBot`. Re-evaluate actual state on every invocation. Never treat this file's dated status notes as the source of truth.

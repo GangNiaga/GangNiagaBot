@@ -1,5 +1,7 @@
 # Release acceptance checklist
 
+**Additional gate proposal:** ADR 0008 retains all original release criteria; RET-01, PIX-01–03, LIVE-01–03, CEO-01 and OPR-01 must complete and be independently verified. No release or scope acceptance on draft.
+
 **Release scope:** [Owner execution alignment](OWNER-EXECUTION-ALIGNMENT.md) does not waive REL-01 or add unapproved release requirements. New CEO/knowledge pilots remain separate candidates unless accepted through change control. Exact revision and actual gate evidence required.
 
 - [ ] All 24 legacy workstreams / G01–G16, X01–X10, C-UI1–C-UI7 traced to canonical cards; all applicable original acceptance verified. FIX-01–08 and ADV-01 completed at required scope. No release from parity count alone.

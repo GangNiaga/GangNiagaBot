@@ -1,4 +1,6 @@
 # Architecture and placement contract
+
+**Current product interpretation:** The governed CEO is a business-facing role atop existing authorized orchestration, channels, tasks, approvals and audit; not a second engine. Living Agent, native pet and Virtual Office are presentation of actual scoped state via existing UI/desktop/runtime contracts, not authority. Reuse Hermes/ACP/AG-UI per ADR 0005. ADR 0006 retires dedicated Creative Studio, not shared Library, Browser, Terminal, Developer Studio or slide artifacts. Read CURRENT-PRODUCT-CONCEPT.md and CONCEPT-ACCEPTANCE-CROSSWALK.md; retain existing topology and all permission/acceptance rules.
 Baseline: app/PRODUCT.md, docs/architecture.md, docs/feature-ownership.md and workspace README. Implementations are not asserted live.
 
 ## Keep current topology

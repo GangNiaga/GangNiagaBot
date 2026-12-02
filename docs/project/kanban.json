@@ -769,18 +769,27 @@
         "MWF-01",
         "MAD-01",
         "MDV-01",
-        "MCR-01",
         "MOB-01",
         "MBS-01",
         "MEX-02",
-        "FIX-09"
+        "FIX-09",
+        "RET-01",
+        "PIX-01",
+        "PIX-02",
+        "PIX-03",
+        "LIVE-01",
+        "LIVE-02",
+        "LIVE-03",
+        "CEO-01",
+        "OPR-01"
       ],
       "featureIds": [
         "F60",
         "F60.01"
       ],
       "acceptance": [
-        "All atomic required IDs verified; no regressions, CI and actual E2E, migration on disposable DB, signed desktop, license evidence, rollback and explicit release approval"
+        "All atomic required IDs verified; no regressions, CI and actual E2E, migration on disposable DB, signed desktop, license evidence, rollback and explicit release approval",
+        "All ADR 0006/0007 and current concept delta acceptance tasks complete with exact revision evidence; dedicated Creative Studio retirement verified without reviving it. Preserve all original release acceptance and historical evidence."
       ],
       "allowedPaths": [
         "docs/project/**"
@@ -7609,7 +7618,7 @@
       "allowedPaths": [
         "docs/project/**"
       ],
-      "status": "backlog",
+      "status": "blocked",
       "kind": "epic",
       "owner": null,
       "branch": null,
@@ -7619,7 +7628,13 @@
       "evidence": [],
       "review": null,
       "handoff": null,
-      "source": "Manus Studio 2.1.5.0"
+      "source": "Manus Studio 2.1.5.0",
+      "preRetirementStatus": "backlog",
+      "preRetirementOwner": null,
+      "scopeDisposition": "owner_excluded",
+      "scopeDispositionRef": "docs/project/adr/0006-remove-creative-studio.md",
+      "blocker": "Owner excluded dedicated Creative Studio. No implementation or redispatch.",
+      "nextStep": "RET-01 technical retirement verification only; preserve shared capabilities."
     },
     {
       "id": "MCR-01.1",
@@ -7679,7 +7694,11 @@
         "runId": "mcr-01-1-2b0d3d9a"
       },
       "ownerAcceptedAt": "2026-11-28T22:00:50+08:00",
-      "ownerAcceptanceNote": "Completed under /goal autonomous execution directive with verified gates and independent review."
+      "ownerAcceptanceNote": "Completed under /goal autonomous execution directive with verified gates and independent review.",
+      "preRetirementStatus": "done",
+      "preRetirementOwner": "kilo-fleet",
+      "scopeDisposition": "owner_excluded",
+      "scopeDispositionRef": "docs/project/adr/0006-remove-creative-studio.md"
     },
     {
       "id": "MCR-01.2",
@@ -7736,7 +7755,11 @@
         "runId": "mcr-01-2-afe009b0"
       },
       "ownerAcceptedAt": "2026-11-28T22:26:36+08:00",
-      "ownerAcceptanceNote": "Completed under /goal autonomous execution directive with verified gates and independent review."
+      "ownerAcceptanceNote": "Completed under /goal autonomous execution directive with verified gates and independent review.",
+      "preRetirementStatus": "done",
+      "preRetirementOwner": "kilo-fleet",
+      "scopeDisposition": "owner_excluded",
+      "scopeDispositionRef": "docs/project/adr/0006-remove-creative-studio.md"
     },
     {
       "id": "MCR-01.3",
@@ -7804,7 +7827,11 @@
         "runId": "mcr-01-3-28a5e7e6"
       },
       "ownerAcceptedAt": "2026-11-29T14:10:27+08:00",
-      "ownerAcceptanceNote": "Completed under /goal autonomous execution directive with verified gates and independent review."
+      "ownerAcceptanceNote": "Completed under /goal autonomous execution directive with verified gates and independent review.",
+      "preRetirementStatus": "done",
+      "preRetirementOwner": "kilo-fleet",
+      "scopeDisposition": "owner_excluded",
+      "scopeDispositionRef": "docs/project/adr/0006-remove-creative-studio.md"
     },
     {
       "id": "MCR-01.4",
@@ -7849,8 +7876,12 @@
         "app/src/components/studio"
       ],
       "coordinationRun": "mcr-01-4-096b96e9",
-      "blocker": "Verification gates failed after 3 passes: - `bun run --filter app typecheck`: exit `2`",
-      "nextStep": "Inspect gate log in D:/ChatGPT/GangNiaga/.autopilot/state/runs/mcr-01-4-096b96e9 and fix failing test/typecheck."
+      "blocker": "Owner excluded dedicated Creative Studio. No implementation or redispatch.",
+      "nextStep": "RET-01 technical retirement verification only; preserve shared capabilities.",
+      "preRetirementStatus": "blocked",
+      "preRetirementOwner": "kilo-fleet",
+      "scopeDisposition": "owner_excluded",
+      "scopeDispositionRef": "docs/project/adr/0006-remove-creative-studio.md"
     },
     {
       "id": "MCR-01.5",
@@ -7876,7 +7907,7 @@
         "app/tests/**",
         "docs/project/**"
       ],
-      "status": "backlog",
+      "status": "blocked",
       "kind": "task",
       "owner": null,
       "branch": "feat/GN-MCR-01-5",
@@ -7893,7 +7924,13 @@
         "worker",
         "server/src/library",
         "app/src/components/studio"
-      ]
+      ],
+      "preRetirementStatus": "backlog",
+      "preRetirementOwner": null,
+      "scopeDisposition": "owner_excluded",
+      "scopeDispositionRef": "docs/project/adr/0006-remove-creative-studio.md",
+      "blocker": "Owner excluded dedicated Creative Studio. No implementation or redispatch.",
+      "nextStep": "RET-01 technical retirement verification only; preserve shared capabilities."
     },
     {
       "id": "MCR-01.6",
@@ -7959,7 +7996,11 @@
         "runId": "mcr-01-6-d1a44e74"
       },
       "ownerAcceptedAt": "2026-11-29T02:05:17+08:00",
-      "ownerAcceptanceNote": "Completed under /goal autonomous execution directive with verified gates and independent review."
+      "ownerAcceptanceNote": "Completed under /goal autonomous execution directive with verified gates and independent review.",
+      "preRetirementStatus": "done",
+      "preRetirementOwner": "kilo-fleet",
+      "scopeDisposition": "owner_excluded",
+      "scopeDispositionRef": "docs/project/adr/0006-remove-creative-studio.md"
     },
     {
       "id": "MOB-01",
@@ -9004,6 +9045,316 @@
       },
       "ownerAcceptedAt": "2026-11-29T00:48:08+08:00",
       "ownerAcceptanceNote": "Completed under /goal autonomous execution directive with verified gates and independent review."
+    },
+    {
+      "id": "RET-01",
+      "title": "Verify dedicated Creative Studio retirement",
+      "priority": 1,
+      "dependsOn": [
+        "MEX-02"
+      ],
+      "featureIds": [],
+      "acceptance": [
+        "Verify dedicated Creative Studio F94–F99 is retired: no active dedicated UI entry, API, worker dispatch or new media/template jobs; preserve shared Library, slides, Browser, Terminal and Developer Studio. Audit existing data and jobs without destructive cleanup.",
+        "Record actual route/API/worker inspection and positive/negative tests, independent review and exact revision evidence. Keep historical MCR cards and all six owner exclusions; never mark retired implementation done merely to satisfy release."
+      ],
+      "allowedPaths": [
+        "docs/project/**"
+      ],
+      "status": "backlog",
+      "kind": "task",
+      "owner": null,
+      "branch": null,
+      "worktree": null,
+      "baseSha": null,
+      "claimedAt": null,
+      "evidence": [],
+      "review": null,
+      "handoff": null
+    },
+    {
+      "id": "PIX-01",
+      "title": "Recover and verify original character master",
+      "priority": 1,
+      "dependsOn": [],
+      "featureIds": [
+        "F55"
+      ],
+      "acceptance": [
+        "Import exact owner-approved 1122 x 1402 master; verify SHA-256, provenance and immutable source path. No redraw, upscaling or substitute. Reject wrong bytes and overwrite; record evidence."
+      ],
+      "allowedPaths": [
+        "docs/project/assets/**",
+        "docs/project/BRAND-ASSET-REGISTRY.json",
+        "docs/project/ASSET-MASTER-SOURCE.md",
+        "scripts/import-the-gang-master.py",
+        "docs/project/evidence/**",
+        "docs/project/handoffs/**"
+      ],
+      "status": "backlog",
+      "kind": "task",
+      "owner": null,
+      "branch": null,
+      "worktree": null,
+      "baseSha": null,
+      "claimedAt": null,
+      "evidence": [],
+      "review": null,
+      "handoff": null
+    },
+    {
+      "id": "PIX-02",
+      "title": "Complete and review six original Petdex atlases",
+      "priority": 1,
+      "dependsOn": [
+        "PIX-01"
+      ],
+      "featureIds": [
+        "F54",
+        "F55"
+      ],
+      "acceptance": [
+        "Six reviewed original-derived transparent 1536 x 1872 atlases with all 57 active frames per character and exact 8x9 row contract; consistent identity, anchors and role pose. Verify valid/invalid assets, reduced motion, actual rendered loops and original comparison."
+      ],
+      "allowedPaths": [
+        "app/src/assets/brand/pixel/living/**",
+        "app/src/lib/living-agent-atlas.ts",
+        "app/src/components/agents/living-gang.tsx",
+        "app/src/components/agents/living-gang.css",
+        "app/tests/living-agent-atlas.test.ts",
+        "docs/project/**"
+      ],
+      "status": "backlog",
+      "kind": "task",
+      "owner": null,
+      "branch": null,
+      "worktree": null,
+      "baseSha": null,
+      "claimedAt": null,
+      "evidence": [],
+      "review": null,
+      "handoff": null
+    },
+    {
+      "id": "PIX-03",
+      "title": "Verify NIAGA/PIXEL across all app surfaces",
+      "priority": 1,
+      "dependsOn": [
+        "UX-01.55"
+      ],
+      "featureIds": [
+        "F55"
+      ],
+      "acceptance": [
+        "Verify each UI-SURFACE-ALIGNMENT.md surface in actual routes, both themes and responsive sizes; original assets, shared pixel icons, accessible keyboard/focus, loading/error/denied states. Preserve skins, navigation and auth; no fake counts/status. If affected component lies outside paths, obtain exact scope adjustment before editing."
+      ],
+      "allowedPaths": [
+        "app/src/brand.css",
+        "app/src/components/edition/**",
+        "app/src/components/layout/**",
+        "app/src/routes/**",
+        "app/src/assets/brand/pixel/**",
+        "app/tests/**",
+        "docs/project/**"
+      ],
+      "status": "backlog",
+      "kind": "task",
+      "owner": null,
+      "branch": null,
+      "worktree": null,
+      "baseSha": null,
+      "claimedAt": null,
+      "evidence": [],
+      "review": null,
+      "handoff": null
+    },
+    {
+      "id": "LIVE-01",
+      "title": "Verify scoped Living Agent runtime and providers",
+      "priority": 1,
+      "dependsOn": [
+        "AGT-01.05",
+        "AGT-01.06",
+        "AGT-01.08"
+      ],
+      "featureIds": [
+        "F05",
+        "F06",
+        "F08",
+        "F54"
+      ],
+      "acceptance": [
+        "Actual authenticated Hermes and ACP/AG-UI run start, completion, failure, cancel, disconnect and restart; two actors/threads, concurrency, fresh evidence, unavailable fallback and no global presence claims. Preserve direct baseline and existing authorization."
+      ],
+      "allowedPaths": [
+        "server/src/agents/**",
+        "server/src/channels/**",
+        "server/tests/**",
+        "app/src/lib/living-agent-state.ts",
+        "app/src/lib/bot-lifecycle/**",
+        "app/src/components/agents/**",
+        "app/tests/**",
+        "docs/project/**"
+      ],
+      "status": "backlog",
+      "kind": "task",
+      "owner": null,
+      "branch": null,
+      "worktree": null,
+      "baseSha": null,
+      "claimedAt": null,
+      "evidence": [],
+      "review": null,
+      "handoff": null
+    },
+    {
+      "id": "LIVE-02",
+      "title": "Complete native Desktop Pet and authorized interactions",
+      "priority": 1,
+      "dependsOn": [
+        "PIX-02",
+        "LIVE-01",
+        "UX-01.54",
+        "MOB-01.5",
+        "MOB-01.6"
+      ],
+      "featureIds": [
+        "F54",
+        "F104",
+        "F105"
+      ],
+      "acceptance": [
+        "Actual native opt-in overlay with idle-only roaming, drag/resize/hide/restore, quick composer, status bubble/reactions, safe focus, close, reduced motion and authorized chat. No task dispatch from animation, implicit send or private data leakage. Native runtime acceptance, not browser mockup."
+      ],
+      "allowedPaths": [
+        "desktop/**",
+        "app/src/components/desktop/**",
+        "app/src/components/agents/**",
+        "app/src/lib/living-agent-state.ts",
+        "app/src/lib/living-agent-atlas.ts",
+        "app/src/routes/**",
+        "app/tests/**",
+        "docs/project/**"
+      ],
+      "status": "backlog",
+      "kind": "task",
+      "owner": null,
+      "branch": null,
+      "worktree": null,
+      "baseSha": null,
+      "claimedAt": null,
+      "evidence": [],
+      "review": null,
+      "handoff": null
+    },
+    {
+      "id": "LIVE-03",
+      "title": "Complete Virtual Office and Project Room presentation",
+      "priority": 1,
+      "dependsOn": [
+        "LIVE-01",
+        "PIX-02",
+        "MAD-01.4",
+        "AGT-01.08"
+      ],
+      "featureIds": [
+        "F08",
+        "F86",
+        "F105"
+      ],
+      "acceptance": [
+        "Display actual authorized room roster, task membership and scoped status using existing state/services; no invented activity or secondary orchestration. Verify unauthorized access, stale status and actual room/task navigation."
+      ],
+      "allowedPaths": [
+        "app/src/components/agents/**",
+        "app/src/components/channels/**",
+        "app/src/routes/**",
+        "app/tests/**",
+        "docs/project/**"
+      ],
+      "status": "backlog",
+      "kind": "task",
+      "owner": null,
+      "branch": null,
+      "worktree": null,
+      "baseSha": null,
+      "claimedAt": null,
+      "evidence": [],
+      "review": null,
+      "handoff": null
+    },
+    {
+      "id": "CEO-01",
+      "title": "Complete autonomous CEO P0–P6 acceptance",
+      "priority": 1,
+      "dependsOn": [
+        "LIVE-01",
+        "AGT-01.08",
+        "MAD-01.4"
+      ],
+      "featureIds": [
+        "F05",
+        "F08",
+        "F86"
+      ],
+      "acceptance": [
+        "Follow CEO-ORCHESTRATION-PLAN.md P0–P6: real authorized goal intake, one room and task per mandate, scoped delegation, durable evidence and idempotent retries/cancel, version-bound proposal and Boardroom decision, RM0 pilot. No fabricated revenue, unapproved spend/publication or new runtime authority."
+      ],
+      "allowedPaths": [
+        "server/src/agents/**",
+        "server/src/channels/**",
+        "server/src/tasks/**",
+        "server/src/approvals/**",
+        "server/tests/**",
+        "app/src/components/channels/**",
+        "app/tests/**",
+        "docs/project/**"
+      ],
+      "status": "backlog",
+      "kind": "task",
+      "owner": null,
+      "branch": null,
+      "worktree": null,
+      "baseSha": null,
+      "claimedAt": null,
+      "evidence": [],
+      "review": null,
+      "handoff": null
+    },
+    {
+      "id": "OPR-01",
+      "title": "Verify Computer Use Specialist live operation",
+      "priority": 1,
+      "dependsOn": [
+        "CMP-01.12",
+        "CMP-01.17",
+        "CMP-01.20"
+      ],
+      "featureIds": [
+        "F12",
+        "F17"
+      ],
+      "acceptance": [
+        "Verify actual permitted Stitch AI, Google AI Studio, Flow, NotebookLM, Gemini Web, ChatGPT/Codex Web and PC workflows using existing sessions and scoped tools. Record actual outputs and denied/error/cancel behavior; no credential extraction, payment, publication or blanket grants."
+      ],
+      "allowedPaths": [
+        "server/src/agents/**",
+        "server/src/computer/**",
+        "server/src/browser/**",
+        "agent-computer/**",
+        "server/tests/**",
+        "docs/project/**"
+      ],
+      "status": "backlog",
+      "kind": "task",
+      "owner": null,
+      "branch": null,
+      "worktree": null,
+      "baseSha": null,
+      "claimedAt": null,
+      "evidence": [],
+      "review": null,
+      "handoff": null
     }
   ]
 }

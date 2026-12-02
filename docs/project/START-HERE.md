@@ -1,5 +1,7 @@
 # GANGNIAGA Engineering OS — Start here
 
+**Current mandatory concept:** Read [CURRENT-PRODUCT-CONCEPT.md](CURRENT-PRODUCT-CONCEPT.md), [ADR 0006](adr/0006-remove-creative-studio.md), [ADR 0007](adr/0007-niaga-pixel-identity.md), [acceptance crosswalk](CONCEPT-ACCEPTANCE-CROSSWALK.md), and applicable character, UI and Living Agent specs. This draft includes proposed scope reconciliation ADR 0008; until merged and independently accepted, do not dispatch candidate cards or infer implementation.
+
 **Current owner execution interpretation (29 November 2026):** Read [Owner execution alignment](OWNER-EXECUTION-ALIGNMENT.md) for the CEO, Company Brain, Data Fabric, Kilo and runtime crosswalk. It supplements, not replaces, locked contracts and the live board.
 
 For the Owner workspace, check [runtime identity](../configuration.md) before following the [CEO workforce and knowledge pilot](CEO-ORCHESTRATION-PLAN.md). Release work follows the [canonical board](kanban.json).

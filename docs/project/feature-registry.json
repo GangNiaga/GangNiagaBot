@@ -1132,13 +1132,15 @@
       "classification": "gap-candidate",
       "anchors": "Manus Studio report v2.1.5.0 ?7.1 manage_projects/import_media/get_media/inspect; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
       "acceptance": "Create/list/update project, ingest/inspect media with provenance and file grants, persisted canonical Library references, reject unsupported files and stale versions.",
-      "status": "verified",
+      "status": "excluded",
       "evidence": [
         "docs/project/evidence/mcr-01-1-kilo-fleet-2026-11-26.md"
       ],
       "source": "manus-studio-v2.1.5",
       "owningCard": "MCR-01.1",
-      "delivery": "delta-only"
+      "delivery": "delta-only",
+      "preExclusionStatus": "verified",
+      "ownerApproval": "docs/project/adr/0006-remove-creative-studio.md"
     },
     {
       "id": "F95",
@@ -1146,13 +1148,15 @@
       "classification": "gap-candidate",
       "anchors": "Manus Studio report v2.1.5.0 ?7.1 timeline tools and edit_timeline; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
       "acceptance": "Versioned multi-track timeline create/list/rename/delete and atomic edit batch, add/trim/move/lift/ripple, titles, volume/fades/keyframes, dry-run, conflict/undo and real preview; no fake edits.",
-      "status": "verified",
+      "status": "excluded",
       "evidence": [
         "docs/project/evidence/mcr-01-2-kilo-fleet-2026-11-26.md"
       ],
       "source": "manus-studio-v2.1.5",
       "owningCard": "MCR-01.2",
-      "delivery": "delta-only"
+      "delivery": "delta-only",
+      "preExclusionStatus": "verified",
+      "ownerApproval": "docs/project/adr/0006-remove-creative-studio.md"
     },
     {
       "id": "F96",
@@ -1160,13 +1164,15 @@
       "classification": "expand",
       "anchors": "Manus Studio report v2.1.5.0 ?7.1 transcribe/import_transcripts; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
       "acceptance": "Word/segment timecodes, import/edit transcripts, subtitles from transcript, scene/contact sheet and bounded jobs; sensitive audio consent and real timestamped outputs.",
-      "status": "verified",
+      "status": "excluded",
       "evidence": [
         "docs/project/evidence/mcr-01-3-kilo-fleet-2026-11-26.md"
       ],
       "source": "manus-studio-v2.1.5",
       "owningCard": "MCR-01.3",
-      "delivery": "delta-only"
+      "delivery": "delta-only",
+      "preExclusionStatus": "verified",
+      "ownerApproval": "docs/project/adr/0006-remove-creative-studio.md"
     },
     {
       "id": "F97",
@@ -1174,11 +1180,13 @@
       "classification": "alternative",
       "anchors": "Manus Studio report v2.1.5.0 ?7.1 export/cut-renderer/Hyperframes-compatible; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
       "acceptance": "Approved local FFmpeg or other renderer plus optional browser GPU/WebCodecs, resumable export/cancel, persisted playable file and actual metadata; test fallback without GPU; evaluate license and don't copy renderer.",
-      "status": "unverified",
+      "status": "excluded",
       "evidence": [],
       "source": "manus-studio-v2.1.5",
       "owningCard": "MCR-01.4",
-      "delivery": "delta-only"
+      "delivery": "delta-only",
+      "preExclusionStatus": "unverified",
+      "ownerApproval": "docs/project/adr/0006-remove-creative-studio.md"
     },
     {
       "id": "F98",
@@ -1186,11 +1194,13 @@
       "classification": "expand",
       "anchors": "Manus Studio report v2.1.5.0 ?7.1 nine creative workflows and model routing; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
       "acceptance": "Versioned marketing/product/narration/talking-head/long-to-short/slides-to-video/UGC/motion/shorts templates; choose verified provider models, cost and quality, no assumed model IDs or availability; output actual artifacts.",
-      "status": "unverified",
+      "status": "excluded",
       "evidence": [],
       "source": "manus-studio-v2.1.5",
       "owningCard": "MCR-01.5",
-      "delivery": "delta-only"
+      "delivery": "delta-only",
+      "preExclusionStatus": "unverified",
+      "ownerApproval": "docs/project/adr/0006-remove-creative-studio.md"
     },
     {
       "id": "F99",
@@ -1198,13 +1208,15 @@
       "classification": "gap-candidate",
       "anchors": "Manus Studio report v2.1.5.0 ?7.5 manus-slides; ?3.4 presenter; docs/project/reference/manus-studio-v2.1.5/RESEARCH.md",
       "acceptance": "Templates/init/arrange slides, images, speaker notes, presenter view, editable PPTX export and attach Library; test text overflow, accessible reading order and real open/export.",
-      "status": "verified",
+      "status": "excluded",
       "evidence": [
         "docs/project/evidence/mcr-01-6-kilo-fleet-2026-11-26.md"
       ],
       "source": "manus-studio-v2.1.5",
       "owningCard": "MCR-01.6",
-      "delivery": "delta-only"
+      "delivery": "delta-only",
+      "preExclusionStatus": "verified",
+      "ownerApproval": "docs/project/adr/0006-remove-creative-studio.md"
     },
     {
       "id": "F100",
