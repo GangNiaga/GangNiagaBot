@@ -3,8 +3,9 @@
   "observed": "2026-12-02 MYT",
   "authority": "ADR 0007 / CURRENT-PRODUCT-CONCEPT.md",
   "masterCharacterSource": {
-    "status": "recovered_in_conversation_not_installed",
+    "status": "installed_local_verified_bytes",
     "file": "the_gang_pixel_streetwear_lineup.png",
+    "actualFormat": "WEBP_VP8L",
     "archiveEntry": "GANGNIAGA_Brand_Kit_v1.0.zip::assets/the-gang-series-001-master.png",
     "dimensions": [1122, 1402],
     "bytes": 1336890,
@@ -12,6 +13,57 @@
     "target": "docs/project/assets/the-gang-series-001-master.png",
     "provenance": "ASSET-MASTER-SOURCE.md"
   },
+  "livingMasterSources": [
+    {
+      "path": "docs/project/assets/living-masters/boss-master.png",
+      "kind": "full-resolution character master (RGBA PNG)",
+      "dimensions": [321, 566],
+      "sha256": "9bb5e704bac8dd7f5959cd770d740b9ee2f9d0e62612fe9a6f2a0254139e3cb5",
+      "source": "THE_GANG_Living_Agent_Assets_v0.1.zip"
+    },
+    {
+      "path": "docs/project/assets/living-masters/operator-master.png",
+      "kind": "full-resolution character master (RGBA PNG)",
+      "dimensions": [309, 548],
+      "sha256": "df5f3fb24c52f3c5b3a31e586a00522a4d90faff8774dfc9fbdf7668985c62ac",
+      "source": "THE_GANG_Living_Agent_Assets_v0.1.zip"
+    },
+    {
+      "path": "docs/project/assets/living-masters/broker-master.png",
+      "kind": "full-resolution character master (RGBA PNG)",
+      "dimensions": [318, 551],
+      "sha256": "76eb6e776dcd94588eaee2ac988e4d0ca0420449ba505d776375fab22b9df34e",
+      "source": "THE_GANG_Living_Agent_Assets_v0.1.zip"
+    },
+    {
+      "path": "docs/project/assets/living-masters/engineer-master.png",
+      "kind": "full-resolution character master (RGBA PNG)",
+      "dimensions": [322, 576],
+      "sha256": "45fe0972af14a34c3a8a5daf0e4ba21b5f5e6631421ae34f4d4ad3a4c1cca3e5",
+      "source": "THE_GANG_Living_Agent_Assets_v0.1.zip"
+    },
+    {
+      "path": "docs/project/assets/living-masters/archivist-master.png",
+      "kind": "full-resolution character master (RGBA PNG)",
+      "dimensions": [308, 571],
+      "sha256": "3b6eedcc17a5c1ae05c8fc03b35821a54ca4693d17ca6bbfae3c805c503a68d5",
+      "source": "THE_GANG_Living_Agent_Assets_v0.1.zip"
+    },
+    {
+      "path": "docs/project/assets/living-masters/runner-master.png",
+      "kind": "full-resolution character master (RGBA PNG)",
+      "dimensions": [340, 565],
+      "sha256": "4c3af429808e63d178efa265bb1cca68975dbbedd9de7715954addf176bf9d8c",
+      "source": "THE_GANG_Living_Agent_Assets_v0.1.zip"
+    },
+    {
+      "path": "docs/project/assets/references/THE_BOSS_Working_Preview.gif",
+      "kind": "preview/reference animation only (12-frame GIF89a; not a Petdex row replacement)",
+      "dimensions": [358, 347],
+      "sha256": "dd60c42051a02c0dcd2ce3fc35596ed920b7eb9ddf05933a881f98f6ef3aac65",
+      "source": "THE_BOSS_Working_Preview.gif"
+    }
+  ],
   "fullAtlasStatus": "No full atlas verified",
   "assets": [
     {
@@ -124,12 +176,12 @@
     },
     {
       "path": "app/src/assets/brand/pixel/living/boss-working.png",
-      "kind": "six-frame working pilot",
-      "sha256": "86f71cd627db727914a8f87df254777a5bd8060d7e8a48e735ed7584f9473693",
+      "kind": "six-frame working pilot (RGBA PNG)",
+      "sha256": "20e718d62b2d4b0181731a3bbeebd6186dacf06c9e436350bf6c42f1940b4998",
       "dimensions": [1152, 208],
       "viewBox": null,
-      "source": null,
-      "provenance": "Actual local file; identity per ADR 0007; hash is inventory evidence, not independent visual approval"
+      "source": "THE_GANG_Living_Agent_Assets_v0.1.zip::boss-working.png",
+      "provenance": "Installed 2026-12-02 replacing blank white palette placeholder (86f71cd6); RGBA 1152x208 verified, full 9-row atlases still pending"
     },
     {
       "path": "app/src/assets/brand/pixel/mark.svg",

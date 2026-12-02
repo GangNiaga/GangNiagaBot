@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "frame": {
+    "width": 192,
+    "height": 208
+  },
+  "source": "THE GANG original lineup and previously generated THE BOSS working GIF",
+  "characters": {
+    "boss": {
+      "master": "boss-master.png",
+      "animatedStates": ["working"]
+    },
+    "operator": {
+      "master": "operator-master.png",
+      "animatedStates": []
+    },
+    "broker": {
+      "master": "broker-master.png",
+      "animatedStates": []
+    },
+    "engineer": {
+      "master": "engineer-master.png",
+      "animatedStates": []
+    },
+    "archivist": {
+      "master": "archivist-master.png",
+      "animatedStates": []
+    },
+    "runner": {
+      "master": "runner-master.png",
+      "animatedStates": []
+    }
+  },
+  "working": {
+    "file": "boss-working.png",
+    "frames": 6,
+    "loopMs": 1100,
+    "status": "pilot artwork; not a complete Petdex atlas"
+  },
+  "sha256": {
+    "boss-master.png": "9bb5e704bac8dd7f5959cd770d740b9ee2f9d0e62612fe9a6f2a0254139e3cb5",
+    "operator-master.png": "df5f3fb24c52f3c5b3a31e586a00522a4d90faff8774dfc9fbdf7668985c62ac",
+    "broker-master.png": "76eb6e776dcd94588eaee2ac988e4d0ca0420449ba505d776375fab22b9df34e",
+    "engineer-master.png": "45fe0972af14a34c3a8a5daf0e4ba21b5f5e6631421ae34f4d4ad3a4c1cca3e5",
+    "archivist-master.png": "3b6eedcc17a5c1ae05c8fc03b35821a54ca4693d17ca6bbfae3c805c503a68d5",
+    "runner-master.png": "4c3af429808e63d178efa265bb1cca68975dbbedd9de7715954addf176bf9d8c",
+    "boss-working.png": "20e718d62b2d4b0181731a3bbeebd6186dacf06c9e436350bf6c42f1940b4998"
+  }
+}
