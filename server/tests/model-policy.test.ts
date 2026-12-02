@@ -76,20 +76,19 @@ describe("ModelPolicy Types", () => {
 
       // Primary model check
       const primaryMatch =
-        policy.primary.modelId &&
+        Boolean(policy.primary.modelId) &&
         !failedChoices.some(
           (fc) =>
             fc.modelId === policy.primary.modelId &&
             fc.accountId === policy.primary.accountId,
         );
 
-      if (primaryMatch) {
-        const result: ModelChoice = {
-          accountId: policy.primary.accountId,
-          modelId: policy.primary.modelId,
-        };
-        expect(result).toEqual({ accountId: "acc-001", modelId: "gpt-4" });
-      }
+      expect(primaryMatch).toBe(true);
+      const result: ModelChoice = {
+        accountId: policy.primary.accountId,
+        modelId: policy.primary.modelId,
+      };
+      expect(result).toEqual({ accountId: "acc-001", modelId: "gpt-4" });
     });
 
     test("should return fallback when primary is in failed choices", () => {
@@ -111,23 +110,19 @@ describe("ModelPolicy Types", () => {
           fc.accountId === policy.primary.accountId,
       );
 
-      if (primaryFailed) {
-        // Check fallbacks in order
-        for (const fallback of policy.fallbacks) {
-          const fallbackMatch = !failedChoices.some(
+      expect(primaryFailed).toBe(true);
+      const chosenFallback = policy.fallbacks.find(
+        (fallback) =>
+          !failedChoices.some(
             (fc) =>
               fc.modelId === fallback.modelId &&
               fc.accountId === fallback.accountId,
-          );
-          if (fallbackMatch) {
-            expect(fallback).toEqual({
-              accountId: "acc-001",
-              modelId: "gpt-3.5",
-            });
-            break;
-          }
-        }
-      }
+          ),
+      );
+      expect(chosenFallback).toEqual({
+        accountId: "acc-001",
+        modelId: "gpt-3.5",
+      });
     });
 
     test("should return null when all models failed and allowPaidFallback is false", () => {

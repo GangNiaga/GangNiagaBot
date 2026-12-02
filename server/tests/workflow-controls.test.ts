@@ -499,8 +499,10 @@ describe("controlWorkflow - retry", () => {
     });
     expect(result.accepted).toBe(true);
     const step = await store.getStep(runId, "a");
-    expect(step?.status).toBe("pending");
-    expect(step?.lastError).toBeUndefined();
+    expect(step).not.toBeNull();
+    if (!step) throw new Error("missing step a");
+    expect(step.status).toBe("pending");
+    expect(step.lastError).toBeUndefined();
     expect(queue.offeredKeys()).toContain(`${runId}:a`);
   });
 

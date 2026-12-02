@@ -36,4 +36,3 @@ Proceed with the complete previously approved scope, including all six Living Ag
 <!-- direct-implementation-20261201 -->
 ## Direct implementation checkpoint
 Owner requested direct implementation rather than reliance on worker processes. See [verified implementation and remaining gaps](evidence/direct-implementation-2026-12-01.md). Windows production build succeeded with serialized esbuild chunk transpilation; release gate and Living Agent focused tests passed. This is a local dirty-tree build, not a signed or deployed release. Full animation assets, native overlay, Virtual Office, CEO and live runtime acceptance are not closed. Read the latest evidence instead of the earlier OOM-only snapshot.
-

@@ -25,6 +25,7 @@ import { ChannelChat } from "@/components/channels/channel-chat";
 import { STARTER_SUGGESTIONS } from "@/components/starter-tour/suggestions";
 import { type AgentProfile, agentKeys } from "@/lib/agents/queries";
 import { type AgentChannel, channelQueryOptions } from "@/lib/channels/queries";
+import { appConfig } from "@/lib/generated/application-config";
 import { queryClient } from "@/query-client";
 import { Route as ChannelNewRoute } from "@/routes/_authed/_app/channel/new";
 import { Route as HomeRoute } from "@/routes/_authed/_app/index";
@@ -79,6 +80,7 @@ let deletes = 0;
 let saved = { model: null as string | null, effort: null as string | null };
 
 let originalFetch: typeof fetch;
+const originalBrand = { ...appConfig.brand };
 
 function sse(events: unknown[]) {
   return new NativeResponse(
@@ -88,6 +90,8 @@ function sse(events: unknown[]) {
 }
 
 beforeAll(() => {
+  appConfig.brand.tenantId = "openbot";
+  appConfig.brand.productName = "OpenBot";
   GlobalRegistrator.register({ url: "http://localhost/" });
   /*
    * The `/` menu opens at the caret: prompt-area measures the caret's range and draws no menu for
@@ -273,6 +277,8 @@ afterEach(() => {
 
 afterAll(async () => {
   await settleReactWork();
+  appConfig.brand.tenantId = originalBrand.tenantId;
+  appConfig.brand.productName = originalBrand.productName;
   globalThis.fetch = originalFetch;
   GlobalRegistrator.unregister();
 });

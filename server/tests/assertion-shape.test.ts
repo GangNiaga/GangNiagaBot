@@ -461,10 +461,12 @@ const EXTENSIONS = [".ts", ".tsx"];
 /** Every offence under `root`, with each file named relative to `from`. */
 export function scanTree(root: string, from = root): Offence[] {
   const found: Offence[] = [];
+  const normFrom = from.replaceAll("\\", "/").replace(/\/+$/, "");
   for (const file of sourceFiles(root, EXTENSIONS)) {
-    const named = file.startsWith(`${from}/`)
-      ? file.slice(from.length + 1)
-      : file;
+    const normFile = file.replaceAll("\\", "/");
+    const named = normFile.startsWith(`${normFrom}/`)
+      ? normFile.slice(normFrom.length + 1)
+      : normFile;
     found.push(...offencesIn(named, readFileSync(file, "utf8")));
   }
   return found;
@@ -1437,6 +1439,8 @@ test("the fixed counterparts of all six are reported as nothing", () => {
   ).toEqual([]);
   // And the file was genuinely read, rather than missed by the walk.
   expect(
-    sourceFiles(FIXTURES, EXTENSIONS).map((f) => f.slice(FIXTURES.length + 1)),
+    sourceFiles(FIXTURES, EXTENSIONS).map((f) =>
+      f.slice(FIXTURES.length + 1).replaceAll("\\", "/"),
+    ),
   ).toContain("clean/fixed.ts");
 });

@@ -451,7 +451,12 @@ describe("tenant YAML validation", () => {
       fileURLToPath(new URL("../../examples/fintech", import.meta.url)),
     );
 
-    expect(tenantPackage.tenantId).toBe("openbot");
+    expect(tenantPackage.tenantId).toBe("gangniaga");
+    expect(tenantPackage.formerTenantIds).toEqual([
+      "openbot",
+      "personal",
+      "fintech",
+    ]);
     expect(tenantPackage.stylesheet).toBeNull();
     expect(tenantPackage.themeCss).toBe("");
     expect(tenantPackage.checksum).toMatch(/^[a-f0-9]{64}$/);
@@ -2689,7 +2694,9 @@ test("blank package endpoint disables only its owned agent and restores it when 
   try {
     process.env.MANAGED_AGENT_AG_UI_URL = "http://127.0.0.1:4201/ag-ui";
     process.env.PICKED_HARNESS_URL = "http://127.0.0.1:4206/ag-ui";
-    const source = new URL("../../examples/fintech", import.meta.url).pathname;
+    const source = fileURLToPath(
+      new URL("../../examples/fintech", import.meta.url),
+    );
     const configured = await loadTenantPackage(source);
     const rename = (id: string) => `${id}-${suffix}`;
     const isolate = (loaded: LoadedTenantPackage): LoadedTenantPackage => ({
@@ -2836,8 +2843,8 @@ describe("upgrading a deployment set up under a package's former id", () => {
     const shipped = await loadTenantPackage(
       fileURLToPath(new URL("../../examples/personal", import.meta.url)),
     );
-    expect(shipped.tenantId).toBe("openbot");
-    expect(shipped.formerTenantIds).toEqual(["personal"]);
+    expect(shipped.tenantId).toBe("gangniaga");
+    expect(shipped.formerTenantIds).toEqual(["openbot", "personal", "fintech"]);
   });
 
   test("a package may not name its own id as a former one", () => {

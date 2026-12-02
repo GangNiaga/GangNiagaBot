@@ -330,7 +330,7 @@ export async function fetchFeatureReadiness(
         targetLink: "/admin",
         fixAction: fixActionFromSetupRow(
           intelligenceCheck.row,
-          "Configure Intelligence setup",
+          "Configure backend setup",
         ),
       },
 

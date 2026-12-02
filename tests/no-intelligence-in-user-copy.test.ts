@@ -113,7 +113,9 @@ function scriptText(path: string, word = WORD): string[] {
         : null;
     if (said !== null && word.test(said) && !logged(node)) {
       const line = file.getLineAndCharacterOfPosition(node.getStart(file)).line;
-      found.push(`${relative(REPO, path)}:${line + 1}  ${said.trim()}`);
+      found.push(
+        `${relative(REPO, path).replaceAll("\\", "/")}:${line + 1}  ${said.trim()}`,
+      );
     }
     ts.forEachChild(node, visit);
   };
@@ -161,7 +163,7 @@ function nativeText(path: string, word = WORD): string[] {
       continue;
     const line = before.split("\n").length;
     found.push(
-      `${relative(REPO, path)}:${line}  ${literal.replace(/\\\n\s*/g, "")}`,
+      `${relative(REPO, path).replaceAll("\\", "/")}:${line}  ${literal.replace(/\\\n\s*/g, "")}`,
     );
   }
   return found;

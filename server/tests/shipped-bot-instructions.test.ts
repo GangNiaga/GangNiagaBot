@@ -71,7 +71,19 @@ function shippedBots(): ShippedBot[] {
 }
 
 /** Words in capitals that are names, not emphasis. */
-const ACRONYMS = new Set(["AI", "API", "CSV", "ID", "PDF", "URL"]);
+const ACRONYMS = new Set([
+  "AI",
+  "API",
+  "CSV",
+  "ID",
+  "LHDN",
+  "PDF",
+  "QR",
+  "RLS",
+  "SOP",
+  "SSM",
+  "URL",
+]);
 
 /** Any word of two or more capital letters that is not a known acronym. */
 function shouting(text: string): string[] {

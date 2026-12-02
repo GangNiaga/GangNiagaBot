@@ -88,7 +88,7 @@ export function unifiedEntries(
     .map((e) => ({
       id: "catalogue:" + e.slug,
       title: e.title,
-      summary: "Composio · setup required",
+      summary: "Managed connector · setup required",
       slug: e.slug,
       docsUrl: e.docsUrl,
     }));
@@ -211,7 +211,7 @@ export function DiscoverConnectors({
       </p>
       {!configured || provider !== "composio" ? (
         <p className="text-xs text-muted-foreground">
-          Composio platform setup required for brokered apps.
+          Managed connector setup required for brokered apps.
         </p>
       ) : (
         <p className="text-xs text-muted-foreground">
@@ -249,7 +249,9 @@ export function DiscoverConnectors({
                   key={e.id}
                   testId={"catalogue-" + e.id}
                   title={e.title}
-                  summary={e.native ? e.summary : "Available through Composio"}
+                  summary={
+                    e.native ? e.summary : "Available through managed apps"
+                  }
                   mark={
                     <ConnectorBrandLogo
                       logo={connectorLogo(e.slug ?? e.id, e.title)}

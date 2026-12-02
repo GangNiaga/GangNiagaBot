@@ -17,6 +17,7 @@ import {
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { type AgentProfile, agentKeys } from "@/lib/agents/queries";
 import { deploymentKeys } from "@/lib/deployment/queries";
+import { appConfig } from "@/lib/generated/application-config";
 import { Route as HomeRoute } from "@/routes/_authed/_app/index";
 
 /**
@@ -35,9 +36,19 @@ import { Route as HomeRoute } from "@/routes/_authed/_app/index";
  * down for no assertion it needs.
  */
 
-beforeAll(() => GlobalRegistrator.register());
+const originalBrand = { ...appConfig.brand };
+
+beforeAll(() => {
+  appConfig.brand.tenantId = "openbot";
+  appConfig.brand.productName = "OpenBot";
+  GlobalRegistrator.register();
+});
 afterEach(cleanup);
-afterAll(() => GlobalRegistrator.unregister());
+afterAll(() => {
+  appConfig.brand.tenantId = originalBrand.tenantId;
+  appConfig.brand.productName = originalBrand.productName;
+  GlobalRegistrator.unregister();
+});
 
 const originalFetch = global.fetch;
 

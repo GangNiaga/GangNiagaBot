@@ -15,7 +15,7 @@ test("includes the complete fintech deployment package example", () => {
     expect(existsSync(join(fintechDirectory, fileName))).toBe(true);
   }
 
-  expect(readFileSync(join(fintechDirectory, "brand.yaml"), "utf8")).toContain(
-    "id: openbot",
-  );
+  const brandYaml = readFileSync(join(fintechDirectory, "brand.yaml"), "utf8");
+  expect(brandYaml).toContain("id: gangniaga");
+  expect(brandYaml).toContain("former_ids: [openbot, personal, fintech]");
 });

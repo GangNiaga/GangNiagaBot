@@ -2,7 +2,7 @@
 
 > **HISTORICAL REFERENCE ? not current execution instructions.** Retained for evidence/acceptance history. Resume through docs/project/START-HERE.md, HANDOVER.md and canonical kanban.json; legacy IDs require LEGACY: prefix. Do not assume earlier test or permission claims apply to current source.
 
-Tarikh: 18 November 2026  
+Tarikh: 18 November 2026
 Skop: Menyambung dan menamatkan tugasan *Side Pane* ala Codex yang dimulakan dalam sesi ChatGPT (`cx_6afd68dabe8c8191a5a950ecad5d0dd5`), serta merekod baki cadangan produk/UX untuk fasa seterusnya tanpa bertindih dengan [`HANDOFF-OPENBOT-IMPLEMENTATION-2026-11-18.md`](./HANDOFF-OPENBOT-IMPLEMENTATION-2026-11-18.md).
 
 ---

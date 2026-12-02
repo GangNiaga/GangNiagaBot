@@ -250,7 +250,9 @@ describe("F82 Connector Data API read-only registry", () => {
     setReadiness("shopify", "available");
     expect(isAvailable("shopify")).toBe(true);
     const provider = getProvider("shopify");
-    expect(provider?.unavailableReason).toBeUndefined();
+    expect(provider).not.toBeNull();
+    if (provider === null) throw new Error("missing shopify");
+    expect(provider.unavailableReason).toBeUndefined();
   });
 
   test("setReadiness on an unknown provider is a no-op", () => {

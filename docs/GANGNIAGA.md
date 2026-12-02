@@ -2,11 +2,11 @@
 
 > **Bring the GANG. We'll handle the NIAGA.**
 
-**Dokumen:** GN-DOC-001 · **Revision:** 1.1 · **Disediakan:** 29 November 2026 (MYT)  
-**Skop:** GangNiagaBot dan kontrak dengan ekosistem GANGNIAGA  
-**Audience:** Owner, pengguna, administrator, developer, coding agent dan reviewer  
-**Status:** Panduan rasmi projek; bukan pengesahan production release atau ADR baharu.  
-**Repository baseline diperiksa:** d1b8237; worktree mengandungi perubahan tempatan yang belum diterbitkan.  
+**Dokumen:** GN-DOC-001 · **Revision:** 1.1 · **Disediakan:** 29 November 2026 (MYT)
+**Skop:** GangNiagaBot dan kontrak dengan ekosistem GANGNIAGA
+**Audience:** Owner, pengguna, administrator, developer, coding agent dan reviewer
+**Status:** Panduan rasmi projek; bukan pengesahan production release atau ADR baharu.
+**Repository baseline diperiksa:** d1b8237; worktree mengandungi perubahan tempatan yang belum diterbitkan.
 **Product package version dalam checkout:** 1.0.1; bukan nombor release yang telah diterima.
 
 ---

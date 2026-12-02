@@ -311,7 +311,9 @@ function ConnectionsPage() {
     });
   }, [outcome, authorized, linked, navigate]);
   const [search, setSearch] = React.useState("");
-  const unified = appConfig.brand.tenantId === "gangniaga";
+  const personal =
+    useQuery(deploymentCapabilitiesQueryOptions()).data?.edition === "personal";
+  const unified = appConfig.brand.tenantId === "gangniaga" && !personal;
   const plugins = useQuery(pluginsPageQueryOptions());
   const currentUser = useQuery(currentUserQueryOptions());
   const connections = useQuery(connectionsQueryOptions());
@@ -360,12 +362,6 @@ function ConnectionsPage() {
    * consent app, and dropping it here would hide a connection somebody does have.
    */
   const listed = plugins.data ? serversListedFor(plugins.data) : [];
-  /*
-   * THE PERSONAL EDITION LISTS EVERY APP HERE, added or not, because the one person is the one who
-   * adds it: a tile's press adds the app and connects it in one go (`useConnectApp`).
-   */
-  const personal =
-    useQuery(deploymentCapabilitiesQueryOptions()).data?.edition === "personal";
   const connectApp = useConnectApp();
   const paths = useManagePaths();
   // The broker's directory of more apps, as one more tile, where a broker is set up.
