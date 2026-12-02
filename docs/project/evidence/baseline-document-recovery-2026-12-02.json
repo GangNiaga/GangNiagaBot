@@ -1,0 +1,1753 @@
+{
+  "scope": "Documentation recovery only; not a new feature or runtime acceptance",
+  "base": "c978904f7c4b0b332cdab50367ff77eab2505223",
+  "restoredFiles": 344,
+  "redactedCopies": [
+    {
+      "path": "docs/project/evidence/adv-01-7-governed-replay-2026-11-27.md",
+      "originalSha256": "812f918307160ca9795215618025f4b905e4b549e463c8aee0d8a627988375b9",
+      "publicCopySha256": "43eaa83ac58a599968b04aa37e43d4e3cb2f21562d7b8c3e329ab1533b28dee5",
+      "reason": "personal home folder name redacted; historical claims and commands otherwise unchanged"
+    },
+    {
+      "path": "docs/project/evidence/rea-01-semantic-completion-2026-11-26.md",
+      "originalSha256": "6df8fcdd9a459cccf8dd12625ba63f140e13a8f8e65534820b0ca279a199c0a7",
+      "publicCopySha256": "4a2b3e57a1cc5d733a2911a9ec9ab15acf74d5c0000b9b3b65861b4bc97579d9",
+      "reason": "personal home folder name redacted; historical claims and commands otherwise unchanged"
+    },
+    {
+      "path": "docs/project/evidence/rea-02-capability-crossmap-2026-11-26.md",
+      "originalSha256": "2a68993f69040746dadf3b9a019c9952585e8693e16c8ab5c1fa8a92c6485b9b",
+      "publicCopySha256": "d9d1b6cb86d5c592fd5617169e2152675bd3ebff63aae1c936d11e3defad04e1",
+      "reason": "personal home folder name redacted; historical claims and commands otherwise unchanged"
+    },
+    {
+      "path": "docs/project/handoffs/REA-01-2026-11-26.md",
+      "originalSha256": "a0634cd883bbacd40148c42d4064db05540dc7c1fe68388d1ff4e29263a1e608",
+      "publicCopySha256": "2d218ec88500d54f597288fc50d1b7226093b52d395bbef28a4cb6acbb5aaf20",
+      "reason": "personal home folder name redacted; historical claims and commands otherwise unchanged"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/project/evidence/adv-01-1-kilo-fleet-2026-11-26.md",
+      "sha256": "8d55c51c68bab550d97a7de8f33416d0a5916c5b094ea5db247b76ad6f9f76f0",
+      "committedBlobSha256": "29126cabb1461d7476508ac3e84771c9ac587e265e97d162cdc46bec0ee7ddf0"
+    },
+    {
+      "path": "docs/project/evidence/adv-01-2-kilo-fleet-2026-11-26.md",
+      "sha256": "9a5c3bf24861125eb33d8bcf7f9b49c4640f13dc962cf93e491e20e1db990d20",
+      "committedBlobSha256": "1c651990c0521d64691631acdb2b1fb08424f52897dc643377e800c77f18eca9"
+    },
+    {
+      "path": "docs/project/evidence/adv-01-3-kilo-fleet-2026-11-26.md",
+      "sha256": "5075de947caf1c2ee03e1f3eb8bb90f16393f3db60d14e7848a97030126f7b9a",
+      "committedBlobSha256": "f28e5c6a5cc738c6f432cc3d0f31350d6f75df92d82b85aea06e8594fb18d927"
+    },
+    {
+      "path": "docs/project/evidence/adv-01-4-kilo-fleet-2026-11-26.md",
+      "sha256": "949d2d422f3339400bc5b2edb87921bb00fdd468dfe461fc646cea2c9bded041",
+      "committedBlobSha256": "0eed8686bb7477857d04e8d31c861a6491f6b2ac6d64efb70535be079a104adf"
+    },
+    {
+      "path": "docs/project/evidence/adv-01-5-kilo-fleet-2026-11-26.md",
+      "sha256": "074b0c57e9cd4445b5890f77969da4d4b0257242426f9cee2a42f1995c93a6f3",
+      "committedBlobSha256": "3a6fc4199a3de34d0869c91b96aec15faa97d7a16534989baa21398b0487d730"
+    },
+    {
+      "path": "docs/project/evidence/adv-01-6-kilo-fleet-2026-11-26.md",
+      "sha256": "b0ff8427dd487541ed5f24c9c037a75af89c18a20f3030e9e4fc048175978bfa",
+      "committedBlobSha256": "f63bafab3836103b56a17577402aa57981bac748b5847d5a2f0c096b4050601b"
+    },
+    {
+      "path": "docs/project/evidence/adv-01-7-governed-replay-2026-11-27.md",
+      "sha256": "43eaa83ac58a599968b04aa37e43d4e3cb2f21562d7b8c3e329ab1533b28dee5",
+      "committedBlobSha256": "7ce8103f4382bb84bdfa1bc73283ba70c1ad75f4cea2ed90605132b475493069"
+    },
+    {
+      "path": "docs/project/evidence/adv-01-8-kilo-fleet-2026-11-26.md",
+      "sha256": "b4873dd902f326d3a3671243e8f15fc7cd25ff040475982c422845c5d0719d66",
+      "committedBlobSha256": "a2ad71fd673a813888a941689526ef82475beabefe6ebbbad8b6f300de9433d7"
+    },
+    {
+      "path": "docs/project/evidence/adv-01-epic-rollup-2026-11-26.md",
+      "sha256": "a9eade315ad9f5bb5aaa2acf6fb17fd01460fe5d61a9db686a8d09da696e7430",
+      "committedBlobSha256": "9b3ad1658248700764a85d091e91d2085d1c7517132346ccd64c6f082b65cfdb"
+    },
+    {
+      "path": "docs/project/evidence/agt-01-01-kilo-fleet-2026-11-26.md",
+      "sha256": "c3aba7ef00686ec44b9233e4bc2b5105a475d7a17fbff48b3cb5bba8cb6b85bd",
+      "committedBlobSha256": "cff194502fa4dca0338c0d3f928071c4574c1045f5313ca844b5bc4826a9d16d"
+    },
+    {
+      "path": "docs/project/evidence/agt-01-02-kilo-fleet-2026-11-26.md",
+      "sha256": "b80e3e424a1a3e07c475681d0af02dac03ce2e93f4935e38bf8d3e6ba4769129",
+      "committedBlobSha256": "001d0afa4c522dd08af9fe1dc521cd7e9d8a22a70a169c4410e6777a928e9ed4"
+    },
+    {
+      "path": "docs/project/evidence/agt-01-03-kilo-fleet-2026-11-26.md",
+      "sha256": "276970c469ea407fa6309d6a42f481372b44ede8f6b886dd18cdb481943503ce",
+      "committedBlobSha256": "dfaf83f33b084edbda7f6923e77a68f7f595adb15c08a641bf2f2d26ccabd8a9"
+    },
+    {
+      "path": "docs/project/evidence/agt-01-04-kilo-fleet-2026-11-26.md",
+      "sha256": "cdbd6fd9b29368bd5ba29cfdcf26c40af8786144c6a81fa8f3247508396447b3",
+      "committedBlobSha256": "a02e8bba6dc2f837a16809d5c76b79f49976b933ecd06458afa5fa5adba41521"
+    },
+    {
+      "path": "docs/project/evidence/agt-01-05-kilo-fleet-2026-11-26.md",
+      "sha256": "a39a1285c5d535f5af0b0cb81e205da3dd173493bec979f2ea45c416ae90c8d1",
+      "committedBlobSha256": "1aa892bd1e6f4f2b4807207352c4634091a31ee294e8721641893ccad356b4e2"
+    },
+    {
+      "path": "docs/project/evidence/agt-01-06-kilo-fleet-2026-11-26.md",
+      "sha256": "30b91e0515d888ea58dc07ad14bb1b68b1a2f241012ddaf9cb5b3e0fea1855a0",
+      "committedBlobSha256": "896bfb80c9cc09f4a08d11a964470c2caa9c9eb24a09da46ea8624f525e97323"
+    },
+    {
+      "path": "docs/project/evidence/agt-01-07-kilo-fleet-2026-11-26.md",
+      "sha256": "1388cac1d5f993c625bd41575c10a98f0b68c5df1a5cca04f3af3da4087856c3",
+      "committedBlobSha256": "96b6da3efcb111f759c93538a2081f1328acf514640a77a58ac1360afecc7a2e"
+    },
+    {
+      "path": "docs/project/evidence/agt-01-08-kilo-fleet-2026-11-26.md",
+      "sha256": "4cc47a32cd4829ed6a17470f285312ba0f989f0070d7aa4a094390c07793c113",
+      "committedBlobSha256": "5d016c8abf5ea013363042a95a8780eacf3b1f3b94480cca448b61c1cc06b693"
+    },
+    {
+      "path": "docs/project/evidence/agt-01-epic-rollup-2026-11-26.md",
+      "sha256": "ae4fc32dfd1357a23c1dcc9418385e5613e3c50e7cd5a40aa561b04779196902",
+      "committedBlobSha256": "57ae676629be0f09efe33c0f77640510b361937845b64dd0e2a523d9c4b4da29"
+    },
+    {
+      "path": "docs/project/evidence/aut-01-20-kilo-fleet-2026-11-26.md",
+      "sha256": "4f31e234adffe8984d52ec165af3bcf9dfea89551df6a58aad704f55a09dd5e2",
+      "committedBlobSha256": "f7784d1b6af10eb1fb4ca096f586c7e10d1d19e7a668b61ef592dd25daa71009"
+    },
+    {
+      "path": "docs/project/evidence/aut-01-21-kilo-fleet-2026-11-26.md",
+      "sha256": "a1e7b2cb0cbb4f7993e86b3667dc759192dc5e7cd69f7b13bca649123facaf91",
+      "committedBlobSha256": "64759b1dc9d6d431592a1be606d74377628b96032ef5711ddc2057e15de6d389"
+    },
+    {
+      "path": "docs/project/evidence/aut-01-22-kilo-fleet-2026-11-26.md",
+      "sha256": "e35df36ba672ef172441c85cc6b9213c19c3dcc9c1175037d4bff4ad72864760",
+      "committedBlobSha256": "4ff1e89ee1403d95f01052da89ca58edb157fbabde407db9088448d6eb372b72"
+    },
+    {
+      "path": "docs/project/evidence/aut-01-23-kilo-fleet-2026-11-26.md",
+      "sha256": "0db3cb5d6200470fb83a85218d0fa1fc4a00a8cc9a4859973482d8633a8e2f04",
+      "committedBlobSha256": "49f39a2aaa80b678d5f3e7b907ebee00ddb17556cb813d6177f6f0d58596f7e9"
+    },
+    {
+      "path": "docs/project/evidence/aut-01-24-kilo-fleet-2026-11-26.md",
+      "sha256": "5b040c3bb25736d56034f68fda93d1e972e6e6f106fa3c3368aebe37bc17ea08",
+      "committedBlobSha256": "337ab2cfc73103e74d98c5cc00a4d71ddaf36212ee1476e5cd1071bf0d996300"
+    },
+    {
+      "path": "docs/project/evidence/aut-01-25-kilo-fleet-2026-11-26.md",
+      "sha256": "3b9dee88d43e8465bdc740d5f304e4e8f604e7efc01159dca9645b593ab8f344",
+      "committedBlobSha256": "e4390a683a786f4c82eba22ad239230980ba8e3f6e409a182168634646ee281a"
+    },
+    {
+      "path": "docs/project/evidence/aut-01-26-kilo-fleet-2026-11-26.md",
+      "sha256": "0da44b6d6c4fe31b2bf4e75c212369439b023fc28691c1722eaa147dbcd03a5c",
+      "committedBlobSha256": "3ba56a1f3653fc0981f8157a89af11e6ae962d0d888e1d35998b86570b1ef2fb"
+    },
+    {
+      "path": "docs/project/evidence/aut-01-27-kilo-fleet-2026-11-26.md",
+      "sha256": "81d34a5dcb0841f50506ebbddfd0abc6b4e3b5b0720a0714ba4b5e882f24072d",
+      "committedBlobSha256": "0704ded75defb339086ae3aea7283789a3c8c41b12efbe235be8488eef6ed026"
+    },
+    {
+      "path": "docs/project/evidence/aut-01-epic-rollup-2026-11-26.md",
+      "sha256": "96010ac9b20611b04f01d66b9da0d6327afc65aace2f096ca44346c193c13996",
+      "committedBlobSha256": "4adaf09f838559c7a9ca35aa72a3754784dbc1493c02004bfcdbe6a6649a8e02"
+    },
+    {
+      "path": "docs/project/evidence/base-01-working-tree-2026-11-20.md",
+      "sha256": "2c832c7ab61523ab009d11c1bc197a00586e5be52c53da01885c2025aadc3e91",
+      "committedBlobSha256": "2c832c7ab61523ab009d11c1bc197a00586e5be52c53da01885c2025aadc3e91"
+    },
+    {
+      "path": "docs/project/evidence/base-02-baseline-gates-2026-11-21.md",
+      "sha256": "9817436e11102455323b1afc4eec238d2db7611f85a998c7f0eb3c5ceef9087d",
+      "committedBlobSha256": "9817436e11102455323b1afc4eec238d2db7611f85a998c7f0eb3c5ceef9087d"
+    },
+    {
+      "path": "docs/project/evidence/cmp-01-12-kilo-fleet-2026-11-26.md",
+      "sha256": "3dc72f1231f7df94e4aef155bf1c2edb458666d32b2dee558024875f5ca6a800",
+      "committedBlobSha256": "84bd5f7146a871a6b2ee76579f367d7546d156d33dcf839ba907b75584f0c69f"
+    },
+    {
+      "path": "docs/project/evidence/cmp-01-13-kilo-fleet-2026-11-26.md",
+      "sha256": "f0d96c13f8f6ae43435c4a3b30e4dbafca0e55196f9e5f4f92cdb03c2cf35b14",
+      "committedBlobSha256": "c604c378f097bd5c73d024edf04dc179ba3b0f23db6719060120783d95836d6d"
+    },
+    {
+      "path": "docs/project/evidence/cmp-01-14-kilo-fleet-2026-11-26.md",
+      "sha256": "3cf68d51c2a32b1ae0f60fb10cb7d656dfde9e8ec7da9fa97f3409d1824ea899",
+      "committedBlobSha256": "8dbfc365ee3f4273e1a19446705767dcc32a74bb8b19813379e0d377a7f3121e"
+    },
+    {
+      "path": "docs/project/evidence/cmp-01-15-kilo-fleet-2026-11-26.md",
+      "sha256": "7ccb81a2e9aa54e3fecfcd67ad1c6dc23ec1f43c680559387251f672950081b2",
+      "committedBlobSha256": "f8348c8e3f54624b9011f047c6cfa72d4af37edc9396a1452d74049da2d421f4"
+    },
+    {
+      "path": "docs/project/evidence/cmp-01-16-kilo-fleet-2026-11-26.md",
+      "sha256": "367f7198abcbd6c6e64c438bf93c6a01a6d07c8b2baeff8a2f373b16f52682b6",
+      "committedBlobSha256": "13fd686c03ec3751ae9c61c37c20273f2971923b31eba009a48e7b87babc4a80"
+    },
+    {
+      "path": "docs/project/evidence/cmp-01-17-kilo-fleet-2026-11-26.md",
+      "sha256": "a2883bb185b9993c98b80f36499d36605c4c6cffe174e06676fc8ce2b42b04b2",
+      "committedBlobSha256": "d4e2a24d3e075b99c808147d02e1d8213a9a04f3a4360074f4b28b432f11aa29"
+    },
+    {
+      "path": "docs/project/evidence/cmp-01-18-kilo-fleet-2026-11-26.md",
+      "sha256": "39f61d1917f9bb35152b072d67616c0a40d041aa4ebb1321b8b278a1b84f5f1c",
+      "committedBlobSha256": "15845e166624bb06f1b8721e2bad219190f501a98e3b016f8729a57d42251f04"
+    },
+    {
+      "path": "docs/project/evidence/cmp-01-19-kilo-fleet-2026-11-26.md",
+      "sha256": "1263f3f21b17cf7c779c815d1e8f25a170155830eb2668ae3846de18c176479c",
+      "committedBlobSha256": "c0c6da0638eb65635ae3d420c43685cb4402ac75c92cee3b248c91c96aa83d8f"
+    },
+    {
+      "path": "docs/project/evidence/cmp-01-20-kilo-fleet-2026-11-26.md",
+      "sha256": "46482ba844b25c4f1f140f5947ca1b84d3897d983983e84e0d480e48f004c2a2",
+      "committedBlobSha256": "034af2b5309ee541ef9e5c98c1d7ddac936b2228be09b53195d66131a73db853"
+    },
+    {
+      "path": "docs/project/evidence/cmp-01-epic-rollup-2026-11-26.md",
+      "sha256": "cf2b5d5b08a5be1106eecc36f22644e8b56b59169981e6c7a7b8056bc074cbd0",
+      "committedBlobSha256": "b1fb9d7cc68a110376213bc77db2cbfef98b292994bd11f02b2aea6f5b192410"
+    },
+    {
+      "path": "docs/project/evidence/con-01-38-kilo-fleet-2026-11-26.md",
+      "sha256": "9704366e2249a07ce9c7a107df4302d92f259cd097b6bfe58872f707530105d7",
+      "committedBlobSha256": "94d96cbc29ec6693f817d9e43b258ca5e438affb4d0bc661090f8796f8d8fab8"
+    },
+    {
+      "path": "docs/project/evidence/con-01-39-kilo-fleet-2026-11-26.md",
+      "sha256": "b972f03f4bedc6f8b51911c4c3bdb4f70b5bcd5ae28dac15a1cc02d00b3371fa",
+      "committedBlobSha256": "a8308a94a4fa46c308bdcba05455f74b18232d5b9786f907a8f3ed17e48b0a6b"
+    },
+    {
+      "path": "docs/project/evidence/con-01-40-kilo-fleet-2026-11-26.md",
+      "sha256": "27f9d45ffaa2987c8ca2535c3ebb7e5aa5e4b12f07ea84c5661e75bb7ad417a0",
+      "committedBlobSha256": "43cf0949c24cda7996db573cf8c14641d1995a775a93cb9ef19ed9b3d7751033"
+    },
+    {
+      "path": "docs/project/evidence/con-01-epic-rollup-2026-11-26.md",
+      "sha256": "6bf4350d17e541e5e9abbcd69eb7d79726d05291cb56ae9d10cdd7629afd11f4",
+      "committedBlobSha256": "da0507263a548d796f560c7d25a9aeed7c3f5001007b2fd8ed7a0db471875a6e"
+    },
+    {
+      "path": "docs/project/evidence/core-01-kilo-fleet-2026-11-26.md",
+      "sha256": "fc9cda29023c82c35f484ca8e006c27cb64a5187373c522fc11b3d8851fc5895",
+      "committedBlobSha256": "242ba428511b85e6044596793b23c874600c90dd3bc58f232be447e1b7973432"
+    },
+    {
+      "path": "docs/project/evidence/crm-01-33-kilo-fleet-2026-11-26.md",
+      "sha256": "52ddec00bc3388f094fc4f2fdcd20057834b1d3bd0b281d01fc50fffb3d4b63a",
+      "committedBlobSha256": "a36f006fc19a1508d0146ce6fc2fca51da802cc31f14ae61f8a634bde7f465cb"
+    },
+    {
+      "path": "docs/project/evidence/crm-01-34-kilo-fleet-2026-11-26.md",
+      "sha256": "1d96b413a02fc9c0b5c1888af2451c6254097cf93b8f0e5a96fd8ef43d1a3b87",
+      "committedBlobSha256": "f46716fcb77c01be10513d3287beac3d7a45c41e2fbe9779f43198f06980f18c"
+    },
+    {
+      "path": "docs/project/evidence/crm-01-35-kilo-fleet-2026-11-26.md",
+      "sha256": "6414d828f5511b62ff10266c2253ba3ec211ba0aa4501da01e98236f3ee20d7a",
+      "committedBlobSha256": "2c40e13960d3b5b62e6bdf14b315ccfc90f382e763cdb64f68809676c51a4bbc"
+    },
+    {
+      "path": "docs/project/evidence/crm-01-36-kilo-fleet-2026-11-26.md",
+      "sha256": "28a4e84b4bf27a8ea196de2d7686b780a95871fffdc406440f5175d121d553ab",
+      "committedBlobSha256": "15425b3fadf192d0cd871ce7f479b2d289ee80e4b3f707234bb4f80bc7c72d5c"
+    },
+    {
+      "path": "docs/project/evidence/crm-01-37-kilo-fleet-2026-11-26.md",
+      "sha256": "0aac185b93c03f5372f681d72d6ba3fd6f8b50579153e96e182f862cbccaea4e",
+      "committedBlobSha256": "5728090800d00857eb28ea9c4dc10ce68109eb705e76e495a7965810e5485566"
+    },
+    {
+      "path": "docs/project/evidence/crm-01-epic-rollup-2026-11-26.md",
+      "sha256": "ea02cdec3547280aef39589513cece9f0ca8484105572db9d1ba6403fc3b3097",
+      "committedBlobSha256": "a69a522db48ecbc3d5796d8868bfce756b722c5979039ca7bce23db6bb91c923"
+    },
+    {
+      "path": "docs/project/evidence/data-01-28-kilo-fleet-2026-11-26.md",
+      "sha256": "a446644853128906f93c60f4ec06c71ed3ff3e6f6552943d3837429c19bf3dca",
+      "committedBlobSha256": "1ee483be1a91abcfbb354fb2f5504d65ecdac0387f271bfa0da9e468a9df9ca9"
+    },
+    {
+      "path": "docs/project/evidence/data-01-29-kilo-fleet-2026-11-26.md",
+      "sha256": "6e452cce152f52f631f60447bb521166e11d2aeca82fd437dc22adb4ed978493",
+      "committedBlobSha256": "4d35ca39b904d820afcfbb619c46b4b86d1e0e9902124efa84ced9c8cb591ab4"
+    },
+    {
+      "path": "docs/project/evidence/data-01-30-kilo-fleet-2026-11-26.md",
+      "sha256": "283d67f1fd8f5a01bf1e9a8a572c688ac456de035abd28baef1efada4f1f3cf2",
+      "committedBlobSha256": "6e0288090e272b2a20d8e5bf2def3fd8d1313c63aa7ea3aa241149ff8c5042e1"
+    },
+    {
+      "path": "docs/project/evidence/data-01-31-kilo-fleet-2026-11-26.md",
+      "sha256": "80c469133fbcb1b9152ecb78fc6c9e64a7f594058dc705c9310b0cbc48ab2367",
+      "committedBlobSha256": "7ecc7d4cbb447cadeba157764f6ea5be15a2869d94084695e17e278bb59f6b47"
+    },
+    {
+      "path": "docs/project/evidence/data-01-32-kilo-fleet-2026-11-26.md",
+      "sha256": "d040ca09774a774a5193a724e92dc873d2a9c83f4f2128776e736866627426a9",
+      "committedBlobSha256": "100c68f6ae6b06ba502abec2c9017322f1b1123761d98bd0ddbde5cc0c7527d9"
+    },
+    {
+      "path": "docs/project/evidence/data-01-epic-rollup-2026-11-26.md",
+      "sha256": "a8143af62a3be0008f87029075a735f800e081d65261473f078ed62220e27cc0",
+      "committedBlobSha256": "f0f43b56f26cfe8c05d4aa5e6c1e8c37dcb4ca7cfcfbee94b527d5f093fa50c4"
+    },
+    {
+      "path": "docs/project/evidence/fix-01-autopilot-2026-11-25.md",
+      "sha256": "488473d8118dd35a88b95fa347ce191a436faabaea6b64e230a41ea8429d65d4",
+      "committedBlobSha256": "ed0fe84da4b4a72df40567fec787224eb5939b7809b007a9c2fe7f6e7c7de656"
+    },
+    {
+      "path": "docs/project/evidence/fix-02-autopilot-2026-11-25.md",
+      "sha256": "6c0fa001572b9a55b6e74efce73e5c863a37d981b10afe1ff6aa95e6a94dd600",
+      "committedBlobSha256": "b4541fc68b5ab793a2788972ee0b0c585f76820d38633c3f9a1786af6bbdeb79"
+    },
+    {
+      "path": "docs/project/evidence/fix-03-autopilot-2026-11-25.md",
+      "sha256": "0bac51e88c6017988fefd85b224257e705a2229c7770be185b4b328f18a1649e",
+      "committedBlobSha256": "f2bc1729324931570a19fca0f045ba756f87584e1fa26ebeb77671c001baeb23"
+    },
+    {
+      "path": "docs/project/evidence/fix-04-windows-migration-portability-2026-11-23.md",
+      "sha256": "831d4991d1b8928900f9b5a742d0f950b9ae7fe58611ecfe40a399a527d881cb",
+      "committedBlobSha256": "831d4991d1b8928900f9b5a742d0f950b9ae7fe58611ecfe40a399a527d881cb"
+    },
+    {
+      "path": "docs/project/evidence/fix-05-1-onboarding-brand-2026-11-23.md",
+      "sha256": "c56accebd798d3e4d8487d61bc8057ec16a2c7fe8dff7e23fc08f2718db67e88",
+      "committedBlobSha256": "c56accebd798d3e4d8487d61bc8057ec16a2c7fe8dff7e23fc08f2718db67e88"
+    },
+    {
+      "path": "docs/project/evidence/fix-05-2-brand-assertions-2026-11-23.md",
+      "sha256": "587dc24bedf6a59b48072f0ff7980db6db7b2da6eebb0d1c0f631c16cec08dce",
+      "committedBlobSha256": "587dc24bedf6a59b48072f0ff7980db6db7b2da6eebb0d1c0f631c16cec08dce"
+    },
+    {
+      "path": "docs/project/evidence/fix-05-3-opendots-wordmark-2026-11-23.md",
+      "sha256": "08ad5d6309935515f731699276d57625ce7af5dddc377691c8703f6112445e7c",
+      "committedBlobSha256": "08ad5d6309935515f731699276d57625ce7af5dddc377691c8703f6112445e7c"
+    },
+    {
+      "path": "docs/project/evidence/fix-05-4-gallery-locale-2026-11-23.md",
+      "sha256": "72e58d7cc66323b80ad82d47d0d659a137ed15fdc2077bb6496a8ed2df61379f",
+      "committedBlobSha256": "72e58d7cc66323b80ad82d47d0d659a137ed15fdc2077bb6496a8ed2df61379f"
+    },
+    {
+      "path": "docs/project/evidence/fix-05-5-web-search-label-2026-11-24.md",
+      "sha256": "821dac94d16fc51d29caa6e3661127829c6869a87896eededbb2433a541de886",
+      "committedBlobSha256": "821dac94d16fc51d29caa6e3661127829c6869a87896eededbb2433a541de886"
+    },
+    {
+      "path": "docs/project/evidence/fix-05-6-kilo-fleet-2026-11-26.md",
+      "sha256": "8da352bf5eeb284c96248982ee74e6f15c20245121b2dbdbd95c99ca9364c7a1",
+      "committedBlobSha256": "59b2ce0f3c41f9f38ea7303b2f2d0c002ec412fd3242a14e83c903c67e3ecd95"
+    },
+    {
+      "path": "docs/project/evidence/fix-05-epic-rollup-2026-11-26.md",
+      "sha256": "2e71a469eceb28998f6a4b410ddee7ed97bdd79366fac9fb42e9ae22766f21fb",
+      "committedBlobSha256": "ca52c0ec36fc009b5d65680e5585d7e82af77ec28df05e46a4baf9631e341e14"
+    },
+    {
+      "path": "docs/project/evidence/fix-06-1-finance-lint-2026-11-23.md",
+      "sha256": "36acef1915046dcf85382b300419405c66513b49c3c0c2ec74948f64c44ed5f9",
+      "committedBlobSha256": "36acef1915046dcf85382b300419405c66513b49c3c0c2ec74948f64c44ed5f9"
+    },
+    {
+      "path": "docs/project/evidence/fix-06-2-search-context-type-2026-11-23.md",
+      "sha256": "1377d8c84956cb8e3ad912a74b4c70be6a42d671251d02e8dfb0406ac53653d8",
+      "committedBlobSha256": "1377d8c84956cb8e3ad912a74b4c70be6a42d671251d02e8dfb0406ac53653d8"
+    },
+    {
+      "path": "docs/project/evidence/fix-06-3-kilo-fleet-2026-11-26.md",
+      "sha256": "a9ab58000c592aad875d2c6ec22efe0ba9141b2e2574353da9f2214821d6db70",
+      "committedBlobSha256": "42e2bdae5989e7371bad18b05d8afd620857e9360f7b254b2016b21595793599"
+    },
+    {
+      "path": "docs/project/evidence/fix-06-4-kilo-fleet-2026-11-26.md",
+      "sha256": "76a3e289a8f23d7f99f1ee5784eab47346de11916dc186dfe143ab5085a84bb1",
+      "committedBlobSha256": "f8e8af7bc510b45291b38928e249ecb16e8986600d1377b2f84f768c643c6176"
+    },
+    {
+      "path": "docs/project/evidence/fix-06-5-kilo-fleet-2026-11-26.md",
+      "sha256": "bc5e8b2e9f91405b4f8876840fa42dcac8689deba1fe10559a04f242e2567802",
+      "committedBlobSha256": "0743ea69b48632a1f7b11c6bf246a397c0745e6aaf12c318f9c4149f16ebc71c"
+    },
+    {
+      "path": "docs/project/evidence/fix-06-6-kilo-fleet-2026-11-26.md",
+      "sha256": "0d14aa44250eb508dbc2bca41c72d0a2837118c0d55fd16e0cb5a8c238173229",
+      "committedBlobSha256": "7c6aed906dcb36dabac44cdfc31a9855c17f20f4d4e9e716d6b2b3fbdf6a073c"
+    },
+    {
+      "path": "docs/project/evidence/fix-06-epic-rollup-2026-11-26.md",
+      "sha256": "36715b596369c2ecf049e8c4ddcd8b3ebdaed4a633824bfdda3917f01b4655c8",
+      "committedBlobSha256": "d95053e297b95a4b5f719e09849c082a4b470fd85818aec768c683f9ac2ca9c7"
+    },
+    {
+      "path": "docs/project/evidence/fix-07-disposable-integration-prerequisites-2026-11-23.md",
+      "sha256": "4deaafcc100c6ca892de01c9ecafb2dceae2b12725b6cd94716eb17f2f3da1c2",
+      "committedBlobSha256": "4deaafcc100c6ca892de01c9ecafb2dceae2b12725b6cd94716eb17f2f3da1c2"
+    },
+    {
+      "path": "docs/project/evidence/fix-08-migration-reach-teardown-2026-11-23.md",
+      "sha256": "8402f2294fc8cf60140acf31e8310410bfbbc0a8dcc4fb50ae8d3eb4cd0e8e3f",
+      "committedBlobSha256": "8402f2294fc8cf60140acf31e8310410bfbbc0a8dcc4fb50ae8d3eb4cd0e8e3f"
+    },
+    {
+      "path": "docs/project/evidence/fix-09-kilo-fleet-2026-11-26.md",
+      "sha256": "a1c35f462ea608e9ef7320de8a0812d45e9245200bc9419afbfdcbb025d71559",
+      "committedBlobSha256": "aa2a947bdbc3ea303d30235b301b9d0c703c56eb601462cea3126f25c8760da5"
+    },
+    {
+      "path": "docs/project/evidence/mad-01-1-kilo-fleet-2026-11-26.md",
+      "sha256": "0a6f1e3431a558442cc6db2876164417152e0e9da1b58d51ea7a9514ce090ba0",
+      "committedBlobSha256": "b44d78acd054ac8950e12248803c9bf13baef1e13fa7730ef2f8ff3eed1d1cb1"
+    },
+    {
+      "path": "docs/project/evidence/mad-01-2-kilo-fleet-2026-11-26.md",
+      "sha256": "d8be96186b6bdb22d7c2bbb5b2f5a568a239bf8e693aca1b8730161b33f2940e",
+      "committedBlobSha256": "2f73021ee505abfce20e428c4d79515555076107f4d2e743403b1c5f38057eba"
+    },
+    {
+      "path": "docs/project/evidence/mad-01-3-kilo-fleet-2026-11-26.md",
+      "sha256": "b7b5e78dd7731ff066fa3efbe13f36ee60dad92b619b98f772d71260f0768342",
+      "committedBlobSha256": "65a6ba69424214a4ca8db4b53ccc74183c7998bf9a16685c979410c4e7b9602f"
+    },
+    {
+      "path": "docs/project/evidence/mad-01-4-kilo-fleet-2026-11-26.md",
+      "sha256": "195c2626395b7cd8d6c00a6c6a5dee792831f7ab382b4d995e514d2beedc833b",
+      "committedBlobSha256": "fdd2452d4bb259ddce5e227232e046bc3cf53b04d420b65fd37efa3ceb6bf349"
+    },
+    {
+      "path": "docs/project/evidence/mad-01-5-kilo-fleet-2026-11-26.md",
+      "sha256": "90f3013684b2a21be6b79ee02900b247cf8ed2bae41ac6dba30623b2a6033ad0",
+      "committedBlobSha256": "84b132bb8ef7d360b150c07df4f733eca9d0c9e6ce0d5dc4cbd499e18f6a31a0"
+    },
+    {
+      "path": "docs/project/evidence/mad-01-epic-rollup-2026-11-26.md",
+      "sha256": "b6c58cad5ba979f35801debc1591adfcb5d807ad87444fa221e8dca573264943",
+      "committedBlobSha256": "87b378ca395a825cd330abebb266ae5b3b4a7c0cf351cfe8178e58e8d2e0b9ad"
+    },
+    {
+      "path": "docs/project/evidence/mbr-01-1-kilo-fleet-2026-11-26.md",
+      "sha256": "b8082ded0b905905080f5bc85fc2e80c2da039ee7274c591e4fa7859bfb4d314",
+      "committedBlobSha256": "4ba1056f34c21ae6f30d1a9755ebd21510e402efd3b07c1a9df618def780d434"
+    },
+    {
+      "path": "docs/project/evidence/mbr-01-2-kilo-fleet-2026-11-26.md",
+      "sha256": "c0e7e57a87bc0571a3e039f6aef07102d64ce4406d05e4d0faecdfd8c9dc489c",
+      "committedBlobSha256": "b3a77152fb550e2e2a082b032af79b87ac7131d79773b146ac87199a052220b9"
+    },
+    {
+      "path": "docs/project/evidence/mbr-01-3-kilo-fleet-2026-11-26.md",
+      "sha256": "246a933e022138a0d6413317aa89bbd49d146d5c9c5d158a65202c7d2f6dd7fe",
+      "committedBlobSha256": "83bbb504a9e5a6c53f8e1fc5106bf3cb3eba694a5c5950d77c565ef7ecab02f7"
+    },
+    {
+      "path": "docs/project/evidence/mbr-01-4-kilo-fleet-2026-11-26.md",
+      "sha256": "8dcedfdcb556af97dd12d2dde5210091aa81ae0c2b0b72025eb7fddc4b1fcd71",
+      "committedBlobSha256": "5e7605cd88ff9d33c4f5d4e3477bfaf6e9275ef73fbbff2506e16cf6438fa4e9"
+    },
+    {
+      "path": "docs/project/evidence/mbr-01-5-kilo-fleet-2026-11-26.md",
+      "sha256": "9132359f558beaa964ab793585638846d179b7bb449ef7c5576d5a74ecbb9e68",
+      "committedBlobSha256": "17905f758003a7e2cdc26ad52d996d0fe3ca481e8a4a8b2c0ae45deec06a7868"
+    },
+    {
+      "path": "docs/project/evidence/mbr-01-6-kilo-fleet-2026-11-26.md",
+      "sha256": "4ec711d826f2f78fbed74a9076bcb62e2191d52d25835f047e2c28e07cd946bf",
+      "committedBlobSha256": "385d4563bd344b919fbc98c0019b440f1b47549577b411a956a1bf3d9cbd98d6"
+    },
+    {
+      "path": "docs/project/evidence/mbr-01-7-kilo-fleet-2026-11-26.md",
+      "sha256": "696d926a169e1012d055d57808c33216b67b4e41219d0d1bfea6cb8e2d465411",
+      "committedBlobSha256": "c4008e0a7c67bf1307eec99d517064fea5a1efc647fee523fea8fb5b4eb1c3bd"
+    },
+    {
+      "path": "docs/project/evidence/mbr-01-epic-rollup-2026-11-26.md",
+      "sha256": "063a69cc39c755d92ca8d729f6292bea77c40d08abcc39c16822e04f2dfb4a9b",
+      "committedBlobSha256": "320c5abff769503c5f737527b48f281449b3018270011563a2bdee94e31db8f6"
+    },
+    {
+      "path": "docs/project/evidence/mbs-01-1-kilo-fleet-2026-11-26.md",
+      "sha256": "3252f1e28b1ce4f13cfbf74d5ceb0a23a77936ce4c75639d53cea5ebc24c745c",
+      "committedBlobSha256": "cfa06045818acad2edb972512a67e0ee62dbae0bc6d06dfcc75b18821c1b0180"
+    },
+    {
+      "path": "docs/project/evidence/mbs-01-2-kilo-fleet-2026-11-26.md",
+      "sha256": "1cdd9ccefb15d6b7bb8175aef7896fd635e31bc9783c419044eb715618734858",
+      "committedBlobSha256": "fdb56ac6a3520adc2004ec1e2016a1bf6ae3b4d0994aff4ae884cd075ec11c3c"
+    },
+    {
+      "path": "docs/project/evidence/mbs-01-3-kilo-fleet-2026-11-26.md",
+      "sha256": "b4ea4de4c2d54e04dc7e4db68c6548cd7ab995d7c74a01b61ce0accaed940a47",
+      "committedBlobSha256": "5cd35e6065c4b74b84bf0396a9a6948bffc111d13a7c8743578a3e6a4148e7db"
+    },
+    {
+      "path": "docs/project/evidence/mbs-01-4-kilo-fleet-2026-11-26.md",
+      "sha256": "839bd9299024f994f202f1ce23010ef1e1657ffddef1446fb77f564bb5d1e4a7",
+      "committedBlobSha256": "35a665b06ab3e9057cc5777065cf802149bdd46128623855ef43b0ca3caf6426"
+    },
+    {
+      "path": "docs/project/evidence/mbs-01-epic-rollup-2026-11-26.md",
+      "sha256": "c76224ebbe68ea9289a75835817209763152047750fd86237cf96989cdbd68b9",
+      "committedBlobSha256": "9f22260b178274ed5271889387c0f3207680fd23348c795acc20db1937787e89"
+    },
+    {
+      "path": "docs/project/evidence/mcr-01-1-kilo-fleet-2026-11-26.md",
+      "sha256": "fb0c09b9a1c64099bbc006effba5f8389dd02c2d43040cc98b99de73ad5b18cd",
+      "committedBlobSha256": "db2b92ff41137dd867b34cb1881726e5c0caed12a00fc254651d7dd094a2c828"
+    },
+    {
+      "path": "docs/project/evidence/mcr-01-2-kilo-fleet-2026-11-26.md",
+      "sha256": "183637d05f5a76944f03f6f7baa98d5d8dd002b24d6ac77d3e0b7fa7d193bbc9",
+      "committedBlobSha256": "5d2a677bca919097371067c145fbc064815b71d3be8b45c3a0b2c8ced32ded6e"
+    },
+    {
+      "path": "docs/project/evidence/mcr-01-3-kilo-fleet-2026-11-26.md",
+      "sha256": "a19b8e24eb5eb2c1d1d4dbf0345e3917f8effd5d4818782f7b651952bb9e2a50",
+      "committedBlobSha256": "27d7090a37afca4708d407d746cbf7bcfb1c31e7427d591a7018ecbfa8e2cb38"
+    },
+    {
+      "path": "docs/project/evidence/mcr-01-6-kilo-fleet-2026-11-26.md",
+      "sha256": "6a9e2ea9e7772532e28f0817a67516ee2f3e9ad0baff8645bdc0b8b29febd56f",
+      "committedBlobSha256": "d3fec782838687e8355fa69d91420013d15e1079f9a62faa494753253422fa8d"
+    },
+    {
+      "path": "docs/project/evidence/mdv-01-1-kilo-fleet-2026-11-26.md",
+      "sha256": "c3d4405d625cfd4a916b5b3f016e66d491c68aa9f3c5a0feb149d127e0992cca",
+      "committedBlobSha256": "393d91ee9f988d3a309d80fa50055a6223a4d6f7e91ee91180f6cec31b1c73cb"
+    },
+    {
+      "path": "docs/project/evidence/mdv-01-2-kilo-fleet-2026-11-26.md",
+      "sha256": "572a0ae3239227b937a74debd0ecafd563db491e3bf1659159c3368ce5f3ef5f",
+      "committedBlobSha256": "73a882ece6db51c97730246310a0d94f531155322518eb45ae09125cedc026a7"
+    },
+    {
+      "path": "docs/project/evidence/mdv-01-3-kilo-fleet-2026-11-26.md",
+      "sha256": "2e5aa2b9fe6b23c5d4303f6246aa06d2907d68534c7fd78d1ddc8e810066bf83",
+      "committedBlobSha256": "e8d9c41befa1ed96a514bf01392c95a1c98f380af6d121f1c89cf8e0d57049a9"
+    },
+    {
+      "path": "docs/project/evidence/mdv-01-4-kilo-fleet-2026-11-26.md",
+      "sha256": "0d66130ea070ee9c4f89783cb66921ffd4b76256a7dba37efc3157fd553bc7ac",
+      "committedBlobSha256": "54c3ddfde081b983c88760f725084b1487079007d2f97ca96b0a90649bbd4d55"
+    },
+    {
+      "path": "docs/project/evidence/mdv-01-5-kilo-fleet-2026-11-26.md",
+      "sha256": "d2ea11bb17695fa229c30b4d02c04f00eb50d9a078d418e03b81eab6f703e1c3",
+      "committedBlobSha256": "ba4cc5dd745b6eedf10c368186e4add886bc99186318bf2bf61c516c705f4755"
+    },
+    {
+      "path": "docs/project/evidence/mdv-01-6-kilo-fleet-2026-11-26.md",
+      "sha256": "c4a2d28fc13518634c7c258f6d46d634c0c75070acfbddfbf32eaa9a4e854021",
+      "committedBlobSha256": "6c44164d5454b234419f42f62cde89bc18fcf42ccb9f05ba9383281ce1061987"
+    },
+    {
+      "path": "docs/project/evidence/mdv-01-epic-rollup-2026-11-26.md",
+      "sha256": "73e665efbe116143ffbd7f9666a1f8d7ff1535c9b720be5412842b90a059b038",
+      "committedBlobSha256": "91bf4f4517af201d3db1b683bf57e4daaf8dc314a49f90b123cb0bd55dd6a8e0"
+    },
+    {
+      "path": "docs/project/evidence/mex-01-kilo-fleet-2026-11-26.md",
+      "sha256": "b74821a2ee1a3cf7446251f903306370068d443765ac9c4c3482e07f38568cc4",
+      "committedBlobSha256": "08fb76fd58482dd114d557c1feee49ae74d025a99800e3c7d13609cf740207e2"
+    },
+    {
+      "path": "docs/project/evidence/mex-02-foundation-acceptance-2026-11-27.md",
+      "sha256": "4449dc7d7005efe89ad4c5b1c797de975befed9d56640702261ddbb1a7809510",
+      "committedBlobSha256": "4449dc7d7005efe89ad4c5b1c797de975befed9d56640702261ddbb1a7809510"
+    },
+    {
+      "path": "docs/project/evidence/mob-01-1-kilo-fleet-2026-11-26.md",
+      "sha256": "4e7496cb14a39608dff8249163264175a20cf867e2ab19c7a81b1ea7a02ee256",
+      "committedBlobSha256": "36a58467a5dfd341548647c4affa9fa56a2be7fade57ec16a405ce3321904357"
+    },
+    {
+      "path": "docs/project/evidence/mob-01-2-kilo-fleet-2026-11-26.md",
+      "sha256": "94ab7ce6602a75735c8c8ff0ec483eda72972dd9cbbefd3b80d2f1f96659f5e3",
+      "committedBlobSha256": "56a04d6c2a659231ac20e7cdc556b58bc6c3c4fcdacf1b2ac226498545a27f99"
+    },
+    {
+      "path": "docs/project/evidence/mob-01-3-kilo-fleet-2026-11-26.md",
+      "sha256": "5f3b339f1958d16f5e3c330c460f6517d67dde96c3a136fed8e0895e801b865f",
+      "committedBlobSha256": "fae38647a1aa323c6eb04feb1780f8019d74ba5c307b6fafc0d5ce0ec11561e8"
+    },
+    {
+      "path": "docs/project/evidence/mob-01-4-kilo-fleet-2026-11-26.md",
+      "sha256": "e6eb5196831229954c083fdf63b4d52cedaebb9ebb60892146d2c2c7cda0f74d",
+      "committedBlobSha256": "50ed359d9a4c5fb70a8dd4680eee4cf58adad13cc838bf205d29737d3ad4e20f"
+    },
+    {
+      "path": "docs/project/evidence/mob-01-5-kilo-fleet-2026-11-26.md",
+      "sha256": "8bef79d188c071141564a9cfda47f274cd2ce131b2f134bc86ff86ebfce1a119",
+      "committedBlobSha256": "b6ac14af24c50213f61e4e2fee634703f15393098fde451d9d6bc5ac431f0382"
+    },
+    {
+      "path": "docs/project/evidence/mob-01-6-kilo-fleet-2026-11-26.md",
+      "sha256": "fa6558fd02f44d8a2e56c2b60b83b6342e96d5de75f0958b2e3312ced01a9735",
+      "committedBlobSha256": "e89981e23dc63b046f7f51d6ed41526163e9d077ba27912ec3fb308172ee6efc"
+    },
+    {
+      "path": "docs/project/evidence/mob-01-epic-rollup-2026-11-26.md",
+      "sha256": "ca74874630212f508561e1ead0afab1e0fbfc5dda5a9656e0a50e77a18576471",
+      "committedBlobSha256": "ef3d3226a9fbcd1aff650252e4ce3ac28963a5fc9cb20a74cac7eb45774e833c"
+    },
+    {
+      "path": "docs/project/evidence/mod-01-09-kilo-fleet-2026-11-26.md",
+      "sha256": "0730f80f0be1de7d2b87e64df54e7905699dcec37048f59a7823a8069f9d76d9",
+      "committedBlobSha256": "a22c5c80b9e0de09020a49e4ea711d8f2318b651bb42098065e493df730c9540"
+    },
+    {
+      "path": "docs/project/evidence/mod-01-10-kilo-fleet-2026-11-26.md",
+      "sha256": "b2c4ff211f65169760381d8d37487447012fce8d4743d8b42e3663c34448d693",
+      "committedBlobSha256": "61dcaebe24cc2398f16afe08238e61ea2013ae6cd7a5f237f11dabde40c32940"
+    },
+    {
+      "path": "docs/project/evidence/mod-01-11-kilo-fleet-2026-11-26.md",
+      "sha256": "b7ef3ea4f9582217dee1a3c9f399f3651f91bafcd2d97e2a7e4118a5195b67ce",
+      "committedBlobSha256": "40e832b445d55d24347c33d046508642da2f1f3921de278c4b48354cd54ba02a"
+    },
+    {
+      "path": "docs/project/evidence/mod-01-epic-rollup-2026-11-26.md",
+      "sha256": "6a15df43cc3af0c5dbc716e70612db0cd299908a7174e37f86c2978e64f92e10",
+      "committedBlobSha256": "80940674d66b87031c8a6f23ea1073ad39f32672784acd16198ccb03b89dd6d7"
+    },
+    {
+      "path": "docs/project/evidence/mop-01-1-kilo-fleet-2026-11-26.md",
+      "sha256": "74fad3e6d72385db97c36b125023fc8e1619c8f10ba47da2adf03189dfc5f934",
+      "committedBlobSha256": "61ad381719fd76e92fd827763cc249652b0952475d4a9ef6458570d712ca0b07"
+    },
+    {
+      "path": "docs/project/evidence/mop-01-2-kilo-fleet-2026-11-26.md",
+      "sha256": "50b06dde4ee2832987300fc591476766861ea26e2c48c699b87539003dc360bf",
+      "committedBlobSha256": "8a3cc63f8c2e759178285c3a3c78fe3e7edadd861a02e5ab2b7ac9f388e1042c"
+    },
+    {
+      "path": "docs/project/evidence/mop-01-3-kilo-fleet-2026-11-26.md",
+      "sha256": "1045b3677ad30eaa1c64a10c88dace4102727fc593c1f36a8742fce8c32219fd",
+      "committedBlobSha256": "f70b90584c02b694bdeeab8214d75fbf337c931125a9745e4c992ce853a6323e"
+    },
+    {
+      "path": "docs/project/evidence/mop-01-4-kilo-fleet-2026-11-26.md",
+      "sha256": "077f5215706cebd198978109e844c8a1a27dfdd1f55555e2040d77f44aa61acf",
+      "committedBlobSha256": "114e74c8cc6b6aa912e54440af1b9a83e30e65ce9593aa5c8015feb268dbb4bf"
+    },
+    {
+      "path": "docs/project/evidence/mop-01-5-kilo-fleet-2026-11-26.md",
+      "sha256": "85bb76c17f0dd37e483a5d4d022c139d1f1e7d5ea342689d9577b9f3ae2fa57d",
+      "committedBlobSha256": "f318d7510e75dc1a2caf25b6c351fa689b9d21636a88ec255e1aaf3174534090"
+    },
+    {
+      "path": "docs/project/evidence/mop-01-6-kilo-fleet-2026-11-26.md",
+      "sha256": "f18e4699c16e66053733000b4cb15dc989594ad5f6f14a6e07f0508b4545fa6d",
+      "committedBlobSha256": "b58c0433b3dde2bf4241304a663d09229cf7ab5c57cdb9b29a1d729f6b00c931"
+    },
+    {
+      "path": "docs/project/evidence/mop-01-7-kilo-fleet-2026-11-26.md",
+      "sha256": "39318666387c8373fc003dcf94789249175ee10e00f9b660c796293665bf5ea8",
+      "committedBlobSha256": "38a7eb9efe652ddd2fd63637c72f7be4ac441aa97f5296378801ef541bd21214"
+    },
+    {
+      "path": "docs/project/evidence/mop-01-8-kilo-fleet-2026-11-26.md",
+      "sha256": "6a4a3af99b3cdad6fff5c9fc57f9abf628e4432bd01bd6a285c11e595b1eea1b",
+      "committedBlobSha256": "2fd5e800ab8084f0f9ad4db25a1685edcf7e933682513c46b5fb030fc287e22b"
+    },
+    {
+      "path": "docs/project/evidence/mop-01-9-kilo-fleet-2026-11-26.md",
+      "sha256": "62f73ee57bf5526fa7e78f1ec61af9608856d1e4ed3119116cd6b6f53796d7e5",
+      "committedBlobSha256": "4f3853f4ebd74cc48cf3e094e2b478e68b4c006783775ce08284476e00514b91"
+    },
+    {
+      "path": "docs/project/evidence/mop-01-epic-rollup-2026-11-26.md",
+      "sha256": "c53148d025f5a0addb7eb45d2a40d26ebba5d859293291c14bfde951e21fb174",
+      "committedBlobSha256": "0cb35055c8d84c07fd4203a21d5efbc9087488f628ae9ef8433134073f0beb42"
+    },
+    {
+      "path": "docs/project/evidence/msg-01-46-kilo-fleet-2026-11-26.md",
+      "sha256": "505812eabdf928fa9259d2c51a4ecd4f4d8a340bed3a7a0517db8c4a728ab3d5",
+      "committedBlobSha256": "1acd2562ca173aeebc59adfda5f6b0d4384cd838cc99c24c0569f24e84591d99"
+    },
+    {
+      "path": "docs/project/evidence/msg-01-47-kilo-fleet-2026-11-26.md",
+      "sha256": "96164ecce33a4330969cc75d9d1d39e74f6d26c08d75e25bceb1ea82f65ba81d",
+      "committedBlobSha256": "6e39a73aabba4ca00a0a595723db24d7d351da33df5de6d26982476c68d11a4a"
+    },
+    {
+      "path": "docs/project/evidence/msg-01-48-kilo-fleet-2026-11-26.md",
+      "sha256": "0c6e7a6d954de86fbd187a7dd09db9e2f5f09ecc610e77feac68244112828d25",
+      "committedBlobSha256": "008ad77fd87c6dff6890c465b71bd1cbefa99857ca67c102627963e850cc5dea"
+    },
+    {
+      "path": "docs/project/evidence/msg-01-epic-rollup-2026-11-26.md",
+      "sha256": "fb5bad5c396a78f4d93916ad83dc9639e0b66a26268d7c52a5b813a55e107555",
+      "committedBlobSha256": "36139b8949f922a085118c6c7ad29a738725db8ccb4cc93bdd05f301ff700a12"
+    },
+    {
+      "path": "docs/project/evidence/mwf-01-1-kilo-fleet-2026-11-26.md",
+      "sha256": "b86d899d1cf5e28495aba450152bb4f73a3d191e8f07e66b96f7d5ca1cdf9017",
+      "committedBlobSha256": "3aa9f5e4cefcbf02eae199fcd42b3b858470c412f358edd2291235271669d7c8"
+    },
+    {
+      "path": "docs/project/evidence/mwf-01-2-kilo-fleet-2026-11-26.md",
+      "sha256": "81e2654cc78a775077db7a5e13bd89ac726037cbc49f428ebf6320a0aff47485",
+      "committedBlobSha256": "f0bdee57732ce5c162cd97ae1c97b79fe1c70f146c8ae2ef006ea7c57861832b"
+    },
+    {
+      "path": "docs/project/evidence/mwf-01-3-kilo-fleet-2026-11-26.md",
+      "sha256": "8c2811347c6a3b3442e563a98c978fa6af4eb1d48a129038d20840459edc0fb7",
+      "committedBlobSha256": "17087a2da9d261b48ac13e4f2492e68f77fc956426c0a9b64d536f722127d11d"
+    },
+    {
+      "path": "docs/project/evidence/mwf-01-4-kilo-fleet-2026-11-26.md",
+      "sha256": "df6d611509f46bc200b916958d7edc2674387948bc2844f182d73c32d05e8601",
+      "committedBlobSha256": "b3474e95baeff3725fc57a7794511f804af04d583b0188e3d72b09f40e85e6c0"
+    },
+    {
+      "path": "docs/project/evidence/mwf-01-5-kilo-fleet-2026-11-26.md",
+      "sha256": "85935244bf0bba86a3f0cd366b524c5b69f4aad0b47bd829f99737171cd324ea",
+      "committedBlobSha256": "53490989647c301ce48dd754c89df0aaf8a9af017f1660d07bedc9fe0a4fa6aa"
+    },
+    {
+      "path": "docs/project/evidence/mwf-01-6-kilo-fleet-2026-11-26.md",
+      "sha256": "1718ee6199afcbee747f523d541ce63a589beeb5139e1ef38ef81c21f51f2015",
+      "committedBlobSha256": "40be2afe9a50d75d68ae8bca1807544bc80918b963b814c17c7b7c91b63046f5"
+    },
+    {
+      "path": "docs/project/evidence/mwf-01-epic-rollup-2026-11-26.md",
+      "sha256": "172c18397cfaa3d357279d78d46fe8ee71ea83dc14dd0b64a0118cfde83a8a83",
+      "committedBlobSha256": "eede0b7cbd7abfbe966a221d07dd336f592a27534145d493bd9e6d44043b6362"
+    },
+    {
+      "path": "docs/project/evidence/pub-01-43-kilo-fleet-2026-11-26.md",
+      "sha256": "af084f8c641a08330dc5d093e2ca95d698d79576ce4894fcad4b22167012e5e0",
+      "committedBlobSha256": "4359ca4e55de81669b9536fdae35ed0a496d6bcd4c006ec0c58862844922e3c1"
+    },
+    {
+      "path": "docs/project/evidence/pub-01-59-kilo-fleet-2026-11-26.md",
+      "sha256": "89aacab4e01b7a3a6bf3066719deb2133af009477e43d144e5e84af3bc4c689c",
+      "committedBlobSha256": "f02805b59ff5b82f2df395017bbfab42448c2ba9d41ba55c203d2bf67a8c6f77"
+    },
+    {
+      "path": "docs/project/evidence/pub-01-epic-rollup-2026-11-26.md",
+      "sha256": "9a92f7b48c550b87f9a7089a0135b25b0dfe9e5b45125689c6730be478709b01",
+      "committedBlobSha256": "d6be22944eb8eff865c7457f39482e840c12015efaa2ead77b3db4820be61e64"
+    },
+    {
+      "path": "docs/project/evidence/rea-01-discovery-2026-11-20.md",
+      "sha256": "47ff98540454e1ef0424cc6cadbef1a30840ba9799504850b03f3788f362b4c5",
+      "committedBlobSha256": "47ff98540454e1ef0424cc6cadbef1a30840ba9799504850b03f3788f362b4c5"
+    },
+    {
+      "path": "docs/project/evidence/rea-01-reference-recovered-2026-11-23.md",
+      "sha256": "21c4d70ecde831901705af741d7c0058f8f88a053d4d783d0db350575f77ff13",
+      "committedBlobSha256": "21c4d70ecde831901705af741d7c0058f8f88a053d4d783d0db350575f77ff13"
+    },
+    {
+      "path": "docs/project/evidence/rea-01-semantic-completion-2026-11-26.md",
+      "sha256": "4a2b3e57a1cc5d733a2911a9ec9ab15acf74d5c0000b9b3b65861b4bc97579d9",
+      "committedBlobSha256": "19ff823b2ef1cca70bab4ef870ec14b020a77563811f7be705ff9d67237156e4"
+    },
+    {
+      "path": "docs/project/evidence/rea-02-capability-crossmap-2026-11-26.md",
+      "sha256": "d9d1b6cb86d5c592fd5617169e2152675bd3ebff63aae1c936d11e3defad04e1",
+      "committedBlobSha256": "271527d945b8f33c307e44b1c84b6f3901f83fe95290970449572d31c46beb25"
+    },
+    {
+      "path": "docs/project/evidence/rea-02-studio-browser-crosswalk-2026-11-26.md",
+      "sha256": "3cf661955dd9842fe7c0f20a5c8ab6aad68568daecaacbf39a9147fa4f932579",
+      "committedBlobSha256": "3cf661955dd9842fe7c0f20a5c8ab6aad68568daecaacbf39a9147fa4f932579"
+    },
+    {
+      "path": "docs/project/evidence/sec-01-model-policy-2026-11-25.md",
+      "sha256": "d4ea53fa79c60afed1c44ecf00ec834afe1376848df0d33108f29cf753beb249",
+      "committedBlobSha256": "d4ea53fa79c60afed1c44ecf00ec834afe1376848df0d33108f29cf753beb249"
+    },
+    {
+      "path": "docs/project/evidence/skl-01-41-kilo-fleet-2026-11-26.md",
+      "sha256": "02fa3b9149b567ed9ab69f89bb2526ccedfa89f917446d4fe905e7fe66e892b8",
+      "committedBlobSha256": "a94b883a40124e73b6954bbe83422b1a7d31aa827689fd9a58d01cf9f2922457"
+    },
+    {
+      "path": "docs/project/evidence/skl-01-42-kilo-fleet-2026-11-26.md",
+      "sha256": "c1c9868bd44ecf3d0ce87975549e3bbc250264868866bccb3623f4cd00822cdc",
+      "committedBlobSha256": "9888478add842c8f4582445b7d532b3f9a401dfd265965b981747abb8ac0b374"
+    },
+    {
+      "path": "docs/project/evidence/skl-01-epic-rollup-2026-11-26.md",
+      "sha256": "e91a79eb261c8d74f04794c97f7b5d83c5e539eb7c524d3455c2ff8ba3417ba5",
+      "committedBlobSha256": "22e5aa4d5e2c640c45ba8ef6ad33255d02d9ac466d143288880c77a3f2ea577c"
+    },
+    {
+      "path": "docs/project/evidence/srv-01-49-kilo-fleet-2026-11-26.md",
+      "sha256": "a571b44145a0490a48de0602309a7dad7908380b04b5155572eab16b99b8f2c4",
+      "committedBlobSha256": "4f854f46cc2eaf6278e1b3334226d546a48bfa05726e3d9745c4f4759f9a98a3"
+    },
+    {
+      "path": "docs/project/evidence/srv-01-50-kilo-fleet-2026-11-26.md",
+      "sha256": "b91fa8a9bec944d162b0029d56c471a07e02cbace59529db48d149ca2d443e56",
+      "committedBlobSha256": "5b878eb781f4c065e57d8ad2d7c6b7125315960787850d040f938b2dddce5cea"
+    },
+    {
+      "path": "docs/project/evidence/srv-01-51-kilo-fleet-2026-11-26.md",
+      "sha256": "1ea9d59927ba49cf30698bd06e554a0094386b825d985af65ba5c0343a46ba7c",
+      "committedBlobSha256": "386eb322458c9b74755bec9e3e9d5d1ef2d26382b04e0afa48f4e7311f471273"
+    },
+    {
+      "path": "docs/project/evidence/srv-01-epic-rollup-2026-11-26.md",
+      "sha256": "7426855dda3d9339e879b20bb485b47530b64be4d9fef48d2cae35b4a85576a1",
+      "committedBlobSha256": "2bcfe2407dde64a2344d30190f04f12c0816be51ed54b60a64db375ae559c5f7"
+    },
+    {
+      "path": "docs/project/evidence/ux-01-52-kilo-fleet-2026-11-26.md",
+      "sha256": "7a1f9318fad90c1adfece89e8dd60481b11298e0e85523a2fa578a986e3efe1d",
+      "committedBlobSha256": "6b501c815042d8b8e0848196db2faee1ba213f19dc7bd9e877aad0ebcdd0b15b"
+    },
+    {
+      "path": "docs/project/evidence/ux-01-53-kilo-fleet-2026-11-26.md",
+      "sha256": "2b4b9d9182f132de0a8023c6117834dcc94a4cb0f79b1716223171d7cec66b1d",
+      "committedBlobSha256": "191f8385f8ab9271c89b8062f48744b0cb85c7c526661cd0e4b1b32c203e328c"
+    },
+    {
+      "path": "docs/project/evidence/ux-01-54-kilo-fleet-2026-11-26.md",
+      "sha256": "013aac882368eb1458b2277d1c636a0c3e93ea237bd054edc22d2894f8ee5a9f",
+      "committedBlobSha256": "f89d08ac2e986e48fd254de54162fca09da091b7e8e82dce3e7f02821e31ab84"
+    },
+    {
+      "path": "docs/project/evidence/ux-01-55-kilo-fleet-2026-11-26.md",
+      "sha256": "09bfc1f0c1284146d00e957a26d86d2c31ebeedea7a5f51f45f998410a8024ea",
+      "committedBlobSha256": "c7255378a11ade0c131fc2348017f0638e5bc5ab480085060dedfbb973f84919"
+    },
+    {
+      "path": "docs/project/evidence/ux-01-56-kilo-fleet-2026-11-26.md",
+      "sha256": "b72760d80361cbf4305d50aa63cf15e5fa8b47d3a752d1a4b57681482c2089db",
+      "committedBlobSha256": "a85ecfce877284d0fc2c9b02558583bfef7bf72ef4890357ebc4bbbe04f41eee"
+    },
+    {
+      "path": "docs/project/evidence/ux-01-57-kilo-fleet-2026-11-26.md",
+      "sha256": "8a7aa88ed248034043b9525dbfd74c2a2147b2e466241130450b44e2e90ef5b5",
+      "committedBlobSha256": "fcb8dbf32b31ba3caf14b8e81f5649fbd5b744cc47a83b5f427b141f141f04c1"
+    },
+    {
+      "path": "docs/project/evidence/ux-01-58-kilo-fleet-2026-11-26.md",
+      "sha256": "410c5a07a750849253c21fa3bcf13acf4d9c754cfc8606fe00d7eb33bcd0499c",
+      "committedBlobSha256": "f19ba87a11311309733bdc8cbf5ca0f3cd451057c1a04882c34801ab76f88ac6"
+    },
+    {
+      "path": "docs/project/evidence/ux-01-epic-rollup-2026-11-26.md",
+      "sha256": "95cb52565b5889ec21478d70c79b103bb14d133386964d8fa4ab7bed880c2fc0",
+      "committedBlobSha256": "eae8482854b64cd3f63722c164acd182205974069dcba3fc4a18d791c93c322a"
+    },
+    {
+      "path": "docs/project/evidence/vce-01-44-kilo-fleet-2026-11-26.md",
+      "sha256": "1aaff77e3e810a99039ba8957c1ea53ee884cdae18bc77721485f65645a03d9e",
+      "committedBlobSha256": "42445f62ce2f9c42abdadd34c1c35bec005feb1dd1cec431d3563551a3e21fea"
+    },
+    {
+      "path": "docs/project/evidence/vce-01-45-kilo-fleet-2026-11-26.md",
+      "sha256": "8d0d88213479d081211642293d5041ef7ad73ba22ddc32c16c1b45b8ed26a2da",
+      "committedBlobSha256": "8ba2414ed00f2245f860daafeaa66ae63119dda02cc949fc87e14d6c0f6b93d6"
+    },
+    {
+      "path": "docs/project/evidence/vce-01-epic-rollup-2026-11-26.md",
+      "sha256": "c6dc743eadae0b4d017e7dcbb8976fdbea4f08e0c3b63439029e4e68e5701564",
+      "committedBlobSha256": "d3974984f1e145810ba54f213836fd93ac40fbfb814e258b49b90da3889fee33"
+    },
+    {
+      "path": "docs/project/handoffs/ADV-01-epic-2026-11-26.md",
+      "sha256": "4652218c83a76426ba0b405785745afec32935a9b4bf7dc656a500250a4903dd",
+      "committedBlobSha256": "cc32ad8331231693b9787057d154f1c1b22d131c0cf4390817c1ff3805c65300"
+    },
+    {
+      "path": "docs/project/handoffs/ADV-01.1-2026-11-26.md",
+      "sha256": "189f62314cf1e1a7b01869237eed43c7c146cde1d0fec88100b27a68e9ed3c96",
+      "committedBlobSha256": "9d1f6f2566152c74e294777d4b9046c2811fbed39efcb846fa938ea688f44a3e"
+    },
+    {
+      "path": "docs/project/handoffs/ADV-01.2-2026-11-26.md",
+      "sha256": "2d1fb90d385d07d2f94213effb26db1423ec9a70e4a11bd8d06608ee1e40c2dd",
+      "committedBlobSha256": "ffaabccb79b74d705e4d45d8163d94b5b909832fb4a60b18b1da9590703e23da"
+    },
+    {
+      "path": "docs/project/handoffs/ADV-01.3-2026-11-26.md",
+      "sha256": "e1b3331a7feb91db9c33bc63975b1a059fb9dcc717138afc4749d5e4d77c465c",
+      "committedBlobSha256": "5e1bb3921b797093e3216d19e41ff983c4d6fe25c668610af770d9d0d6cd2cb0"
+    },
+    {
+      "path": "docs/project/handoffs/ADV-01.4-2026-11-26.md",
+      "sha256": "76e290ce20f5d3aae7fed3964110c6e27e8ea9d38c7ded1eab4454b029e8dcc4",
+      "committedBlobSha256": "d31e4ecc4d88c1a0b04d72edd54fe9a71947ab263ea142c4f782ffbab0b07497"
+    },
+    {
+      "path": "docs/project/handoffs/ADV-01.5-2026-11-26.md",
+      "sha256": "b93e5e7ac27b6d3eeb1dee4ae0f96c4ce98c22cfacf4a50643e77838f3082694",
+      "committedBlobSha256": "bd94706e8ff20272a41c86ccaf9d7b3c4e7587769c20e5cce433b99e5deb0d26"
+    },
+    {
+      "path": "docs/project/handoffs/ADV-01.6-2026-11-26.md",
+      "sha256": "a72bbf6d20bcb1cb3a50ee01cdba079f41e36b6adbfcc979da0eb5c74d42748b",
+      "committedBlobSha256": "a185218b9e513ab663f4d4a80395e23ae306fc4b6609958c767ac51cdfaaf5ec"
+    },
+    {
+      "path": "docs/project/handoffs/ADV-01.7-2026-11-26.md",
+      "sha256": "adafc0e0bd79898d13991b8bbf50c739393b0b9afb7fac9991c02b74f743df4d",
+      "committedBlobSha256": "adafc0e0bd79898d13991b8bbf50c739393b0b9afb7fac9991c02b74f743df4d"
+    },
+    {
+      "path": "docs/project/handoffs/ADV-01.8-2026-11-26.md",
+      "sha256": "caa85b2bbc488574d111aa2c0f45abb7e209b0dc98ed9570b41c717f956603fd",
+      "committedBlobSha256": "8e2b39ba0b17283c789351e197826a35fffa92aac4961ac2bbf203e84b52860a"
+    },
+    {
+      "path": "docs/project/handoffs/AGT-01-epic-2026-11-26.md",
+      "sha256": "679ced7b1374513050b3b1cd3c1ffb9226b1db008cffc87924038e164aa6b53e",
+      "committedBlobSha256": "e8cef81f23ff0fe55facdbfb838fa968a2a9c7a4a47ce3cb1faf9583cd7db8a5"
+    },
+    {
+      "path": "docs/project/handoffs/AGT-01.01-2026-11-26.md",
+      "sha256": "2a8d2e60b3f0e71546bcf47daf28a0e0d676cabf7131420731192fff3b44c888",
+      "committedBlobSha256": "5533fbc600a52fb7962fcab5f25f91a84175925158386d192bf9f07c6ce57e13"
+    },
+    {
+      "path": "docs/project/handoffs/AGT-01.02-2026-11-26.md",
+      "sha256": "62540339a456e5acb3d6239a3622f417ad2cc3ee563b583ad051f067c8e76f56",
+      "committedBlobSha256": "e3bee3613104c6a5ec918dae71b64689935adb00b3b245b7ef148e3b7bb5fb8f"
+    },
+    {
+      "path": "docs/project/handoffs/AGT-01.03-2026-11-26.md",
+      "sha256": "53c27e3a0e19f0257d057ccb5e5cb0f3a11b5a2b3ecf51272c0cc98a633c5243",
+      "committedBlobSha256": "756b426133b18e74f9f83400b60a897f92821f4f1ce7b8bb1621ddf363ab1b0e"
+    },
+    {
+      "path": "docs/project/handoffs/AGT-01.04-2026-11-26.md",
+      "sha256": "04c3754abb88b2db4146d2534f185c4cdb21c896229bd43cfcc8c342a460eaa2",
+      "committedBlobSha256": "762b4f1a275615d11a796e1dcb2c54eed3162502d7bd2de13e1beed7d6bb5fe7"
+    },
+    {
+      "path": "docs/project/handoffs/AGT-01.05-2026-11-26.md",
+      "sha256": "373d7cd5b772e8ce4c286b541f99fc5d8c5d9abd6015acd6c41a2138730ccc51",
+      "committedBlobSha256": "ea3af217a9802f17e314aae8ce485877d51489d32366124026b06d21d953d8bb"
+    },
+    {
+      "path": "docs/project/handoffs/AGT-01.06-2026-11-26.md",
+      "sha256": "c432a0b2c97e1344f7e1a7d7dade20c597926fc57baea9e36be8fa9b9ae66273",
+      "committedBlobSha256": "b1b9a5d8d8f7d2df44506b9ae562b06178f1fe26f23f6f2ba74a1dc842ef93bd"
+    },
+    {
+      "path": "docs/project/handoffs/AGT-01.07-2026-11-26.md",
+      "sha256": "46bf9b6b4cd5d5b7ed3635ee341ee95ceee9350705e4428735f6203ac0925a83",
+      "committedBlobSha256": "dd4c4bae97a125b69ea217713bf6060d8347f56dc0fa8d44b0c2db31a32a5d86"
+    },
+    {
+      "path": "docs/project/handoffs/AGT-01.08-2026-11-26.md",
+      "sha256": "765305304642f98db6a19325505978ad151a9ffd531068b80131636560b2b4b7",
+      "committedBlobSha256": "8b6547fd8bd613449db5d1acde01de4b3f4a87678debdd132b88700b24ef4ffd"
+    },
+    {
+      "path": "docs/project/handoffs/AUT-01-epic-2026-11-26.md",
+      "sha256": "4faa477e64990402f89d69c1bf0769d2ea1becdfb727bada7d85e8d1a66acda1",
+      "committedBlobSha256": "3de518bbd7ec088fe570c9b3f2099faa7a1ec3fe489085ea27cfd8e1d92a7cc1"
+    },
+    {
+      "path": "docs/project/handoffs/AUT-01.20-2026-11-26.md",
+      "sha256": "c74329d164e8d17981611dd816c8b811e476a954687c84b40f95ed9cacf6be1e",
+      "committedBlobSha256": "aeb5c610fe6e36e97482e8ffa7b86626e9a845542b61a7b8e7864957705d531b"
+    },
+    {
+      "path": "docs/project/handoffs/AUT-01.21-2026-11-26.md",
+      "sha256": "e234b5df2a8d5fad781b1258a7641a84a559d22d0d4de21cff58fcf77ea62a3a",
+      "committedBlobSha256": "e7e502305ea0484638ac85a29afbc500df99848430c7e2df8063c89180d793c3"
+    },
+    {
+      "path": "docs/project/handoffs/AUT-01.22-2026-11-26.md",
+      "sha256": "24e7a0c8cca40a9b4dcc42ef2ae3c27e27758b8dbc03cbff7c72505b6d8cbd38",
+      "committedBlobSha256": "71775a93fefc5025a55ccb5384b60f85ad93249aa37d2eb70e12d38fffdfbda7"
+    },
+    {
+      "path": "docs/project/handoffs/AUT-01.23-2026-11-26.md",
+      "sha256": "7b10ad0535325c80fbebdd152495d59ca4859611210af3cc039e9569d806d8bb",
+      "committedBlobSha256": "038a1caa81e63e4f9122b8068d7e572b2ee0995b88008c7fe6a65c3d474d62a8"
+    },
+    {
+      "path": "docs/project/handoffs/AUT-01.24-2026-11-26.md",
+      "sha256": "0e40ec8fdf03e3d43916d7233e0aab088fa11ca51681cf69f9e1654409b633c8",
+      "committedBlobSha256": "49ea4b245365df0617e4e551024f387759321753c5687480bc4e07b128b578ad"
+    },
+    {
+      "path": "docs/project/handoffs/AUT-01.25-2026-11-26.md",
+      "sha256": "a5566c7822e1c78a8cb239e954c292004538ccf93aacdb888d517e61f1102574",
+      "committedBlobSha256": "f47c5b46086d1bd86494aa82f97433c107138afcc5eb6187d157d313ccdf9036"
+    },
+    {
+      "path": "docs/project/handoffs/AUT-01.26-2026-11-26.md",
+      "sha256": "19b19c4ee28662f70f60b886aefca40389fd24122ec3b1dc290e85e44ef48474",
+      "committedBlobSha256": "3999b41ba2026c3e8652eb74afe44867661f2cdc49790f8a31f9495e1d06edf3"
+    },
+    {
+      "path": "docs/project/handoffs/AUT-01.27-2026-11-26.md",
+      "sha256": "0d7c835357000f89f3abfb801289f8315527ad40a69ea72a588de47a994c047b",
+      "committedBlobSha256": "a4c4bc28c448c3d818ee947aa51b4e4bfcdffe93a8d54fe62c16d351f5806d58"
+    },
+    {
+      "path": "docs/project/handoffs/BASE-01-2026-11-20.md",
+      "sha256": "31be1f43890b82534e788644db8fb9b89334f9745e13b0f42819f76500a53ed7",
+      "committedBlobSha256": "31be1f43890b82534e788644db8fb9b89334f9745e13b0f42819f76500a53ed7"
+    },
+    {
+      "path": "docs/project/handoffs/BASE-02-2026-11-21.md",
+      "sha256": "69bd9759d9f8babc9bbb276fc7990ea4f07f35b632d92ab4a62cd3035b3f9751",
+      "committedBlobSha256": "69bd9759d9f8babc9bbb276fc7990ea4f07f35b632d92ab4a62cd3035b3f9751"
+    },
+    {
+      "path": "docs/project/handoffs/CMP-01-epic-2026-11-26.md",
+      "sha256": "cb3ac071acfd1704909a0a4ff796adc600a71461ae761fd24cbc413fdd5e1d80",
+      "committedBlobSha256": "82736f6298bdc7a1331a079d7da0e01826990a63894646a9260819db19a24f24"
+    },
+    {
+      "path": "docs/project/handoffs/CMP-01.12-2026-11-26.md",
+      "sha256": "c05bed5cd415e9af0c9d1ee038b28b5cd146739a4930da808e9651f732be4fb9",
+      "committedBlobSha256": "fcace6a324a763a22790fc73b299aa12b31e617b5a371541207a59b8fa099668"
+    },
+    {
+      "path": "docs/project/handoffs/CMP-01.13-2026-11-26.md",
+      "sha256": "c71ce466ab059e78f64982544ff9a874b051e343f3bd6b89f507d283ca9cfb9b",
+      "committedBlobSha256": "d8b3ca58e473b2f83aedb85e95b5e31dc458fbb16bac26852b2a16899257706f"
+    },
+    {
+      "path": "docs/project/handoffs/CMP-01.14-2026-11-26.md",
+      "sha256": "42068033243fd8c4cf1bfe3abac3886b2eb1015367a587d17f0c80984ad373a4",
+      "committedBlobSha256": "65d5cd59ecf8ef840d36ce69d3442b371168c4d7be0f0d209e663398da809482"
+    },
+    {
+      "path": "docs/project/handoffs/CMP-01.15-2026-11-26.md",
+      "sha256": "71079477d4ba518454311e2e51ef58b661829e66436077db380218ccac136682",
+      "committedBlobSha256": "b418a06daae934f1d8a00ef20c25fdf6b73fe07f92e442ca1ba223707240fc20"
+    },
+    {
+      "path": "docs/project/handoffs/CMP-01.16-2026-11-26.md",
+      "sha256": "9ed67d16576b70619db45ac7ede06eb5bb0164da71930824433053a8b6967511",
+      "committedBlobSha256": "893df809634bdfa2eecb21cbdf5dfc5d01ed3b8166d204033adeff4a5c1f778f"
+    },
+    {
+      "path": "docs/project/handoffs/CMP-01.17-2026-11-26.md",
+      "sha256": "34c2b983aa3ec42f8f0f5700f8d10e1773570d3ef23a0d9ef40312b2f408278f",
+      "committedBlobSha256": "9eec2d3a1e9485fa3058c66b05f951b05961e14dc9db2ba8a8157b7dbe9691e9"
+    },
+    {
+      "path": "docs/project/handoffs/CMP-01.18-2026-11-26.md",
+      "sha256": "bfdfbd5b276e4ae6372b0aaf739d1526d2594107157fa65a3857235811f6a8d1",
+      "committedBlobSha256": "f1507548bc5bde572733a889952753ccfcb59eba06b410eca4774e50787e01f5"
+    },
+    {
+      "path": "docs/project/handoffs/CMP-01.19-2026-11-26.md",
+      "sha256": "ca436a23851a53b01b702b14522612cf4653f2743e0df4bf2482cb912c0223a9",
+      "committedBlobSha256": "2c0ccb225596d38f2848e6c2f6076088d7f468d48875d69ec54b32807bb297f5"
+    },
+    {
+      "path": "docs/project/handoffs/CMP-01.20-2026-11-26.md",
+      "sha256": "67f225c08673ce9375e88bf265a4ceb49573186afea902ee0697ee98667d5e5d",
+      "committedBlobSha256": "f357cf70cd44aafa71cc993da12bb9f556ac42bebdc500cdfee7c9c3636ed8f8"
+    },
+    {
+      "path": "docs/project/handoffs/CON-01-epic-2026-11-26.md",
+      "sha256": "877a08f8be284df2cef54f48baf32ab2d7e48aa020e7ce7dd07dcab266a6b80d",
+      "committedBlobSha256": "00607aff57dbfa5ee03dd7089e3154cc6267af74b8ee7b77e882160665c64640"
+    },
+    {
+      "path": "docs/project/handoffs/CON-01.38-2026-11-26.md",
+      "sha256": "a8f311aa23c5dd2ef64116f0801640f0feab48065ff42df9413aa8888ee5bedc",
+      "committedBlobSha256": "d3cfaca87deb7316708206aba69b680804c9ed2092b48d936abf8f1935601cfe"
+    },
+    {
+      "path": "docs/project/handoffs/CON-01.39-2026-11-26.md",
+      "sha256": "08663e86bf65758de9ab42a2f94bec8216faabe7834e9ef88c4f9c117ca069a4",
+      "committedBlobSha256": "02115d21a4a24b63f62d8f9eb6d134ebb02506a270997351dcc7f6a4f20e2222"
+    },
+    {
+      "path": "docs/project/handoffs/CON-01.40-2026-11-26.md",
+      "sha256": "0622fc1ce91c30103dd930f0e8d585b06255b88c2ddc8869714453ab93de1679",
+      "committedBlobSha256": "de7f5a2c588305496ef8e6561df7b435a26a2ca1f9569258e4333bec2d0e4b61"
+    },
+    {
+      "path": "docs/project/handoffs/CORE-01-2026-11-26.md",
+      "sha256": "9b5e4f70e1e0f11d8eb6c3a2187bc53e301a97029b2c2f8651a337e631dacdf3",
+      "committedBlobSha256": "6ca308cb98981f232303a74e13df532d4b0f9cf8bd148d3d05dff7296add8a4d"
+    },
+    {
+      "path": "docs/project/handoffs/CRM-01-epic-2026-11-26.md",
+      "sha256": "5e27d457988b38895f7b547a87cf9b01ca64932b63858f37d95c5db5ea6703d7",
+      "committedBlobSha256": "6b88297b9895023000d8772d9a86283a90591441d6b44c4d43c90dd1c861f5e6"
+    },
+    {
+      "path": "docs/project/handoffs/CRM-01.33-2026-11-26.md",
+      "sha256": "1609553fa0675bf761959f175bfb14bb8275bae1b27b4ea1ed1cab4d01628105",
+      "committedBlobSha256": "20b00b9db670997325285cfc726b3afd4e67ce012371b95f1de46a977bd44973"
+    },
+    {
+      "path": "docs/project/handoffs/CRM-01.34-2026-11-26.md",
+      "sha256": "a7152921d4f8701eaa0bdd9609218ffef203952969d62932129f4d1dca6a832b",
+      "committedBlobSha256": "ff0b2e6eb0234ff5bff64e94795f2237e358a56c66bf009ff1351cf1ae2c5d69"
+    },
+    {
+      "path": "docs/project/handoffs/CRM-01.35-2026-11-26.md",
+      "sha256": "b50ea2e4e33785b61718c1038ee1d15cb6ab1e4c4176e6034407611bb6887094",
+      "committedBlobSha256": "31020221ab31f5f6cc9075cc684bc9cce45f022fde39bfb0efce17e830afc179"
+    },
+    {
+      "path": "docs/project/handoffs/CRM-01.36-2026-11-26.md",
+      "sha256": "90302f7f0654658d112d3289b1ae2ffdadbcbbc50e78737b31cd409cdb104730",
+      "committedBlobSha256": "a09f7cce57be427f5fa973f5db0b354fc424e27af41c68c2dd43b077deba2d95"
+    },
+    {
+      "path": "docs/project/handoffs/CRM-01.37-2026-11-26.md",
+      "sha256": "d3dfc70b07b9fd11a9304b690e926f1c341984c411ec11fe551b51f3d66dcd51",
+      "committedBlobSha256": "e5944b9463fcc1d212da04f91ecae7b056c81f2b357a0091227bdca852e58bc9"
+    },
+    {
+      "path": "docs/project/handoffs/DATA-01-epic-2026-11-26.md",
+      "sha256": "f9f80af04be99e0385f15b65d4ae85843edb5fbc1f5db5729b4dfec67c403e7d",
+      "committedBlobSha256": "30d54360aae8c4f6365587188701a103acd8eee1d56421b1891089d30348e7a2"
+    },
+    {
+      "path": "docs/project/handoffs/DATA-01.28-2026-11-26.md",
+      "sha256": "f7dd3bc85273523ae679ef8394dab7d5700189d5dc622e129db36c3c3aba8a48",
+      "committedBlobSha256": "c354fca57ddb0ad0b09d5979549ac7b0f7c2806e43dcacc6ff876df9bbd4583f"
+    },
+    {
+      "path": "docs/project/handoffs/DATA-01.29-2026-11-26.md",
+      "sha256": "1fed9d01db43f09e50b339dd780cc987b230b1b8dfe7948e6d5650e744b15461",
+      "committedBlobSha256": "b2f62e25442fa81c56a2306dcc437ad7792ce3bb8868326f418ceb83b3e7e8ba"
+    },
+    {
+      "path": "docs/project/handoffs/DATA-01.30-2026-11-26.md",
+      "sha256": "0f8cad4f3518dbfc137b0155e2b749eabccce39b4abd2e3593edbad7c7079375",
+      "committedBlobSha256": "d938c3564dff756b49d9284adbc4c5b31abf5123fe0b6df63b5c5d2ca639f8eb"
+    },
+    {
+      "path": "docs/project/handoffs/DATA-01.31-2026-11-26.md",
+      "sha256": "eebb24b6382ada48e7e1745156e88820d629cb7ea3b6197128f4deb7df6ddd98",
+      "committedBlobSha256": "ff7dda893ca99318bd859d4bfaf27b471476ce9420c237508f6a9d11c61c00ab"
+    },
+    {
+      "path": "docs/project/handoffs/DATA-01.32-2026-11-26.md",
+      "sha256": "3e13d466927b814b60c06038a6f5ab0d134ec346a3a9c0e2b1074ec3e1869d75",
+      "committedBlobSha256": "b1914d6d9a747e57c11a6f4d6d0708d3c0deea1d90518861077dcb4382a93a65"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-01-2026-11-25.md",
+      "sha256": "ae7d3c40c4421c3faf20e409d06757062d2c2b3c586e5a7f9135e2caf859464f",
+      "committedBlobSha256": "3d32105d744ce8bb8e88a039af30bbb19b2e8ffb71db52848471ada7f0d5b1eb"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-02-2026-11-25.md",
+      "sha256": "f62804f04ff6fdf705e8013eccfaaa161c3e259a44a360cc86573cb0ba098ca6",
+      "committedBlobSha256": "e3286b419f0c064774ee23613ff330fcd22b614a601de745869ba50038a0c723"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-03-2026-11-25.md",
+      "sha256": "f25538df688a5eda74cf1b88f2b6301fef8b59b8bba6d2fd91cb87b7b110b4b1",
+      "committedBlobSha256": "6439a6f5d36bd370d58a639d11a650b6613321e1420089eb0b7f73d82ef09eb1"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-04-2026-11-23.md",
+      "sha256": "a677e1c91075d6c943688e3819178ece4aeb0f7c592a1f25bc2e8563a953bca1",
+      "committedBlobSha256": "a677e1c91075d6c943688e3819178ece4aeb0f7c592a1f25bc2e8563a953bca1"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-05-epic-2026-11-26.md",
+      "sha256": "ac527a3cdc400557f9df69efd7c8313b08bd30967d9921204069c4054e818835",
+      "committedBlobSha256": "cd3ef135b913459840176266c5972022ac0effb3e1d44d72e95644aa873abc7f"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-05.1-2026-11-23.md",
+      "sha256": "772698c51c8d7dae3df4d40541484248c43f3030210ede73c72846b887ff70e9",
+      "committedBlobSha256": "772698c51c8d7dae3df4d40541484248c43f3030210ede73c72846b887ff70e9"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-05.2-2026-11-23.md",
+      "sha256": "5a748a774ea67bf0e39d27e8fe64601b47089787d1d2dfe6046af39e40258377",
+      "committedBlobSha256": "5a748a774ea67bf0e39d27e8fe64601b47089787d1d2dfe6046af39e40258377"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-05.3-2026-11-23.md",
+      "sha256": "4944860dbe3aa214d3e4d6bd76b31ec04b2b599f00d3df72b07d660a00862dc6",
+      "committedBlobSha256": "4944860dbe3aa214d3e4d6bd76b31ec04b2b599f00d3df72b07d660a00862dc6"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-05.4-2026-11-23.md",
+      "sha256": "922e25247a4add7a8d06f810abc006f71d79198fd3176a33d118ab08788bdc13",
+      "committedBlobSha256": "922e25247a4add7a8d06f810abc006f71d79198fd3176a33d118ab08788bdc13"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-05.5-2026-11-24.md",
+      "sha256": "5dbd16da38e798ea866dd7679a34ab3b5590d5751213194153cc3d603265fdec",
+      "committedBlobSha256": "5dbd16da38e798ea866dd7679a34ab3b5590d5751213194153cc3d603265fdec"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-05.6-2026-11-26.md",
+      "sha256": "defb3f65db1ef071a2d70b10f53bc2f606758125a11c2fe1ff4ce103d0257494",
+      "committedBlobSha256": "9c9bd786133ed8af703a5e0602b27656b1db0c850fddd18d9c5b62a952bce6f0"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-06-epic-2026-11-26.md",
+      "sha256": "5331cfc8c3207af1ed3e6fe94f8358299608886e3eddb7885bdfb785db389a0e",
+      "committedBlobSha256": "3079263144dc638de76f71e344a4dda06766939f19823e9af8f54f05a5074c97"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-06.1-2026-11-23.md",
+      "sha256": "202a6c69c07abee6d754dd50b41cbb25bdf641af9f1d9c9be1d7afe469283ed5",
+      "committedBlobSha256": "202a6c69c07abee6d754dd50b41cbb25bdf641af9f1d9c9be1d7afe469283ed5"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-06.2-2026-11-23.md",
+      "sha256": "6227f26231c49ecdb5d73477470995cd8e21a11d08e21a22e8193d04c6e3eaf4",
+      "committedBlobSha256": "6227f26231c49ecdb5d73477470995cd8e21a11d08e21a22e8193d04c6e3eaf4"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-06.3-2026-11-26.md",
+      "sha256": "b4528f09d61e05f39470fdf7d75cfaa4c8b00af684086921b2a2e64143ac893c",
+      "committedBlobSha256": "3c0ef7ddd8691e2d5df7d99c919be61427651b1cc3b4d295d21f726cd7bb8f6e"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-06.4-2026-11-26.md",
+      "sha256": "63361718917792cd82907d0c3b8f58d66e2658281143f8cca815b1fa5e808467",
+      "committedBlobSha256": "1407cf189565c7903fa1f31118087cb6ca4f9275350da041503c8aacef444e3e"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-06.5-2026-11-26.md",
+      "sha256": "cdcbba4e2a23ffc49ab8e570d605669730cb39e74f35b2b662e7e220dd770d3e",
+      "committedBlobSha256": "538a298f9ab1edf5e02bd715c79061e93e899026ec8d1699f8e755531f2abee1"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-06.6-2026-11-26.md",
+      "sha256": "ea8bfe326d844428e39344a7bdda0ece5cca7a6c291cb93d0a0346310ffdcb87",
+      "committedBlobSha256": "ea851f085f4e224a43ad43308a774c6dd4c616e2d23d31806e8c371b5383c112"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-07-2026-11-23.md",
+      "sha256": "6929785e45f1904d89181bd9d1a547787db62e63118cc495c6b8287d9c131cc4",
+      "committedBlobSha256": "6929785e45f1904d89181bd9d1a547787db62e63118cc495c6b8287d9c131cc4"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-08-2026-11-23.md",
+      "sha256": "4d0bad8795a652cfc0681be98ac74c302fb8624ffbc40be34b551e32fb51767c",
+      "committedBlobSha256": "4d0bad8795a652cfc0681be98ac74c302fb8624ffbc40be34b551e32fb51767c"
+    },
+    {
+      "path": "docs/project/handoffs/FIX-09-2026-11-26.md",
+      "sha256": "0421e618da3a6f831ac31c88462a9157e76506b20d9ef5d97076d538777ea902",
+      "committedBlobSha256": "91c0c1251b77bb92dcbc003bdc41d7a110f380cb703ff0b7174e8d076779cd7f"
+    },
+    {
+      "path": "docs/project/handoffs/MAD-01-epic-2026-11-26.md",
+      "sha256": "439541db91d499959d2da546fa4cb3c3a6473ae5f1dfe66df4198da16e9ed29c",
+      "committedBlobSha256": "e12b69fcf1e2614ef557bcd187fbaae81b0c1e8c45038b6cd500e630be33440d"
+    },
+    {
+      "path": "docs/project/handoffs/MAD-01.1-2026-11-26.md",
+      "sha256": "bd9051b3f8be9bb2622d99b8095d15865450465544cd85ad4666939915f2bc20",
+      "committedBlobSha256": "b4c2ed184963db3193ab0d9685035263398aa6135a5e5be178b39ee9aee19d09"
+    },
+    {
+      "path": "docs/project/handoffs/MAD-01.2-2026-11-26.md",
+      "sha256": "dafe6538d1489c139e130c3ad22785b3e7c39c6680254f177b89f3bd18b36c49",
+      "committedBlobSha256": "9b8bf895f6eb02caa545d4cb71a77dfc36e4a502da101a00f383652170e1ac79"
+    },
+    {
+      "path": "docs/project/handoffs/MAD-01.3-2026-11-26.md",
+      "sha256": "9d4fc0ec6898835ad903013d4b3a1222139c2fdce964bbdaeb6b91e507ec6335",
+      "committedBlobSha256": "bd2c3302635885a471178a2832361018314617c14702c9320c9be34313e28892"
+    },
+    {
+      "path": "docs/project/handoffs/MAD-01.4-2026-11-26.md",
+      "sha256": "1506ef977153ea18c210844b0ec4a1c7be89c23973714805faa200e84b51d3cf",
+      "committedBlobSha256": "d8b9abd6c0f133431203e9c27b67a1df00eabca595f61f61c4b0cfa515e08c39"
+    },
+    {
+      "path": "docs/project/handoffs/MAD-01.5-2026-11-26.md",
+      "sha256": "abe276ae2a623945ff3ddfb4f54b2e1b601173f305783a753c60ef826fef6503",
+      "committedBlobSha256": "b3b5cbd8e5706b6184d0876bf00a97bc62df0e3d85a1e8d61a311af34f84f605"
+    },
+    {
+      "path": "docs/project/handoffs/MBR-01-epic-2026-11-26.md",
+      "sha256": "9f771dfd022f999210bffe4d1d210e342b8d509c7dc440c18171e0dacb3fe2cb",
+      "committedBlobSha256": "3ba0ba029fffd198727e63db3ade4d24923a036e05201935c1f184ff32ce8e03"
+    },
+    {
+      "path": "docs/project/handoffs/MBR-01.1-2026-11-26.md",
+      "sha256": "5aee4379f443253aa8425944e5f6ba8acd9cfd15c9eb690b8f8408f26cc6588e",
+      "committedBlobSha256": "778d00f3c7aca0d0a2647d169cce10063b4e2039a1710aec44bb1ac13f8aaead"
+    },
+    {
+      "path": "docs/project/handoffs/MBR-01.2-2026-11-26.md",
+      "sha256": "cc22d3a1f222529f382199325899fd6468bcb506919552048978eea3d96f738e",
+      "committedBlobSha256": "f530c33e10b07f2798ace5651b18d505ae6eb3f1eb987e516c9f3a4a8497ad94"
+    },
+    {
+      "path": "docs/project/handoffs/MBR-01.3-2026-11-26.md",
+      "sha256": "3636dff4c8883842a6b400b6161d06b9b122f9acc0d9a9dbec6c52cc0a0f47a5",
+      "committedBlobSha256": "a5fe87729f5fb348570a017380c3a97405460449ddbe9d6f5ec0bb670e6d02a3"
+    },
+    {
+      "path": "docs/project/handoffs/MBR-01.4-2026-11-26.md",
+      "sha256": "aafa35d413db6b32716fef15c800d27cf0352487485d6fd2117a4e96326a4284",
+      "committedBlobSha256": "e082a2e7b88179ea082b6fb12de46cc94a0f0bd33e0b753391e5ccc0c7b0f051"
+    },
+    {
+      "path": "docs/project/handoffs/MBR-01.5-2026-11-26.md",
+      "sha256": "5e26f82bd623d616e6b97eefb56667d539070c67e16b70857d79e362a4ebec14",
+      "committedBlobSha256": "9bf005842e70b6d0d7fb089e6779a67d86c481bba7bb3fa3f3c62341a0ddc92c"
+    },
+    {
+      "path": "docs/project/handoffs/MBR-01.6-2026-11-26.md",
+      "sha256": "d9f46415f53582b489ecadfa0e90e73203bb7aa9505d0badd23798493fc4657a",
+      "committedBlobSha256": "bb4982b2d5766be948a94b9df46be03567bfa993fbee0b29a5ef3bbd5c39f301"
+    },
+    {
+      "path": "docs/project/handoffs/MBR-01.7-2026-11-26.md",
+      "sha256": "afe5977dc48670900d4d5b0304c8e5c36c7f1fdb482f88cca406bc808274e265",
+      "committedBlobSha256": "6f013e1bac79b5acc9484cb9ed4b05860c8a08020913caa8862a8021062c8328"
+    },
+    {
+      "path": "docs/project/handoffs/MBS-01-epic-2026-11-26.md",
+      "sha256": "f61de34a870d4928cacf5ec2cb3f8ec28fa82d30522c023015292f2b6f504c06",
+      "committedBlobSha256": "0dce6f7a5b5f96e50d0dacf3a62b421818e4a15fda9cfd8f73dfab53830bb9a9"
+    },
+    {
+      "path": "docs/project/handoffs/MBS-01.1-2026-11-26.md",
+      "sha256": "c7f3e6547c3703808ea29645181d3ac8e30b70b4448fb05577ce733aabad79e8",
+      "committedBlobSha256": "5170e3961989a420e5d29b10d2ee15adfb1fcc427dc96ca83328bdb9002bad86"
+    },
+    {
+      "path": "docs/project/handoffs/MBS-01.2-2026-11-26.md",
+      "sha256": "c2d9bbf0a042d6f2aa5df48a11afb6ca8be9f038310187e430ccc36a0be8ba69",
+      "committedBlobSha256": "06aec481beedc1a7c3b901eb1f225ab56d45d686825f75afaead2c317d96b6bf"
+    },
+    {
+      "path": "docs/project/handoffs/MBS-01.3-2026-11-26.md",
+      "sha256": "1115788657b41de7500b9b075ca83bd436f15a043316dd64609945ff891e8488",
+      "committedBlobSha256": "4fc0b742a9f860169585d648bfa7693ad073b01578271261a1e5c2ff808fbebd"
+    },
+    {
+      "path": "docs/project/handoffs/MBS-01.4-2026-11-26.md",
+      "sha256": "e75fba636bb42f001b5547a83a5029660d41feba8445cb728902e17a3f534ef3",
+      "committedBlobSha256": "3e14b6311c57d3831425c150f97c1bf01c931e6ea29b1e8b53bc6f82265c2de4"
+    },
+    {
+      "path": "docs/project/handoffs/MCR-01.1-2026-11-26.md",
+      "sha256": "07b8d90c647ce9b8390d11a8c5937ca719e0824b4ee3860420393322012ea076",
+      "committedBlobSha256": "31c6c538e23a1d8f464e8e31afd312f670cd3d203b86c9d1660614a6dd93da47"
+    },
+    {
+      "path": "docs/project/handoffs/MCR-01.2-2026-11-26.md",
+      "sha256": "9a95b43e60c6aebc1e86114fc6b7c2043a579d21b742167ba88ff5fa05b6024c",
+      "committedBlobSha256": "b6b29fbf817ce83a148d441bca6db56052ab4e5286a62813163134af24c95467"
+    },
+    {
+      "path": "docs/project/handoffs/MCR-01.3-2026-11-26.md",
+      "sha256": "f0ecb7e729a1b6b5e56d68fbedf4ea35d630454c1652908d68e9c46256ea1ee9",
+      "committedBlobSha256": "14b6a3e203589694f038a48ba406b7227fcebc5954559abdb75b54c9950803d4"
+    },
+    {
+      "path": "docs/project/handoffs/MCR-01.6-2026-11-26.md",
+      "sha256": "277fb20b242c157ed4accf42bd83705dad142b8b974dc6a3b8fb2a1d2e32ff9c",
+      "committedBlobSha256": "5cf6f22c4221ff27e7334c5f97179fbf7ef1a2ada81950cffe79413adc97f64e"
+    },
+    {
+      "path": "docs/project/handoffs/MDV-01-epic-2026-11-26.md",
+      "sha256": "a335f79424f7edfe18a4df3fd9e392a1520b48ba94e51eb6f24b7776ee30ee74",
+      "committedBlobSha256": "414ac75836e059143d0514b2bc20b3b3627aeec5cc3bb69d69a21d3e895f7b83"
+    },
+    {
+      "path": "docs/project/handoffs/MDV-01.1-2026-11-26.md",
+      "sha256": "19997e5691d914b1dea3596e88bf3176f28f94f60c0df89de902136ee4f40538",
+      "committedBlobSha256": "973dc146077f7c2d2a35cf88a24b78e14fd82bdf4fc51a7b3146238d9830579b"
+    },
+    {
+      "path": "docs/project/handoffs/MDV-01.2-2026-11-26.md",
+      "sha256": "6338c18564118c8d5d5dacda40df02011f821d7bd27392ef34f5cb2e6c7de230",
+      "committedBlobSha256": "324e43d82a6c3361416166078985cc214087de769102eeb6d97415968dc3907e"
+    },
+    {
+      "path": "docs/project/handoffs/MDV-01.3-2026-11-26.md",
+      "sha256": "78c24e74b4893abb5aa181b84baf30ab9f6d499086a49470b9b8afdcbf3231b2",
+      "committedBlobSha256": "27714a6e1eac58b7dd86daf6b7f36a88ddef283deb35098a030f764a5ab3d009"
+    },
+    {
+      "path": "docs/project/handoffs/MDV-01.4-2026-11-26.md",
+      "sha256": "cbd78d3eac3c6556cedcb8d73b1443eda1738b81d932a7dc26e8572990f12b7b",
+      "committedBlobSha256": "fcde9381ed57e065e0166f8eb7c57f46973413e5a1b00ff2fff5f0fb57e2fc0b"
+    },
+    {
+      "path": "docs/project/handoffs/MDV-01.5-2026-11-26.md",
+      "sha256": "2d8e0fabf186e74473cc8a65af7e7d976876b48cdcb6f37e3c2c3cb18c07d8ae",
+      "committedBlobSha256": "9b91cba8b54167cffb36efa7d61b152bdfeab4bb6d2b48fde9222922f86f33b2"
+    },
+    {
+      "path": "docs/project/handoffs/MDV-01.6-2026-11-26.md",
+      "sha256": "b022c9926652777e784785a74d88713861c5bb02256d5e3031b1dae6eed26da2",
+      "committedBlobSha256": "8de413dadaa40c4574392b189dc6fc8364c54eba07634645e1cb427c45a3cc23"
+    },
+    {
+      "path": "docs/project/handoffs/MEX-01-2026-11-26.md",
+      "sha256": "8d351abd0458e85322f9c4f6a243317a7ddd02997e901760f7cfc1cc9c8fccd3",
+      "committedBlobSha256": "2e7925fe59c38c20269b8caa99a8d7e13ec50578643d659cda41f23ae77329ed"
+    },
+    {
+      "path": "docs/project/handoffs/MEX-02-2026-11-26.md",
+      "sha256": "f1e2b3903bac185136a98d6d6fdacaca44988b033b69780d0f06f35e1b534d47",
+      "committedBlobSha256": "55380309f36f76dfb5dd01fc8fadaf758f841fd667fe03f1e6267bf26dd91ce3"
+    },
+    {
+      "path": "docs/project/handoffs/MOB-01-epic-2026-11-26.md",
+      "sha256": "d920ce9b0a895f47f562a6d059d1e557ebc3c03a410581678f0e7e017ff3b0c3",
+      "committedBlobSha256": "cebfb5e04f4e340a3cb71835f355d96a6c52c5ebdadf5e5c077e4c61134d0f78"
+    },
+    {
+      "path": "docs/project/handoffs/MOB-01.1-2026-11-26.md",
+      "sha256": "f7b107b33870ce673d7f9e9b66bcbe88602d8546963f28f0dcef353ad529e0ff",
+      "committedBlobSha256": "7acae97f8a75fb4eb68b45f9c548934479b2c8342c301021c31b73e9a83db479"
+    },
+    {
+      "path": "docs/project/handoffs/MOB-01.2-2026-11-26.md",
+      "sha256": "2eee40dc14ad6b20a6b333d6731fda2f05f52c10d2526aff262f3d1d4d040574",
+      "committedBlobSha256": "68740cef60ef54e1f493b72fe9da9f37885880387d39605fadc81b57c1ad88c1"
+    },
+    {
+      "path": "docs/project/handoffs/MOB-01.3-2026-11-26.md",
+      "sha256": "f9db092609de64400b4495a11cc18b1ad5692d15d99f8468b52ad3c02ec2515f",
+      "committedBlobSha256": "5441c83af166e0e9f6a00d6099c30cdca03e9bd2b1aa45e8ee23571e4548dc9b"
+    },
+    {
+      "path": "docs/project/handoffs/MOB-01.4-2026-11-26.md",
+      "sha256": "862fdf624b3331e2961e56b0ec91db07cdbfff11f2482812086caf7eb2e87afe",
+      "committedBlobSha256": "efa92dcf5c8c8fff1b13605447d44098474d864c5a44b3bb77a5fd9ed0ab087a"
+    },
+    {
+      "path": "docs/project/handoffs/MOB-01.5-2026-11-26.md",
+      "sha256": "9b5dcc23fd36b4c534e4147398e30f7bd0049c798a40296f2d093acfa965d911",
+      "committedBlobSha256": "4fa2894d08af9f0dde17214324dd8a6c0eb1455b588cabbde7d07be8fbca1675"
+    },
+    {
+      "path": "docs/project/handoffs/MOB-01.6-2026-11-26.md",
+      "sha256": "00a64637c8687f66c6d8d34c769ec4f6e8d44300c0185e907726e467a17cd4b2",
+      "committedBlobSha256": "621c2a12a1e3482d0bc8f2bc71ce530cac7ac6aefb7d1b27eb1297c5706bea87"
+    },
+    {
+      "path": "docs/project/handoffs/MOD-01-epic-2026-11-26.md",
+      "sha256": "93c51aa6e9d778721b3596e18869b7852b7427aaaf76d154d650d21dbc209f5a",
+      "committedBlobSha256": "43986ec43a9de3d0f4b992ffcf984c5682d834bc83232b7c4dba3be7d1f9c26a"
+    },
+    {
+      "path": "docs/project/handoffs/MOD-01.09-2026-11-26.md",
+      "sha256": "612f95bcc338e0c24235956bc65fa456f3847419fbc28ded91ed05e2dabc729b",
+      "committedBlobSha256": "a96da3ee634dc31fc4498411ef6d982e0e8a687c627b3994ff8d52712700f379"
+    },
+    {
+      "path": "docs/project/handoffs/MOD-01.10-2026-11-26.md",
+      "sha256": "55ddc05f41c8cd7cbe9de293c96b026f8f28024bdbe2617161e15526af38f252",
+      "committedBlobSha256": "84f0ba55878231fa356dba448fdc5009e49cb0f1f2cff245415a2aa7e25ee1eb"
+    },
+    {
+      "path": "docs/project/handoffs/MOD-01.11-2026-11-26.md",
+      "sha256": "f3c02c690a1f4effdea7658fd51bfe62a4084cd1232e409a63a24df95162d1b4",
+      "committedBlobSha256": "5b6f9bfce0d87f2c2b8d2255e44919a04fe4bbf83ce2a1a920578d97dd4c380f"
+    },
+    {
+      "path": "docs/project/handoffs/MOP-01-epic-2026-11-26.md",
+      "sha256": "975c34d90e216487fc8f76091e14522c6e74b7b9eea318b85f43166e326a1d67",
+      "committedBlobSha256": "aa292c66bac592e29715a68ee28775255d6f831b79e42727689ba4f38067e845"
+    },
+    {
+      "path": "docs/project/handoffs/MOP-01.1-2026-11-26.md",
+      "sha256": "180473a9183f7360442d92776680460551d8cb6546fca69b764cdb6b02346bc5",
+      "committedBlobSha256": "1c0401c5464d039e45156497ed0d7343954586b71980b7b782ac9d88dd50f991"
+    },
+    {
+      "path": "docs/project/handoffs/MOP-01.2-2026-11-26.md",
+      "sha256": "c42f147031bca83c6f1b07ac1e7f9f5223b6fe5c880c5f01d8b57b9a5d07c2e4",
+      "committedBlobSha256": "5adfca21d588e2401b3cda00f4ee858fefb33c119d7c848c23454265a806936a"
+    },
+    {
+      "path": "docs/project/handoffs/MOP-01.3-2026-11-26.md",
+      "sha256": "6d41189dfde1ad3ea229008bdb485129e9e8fcccd8b9f94fcd4613a8c3091b68",
+      "committedBlobSha256": "3f19df70a76c12129d6095ef8d9025d2a85904d59db14fb116a317dbaa7384f5"
+    },
+    {
+      "path": "docs/project/handoffs/MOP-01.4-2026-11-26.md",
+      "sha256": "19a568c4c03a2140e6b548c17302c1de4bb1f5bed6a5e8dc5acb1a32974bce19",
+      "committedBlobSha256": "9f96a6e6abab479c79ecaff4fac58b2f8c3ff16ce524a6a3d26a8b345d38c5d6"
+    },
+    {
+      "path": "docs/project/handoffs/MOP-01.5-2026-11-26.md",
+      "sha256": "212687073df99de99c5f65833dec76ccff6de6df048c978150ab838c92c08966",
+      "committedBlobSha256": "8a35d2272041b44ba215674de5fa7254afabca521af21cfd27d0e8db5e6f475a"
+    },
+    {
+      "path": "docs/project/handoffs/MOP-01.6-2026-11-26.md",
+      "sha256": "f4040f32bc0d12b13e29550464227a29275007bf5a632face85ecdc2153b9edf",
+      "committedBlobSha256": "659870ee4c44d22fa7ebfa85e6c6a59503402450b9a36ecc3bda4cf4172ca597"
+    },
+    {
+      "path": "docs/project/handoffs/MOP-01.7-2026-11-26.md",
+      "sha256": "b84f79bc44281ddc034e5afa5b6cd0383830d463a625885417f0f31774ca3c67",
+      "committedBlobSha256": "6adc73f0ea52c8b59a0afde23db51d2809cbe56f7521403862e9ae582da6a27a"
+    },
+    {
+      "path": "docs/project/handoffs/MOP-01.8-2026-11-26.md",
+      "sha256": "2431552e894deb966543eb9ee8958e2b75538b21768a1001d50312cca746adaf",
+      "committedBlobSha256": "e9a74c25158045d544646f513bc53b5b76eb445f21396024512fa90c8f728013"
+    },
+    {
+      "path": "docs/project/handoffs/MOP-01.9-2026-11-26.md",
+      "sha256": "f76ece962eb9ed584802b44d96ec3fedfbad9f9e07490bf452575316244328ea",
+      "committedBlobSha256": "8685f366ab29a7e8a277b5292b218dbf73494a63d9649e341d4df435d08d0570"
+    },
+    {
+      "path": "docs/project/handoffs/MSG-01-epic-2026-11-26.md",
+      "sha256": "2ed461b3e652b257383a49623f28b66cf28806cc1309e47ab16b9b2c9fe94cc1",
+      "committedBlobSha256": "fdd156b6b18858cba76c3affabbffeabb0081716f0979861f5435ed1e2c27154"
+    },
+    {
+      "path": "docs/project/handoffs/MSG-01.46-2026-11-26.md",
+      "sha256": "d08a4273901140a5a35f7403512dc0e3928bd518f49a17167a578d3a30bc6ead",
+      "committedBlobSha256": "c70b91dd01f87e6a49a17071d58dde5b72cf191dc5125efa0c4467332b559fd1"
+    },
+    {
+      "path": "docs/project/handoffs/MSG-01.47-2026-11-26.md",
+      "sha256": "6071b1aacc8d2cc0c5ab3819a8d7d16d3b05e8b6481edf21dc97d4e8bf84f3c9",
+      "committedBlobSha256": "c5fecfbb93a8af60d556f1636eb57a5089d25f423c1389a51bed499203471d4f"
+    },
+    {
+      "path": "docs/project/handoffs/MSG-01.48-2026-11-26.md",
+      "sha256": "6f520f87e9c337c7082f9c1abfcd2dfba5b16e193f9df2f006a5961b3748eb46",
+      "committedBlobSha256": "cb6f8413e712bc7d321df0160282405acbaca3374e54b80d993849077ed3e3c4"
+    },
+    {
+      "path": "docs/project/handoffs/MWF-01-epic-2026-11-26.md",
+      "sha256": "6e2b0d07c1d763b173bd1bf47db43d66d7cef9bb34083550c6f02f19018ce969",
+      "committedBlobSha256": "cdf647479afead14bab1ac372805731c1778fb14b14dd147f5621ab66b997680"
+    },
+    {
+      "path": "docs/project/handoffs/MWF-01.1-2026-11-26.md",
+      "sha256": "720e785c0a960cc4364fba70972664c981c869a8c54c892f3b69f3133eb91bf4",
+      "committedBlobSha256": "73fa482e11d7c5c77068e476b2cb1ddeb7ee432c190ac11a287cd61fa1b89c09"
+    },
+    {
+      "path": "docs/project/handoffs/MWF-01.2-2026-11-26.md",
+      "sha256": "6d77b6f23425f914672d4a972a1fcf9e6158985116d178ba59bfc02af4d42503",
+      "committedBlobSha256": "789d5336ab27ac1fea57c46e9b9c6c16dc1ca75f68bf40ccbbb7b1a3320718b5"
+    },
+    {
+      "path": "docs/project/handoffs/MWF-01.3-2026-11-26.md",
+      "sha256": "4338b2a20df82bf5e3ebbd8dccbaebb8263e1c758ba5f4434ec7975fd7b2a321",
+      "committedBlobSha256": "637d5985e11dc06bbda7fa2b0cb7e90d5102bf5b68ac737b35091d1d2e79c112"
+    },
+    {
+      "path": "docs/project/handoffs/MWF-01.4-2026-11-26.md",
+      "sha256": "3a32276924000b01d95bacd24fb7455e8ae7008d6f28373d8a00beed29887900",
+      "committedBlobSha256": "82369e56380390e4d1d1dfd9f88a7fedc776d79aff5bf1bc12d46ca8093ca8f3"
+    },
+    {
+      "path": "docs/project/handoffs/MWF-01.5-2026-11-26.md",
+      "sha256": "bf71790a38ebdc8cdf4d33229ac809c8ba9f3eb6573389d9d2d35017db58e07f",
+      "committedBlobSha256": "ce5d55409262f5e46b08ad97e2635ec0d3c29dbbca96a8f7d83a4ccf52875d8c"
+    },
+    {
+      "path": "docs/project/handoffs/MWF-01.6-2026-11-26.md",
+      "sha256": "6ad1950fb726f00101519a7cbbe550fe4405c993b971ebb3e842da28a4804709",
+      "committedBlobSha256": "33e86c747f177953711c8c214ad7b9e512c5558cfb810173ae5cbe69d36183c4"
+    },
+    {
+      "path": "docs/project/handoffs/PUB-01-epic-2026-11-26.md",
+      "sha256": "69d930fa916941e0b39148839c21000fcb6d6e9232014a62de2664f1721f4ec5",
+      "committedBlobSha256": "550f253471b1857d55b82ca4d31a3b141ef599507f60a899b78397dc9382c154"
+    },
+    {
+      "path": "docs/project/handoffs/PUB-01.43-2026-11-26.md",
+      "sha256": "e8caea22945c6822f225c89707c01ea85ba70f7eb21e3e7ea86fef7edd052f77",
+      "committedBlobSha256": "9f72c5a5746d92b88720dd74c91e02dd0e9e3481519e661c3268aa40ca3bc6cc"
+    },
+    {
+      "path": "docs/project/handoffs/PUB-01.59-2026-11-26.md",
+      "sha256": "90e73bf5b4ffa8ef12306c4b39149589dc8a430c71d617ab117a0944f4fd60fa",
+      "committedBlobSha256": "98b562de952b3991a128feac9540212613ed896b33a5f8b0df273b622d7c6ae5"
+    },
+    {
+      "path": "docs/project/handoffs/REA-01-2026-11-26.md",
+      "sha256": "2d218ec88500d54f597288fc50d1b7226093b52d395bbef28a4cb6acbb5aaf20",
+      "committedBlobSha256": "67112d805563cd86c0eb0f231e4cd05703f4a27b3f7cddec6b2c17985ab76ee5"
+    },
+    {
+      "path": "docs/project/handoffs/REA-02-2026-11-26.md",
+      "sha256": "a39a9def275cd8a88714f86fbed81a617f650392e97362430b98eeefd9f3a1c8",
+      "committedBlobSha256": "cca2f213da5f209a3bad0673e15c488b347cf972ebc8092178d71a89b79a27ec"
+    },
+    {
+      "path": "docs/project/handoffs/SEC-01-2026-11-25.md",
+      "sha256": "22d7aeffeaf82fde7b41f78bd1ec35bcf27cf6ebff6f597a16cddc3c12437e56",
+      "committedBlobSha256": "22d7aeffeaf82fde7b41f78bd1ec35bcf27cf6ebff6f597a16cddc3c12437e56"
+    },
+    {
+      "path": "docs/project/handoffs/SKL-01-epic-2026-11-26.md",
+      "sha256": "6fbe9eb38e6a0cb23a189d879f7dd6dd1ab57bc4411c3de6e7c323c68cc92566",
+      "committedBlobSha256": "8026431daf8910658deb68a1f8a272629ae7ca28d4120d88fd77e5ff3cb96a90"
+    },
+    {
+      "path": "docs/project/handoffs/SKL-01.41-2026-11-26.md",
+      "sha256": "bf8d7acd5fa7d6dcc6ab307b1a34b8523b7ffb36f8b49ce053f9d1b18e25f861",
+      "committedBlobSha256": "b3ce644e1b5efe67ba93c9b3376f9d6264fa75a2adbdb4e87e7b27b405b565e4"
+    },
+    {
+      "path": "docs/project/handoffs/SKL-01.42-2026-11-26.md",
+      "sha256": "458a93eca937429bd1fafac3bd88664edc5309f1f6e9315e2db768e59b5e577c",
+      "committedBlobSha256": "bf996a7aed8574e2a114d55e69ccb1c07092fb3fdc3e534e5eef491ebfbdd9bd"
+    },
+    {
+      "path": "docs/project/handoffs/SRV-01-epic-2026-11-26.md",
+      "sha256": "96b55390465e64c63c503d40e2bc4232f811d055e7c805316d4d7c7986119fde",
+      "committedBlobSha256": "388c6b6e10761ec6f442cead7d8dd3ce9939c2a6a438599fe9bfcad6d19f04a7"
+    },
+    {
+      "path": "docs/project/handoffs/SRV-01.49-2026-11-26.md",
+      "sha256": "1640f8147f9e96fd72ff2f567ff62a527f9d421b2cedfdef7e01f08518454d78",
+      "committedBlobSha256": "3ce86692dc20aeb962bb26ea1bb5d7a8d28aa12753b02181084b2731d06cef9f"
+    },
+    {
+      "path": "docs/project/handoffs/SRV-01.50-2026-11-26.md",
+      "sha256": "6c87b7f9b9669bae0d9765053f95ca4de5fc8cffc702166f7093056530b468ec",
+      "committedBlobSha256": "6c92a3aff9baf081658661a5e70a89ece2d1b1860b0bfdc58e757ad3e5199227"
+    },
+    {
+      "path": "docs/project/handoffs/SRV-01.51-2026-11-26.md",
+      "sha256": "c3765d61c3cf011767ef338406f0adf97e93e05aa1476a110c5c6655decca2ca",
+      "committedBlobSha256": "628567943aed1db3bdc2c05e4df5cbe83f47b876a46947a9903ea3f70dce769a"
+    },
+    {
+      "path": "docs/project/handoffs/UX-01-epic-2026-11-26.md",
+      "sha256": "cc4902d2813da75ba01c3fa8aee85d8137f2c4383a65eac574afe18dd104fffe",
+      "committedBlobSha256": "0d48faa8d04a947036fcb8711032b4fa8cddaa80178b79878006ee525e2d3b35"
+    },
+    {
+      "path": "docs/project/handoffs/UX-01.52-2026-11-26.md",
+      "sha256": "2872f4ad4db829d3ecd711bae6abec47da5e1f2b8ce1842b8524fb7ecd94d678",
+      "committedBlobSha256": "ecce7924d8d26e632dec2a946a11fa53e39222fd6f41ac4a2bd8a0df6e81c461"
+    },
+    {
+      "path": "docs/project/handoffs/UX-01.53-2026-11-26.md",
+      "sha256": "7e268f1108a1c58f545d5cb7875b9d87a279cb7ea7f33af96a9c766c48eda0b9",
+      "committedBlobSha256": "da23e45df5a4c89f510e1dbc986dbeca7d266744c23072d23f030fa95fb6600e"
+    },
+    {
+      "path": "docs/project/handoffs/UX-01.54-2026-11-26.md",
+      "sha256": "80fde22d003414c611b2738185aa2bce4e843a63606a6e10fb6ac60b0b71a907",
+      "committedBlobSha256": "c9114f8a200f658445663410cc37a45049742c48929e7184a8cd3507f4dab0fc"
+    },
+    {
+      "path": "docs/project/handoffs/UX-01.55-2026-11-26.md",
+      "sha256": "6f83051a6177b0211b3925c8206be8936f7258eb74ad0efc373e2135334d34c7",
+      "committedBlobSha256": "445ec8a66b89c093e85af4c9e0b7f623b243461499fbbecd8df85f13b5a9b27a"
+    },
+    {
+      "path": "docs/project/handoffs/UX-01.56-2026-11-26.md",
+      "sha256": "8a607e74c294cd2a53e2ff2284132e72853450ef726e2f3c97e88feabae0893c",
+      "committedBlobSha256": "04309eed3207ce7c190539c792145325d9438da02fef5fdf121cceb7516b5895"
+    },
+    {
+      "path": "docs/project/handoffs/UX-01.57-2026-11-26.md",
+      "sha256": "3d8b07611f8c9bde021d79ff8e0c404e214cf733d430d117f7773bce2db82abc",
+      "committedBlobSha256": "98aff23303923fc82a653b60e8ce4372bdfffd3dfec4e12f258535c79f4a8ff3"
+    },
+    {
+      "path": "docs/project/handoffs/UX-01.58-2026-11-26.md",
+      "sha256": "d26055414e5a931e7c3492d60e0f8e4ea676296b811d563bdda15a0bc29312b5",
+      "committedBlobSha256": "733ec97fc40a1c5a111c769925f0e5e655fd1395dc8fe31eaa97d9673527dd31"
+    },
+    {
+      "path": "docs/project/handoffs/VCE-01-epic-2026-11-26.md",
+      "sha256": "abec1e50937f7c3cf9bd564cbef203dd946d527208224f77e9b3d127b74e28af",
+      "committedBlobSha256": "0a8d560cd73d46284af48f2c9cdefcedcecde19a8b571946d378d5953dc96254"
+    },
+    {
+      "path": "docs/project/handoffs/VCE-01.44-2026-11-26.md",
+      "sha256": "934f56df3efff474af57f271117668cac9b3636daf51bde7c383ac4194657823",
+      "committedBlobSha256": "91e95e6dc3ed627df243122c7bd409290536ebf8bcea3de99005cd2264ce9e6d"
+    },
+    {
+      "path": "docs/project/handoffs/VCE-01.45-2026-11-26.md",
+      "sha256": "c268c27f1975bde0ed8dba61be5557892b5bf2c26dd2d90b24d87661be3b254c",
+      "committedBlobSha256": "ec1cbf72d56616920fad1d3275443f284474873d886278a481dfd77002f93535"
+    },
+    {
+      "path": "docs/project/reference/consolidation-2026-11-18/KILO-AUDIT-2026-11-20.md",
+      "sha256": "983503a4db75110cd3c15cadfc256cbd2721b42e3255dad84f17cd902f274d07",
+      "committedBlobSha256": "983503a4db75110cd3c15cadfc256cbd2721b42e3255dad84f17cd902f274d07"
+    },
+    {
+      "path": "docs/project/reference/consolidation-2026-11-18/manifest.json",
+      "sha256": "8c721b5eaf1ecdbb5c97d205f2a78ae57f0bcd876cf3355c1831f7f91b8ad2bf",
+      "committedBlobSha256": "8c721b5eaf1ecdbb5c97d205f2a78ae57f0bcd876cf3355c1831f7f91b8ad2bf"
+    },
+    {
+      "path": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-01-foundation.md",
+      "sha256": "4623eb86e35087377f2ca4cbb6d0feeba824f110054bb14f03495adc46032c20",
+      "committedBlobSha256": "4623eb86e35087377f2ca4cbb6d0feeba824f110054bb14f03495adc46032c20"
+    },
+    {
+      "path": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-02-automation.md",
+      "sha256": "bc949b1ea06cd1dbbeaecea7dcb85c628ea3f8b1588efe5f6df7814c090d8ecc",
+      "committedBlobSha256": "bc949b1ea06cd1dbbeaecea7dcb85c628ea3f8b1588efe5f6df7814c090d8ecc"
+    },
+    {
+      "path": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-03-business.md",
+      "sha256": "5f3ed8d75cd64105835868fa09aec170af3d8440f43d93cf1051b306b7d70a3b",
+      "committedBlobSha256": "5f3ed8d75cd64105835868fa09aec170af3d8440f43d93cf1051b306b7d70a3b"
+    },
+    {
+      "path": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-04-connections.md",
+      "sha256": "d71281e719198a86546b6f21a5f001ee9ec22d32a556000fe71c2edb4cc1841a",
+      "committedBlobSha256": "d71281e719198a86546b6f21a5f001ee9ec22d32a556000fe71c2edb4cc1841a"
+    },
+    {
+      "path": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-05-runtime.md",
+      "sha256": "a1e1210bbec7194aaab20a776ef22e67ab0c16ec5e773d21adae9b78608fe6df",
+      "committedBlobSha256": "a1e1210bbec7194aaab20a776ef22e67ab0c16ec5e773d21adae9b78608fe6df"
+    },
+    {
+      "path": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-06-intelligence.md",
+      "sha256": "c83824d99dc33d893582e95b5624f31c9a73fba0ac8ebcd27c1637c248bd22f4",
+      "committedBlobSha256": "c83824d99dc33d893582e95b5624f31c9a73fba0ac8ebcd27c1637c248bd22f4"
+    },
+    {
+      "path": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-checklist-audit.md",
+      "sha256": "73e53448c048cfe5ff1a55d87658aa6242a359791e27312c2c7ec766c67105b5",
+      "committedBlobSha256": "73e53448c048cfe5ff1a55d87658aa6242a359791e27312c2c7ec766c67105b5"
+    },
+    {
+      "path": "docs/project/reference/consolidation-2026-11-18/plans/2026-11-18-openbot-consolidation-master.md",
+      "sha256": "603ba812d61069ae393ad0c8c93816502aa69b6e0f6e158599512f9671ca6d58",
+      "committedBlobSha256": "603ba812d61069ae393ad0c8c93816502aa69b6e0f6e158599512f9671ca6d58"
+    },
+    {
+      "path": "docs/project/reference/consolidation-2026-11-18/specs/2026-11-18-openbot-capability-consolidation.md",
+      "sha256": "a2401e1d434612a9d9ae4acf46d5463127fd95a0a649e169ae6bc56ecc05f750",
+      "committedBlobSha256": "a2401e1d434612a9d9ae4acf46d5463127fd95a0a649e169ae6bc56ecc05f750"
+    }
+  ]
+}
