@@ -227,7 +227,7 @@ test("removing somebody ends their browsers' Recorders with their sessions, and 
     auditRecorded: true,
     credentialsRetired: false,
   });
-  expect(await peopleStore.isRevoked(leaving.id)).toBe(true);
+  expect(await peopleStore.isRevoked(leaving.email)).toBe(true);
   expect(
     audits.find((event) => event.eventType === "recorder.sign_out_failed")
       ?.payload,
