@@ -220,7 +220,14 @@ test("removing somebody ends their browsers' Recorders with their sessions, and 
 
   recorder = broken;
   const failed = await remove();
-  expect(failed.status).toBe(500);
+  expect(failed.status).toBe(503);
+  expect(await failed.json()).toMatchObject({
+    code: "PERSON_ACCESS_PARTIAL",
+    accessRevoked: true,
+    auditRecorded: true,
+    credentialsRetired: false,
+  });
+  expect(await peopleStore.isRevoked(leaving.id)).toBe(true);
   expect(
     audits.find((event) => event.eventType === "recorder.sign_out_failed")
       ?.payload,
@@ -232,7 +239,9 @@ test("removing somebody ends their browsers' Recorders with their sessions, and 
   expect(still?.revokedAt).toBeNull();
 
   recorder = working;
-  expect((await remove()).status).toBe(200);
+  const retried = await remove();
+  expect(retried.status).toBe(200);
+  expect(await retried.json()).toMatchObject({ person: { revoked: true } });
   const [ended] = await database
     .select({ revokedAt: recorderConnections.revokedAt })
     .from(recorderConnections)
