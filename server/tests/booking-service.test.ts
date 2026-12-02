@@ -19,7 +19,6 @@ import {
 } from "../src/plugins/booking/store";
 import {
   BookingNotFoundError,
-  BookingProviderUnavailableError,
   BookingRegionUnavailableError,
   BookingValidationError,
 } from "../src/plugins/booking/types";
@@ -409,7 +408,7 @@ describe("F108 service booking connector — approval decision", () => {
   test("approve confirms a requested booking", () => {
     const store = makeStore();
     const deps = makeDeps([SG_SERVICE]);
-    const requested = requestBooking(deps, store, {
+    const _requested = requestBooking(deps, store, {
       serviceId: "svc-sg-massage",
       region: "SG",
       idempotencyKey: "key-approve",
@@ -430,7 +429,7 @@ describe("F108 service booking connector — approval decision", () => {
   test("deny cancels a requested booking", () => {
     const store = makeStore();
     const deps = makeDeps([SG_SERVICE]);
-    const requested = requestBooking(deps, store, {
+    const _requested = requestBooking(deps, store, {
       serviceId: "svc-sg-massage",
       region: "SG",
       idempotencyKey: "key-deny",
@@ -466,7 +465,7 @@ describe("F108 service booking connector — approval decision", () => {
       actorId: "actor_1",
     });
 
-    const cancelled = cancelBooking(deps, store, {
+    const _cancelled = cancelBooking(deps, store, {
       bookingId: requested.booking.bookingId,
       idempotencyKey: "key-cancel6",
       companyId: "comp_1",
@@ -485,7 +484,7 @@ describe("F108 service booking connector — approval decision", () => {
   test("an approval id is single-use", () => {
     const store = makeStore();
     const deps = makeDeps([SG_SERVICE]);
-    const requested = requestBooking(deps, store, {
+    const _requested = requestBooking(deps, store, {
       serviceId: "svc-sg-massage",
       region: "SG",
       idempotencyKey: "key-single",

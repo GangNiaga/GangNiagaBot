@@ -33,16 +33,16 @@ import {
 } from "../../server/src/work/queue";
 import { loadWorkerEnv, routineRunUrl } from "./env";
 import {
-  renderDocument,
-  type RenderDocumentInput,
-  type RenderDocumentResult,
-} from "./render";
-import {
   MEDIA_TRANSCRIBE_JOB_KIND,
-  transcribeAudio,
   type TranscribeInput,
   type TranscribeResult,
+  transcribeAudio,
 } from "./media";
+import {
+  type RenderDocumentInput,
+  type RenderDocumentResult,
+  renderDocument,
+} from "./render";
 import {
   isPaused,
   markBusy,
@@ -305,7 +305,7 @@ export async function runOneTick(deps: {
     return { routineError: undefined, heavyError: undefined, heavy: undefined };
   }
   tickInProgress = true;
-  const done = tickDone;
+  const _done = tickDone;
   markBusy();
   let routineError: string | undefined;
   let heavyError: string | undefined;

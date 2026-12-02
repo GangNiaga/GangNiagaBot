@@ -496,8 +496,8 @@ describe("host utility communication calls (F69)", () => {
   });
 
   test("send_mail with attachments includes them in the operation", async () => {
-    const { app, broker } = appWithGrant();
-    const call = app.request("/api/host-access/call", {
+    const { app } = appWithGrant();
+    const _call = app.request("/api/host-access/call", {
       method: "POST",
       body: JSON.stringify({
         version: 1,
@@ -581,8 +581,8 @@ describe("host utility communication calls (F69)", () => {
   });
 
   test("read_call_history queues a native operation", async () => {
-    const { app, broker } = appWithGrant();
-    const call = app.request("/api/host-access/call", {
+    const { app } = appWithGrant();
+    const _call = app.request("/api/host-access/call", {
       method: "POST",
       body: JSON.stringify({
         version: 1,
@@ -605,8 +605,8 @@ describe("host utility communication calls (F69)", () => {
   });
 
   test("read_sms_history queues a native operation", async () => {
-    const { app, broker } = appWithGrant();
-    const call = app.request("/api/host-access/call", {
+    const { app } = appWithGrant();
+    const _call = app.request("/api/host-access/call", {
       method: "POST",
       body: JSON.stringify({
         version: 1,

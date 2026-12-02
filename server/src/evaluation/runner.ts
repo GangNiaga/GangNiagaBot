@@ -1,7 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { validateEvaluationCases } from "./cases.js";
 import type {
-  CapabilityHandler,
   EvaluationCase,
   EvaluationContext,
   EvaluationResult,

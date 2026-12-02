@@ -8,7 +8,7 @@ const createGraph = (
 ): WorkflowGraph => ({
   nodes: nodes.map((n) => ({
     id: n.id,
-    kind: n.kind as any,
+    kind: n.kind as WorkflowGraph["nodes"][number]["kind"],
     config: n.config || {},
     outputSchema: {},
   })),

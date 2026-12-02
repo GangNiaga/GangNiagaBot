@@ -80,7 +80,7 @@ const fakeDb = {
   execute: async () => [],
 } as unknown as Database;
 
-const accessContext: AccessContext = {
+const _accessContext: AccessContext = {
   actor,
   scope: { kind: "personal", ownerUserId: "user-1" },
   requestId: "req-1",
@@ -538,7 +538,7 @@ describe("Timeline service — edit batch operations", () => {
 describe("Timeline service — undo", () => {
   test("undo restores previous revision", async () => {
     const created = await createTimeline(fakeDb, "proj-1", "Undo Test");
-    const addResult = await applyEditBatch(fakeDb, {
+    const _addResult = await applyEditBatch(fakeDb, {
       timelineId: created.timelineId,
       expectedRevision: created.revision,
       operations: [

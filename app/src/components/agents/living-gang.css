@@ -195,7 +195,7 @@
 /* Verified full atlas and working strip use the same renderer. Keep the cell ratio on narrow cards. */
 .niaga-atlas-sprite {
   aspect-ratio: 192 / 208;
-  height: auto !important;
+  height: auto;
   width: 96px;
   max-width: 100%;
   background-size: var(--sprite-columns) var(--sprite-rows);

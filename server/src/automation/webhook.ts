@@ -24,7 +24,7 @@ export function verifyWebhookDelivery(
   headers: Record<string, string | undefined>,
   nowSeconds = Math.floor(Date.now() / 1000),
 ): WebhookAuth {
-  if (!secret || !secret.trim())
+  if (!secret?.trim())
     return {
       ok: false,
       eventId: null,

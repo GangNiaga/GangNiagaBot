@@ -30,7 +30,7 @@ function makeRule(overrides: Partial<EventRule> = {}): EventRule {
     versionId: 1,
     rule: group("or", leaf("data.team", "equals", "ENG")),
     kind: "webhook",
-    secret: "whsec_" + Buffer.from("secret").toString("base64"),
+    secret: `whsec_${Buffer.from("secret").toString("base64")}`,
     cursor: null,
     enabled: true,
     createdAt: new Date("2026-11-26T12:00:00Z"),
@@ -390,7 +390,7 @@ describe("createEventEngine - preview and test", () => {
 });
 
 describe("verifyWebhookDelivery - signed webhooks", () => {
-  const secret = "whsec_" + Buffer.from("test-secret").toString("base64");
+  const secret = `whsec_${Buffer.from("test-secret").toString("base64")}`;
 
   test("a valid standard webhook signature passes", async () => {
     const id = "wh_1";

@@ -3,7 +3,7 @@ import {
   BudgetCapExceededError,
   createRunBudget,
 } from "../src/automation/budget";
-import type { BudgetCaps, BudgetConsumption } from "../src/automation/types";
+import type { BudgetCaps } from "../src/automation/types";
 
 function budget(caps: BudgetCaps = {}) {
   return createRunBudget(caps);

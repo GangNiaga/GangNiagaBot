@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
   generateSubtitles,
-  type SubtitleFormat,
   type TranscriptSegment,
 } from "../src/library/subtitles";
 

@@ -7,9 +7,26 @@ import { ApprovalNeedsConversationError } from "../approvals/types";
 import { type AuditReader, type AuditStore, recordAuditEvent } from "../audit";
 import type { AppVariables } from "../auth/guards";
 import { requireAdmin } from "../auth/guards";
+import type { ProgramNode, ScriptBudget } from "../automation/script-engine";
+import { ScriptError } from "../automation/script-engine";
 import type { BotBrowser } from "../browser/bot-browser";
 import { ownsPersonBrowser } from "../browser/person";
 import { stampNarrationArrival } from "../browser/routes";
+import {
+  type BuildProjectInput,
+  buildProject,
+  type ExportProjectInput,
+  exportProject,
+  findAsset,
+  type ImportAssetInput,
+  importAsset,
+  isGameEngine,
+  LICENSED_ASSETS,
+  type ScaffoldProjectInput,
+  SUPPORTED_ENGINES,
+  scaffoldProject,
+  searchAssets,
+} from "./assets";
 import {
   type ComputerSeat,
   parseComputerKey,
@@ -36,10 +53,8 @@ import {
   WorkspaceRequestError,
   WorkspaceTooLargeError,
 } from "./gateway";
-import { SiteToolRefusedError, type SiteTool } from "./site-tools";
+import { getDiagnostics, supportedLanguages } from "./lsp-diagnostics";
 import type { PageFrameStore } from "./page-frames";
-import type { ProgramNode, ScriptBudget } from "../automation/script-engine";
-import { ScriptError } from "../automation/script-engine";
 import { uncheckableRule } from "./policy";
 import {
   dryRunAgainstHistory,
@@ -47,30 +62,13 @@ import {
   REPLAYABLE_TARGET_TYPES,
 } from "./policy-dry-run";
 import {
-  buildProject,
-  exportProject,
-  findAsset,
-  importAsset,
-  isGameEngine,
-  LICENSED_ASSETS,
-  searchAssets,
-  scaffoldProject,
-  type BuildProjectInput,
-  type ExportProjectInput,
-  type GameAsset,
-  type GameEngine,
-  type ImportAssetInput,
-  type ScaffoldProjectInput,
-  SUPPORTED_ENGINES,
-} from "./assets";
-import {
   type PolicyStore,
   parseActionPolicy,
   parsePolicyAuthoring,
   policyChange,
 } from "./policy-store";
+import { type SiteTool, SiteToolRefusedError } from "./site-tools";
 import { TuningBridge } from "./tuning";
-import { getDiagnostics, supportedLanguages } from "./lsp-diagnostics";
 
 /**
  * The Bot computer's surface, behind the same session guard as every other API route.
@@ -1210,7 +1208,7 @@ export function createComputerRoutes(
    * write is refused unless an approval gate is supplied (none is, so writes are refused here).
    */
   routes.post("/:botId/site-tools/call", (context) =>
-    act(context, gateway.seatFor, async (seat, actor, body, signal) => {
+    act(context, gateway.seatFor, async (seat, actor, _body, signal) => {
       const input = (await context.req.json().catch(() => null)) as {
         pageUrl?: unknown;
         ref?: unknown;

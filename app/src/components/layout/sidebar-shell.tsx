@@ -56,7 +56,7 @@ export function SidebarShell({
 }) {
   // Read before the first paint, so a shell somebody left collapsed never flashes open.
   const preferenceKey = hoverExpand
-    ? SIDEBAR_STORAGE_KEY + ":hover:" + name
+    ? `${SIDEBAR_STORAGE_KEY}:hover:${name}`
     : SIDEBAR_STORAGE_KEY;
   const [open, setOpen] = useState(() => {
     const saved = window.localStorage.getItem(preferenceKey);

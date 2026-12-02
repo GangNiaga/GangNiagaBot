@@ -101,13 +101,13 @@ function parseLoginCsv(
     columnMap[col.toLowerCase()] = i;
   });
 
-  if (columnMap["username"] === undefined) {
+  if (columnMap.username === undefined) {
     throw new Error("CSV must contain a 'username' column.");
   }
-  if (columnMap["password"] === undefined) {
+  if (columnMap.password === undefined) {
     throw new Error("CSV must contain a 'password' column.");
   }
-  if (columnMap["origin"] === undefined) {
+  if (columnMap.origin === undefined) {
     throw new Error("CSV must contain an 'origin' column.");
   }
 
@@ -128,9 +128,9 @@ function parseLoginCsv(
       continue;
     }
 
-    const username = fields[columnMap["username"]] ?? "";
-    const password = fields[columnMap["password"]] ?? "";
-    const origin = fields[columnMap["origin"]] ?? "";
+    const username = fields[columnMap.username] ?? "";
+    const password = fields[columnMap.password] ?? "";
+    const origin = fields[columnMap.origin] ?? "";
 
     // Only HTTPS origins are accepted. A missing or plain-http origin is invalid
     // rather than quietly replaced with a placeholder.

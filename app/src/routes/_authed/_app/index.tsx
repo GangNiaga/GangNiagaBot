@@ -21,11 +21,10 @@ import {
 import { WorkingNow } from "@/components/channels/working-now";
 import {
   BentoCommandDeck,
-  LiveSystemTelemetryPill,
   type FeatureMode,
+  LiveSystemTelemetryPill,
 } from "@/components/dashboard/bento-command-deck";
 import { DashboardBrand } from "@/components/edition/gangniaga-brand";
-import { CEO_AGENT_ID } from "@/lib/ceo-planning";
 import { SidebarToggleBar } from "@/components/layout/sidebar-toggle";
 import { StarterSuggestions } from "@/components/starter-tour/starter-suggestions";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
@@ -35,6 +34,7 @@ import { defaultAgentProfile } from "@/lib/agents/default-agent";
 import { agentListQueryOptions, isSharedWithYou } from "@/lib/agents/queries";
 import { firstConversationGreeting } from "@/lib/auth/greeting";
 import { currentUserQueryOptions } from "@/lib/auth/queries";
+import { CEO_AGENT_ID } from "@/lib/ceo-planning";
 import {
   beginPendingStart,
   endPendingStart,
@@ -49,14 +49,14 @@ import {
   routeMessage,
 } from "@/lib/channels/route";
 import { useStartChannel } from "@/lib/channels/start";
-import { recordingSupported } from "@/lib/dictation/recording";
-import { voiceSupported } from "@/lib/voice/connection";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
+import { recordingSupported } from "@/lib/dictation/recording";
 import { editionOf } from "@/lib/edition-guard";
-import { appConfig } from "@/lib/generated/application-config";
 import { fastLaneReceiptMessage, tryFastLane } from "@/lib/fast-lane";
+import { appConfig } from "@/lib/generated/application-config";
 import { newId } from "@/lib/new-id";
 import { useAnyBotSkillCommands } from "@/lib/plugins/skill-commands";
+import { voiceSupported } from "@/lib/voice/connection";
 
 /** How many Bots the home page shows before pointing to the rest. Two rows of two. */
 const EXPLORE_SHOWN = 4;
@@ -379,7 +379,7 @@ function RouteComponent() {
             <p className="mt-2 w-full max-w-2xl text-xs text-muted-foreground text-center">
               {ceo
                 ? "Chat with CEO. Components appear when useful."
-                : appConfig.brand.productName + " picks the right Bot."}{" "}
+                : `${appConfig.brand.productName} picks the right Bot.`}{" "}
               Type <code>@</code> to choose one.
             </p>
           ) : null}

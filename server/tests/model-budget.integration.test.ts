@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import type { Database } from "../src/db/client";
-import { modelBudgetReservations } from "../src/db/schema/model-policy";
 import { settleRunBudget } from "../src/routing/budget";
 import type {
   AgentModelPolicy,
@@ -229,8 +228,8 @@ describe("Model Budget Types and Logic", () => {
           fc.accountId === policy.primary.accountId,
       );
 
-      let result: ModelChoice | null = null;
-      let fallbackFound = false;
+      let _result: ModelChoice | null = null;
+      let _fallbackFound = false;
 
       if (primaryFailed) {
         for (const fallback of policy.fallbacks) {
@@ -241,8 +240,8 @@ describe("Model Budget Types and Logic", () => {
                 fc.accountId === fallback.accountId,
             )
           ) {
-            result = fallback;
-            fallbackFound = true;
+            _result = fallback;
+            _fallbackFound = true;
             break;
           }
         }

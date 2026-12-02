@@ -5,20 +5,20 @@ import {
 } from "@openbot/shared/workflows";
 import {
   IconHierarchy2,
+  IconHistory,
   IconPlus,
   IconTrash,
-  IconHistory,
 } from "@tabler/icons-react";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { PageSection, PageRows } from "@/components/layout/page-shell";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
+import { PageRows, PageSection } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Item,
-  ItemContent,
-  ItemTitle,
-  ItemDescription,
   ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -282,7 +282,7 @@ function Editor({
       ),
     });
   const duplicate = (n: WorkflowNode) => {
-    const p = positions.get(n.id)!;
+    const p = positions.get(n.id) ?? { x: 24, y: 24 };
     const copy = {
       ...n,
       id: newId(),
@@ -293,7 +293,8 @@ function Editor({
   };
   const beginDrag = (event: PointerEvent<HTMLButtonElement>, id: string) => {
     if (busy || event.button !== 0 || drag.current) return;
-    const p = positions.get(id)!;
+    const p = positions.get(id);
+    if (!p) return;
     drag.current = {
       id,
       pointer: event.pointerId,
@@ -372,7 +373,7 @@ function Editor({
       });
       B(result.revision);
       SG(graph);
-      N("Saved revision v" + result.revision);
+      N(`Saved revision v${result.revision}`);
     } catch {
       /* mutation error below */
     }
@@ -387,7 +388,7 @@ function Editor({
       B(result.revision);
       S(null);
       VK("");
-      N("Restored as v" + result.revision);
+      N(`Restored as v${result.revision}`);
     } catch {
       /* shown below */
     }
@@ -410,7 +411,7 @@ function Editor({
           <p className="text-xs text-muted-foreground">
             {bm
               ? "Reka bentuk aliran kerja visual dengan sejarah versi"
-              : "Versioned definitions · v" + base}
+              : `Versioned definitions · v${base}`}
             {dirty ? " · Unsaved changes" : ""}
           </p>
         </div>
@@ -453,7 +454,7 @@ function Editor({
         />
         {kinds
           .filter((kind) =>
-            (kind + " " + names[kind])
+            `${kind} ${names[kind]}`
               .toLowerCase()
               .includes(palette.trim().toLowerCase()),
           )
@@ -463,7 +464,7 @@ function Editor({
               variant="outline"
               className="min-h-11"
               disabled={busy}
-              aria-label={"Add " + names[kind]}
+              aria-label={`Add ${names[kind]}`}
               onClick={() => add(kind)}
             >
               <IconPlus className="size-4" />
@@ -568,7 +569,7 @@ function Editor({
               style={{
                 width,
                 height,
-                transform: "scale(" + zoom + ")",
+                transform: `scale(${zoom})`,
                 backgroundImage:
                   "radial-gradient(currentColor 0.65px, transparent 0.65px)",
                 backgroundSize: "16px 16px",
@@ -606,13 +607,13 @@ function Editor({
                 </div>
               )}
               {graph.nodes.map((n, i) => {
-                const p = positions.get(n.id)!;
+                const p = positions.get(n.id) ?? { x: 24, y: 24 };
                 return (
                   <button
                     key={n.id}
                     type="button"
                     tabIndex={0}
-                    aria-label={"Node " + n.id + ": " + names[n.kind]}
+                    aria-label={`Node ${n.id}: ${names[n.kind]}`}
                     aria-pressed={n.id === selected}
                     onClick={() => pick(n.id)}
                     onPointerDown={(event) => beginDrag(event, n.id)}
@@ -711,14 +712,14 @@ function Editor({
                   min={0}
                   max={100000}
                   className="min-h-11"
-                  value={positions.get(node.id)!.x}
+                  value={positions.get(node.id)?.x ?? 0}
                   disabled={busy}
                   onChange={(e) => {
                     if (e.target.value !== "")
                       move(
                         node.id,
                         Number(e.target.value),
-                        positions.get(node.id)!.y,
+                        positions.get(node.id)?.y ?? 0,
                       );
                   }}
                 />
@@ -734,13 +735,13 @@ function Editor({
                   min={0}
                   max={100000}
                   className="min-h-11"
-                  value={positions.get(node.id)!.y}
+                  value={positions.get(node.id)?.y ?? 0}
                   disabled={busy}
                   onChange={(e) => {
                     if (e.target.value !== "")
                       move(
                         node.id,
-                        positions.get(node.id)!.x,
+                        positions.get(node.id)?.x ?? 0,
                         Number(e.target.value),
                       );
                   }}
@@ -815,11 +816,11 @@ function Editor({
             {graph.edges
               .filter((e) => e.from === node.id)
               .map((e) => (
-                <Item key={e.to + ":" + e.branch} size="sm">
+                <Item key={`${e.to}:${e.branch}`} size="sm">
                   <ItemContent>
                     <ItemTitle className="break-all">
                       {e.to.slice(0, 6)}
-                      {e.branch ? " · " + e.branch : ""}
+                      {e.branch ? ` · ${e.branch}` : ""}
                     </ItemTitle>
                   </ItemContent>
                   <ItemActions>
@@ -887,7 +888,7 @@ function Editor({
             <div role="alert" className="text-destructive">
               {validate.data.errors.map((e) => (
                 <p key={`${e.nodeId ?? "graph"}-${e.code}`}>
-                  {e.nodeId ? e.nodeId + ": " : ""}
+                  {e.nodeId ? `${e.nodeId}: ` : ""}
                   {e.code}
                 </p>
               ))}
@@ -902,7 +903,7 @@ function Editor({
           ["validate", validate.error],
         ] as const
       )
-        .filter((entry): entry is readonly [string, Error] => Boolean(entry[1]))
+        .flatMap(([label, err]) => (err ? [[label, err] as const] : []))
         .map(([label, e]) => (
           <p
             key={label}
@@ -942,7 +943,7 @@ function Editor({
                         className="min-h-11"
                         variant="ghost"
                         disabled={busy || dirty || v.version === base}
-                        aria-label={"Restore version " + v.version}
+                        aria-label={`Restore version ${v.version}`}
                         onClick={() => void doRestore(v.version)}
                       >
                         Restore
@@ -951,7 +952,7 @@ function Editor({
                         className="min-h-11"
                         variant="ghost"
                         disabled={busy || dirty || v.version === base}
-                        aria-label={"Delete version " + v.version}
+                        aria-label={`Delete version ${v.version}`}
                         onClick={() => CD(v.version)}
                       >
                         Delete
@@ -1023,7 +1024,8 @@ function NodeConfig({
           },
         ],
         edges: [],
-      }).nodes[0]!;
+      }).nodes[0];
+      if (!next) return;
       onApply(next.config, next.outputSchema);
       E("");
     } catch {

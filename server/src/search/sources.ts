@@ -1,16 +1,8 @@
 import { createHash } from "node:crypto";
-import type {
-  GroupMessageResourceRef,
-  MessageResourceRef,
-} from "@openbot/shared/resource-ref";
+import type { GroupMessageResourceRef } from "@openbot/shared/resource-ref";
 import { and, desc, eq, ilike, inArray, isNull } from "drizzle-orm";
-import type { AccessContext } from "../access/context";
 import type { Database } from "../db/client";
-import {
-  channelMemberships,
-  channels,
-  intelligenceChannelMappings,
-} from "../db/schema/core";
+import { channelMemberships, channels } from "../db/schema/core";
 import { groupMessages } from "../db/schema/group";
 import type { SearchHit, SearchSourceAdapter } from "./types";
 
@@ -26,7 +18,7 @@ function checkAbort(signal: AbortSignal): void {
 
 function computeSourceRevision(text: string, messageId: string): string {
   return createHash("sha256")
-    .update(text + "|" + messageId)
+    .update(`${text}|${messageId}`)
     .digest("hex")
     .slice(0, 16);
 }
@@ -48,7 +40,7 @@ export function createDirectMessageAdapter(
     async isAvailable(_ctx) {
       return false;
     },
-    async search({ ctx, query, cursor, limit, signal }) {
+    async search({ ctx, query: _query, cursor, limit: _limit, signal }) {
       checkAbort(signal);
 
       if (cursor) {

@@ -1,3 +1,5 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { z } from "zod";
 import {
   IconEdit,
   IconFileText,
@@ -5,8 +7,6 @@ import {
   IconSubtitles,
   IconX,
 } from "@/components/edition/niaga-icons";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,7 +17,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
 import { client } from "@/lib/client";
 
 type TranscriptsPaneProps = {
@@ -90,7 +89,7 @@ const transcriptListSchema = z.object({
 
 type ParsedTranscript = z.infer<typeof transcriptSchema>;
 
-const transcriptImportSchema = z.object({
+const _transcriptImportSchema = z.object({
   transcript: z.string(),
   words: z
     .array(z.object({ word: z.string(), start: z.number(), end: z.number() }))

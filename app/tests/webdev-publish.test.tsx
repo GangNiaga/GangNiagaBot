@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type * as React from "react";
 import { WebdevPublishPanel } from "@/components/studio/webdev-publish-panel";
@@ -31,7 +31,7 @@ test("builds locally by default, with no cloud transfer fields shown", () => {
 });
 
 test("build is disabled until a project path is given, then enabled", async () => {
-  const build = (input: unknown) => void 0;
+  const build = (_input: unknown) => void 0;
   const view = renderPanel({ onBuild: build });
   const buildButton = view.getByRole("button", { name: "Build" });
   expect((buildButton as HTMLButtonElement).disabled).toBe(true);

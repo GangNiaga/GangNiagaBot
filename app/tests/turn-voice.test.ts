@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { TurnVoice } from "@/lib/voice/turn-based";
+
 function fixture() {
   const calls: string[] = [];
   let cancelled = 0;
@@ -16,7 +17,7 @@ function fixture() {
       return "Baik.";
     },
     speak: async (text) => {
-      calls.push("TTS:" + text);
+      calls.push(`TTS:${text}`);
     },
   });
   return { voice, calls, cancelled: () => cancelled };

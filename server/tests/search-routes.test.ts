@@ -1,8 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "bun:test";
-import { randomUUID } from "node:crypto";
 import type { MiddlewareHandler } from "hono";
 import { Hono } from "hono";
-import type { AccessContext } from "../src/access/context";
 import type { AppVariables, AuthenticatedActor } from "../src/auth/guards";
 import type { Database } from "../src/db/client";
 import { createSearchRoutes } from "../src/search/routes";
@@ -81,7 +79,7 @@ describe("Search Routes", () => {
         "/api/search",
         createSearchRoutes({
           database: mockDatabase,
-          requireUser: async (context, next) => {
+          requireUser: async (_context, next) => {
             // Don't set actor, just call next - will fail in handler
             await next();
           },
@@ -149,7 +147,7 @@ describe("Search Routes", () => {
         }),
       });
 
-      const { status, body } = await getJson(
+      const { status } = await getJson(
         app,
         `/api/search?q=${encodeURIComponent(longQuery)}`,
       );
@@ -233,7 +231,7 @@ describe("Search Routes", () => {
         }),
       });
 
-      const { status, body } = await getJson(app, "/api/search?q=test");
+      const { status } = await getJson(app, "/api/search?q=test");
       expect(status).toBe(200);
     });
   });

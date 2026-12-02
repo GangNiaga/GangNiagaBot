@@ -12,6 +12,13 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import * as React from "react";
+import { ConnectAgentsPage } from "@/components/connections/connect-agents-page";
+import { ConnectionTile } from "@/components/connections/connection-tile";
+import {
+  ConnectorBrandLogo,
+  connectorLogo,
+} from "@/components/connections/connector-brand-logo";
+import { DiscoverConnectors } from "@/components/connections/discover-connectors";
 import {
   PageEmpty,
   PageRows,
@@ -40,16 +47,8 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
-import { useConnectApp } from "@/lib/connections/connect-app";
-import { ConnectAgentsPage } from "@/components/connections/connect-agents-page";
-import { DiscoverConnectors } from "@/components/connections/discover-connectors";
-import { ConnectionTile } from "@/components/connections/connection-tile";
-import {
-  ConnectorBrandLogo,
-  connectorLogo,
-} from "@/components/connections/connector-brand-logo";
-import { appConfig } from "@/lib/generated/application-config";
 import { currentUserQueryOptions } from "@/lib/auth/queries";
+import { useConnectApp } from "@/lib/connections/connect-app";
 import {
   type ConnectionRow,
   connectionRows,
@@ -57,6 +56,7 @@ import {
   personalConnectionRows,
 } from "@/lib/connections/rows";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
+import { appConfig } from "@/lib/generated/application-config";
 import {
   identityProvidersQueryOptions,
   linkedAccountsQueryOptions,
@@ -679,7 +679,7 @@ function ConnectionItem({
 }) {
   return (
     <ConnectionTile
-      testId={"account-" + row.key}
+      testId={`account-${row.key}`}
       title={row.title}
       summary={row.summary}
       render={

@@ -182,7 +182,7 @@ export function createRunBudget(caps: BudgetCaps = {}) {
   }
 
   async function approveExpansion(approval: ExpansionApproval): Promise<void> {
-    if (!approval.approver || !approval.approver.trim()) {
+    if (!approval.approver?.trim()) {
       throw new Error("Expansion requires a non-empty approver.");
     }
     const requested = approval.caps;

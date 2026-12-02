@@ -177,8 +177,8 @@ test("asset catalogue lists every licensed asset and only the supported engines"
 });
 
 test("importing a ready asset writes through the gateway and reports bytes", async () => {
-  const writePath = "";
-  const writeContents = "";
+  const _writePath = "";
+  const _writeContents = "";
   const { port } = mockComputer({
     readFile: () =>
       new Response(JSON.stringify({ error: "Not found" }), { status: 404 }),

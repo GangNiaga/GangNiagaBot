@@ -47,7 +47,7 @@ export const validateGraph = (graph: WorkflowGraph): ValidateGraphOutput => {
         break;
       }
       case "approval": {
-        if (!node.config || !node.config.approver) {
+        if (!node.config?.approver) {
           errors.push({ nodeId: node.id, code: "APPROVAL_MISSING_APPROVER" });
         }
         break;
@@ -77,7 +77,7 @@ export const hasCycle = (graph: WorkflowGraph): boolean => {
     if (!adjacency.has(edge.from)) {
       adjacency.set(edge.from, []);
     }
-    adjacency.get(edge.from)!.push(edge.to);
+    adjacency.get(edge.from)?.push(edge.to);
   }
 
   const visited = new Set<string>();

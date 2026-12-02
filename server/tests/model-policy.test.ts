@@ -193,7 +193,7 @@ describe("ModelPolicy Types", () => {
       );
 
       let result: ModelChoice | null = null;
-      let fallbackFound = false;
+      let _fallbackFound = false;
 
       if (primaryFailed) {
         for (const fallback of policy.fallbacks) {
@@ -205,7 +205,7 @@ describe("ModelPolicy Types", () => {
             )
           ) {
             result = fallback;
-            fallbackFound = true;
+            _fallbackFound = true;
             break;
           }
         }

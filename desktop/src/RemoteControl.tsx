@@ -42,9 +42,9 @@ export function RemoteControl({
   });
   const [target, setTarget] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [history, setHistory] = useState<RemoteControlStep[]>([]);
+  const [_history, setHistory] = useState<RemoteControlStep[]>([]);
 
-  const origin = (() => {
+  const _origin = (() => {
     try {
       return new URL(apiBaseUrl).origin;
     } catch {

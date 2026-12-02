@@ -204,7 +204,7 @@ export function requestSecret(
   project: Project,
   label: string,
 ): ScopedSecretRequest {
-  if (!label || !label.trim()) {
+  if (!label?.trim()) {
     throw new Error("A secret label is required.");
   }
   if (

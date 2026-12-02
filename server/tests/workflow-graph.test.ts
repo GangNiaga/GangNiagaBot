@@ -16,7 +16,7 @@ const createGraph = (
 ): WorkflowGraph => ({
   nodes: nodes.map((n) => ({
     id: n.id,
-    kind: n.kind as any,
+    kind: n.kind as WorkflowGraph["nodes"][number]["kind"],
     config: n.config || {},
     outputSchema: {},
   })),
@@ -100,7 +100,7 @@ describe("Workflow graph validation", () => {
       ],
       [{ from: "n1", to: "n2" }],
     );
-    (graph.nodes[0] as any).config = {};
+    (graph.nodes[0] as { config: Record<string, unknown> }).config = {};
 
     const result = validateGraph(graph);
     expect(result.ok).toBe(false);
@@ -117,7 +117,7 @@ describe("Workflow graph validation", () => {
       ],
       [{ from: "n1", to: "n2" }],
     );
-    (graph.nodes[1] as any).config = {};
+    (graph.nodes[1] as { config: Record<string, unknown> }).config = {};
 
     const result = validateGraph(graph);
     expect(result.ok).toBe(false);
@@ -134,7 +134,7 @@ describe("Workflow graph validation", () => {
       ],
       [{ from: "n1", to: "n2" }],
     );
-    (graph.nodes[0] as any).config = {};
+    (graph.nodes[0] as { config: Record<string, unknown> }).config = {};
 
     const result = validateGraph(graph);
     expect(result.ok).toBe(false);

@@ -297,7 +297,7 @@ function withLanguage(
 /* ---------------------------------------------------------------- TypeScript */
 
 function typescriptDiagnostics(
-  filePath: string,
+  _filePath: string,
   content: string,
 ): Diagnostic[] {
   const out: Diagnostic[] = [];
@@ -346,7 +346,7 @@ function typescriptDiagnostics(
 /* --------------------------------------------------------------- JavaScript */
 
 function javascriptDiagnostics(
-  filePath: string,
+  _filePath: string,
   content: string,
 ): Diagnostic[] {
   const out: Diagnostic[] = [];
@@ -380,7 +380,7 @@ function javascriptDiagnostics(
 
 /* ---------------------------------------------------------------- Python */
 
-function pythonDiagnostics(filePath: string, content: string): Diagnostic[] {
+function pythonDiagnostics(_filePath: string, content: string): Diagnostic[] {
   const out: Diagnostic[] = [];
   const lines = content.split("\n");
 
@@ -425,7 +425,7 @@ function pythonDiagnostics(filePath: string, content: string): Diagnostic[] {
 
 /* ---------------------------------------------------------------------- Go */
 
-function goDiagnostics(filePath: string, content: string): Diagnostic[] {
+function goDiagnostics(_filePath: string, content: string): Diagnostic[] {
   const out: Diagnostic[] = [];
   const lines = content.split("\n");
 
@@ -446,7 +446,7 @@ function goDiagnostics(filePath: string, content: string): Diagnostic[] {
 
 /* --------------------------------------------------------------------- Rust */
 
-function rustDiagnostics(filePath: string, content: string): Diagnostic[] {
+function rustDiagnostics(_filePath: string, content: string): Diagnostic[] {
   const out: Diagnostic[] = [];
   const lines = content.split("\n");
 
@@ -479,7 +479,7 @@ function rustDiagnostics(filePath: string, content: string): Diagnostic[] {
 
 /* -------------------------------------------------------------------- Java */
 
-function javaDiagnostics(filePath: string, content: string): Diagnostic[] {
+function javaDiagnostics(_filePath: string, content: string): Diagnostic[] {
   const out: Diagnostic[] = [];
   const lines = content.split("\n");
 
@@ -513,7 +513,7 @@ function javaDiagnostics(filePath: string, content: string): Diagnostic[] {
 
 /* -------------------------------------------------------------------- PHP */
 
-function phpDiagnostics(filePath: string, content: string): Diagnostic[] {
+function phpDiagnostics(_filePath: string, content: string): Diagnostic[] {
   const out: Diagnostic[] = [];
   const lines = content.split("\n");
 
@@ -546,7 +546,7 @@ function phpDiagnostics(filePath: string, content: string): Diagnostic[] {
 
 /* -------------------------------------------------------------------- Ruby */
 
-function rubyDiagnostics(filePath: string, content: string): Diagnostic[] {
+function rubyDiagnostics(_filePath: string, content: string): Diagnostic[] {
   const out: Diagnostic[] = [];
   const lines = content.split("\n");
 
@@ -585,7 +585,7 @@ function rubyDiagnostics(filePath: string, content: string): Diagnostic[] {
 
 /* ---------------------------------------------------------------- Astro */
 
-function astroDiagnostics(filePath: string, content: string): Diagnostic[] {
+function astroDiagnostics(_filePath: string, content: string): Diagnostic[] {
   const out: Diagnostic[] = [];
   const lines = content.split("\n");
 
@@ -623,7 +623,7 @@ function astroDiagnostics(filePath: string, content: string): Diagnostic[] {
 
 /* --------------------------------------------------------------- Css */
 
-function cssDiagnostics(filePath: string, content: string): Diagnostic[] {
+function cssDiagnostics(_filePath: string, content: string): Diagnostic[] {
   const out: Diagnostic[] = [];
   const lines = content.split("\n");
 
@@ -665,7 +665,7 @@ function cssDiagnostics(filePath: string, content: string): Diagnostic[] {
 /* --------------------------------------------------------------- Dockerfile */
 
 function dockerfileDiagnostics(
-  filePath: string,
+  _filePath: string,
   content: string,
 ): Diagnostic[] {
   const out: Diagnostic[] = [];
@@ -726,7 +726,7 @@ function dockerfileDiagnostics(
 
 /* --------------------------------------------------------------- Gopls */
 
-function goplsDiagnostics(filePath: string, content: string): Diagnostic[] {
+function goplsDiagnostics(_filePath: string, content: string): Diagnostic[] {
   const out: Diagnostic[] = [];
   const lines = content.split("\n");
 
@@ -768,7 +768,7 @@ function goplsDiagnostics(filePath: string, content: string): Diagnostic[] {
 
 /* --------------------------------------------------------------- Graphql */
 
-function graphqlDiagnostics(filePath: string, content: string): Diagnostic[] {
+function graphqlDiagnostics(_filePath: string, content: string): Diagnostic[] {
   const out: Diagnostic[] = [];
   const lines = content.split("\n");
 
@@ -809,7 +809,7 @@ function graphqlDiagnostics(filePath: string, content: string): Diagnostic[] {
 
 /* --------------------------------------------------------------- Html */
 
-function htmlDiagnostics(filePath: string, content: string): Diagnostic[] {
+function htmlDiagnostics(_filePath: string, content: string): Diagnostic[] {
   const out: Diagnostic[] = [];
   const lines = content.split("\n");
 
@@ -847,7 +847,7 @@ function htmlDiagnostics(filePath: string, content: string): Diagnostic[] {
 
 /* --------------------------------------------------------------- Json */
 
-function jsonDiagnostics(filePath: string, content: string): Diagnostic[] {
+function jsonDiagnostics(_filePath: string, content: string): Diagnostic[] {
   const out: Diagnostic[] = [];
 
   try {
@@ -880,7 +880,7 @@ function jsonDiagnostics(filePath: string, content: string): Diagnostic[] {
 
 /* --------------------------------------------------------------- Markdown */
 
-function markdownDiagnostics(filePath: string, content: string): Diagnostic[] {
+function markdownDiagnostics(_filePath: string, content: string): Diagnostic[] {
   const out: Diagnostic[] = [];
   const lines = content.split("\n");
 
@@ -928,7 +928,7 @@ function markdownDiagnostics(filePath: string, content: string): Diagnostic[] {
 
 /* --------------------------------------------------------------- Prisma */
 
-function prismaDiagnostics(filePath: string, content: string): Diagnostic[] {
+function prismaDiagnostics(_filePath: string, content: string): Diagnostic[] {
   const out: Diagnostic[] = [];
   const lines = content.split("\n");
 
@@ -972,7 +972,7 @@ function prismaDiagnostics(filePath: string, content: string): Diagnostic[] {
 
 /* --------------------------------------------------------------- Pyright */
 
-function pyrightDiagnostics(filePath: string, content: string): Diagnostic[] {
+function pyrightDiagnostics(_filePath: string, content: string): Diagnostic[] {
   const out: Diagnostic[] = [];
   const lines = content.split("\n");
 
@@ -1002,7 +1002,7 @@ function pyrightDiagnostics(filePath: string, content: string): Diagnostic[] {
 
 /* --------------------------------------------------------------- Sql */
 
-function sqlDiagnostics(filePath: string, content: string): Diagnostic[] {
+function sqlDiagnostics(_filePath: string, content: string): Diagnostic[] {
   const out: Diagnostic[] = [];
   const lines = content.split("\n");
 
@@ -1077,7 +1077,7 @@ function sqlDiagnostics(filePath: string, content: string): Diagnostic[] {
 
 /* --------------------------------------------------------------- Svelte */
 
-function svelteDiagnostics(filePath: string, content: string): Diagnostic[] {
+function svelteDiagnostics(_filePath: string, content: string): Diagnostic[] {
   const out: Diagnostic[] = [];
   const lines = content.split("\n");
 
@@ -1115,7 +1115,10 @@ function svelteDiagnostics(filePath: string, content: string): Diagnostic[] {
 
 /* --------------------------------------------------------------- Terraform */
 
-function terraformDiagnostics(filePath: string, content: string): Diagnostic[] {
+function terraformDiagnostics(
+  _filePath: string,
+  content: string,
+): Diagnostic[] {
   const out: Diagnostic[] = [];
   const lines = content.split("\n");
 
@@ -1157,7 +1160,7 @@ function terraformDiagnostics(filePath: string, content: string): Diagnostic[] {
 
 /* --------------------------------------------------------------- Toml */
 
-function tomlDiagnostics(filePath: string, content: string): Diagnostic[] {
+function tomlDiagnostics(_filePath: string, content: string): Diagnostic[] {
   const out: Diagnostic[] = [];
   const lines = content.split("\n");
 
@@ -1192,7 +1195,7 @@ function tomlDiagnostics(filePath: string, content: string): Diagnostic[] {
 
 /* --------------------------------------------------------------- Vue */
 
-function vueDiagnostics(filePath: string, content: string): Diagnostic[] {
+function vueDiagnostics(_filePath: string, content: string): Diagnostic[] {
   const out: Diagnostic[] = [];
   const lines = content.split("\n");
 
@@ -1230,7 +1233,7 @@ function vueDiagnostics(filePath: string, content: string): Diagnostic[] {
 
 /* --------------------------------------------------------------- Yaml */
 
-function yamlDiagnostics(filePath: string, content: string): Diagnostic[] {
+function yamlDiagnostics(_filePath: string, content: string): Diagnostic[] {
   const out: Diagnostic[] = [];
   const lines = content.split("\n");
 

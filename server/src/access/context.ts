@@ -95,7 +95,7 @@ export async function resolveAccessContext(
 ): Promise<AccessContext> {
   const requestId = options?.requestId?.trim() || randomUUID();
 
-  if (!actor || !actor.id?.trim() || !actor.email?.trim()) {
+  if (!actor?.id?.trim() || !actor.email?.trim()) {
     throw new AccessDeniedError(
       "Authenticated actor identity is required.",
       "unverified_authority",
@@ -181,7 +181,7 @@ export async function resolveAccessContext(
   }
 
   const authority = options?.authority;
-  if (!authority || authority.verified !== true) {
+  if (authority?.verified !== true) {
     throw new AccessDeniedError(
       "Company scope requires a verified organization authority.",
       "unverified_authority",
@@ -323,7 +323,7 @@ function defaultRequestedScope(
   const multiCompanyParam =
     context.req.query("companyIds") ??
     context.req.header("x-openbot-company-ids");
-  if (multiCompanyParam && multiCompanyParam.includes(",")) {
+  if (multiCompanyParam?.includes(",")) {
     return {
       scope: { kind: "company", companyId: multiCompanyParam },
       multiCompanyRequested: true,

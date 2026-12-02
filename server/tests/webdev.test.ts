@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import {
   buildWebProject,
-  defaultWebdevBuilder,
   defaultWebdevShopify,
   publishApprovalCandidate,
   shopifyDevStoreOperation,

@@ -18,7 +18,7 @@ export function buildPlanningBrief(draft: PlanningDraft): string {
   const amount = Number(ringgit) * 100 + Number(cents.padEnd(2, "0"));
   return [
     "CEO planning brief — proposal only",
-    "Objective: " + objective,
+    `Objective: ${objective}`,
     "Maximum additional cash for the proposed plan: MYR " +
       (amount / 100).toFixed(2),
     "This is a planning request, not permission to spend, publish, change grants, or perform external actions.",

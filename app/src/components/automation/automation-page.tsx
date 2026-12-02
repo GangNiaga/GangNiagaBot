@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   IconChevronLeft,
   IconChevronRight,
@@ -5,30 +6,29 @@ import {
   IconPlus,
   IconSearch,
 } from "@/components/edition/niaga-icons";
-import { useState } from "react";
 import {
-  PageShell,
-  PageSection,
-  PageRows,
-  PageEmpty,
   PageCard,
+  PageEmpty,
+  PageRows,
+  PageSection,
+  PageShell,
 } from "@/components/layout/page-shell";
 import { BotResponsibilities } from "@/components/responsibilities/responsibilities";
-import { RoutinesList } from "@/components/routines/routines-list";
 import { NewRoutineButton } from "@/components/routines/new-routine-button";
+import { RoutinesList } from "@/components/routines/routines-list";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Item,
-  ItemMedia,
-  ItemContent,
-  ItemTitle,
-  ItemDescription,
   ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
-import { useWorkflows } from "@/lib/automation/queries";
 import { useCreateWorkflow } from "@/lib/automation/mutations";
+import { useWorkflows } from "@/lib/automation/queries";
 import { WorkflowEditor } from "./workflow-editor";
 
 export type AutomationHubTab = "workflows" | "routines" | "goals";
@@ -45,7 +45,7 @@ export function AutomationPage() {
   const create = useCreateWorkflow();
   const rows = workflows.data?.workflows ?? [];
   const matching = rows.filter((row) =>
-    (row.name + " " + (row.description ?? ""))
+    `${row.name} ${row.description ?? ""}`
       .toLowerCase()
       .includes(search.trim().toLowerCase()),
   );
@@ -107,8 +107,8 @@ export function AutomationPage() {
             type="button"
             role="tab"
             aria-selected={tab === key}
-            aria-controls={"automation-" + key}
-            id={"automation-tab-" + key}
+            aria-controls={`automation-${key}`}
+            id={`automation-tab-${key}`}
             className="min-h-11 shrink-0 px-3"
             variant={tab === key ? "secondary" : "ghost"}
             onClick={() => {
@@ -122,8 +122,8 @@ export function AutomationPage() {
       </div>
       <div
         role="tabpanel"
-        id={"automation-" + tab}
-        aria-labelledby={"automation-tab-" + tab}
+        id={`automation-${tab}`}
+        aria-labelledby={`automation-tab-${tab}`}
         className="min-w-0"
       >
         {tab === "routines" ? (

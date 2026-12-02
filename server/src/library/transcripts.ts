@@ -1,7 +1,6 @@
-import crypto from "crypto";
-import { and, desc, eq, sql } from "drizzle-orm";
+import crypto from "node:crypto";
+import { sql } from "drizzle-orm";
 import type { Database } from "../db/client";
-import { libraryFolderEntries, libraryFolders } from "../db/schema/library";
 import { ensureLibraryMediaMetadataTable } from "./service";
 
 export type TranscriptWord = {
@@ -139,10 +138,10 @@ export async function importTranscript(
   database: Database,
   input: ImportTranscriptInput,
 ): Promise<Transcript> {
-  if (!input.transcript || !input.transcript.trim()) {
+  if (!input.transcript?.trim()) {
     throw new TranscriptValidationError("Transcript text is required.");
   }
-  if (!input.projectId || !input.projectId.trim()) {
+  if (!input.projectId?.trim()) {
     throw new TranscriptValidationError("projectId is required.");
   }
   if (input.sensitive && !input.consentGranted) {
@@ -303,7 +302,7 @@ export async function editTranscript(
   database: Database,
   input: EditTranscriptInput,
 ): Promise<Transcript> {
-  if (!input.transcript || !input.transcript.trim()) {
+  if (!input.transcript?.trim()) {
     throw new TranscriptValidationError("Transcript text is required.");
   }
 

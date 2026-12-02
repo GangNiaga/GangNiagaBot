@@ -1,8 +1,11 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { readFileSync } from "node:fs";
-import assert from "node:assert/strict";
-const cfg = JSON.parse(readFileSync(process.argv[2]!, "utf8")).mcpServers;
+
+const configPath = process.argv[2];
+if (!configPath) throw new Error("Missing MCP config path argument");
+const cfg = JSON.parse(readFileSync(configPath, "utf8")).mcpServers;
 for (const [name, params] of Object.entries(cfg) as [
   string,
   { command: string; args: string[]; env: Record<string, string> },
@@ -25,7 +28,7 @@ for (const [name, params] of Object.entries(cfg) as [
       const invoke = async (name: string, args: Record<string, unknown>) => {
         const res = await client.callTool({ name, arguments: args });
         assert(!res.isError, JSON.stringify(res));
-        return JSON.parse((res.content as { text: string }[])[0]!.text);
+        return JSON.parse((res.content as { text: string }[])[0]?.text);
       };
       const list = await invoke("vault_list", { limit: 50 });
       assert(list.notes.includes("00_Command_Center/Home.md"));

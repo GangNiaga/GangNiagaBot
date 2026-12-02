@@ -481,7 +481,7 @@ describe("F108 booking routes — writes (request, cancel, move, decide)", () =>
     const reqBody = (await reqRes.json()) as {
       outcome: { booking: { bookingId: string } };
     };
-    const bookingId = reqBody.outcome.booking.bookingId;
+    const _bookingId = reqBody.outcome.booking.bookingId;
 
     const decideRes = await app.fetch(
       new Request("http://localhost/api/booking/decide", {

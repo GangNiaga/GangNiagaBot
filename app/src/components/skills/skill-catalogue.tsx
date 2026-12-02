@@ -1,11 +1,11 @@
 import { useState } from "react";
+import { ConnectionTile } from "@/components/connections/connection-tile";
 import { IconBook, IconSearch } from "@/components/edition/niaga-icons";
+import { PageSection } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PageSection } from "@/components/layout/page-shell";
-import { ConnectionTile } from "@/components/connections/connection-tile";
-import source from "@/lib/skills/upstream-catalogue.json";
 import templates from "@/lib/skills/gangniaga-templates.json";
+import source from "@/lib/skills/upstream-catalogue.json";
 
 export const skillTemplates = templates;
 export function SkillCatalogue({
@@ -25,7 +25,7 @@ export function SkillCatalogue({
       ? templates.map((t) => ({
           id: t.slug,
           title: t.title,
-          summary: t.category + " · Ready to customize",
+          summary: `${t.category} · Ready to customize`,
           provider: t.provider,
           url: t.reference,
           slug: t.slug,
@@ -33,7 +33,7 @@ export function SkillCatalogue({
       : source.entries.map((e) => ({
           id: e.id,
           title: e.title,
-          summary: e.provider + " · " + e.category,
+          summary: `${e.provider} · ${e.category}`,
           provider: e.provider,
           url: e.sourceUrl,
           slug: "",
@@ -122,7 +122,7 @@ export function SkillCatalogue({
           return (
             <ConnectionTile
               key={e.id}
-              testId={"skill-catalogue-" + e.id}
+              testId={`skill-catalogue-${e.id}`}
               title={e.title}
               summary={e.summary}
               mark={<IconBook className="size-5" />}

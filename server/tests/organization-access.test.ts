@@ -1,14 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { Hono } from "hono";
-import {
-  AccessDeniedError,
-  accessErrorStatus,
-  recheckAccessContext,
-  resolveAccessContext,
-} from "../src/access/context";
-import { DEV_ACTOR } from "../src/auth/dev-actor";
 import type { AppVariables, AuthenticatedActor } from "../src/auth/guards";
-import { createOrganizationAuth } from "../src/auth/organization";
 import { createOrganizationRoutes } from "../src/organizations/routes";
 import type { OrganizationService } from "../src/organizations/service";
 
@@ -18,13 +10,13 @@ describe("organization template access context wiring", () => {
     companyId: "comp_gangniaga_01",
   };
 
-  const memberActor: AuthenticatedActor = {
+  const _memberActor: AuthenticatedActor = {
     id: "admin",
     email: "admin@example.test",
     role: "admin",
   };
 
-  const verifiedAuthority = {
+  const _verifiedAuthority = {
     verified: true,
     authorityUrl: "https://org.gangniaga.example",
     email: "admin@example.test",
@@ -33,7 +25,7 @@ describe("organization template access context wiring", () => {
     member: true,
   };
 
-  const nonMemberAuthority = {
+  const _nonMemberAuthority = {
     verified: true,
     authorityUrl: "https://org.gangniaga.example",
     email: "admin@example.test",
@@ -42,7 +34,7 @@ describe("organization template access context wiring", () => {
     member: false,
   };
 
-  const unVerifiedAuthority = {
+  const _unVerifiedAuthority = {
     verified: true,
     authorityUrl: "https://org.gangniaga.example",
     email: "admin@example.test",
@@ -51,7 +43,7 @@ describe("organization template access context wiring", () => {
     member: true,
   };
 
-  const diffAuthority = {
+  const _diffAuthority = {
     verified: true,
     authorityUrl: "https://other.gangniaga.example",
     email: "admin@example.test",
@@ -60,7 +52,7 @@ describe("organization template access context wiring", () => {
     member: true,
   };
 
-  const diffEmailAuthority = {
+  const _diffEmailAuthority = {
     verified: true,
     authorityUrl: "https://org.gangniaga.example",
     email: "other@example.test",
@@ -69,7 +61,7 @@ describe("organization template access context wiring", () => {
     member: true,
   };
 
-  const revokedAuthority = {
+  const _revokedAuthority = {
     verified: true,
     authorityUrl: "https://org.gangniaga.example",
     email: "admin@example.test",
@@ -78,7 +70,7 @@ describe("organization template access context wiring", () => {
     member: true,
   };
 
-  const otherCompanyAuthority = {
+  const _otherCompanyAuthority = {
     verified: true,
     authorityUrl: "https://org.gangniaga.example",
     email: "admin@example.test",
@@ -97,9 +89,14 @@ describe("organization template access context wiring", () => {
   };
 
   function makeService() {
+    type OrgInput = {
+      templateId: string;
+      companyName: string;
+      language: string;
+    };
     return {
       catalog: () => ({ templates: [], roles: [], departments: [] }),
-      preview: async (actor: any, input: any) => {
+      preview: async (_actor: unknown, input: OrgInput) => {
         return {
           organizationId: "org-1",
           templateId: input.templateId,
@@ -112,7 +109,7 @@ describe("organization template access context wiring", () => {
           missingCapabilities: [],
         };
       },
-      install: async (actor: any, input: any) => {
+      install: async (_actor: unknown, input: OrgInput) => {
         return {
           organizationId: "org-1",
           templateId: input.templateId,

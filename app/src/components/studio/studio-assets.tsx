@@ -1,16 +1,13 @@
-import {
-  IconAlertTriangle,
-  IconDeviceGamepad2,
-  IconDownload,
-  IconFileCode,
-  IconFolder,
-  IconRefresh,
-  IconSearch,
-  IconShieldCheck,
-} from "@/components/edition/niaga-icons";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { z } from "zod";
+import {
+  IconAlertTriangle,
+  IconDeviceGamepad2,
+  IconFileCode,
+  IconSearch,
+  IconShieldCheck,
+} from "@/components/edition/niaga-icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -81,7 +78,7 @@ function readinessClass(asset: GameAsset): string {
   return "text-destructive";
 }
 
-function readinessIcon(asset: GameAsset) {
+function _readinessIcon(asset: GameAsset) {
   if (asset.readiness === "ready") return IconShieldCheck;
   if (asset.readiness === "needs_review") return IconAlertTriangle;
   return IconAlertTriangle;

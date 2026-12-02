@@ -45,7 +45,8 @@ export function calculateForecast(
   let totalCollected: number | null = 0;
   const rows = estimated.map((revenueSen, i) => {
     const receiptIndex = i - s.collectionLagMonths;
-    const collectedSen = receiptIndex < 0 ? 0 : estimated[receiptIndex]!;
+    const collectedSen =
+      receiptIndex < 0 ? 0 : (estimated[receiptIndex] ?? null);
     const openingCashSen = balance;
     balance =
       balance === null || collectedSen === null

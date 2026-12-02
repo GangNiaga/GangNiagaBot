@@ -1,8 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import type {
-  ExtractedField,
-  ExtractedFieldsResult,
-} from "../src/library/document-fields";
+import { describe, expect, it } from "bun:test";
+import type { ExtractedField } from "../src/library/document-fields";
 
 describe("document-extraction-core", () => {
   describe("source locations present", () => {

@@ -2,17 +2,13 @@ import { describe, expect, test } from "bun:test";
 import { botSeat } from "../src/computer/computer-key";
 import {
   DesktopUIABridge,
-  desktop_capture_window,
   desktop_click_element,
-  desktop_focus_window,
-  desktop_read_table,
-  desktop_type_text,
 } from "../src/computer/desktop-uia";
 import type { ComputerGateway } from "../src/computer/gateway";
 import { createHeadlessComputerTools } from "../src/computer/headless-tools";
 
 const mockGateway = {
-  seatFor: async (botId: string, personId: string) => botSeat(botId),
+  seatFor: async (botId: string, _personId: string) => botSeat(botId),
 } as unknown as ComputerGateway;
 
 describe("DesktopUIABridge Primitives", () => {
@@ -28,7 +24,7 @@ describe("DesktopUIABridge Primitives", () => {
 
   test("executes via WebBridge when daemon is available", async () => {
     const customFetch = (async (
-      url: string | URL | Request,
+      _url: string | URL | Request,
       init?: RequestInit,
     ) => {
       const body = JSON.parse(String(init?.body || "{}"));

@@ -1,20 +1,21 @@
+import { spawn } from "node:child_process";
+import { join } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { spawn } from "node:child_process";
-import { join } from "node:path";
 
 const profile = process.argv[2];
 if (profile !== "read" && profile !== "proposals")
   throw new Error("Expected read or proposals profile");
-const python = process.env.GN_BRAIN_PYTHON;
-if (!python)
+const pythonEnv = process.env.GN_BRAIN_PYTHON;
+if (!pythonEnv)
   throw new Error(
     "GN_BRAIN_PYTHON must identify the reviewed local Python executable",
   );
+const python: string = pythonEnv;
 const script = join(import.meta.dir, "vault.py");
 const server = new McpServer({
-  name: "gangniaga-brain-" + profile,
+  name: `gangniaga-brain-${profile}`,
   version: "1.0.0",
 });
 async function invoke(args: string[], payload?: unknown) {
@@ -30,11 +31,12 @@ async function invoke(args: string[], payload?: unknown) {
           "TMP",
           "USERPROFILE",
           "LOCALAPPDATA",
-        ].flatMap((k) =>
-          process.env[k] === undefined ? [] : [[k, process.env[k]!]],
-        ),
+        ].flatMap((k): [string, string][] => {
+          const val = process.env[k];
+          return val === undefined ? [] : [[k, val]];
+        }),
       );
-      const child = spawn(python!, ["-I", script, ...args], {
+      const child = spawn(python, ["-I", script, ...args], {
         env,
         stdio: ["pipe", "pipe", "pipe"],
         windowsHide: true,

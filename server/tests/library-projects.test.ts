@@ -4,7 +4,7 @@ import { Hono, type MiddlewareHandler } from "hono";
 import type { AccessContext } from "../src/access/context";
 import type { AppVariables, AuthenticatedActor } from "../src/auth/guards";
 import { createDatabase, type Database } from "../src/db/client";
-import { libraryFolderEntries, libraryFolders } from "../src/db/schema/library";
+import { libraryFolders } from "../src/db/schema/library";
 import { createLibraryRoutes } from "../src/library/routes";
 import {
   createProject,
@@ -18,13 +18,13 @@ import {
   validateMediaFile,
 } from "../src/library/service";
 
-const actor: AuthenticatedActor = {
+const _actor: AuthenticatedActor = {
   id: "user-1",
   email: "u1@example.com",
   role: "user",
 };
 
-const personalCtx: AccessContext = {
+const _personalCtx: AccessContext = {
   actor: { id: "user-1", email: "u1@example.com", role: "user" },
   scope: { kind: "personal", ownerUserId: "user-1" },
   requestId: "req-1",

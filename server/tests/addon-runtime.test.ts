@@ -59,7 +59,7 @@ function depsWith(
       Promise.resolve(signature === "valid-sig"),
     isGranted: async (_addonId: string, toolRef: string) => {
       const set = granted.get("acme-calendar");
-      return set !== undefined && set.has(toolRef);
+      return set?.has(toolRef);
     },
     enforceLimit,
     runIsolated,

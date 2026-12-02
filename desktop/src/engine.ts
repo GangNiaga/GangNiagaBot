@@ -34,23 +34,22 @@ export function scaffoldFiles(engine: GameEngine): readonly ScaffoldFile[] {
     return [
       {
         path: "package.json",
-        contents:
-          JSON.stringify(
-            {
-              name: "game-project",
-              version: "0.1.0",
-              type: "module",
-              scripts: {
-                dev: "vite",
-                build: "vite build",
-                preview: "vite preview",
-              },
-              dependencies: { three: "^0.160.0" },
-              devDependencies: { vite: "^5.0.0" },
+        contents: `${JSON.stringify(
+          {
+            name: "game-project",
+            version: "0.1.0",
+            type: "module",
+            scripts: {
+              dev: "vite",
+              build: "vite build",
+              preview: "vite preview",
             },
-            null,
-            2,
-          ) + "\n",
+            dependencies: { three: "^0.160.0" },
+            devDependencies: { vite: "^5.0.0" },
+          },
+          null,
+          2,
+        )}\n`,
       },
       {
         path: "index.html",

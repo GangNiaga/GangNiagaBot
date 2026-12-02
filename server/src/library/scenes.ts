@@ -1,4 +1,4 @@
-import crypto from "crypto";
+import crypto from "node:crypto";
 import { sql } from "drizzle-orm";
 import type { Database } from "../db/client";
 import { ensureLibraryMediaMetadataTable } from "./service";
@@ -158,10 +158,10 @@ export async function detectScenes(
   input: SceneDetectionInput,
   boundedJobs?: BoundedJobs,
 ): Promise<Scene[]> {
-  if (!input.projectId || !input.projectId.trim()) {
+  if (!input.projectId?.trim()) {
     throw new SceneValidationError("projectId is required.");
   }
-  if (!input.mediaEntryId || !input.mediaEntryId.trim()) {
+  if (!input.mediaEntryId?.trim()) {
     throw new SceneValidationError("mediaEntryId is required.");
   }
   if (!Array.isArray(input.scenes) || input.scenes.length === 0) {
@@ -197,7 +197,7 @@ export async function detectScenes(
 
   if (await ensureLibraryMediaMetadataTable(database)) {
     const values = scenesToInsert.map((s) => {
-      const provenance = {
+      const _provenance = {
         source: "scene-detection",
         sourceRef: s.sceneId,
         ingestedAt: now,

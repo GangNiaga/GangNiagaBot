@@ -1225,7 +1225,8 @@ foreach ($el in $desc) {
 
       // 2. Plan (static step validation before issuing any mutation)
       for (let i = 0; i < steps.length; i++) {
-        const step = steps[i]!;
+        const step = steps[i];
+        if (!step) continue;
         if (
           (step.kind === "click" || step.kind === "type") &&
           !step.selector.trim()
@@ -1254,7 +1255,8 @@ foreach ($el in $desc) {
       let lastSource = initial.source;
 
       for (let i = 0; i < steps.length; i++) {
-        const step = steps[i]!;
+        const step = steps[i];
+        if (!step) continue;
         let stepRes: DesktopActionResult<unknown>;
         if (step.kind === "focus") {
           stepRes = await this.focusWindow(windowTitle, timeout);

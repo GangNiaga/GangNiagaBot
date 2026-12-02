@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import {
-  type AttachOutcome,
   assessFolder,
   attachConsent,
   attachEmptyFolder,

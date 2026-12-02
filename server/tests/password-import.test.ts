@@ -1,6 +1,5 @@
 import { expect, test } from "bun:test";
-import { randomUUID } from "node:crypto";
-import { decryptSecret, encryptSecret } from "../src/credentials";
+import { decryptSecret } from "../src/credentials";
 import {
   applyLoginImport,
   cancelLoginImport,

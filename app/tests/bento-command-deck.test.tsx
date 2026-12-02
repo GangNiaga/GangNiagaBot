@@ -11,18 +11,17 @@ import {
   cleanup,
   fireEvent,
   render,
-  within,
   waitFor,
+  within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type * as React from "react";
 import {
   BentoCommandDeck,
   buildEmvCoDuitNowPayload,
-  LiveSystemTelemetryPill,
-  type FeatureMode,
-  FEATURE_MODES,
   FEATURE_CARDS,
+  FEATURE_MODES,
+  LiveSystemTelemetryPill,
 } from "@/components/dashboard/bento-command-deck";
 import { StudioCanvas } from "@/components/studio/studio-canvas";
 

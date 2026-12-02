@@ -5,10 +5,6 @@ import type { AppVariables } from "../../auth/guards";
 import type {
   Attachment,
   AttachmentsResponse,
-  CreateAttachmentInput,
-  CreateMessageInput,
-  CreateProjectInput,
-  CreateTaskInput,
   Message,
   MessagesResponse,
   ProjectResponse,
@@ -16,8 +12,6 @@ import type {
   ProjectsResponse,
   TaskResponse,
   TasksResponse,
-  UpdateProjectInput,
-  UpdateTaskInput,
 } from "./contracts";
 import {
   ProjectConflictError,

@@ -1,6 +1,5 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import type { Database } from "../db/client";
-import { libraryFolderEntries, libraryFolders } from "../db/schema/library";
 
 export type TimelineTrackKind = "video" | "audio" | "title";
 
@@ -127,7 +126,7 @@ function cloneTimeline(t: Timeline): Timeline {
   return JSON.parse(JSON.stringify(t)) as Timeline;
 }
 
-function encodeUndoToken(payload: UndoTokenPayload): string {
+function _encodeUndoToken(payload: UndoTokenPayload): string {
   const encoded = Buffer.from(JSON.stringify(payload), "utf8").toString(
     "base64url",
   );
@@ -211,7 +210,7 @@ export async function createTimeline(
   projectId: string,
   name: string,
 ): Promise<Timeline> {
-  if (!name || !name.trim()) {
+  if (!name?.trim()) {
     throw new TimelineValidationError("Timeline name is required.");
   }
   const trimmed = name.trim();
@@ -336,7 +335,7 @@ export async function renameTimeline(
   name: string,
   expectedRevision: number,
 ): Promise<Timeline> {
-  if (!name || !name.trim()) {
+  if (!name?.trim()) {
     throw new TimelineValidationError("Timeline name is required.");
   }
   const trimmed = name.trim();
@@ -498,7 +497,7 @@ function applyOperation(
   const next = cloneTimeline(timeline);
   const clipIndex = (id: string) =>
     next.clips.findIndex((c) => c.clipId === id);
-  const trackIndex = (id: string) =>
+  const _trackIndex = (id: string) =>
     next.tracks.findIndex((t) => t.trackId === id);
 
   switch (operation.kind) {

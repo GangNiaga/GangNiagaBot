@@ -1,10 +1,12 @@
+import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, test } from "bun:test";
 import {
   createEvaluationCase,
   validateEvaluationCases,
 } from "../src/evaluation/cases.js";
+import { CAPABILITY_HANDLERS } from "../src/evaluation/handlers.js";
+import { computeMetrics } from "../src/evaluation/metrics.js";
 import {
   createTraceMetadata,
   generateReceipt,
@@ -14,8 +16,6 @@ import {
   evaluateCases,
   releaseReady,
 } from "../src/evaluation/runner.js";
-import { CAPABILITY_HANDLERS } from "../src/evaluation/handlers.js";
-import { computeMetrics } from "../src/evaluation/metrics.js";
 import type {
   CapabilityHandler,
   CapabilityId,
@@ -57,7 +57,7 @@ function createMockResult(
 
 function createMockResolver(): EvidenceResolver {
   return {
-    async verifyEvidence(ref, runIdentity, caseIdentity, signal) {
+    async verifyEvidence(ref, _runIdentity, _caseIdentity, signal) {
       if (signal.aborted) return false;
       return ref === "/evidence/1.json" || ref === "/evidence/2.json";
     },
@@ -92,7 +92,7 @@ function createContext(
 
 function createFakeResolver(shouldPass: boolean): EvidenceResolver {
   return {
-    async verifyEvidence(ref, runIdentity, caseIdentity, signal) {
+    async verifyEvidence(ref, _runIdentity, _caseIdentity, signal) {
       if (signal.aborted) return false;
       if (!shouldPass) return false;
       return ref === "/evidence/1.json" || ref === "/evidence/2.json";
@@ -106,19 +106,25 @@ describe("evaluation cases validation", () => {
   });
 
   test("rejects missing capabilityId", () => {
-    expect(() => createMockCase({ capabilityId: "" as any })).toThrow();
+    expect(() =>
+      createMockCase({ capabilityId: "" as unknown as never }),
+    ).toThrow();
   });
 
   test("rejects unsupported capabilityId", () => {
-    expect(() => createMockCase({ capabilityId: "unknown" as any })).toThrow();
+    expect(() =>
+      createMockCase({ capabilityId: "unknown" as unknown as never }),
+    ).toThrow();
   });
 
   test("rejects missing locale", () => {
-    expect(() => createMockCase({ locale: "" as any })).toThrow();
+    expect(() => createMockCase({ locale: "" as unknown as never })).toThrow();
   });
 
   test("rejects unsupported locale", () => {
-    expect(() => createMockCase({ locale: "fr" as any })).toThrow();
+    expect(() =>
+      createMockCase({ locale: "fr" as unknown as never }),
+    ).toThrow();
   });
 
   test("rejects missing fixtureVersion", () => {
@@ -130,11 +136,15 @@ describe("evaluation cases validation", () => {
   });
 
   test("rejects null expected", () => {
-    expect(() => createMockCase({ expected: null as any })).toThrow();
+    expect(() =>
+      createMockCase({ expected: null as unknown as never }),
+    ).toThrow();
   });
 
   test("rejects array expected", () => {
-    expect(() => createMockCase({ expected: [] as any })).toThrow();
+    expect(() =>
+      createMockCase({ expected: [] as unknown as never }),
+    ).toThrow();
   });
 
   test("rejects empty expected object", () => {
@@ -142,11 +152,13 @@ describe("evaluation cases validation", () => {
   });
 
   test("rejects non-plain input object", () => {
-    expect(() => createMockCase({ input: [] as any })).toThrow();
+    expect(() => createMockCase({ input: [] as unknown as never })).toThrow();
   });
 
   test("rejects non-plain expected object", () => {
-    expect(() => createMockCase({ expected: new Map() as any })).toThrow();
+    expect(() =>
+      createMockCase({ expected: new Map() as unknown as never }),
+    ).toThrow();
   });
 
   test("detects duplicate case ids", () => {
@@ -166,7 +178,7 @@ describe("evaluation cases validation", () => {
 describe("evaluation runner", () => {
   describe("evaluateCases", () => {
     test("passes when observed matches expected with nonempty evidence", async () => {
-      const handler: CapabilityHandler = async (input) => ({
+      const handler: CapabilityHandler = async (_input) => ({
         observed: { route: "support" },
         evidencePaths: ["/evidence/1.json"],
       });
@@ -189,7 +201,7 @@ describe("evaluation runner", () => {
     });
 
     test("passes with evidence resolver verification", async () => {
-      const handler: CapabilityHandler = async (input) => ({
+      const handler: CapabilityHandler = async (_input) => ({
         observed: { route: "support" },
         evidencePaths: ["/evidence/1.json"],
       });
@@ -212,7 +224,7 @@ describe("evaluation runner", () => {
     });
 
     test("fails when evidence resolver returns false", async () => {
-      const handler: CapabilityHandler = async (input) => ({
+      const handler: CapabilityHandler = async (_input) => ({
         observed: { route: "support" },
         evidencePaths: ["/evidence/1.json"],
       });
@@ -235,7 +247,7 @@ describe("evaluation runner", () => {
     });
 
     test("fails when evidence resolver throws", async () => {
-      const handler: CapabilityHandler = async (input) => ({
+      const handler: CapabilityHandler = async (_input) => ({
         observed: { route: "support" },
         evidencePaths: ["/evidence/1.json"],
       });
@@ -262,7 +274,7 @@ describe("evaluation runner", () => {
     });
 
     test("fails when observed does not match expected", async () => {
-      const handler: CapabilityHandler = async (input) => ({
+      const handler: CapabilityHandler = async (_input) => ({
         observed: { route: "sales" },
         evidencePaths: ["/evidence/1.json"],
       });
@@ -289,7 +301,7 @@ describe("evaluation runner", () => {
     });
 
     test("blocked for provider mode (no provider execution in offline slice)", async () => {
-      const handler: CapabilityHandler = async (input) => ({
+      const handler: CapabilityHandler = async (_input) => ({
         observed: { route: "support" },
         evidencePaths: ["/evidence/1.json"],
       });
@@ -328,7 +340,7 @@ describe("evaluation runner", () => {
     });
 
     test("timeout produces explicit nonpass fail result (external abort)", async () => {
-      const handler: CapabilityHandler = async (input, signal) => {
+      const handler: CapabilityHandler = async (_input, _signal) => {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         return { observed: {}, evidencePaths: [] };
       };
@@ -347,7 +359,7 @@ describe("evaluation runner", () => {
     });
 
     test("per-case timeout marks fail without external abort", async () => {
-      const handler: CapabilityHandler = async (input, signal) => {
+      const handler: CapabilityHandler = async (_input, _signal) => {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         return { observed: { route: "support" }, evidencePaths: [] };
       };
@@ -366,7 +378,7 @@ describe("evaluation runner", () => {
     });
 
     test("cancellation during handler marks fail not pass", async () => {
-      const handler: CapabilityHandler = async (input, signal) => {
+      const handler: CapabilityHandler = async (_input, _signal) => {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         return { observed: { route: "support" }, evidencePaths: [] };
       };
@@ -386,7 +398,7 @@ describe("evaluation runner", () => {
     });
 
     test("sync abort before handler call marks fail", async () => {
-      const handler: CapabilityHandler = async (input) => ({
+      const handler: CapabilityHandler = async (_input) => ({
         observed: { route: "support" },
         evidencePaths: ["/evidence/1.json"],
       });
@@ -404,9 +416,9 @@ describe("evaluation runner", () => {
     });
 
     test("parent abort listener cleanup verified: handler receives abort after parent abort", async () => {
-      let receivedSignal: AbortSignal | null = null;
-      const handler: CapabilityHandler = async (input, signal) => {
-        receivedSignal = signal;
+      let _receivedSignal: AbortSignal | null = null;
+      const handler: CapabilityHandler = async (_input, signal) => {
+        _receivedSignal = signal;
         await new Promise((resolve) => setTimeout(resolve, 10));
         return {
           observed: { route: "support" },
@@ -479,7 +491,7 @@ describe("evaluation runner", () => {
     });
 
     test("empty evidence paths fails even if results match", async () => {
-      const handler: CapabilityHandler = async (input) => ({
+      const handler: CapabilityHandler = async (_input) => ({
         observed: { route: "support" },
         evidencePaths: [],
       });
@@ -503,7 +515,7 @@ describe("evaluation runner", () => {
     });
 
     test("duplicate case IDs produce fail for duplicates", async () => {
-      const handler: CapabilityHandler = async (input) => ({
+      const handler: CapabilityHandler = async (_input) => ({
         observed: { route: "support" },
         evidencePaths: ["/evidence/1.json"],
       });
@@ -744,11 +756,13 @@ describe("evaluation runner", () => {
 
       expect(results[0].status).toBe("pass");
       expect(capturedInput).not.toBe(cases[0].input);
-      expect((cases[0].input as any).mutated).toBeUndefined();
+      expect(
+        (cases[0].input as Record<string, unknown>).mutated,
+      ).toBeUndefined();
     });
 
     test("snapshot immutability: handler mutating expected does not affect result", async () => {
-      const handler: CapabilityHandler = async (input) => {
+      const handler: CapabilityHandler = async (_input) => {
         return {
           observed: { route: "support" },
           evidencePaths: ["/evidence/1.json"],
@@ -788,7 +802,7 @@ describe("evaluation runner", () => {
     });
 
     test("deadline dispose called on fail path", async () => {
-      const handler: CapabilityHandler = async (input) => {
+      const handler: CapabilityHandler = async (_input) => {
         return {
           observed: { route: "sales" },
           evidencePaths: ["/evidence/1.json"],
@@ -807,7 +821,7 @@ describe("evaluation runner", () => {
     });
 
     test("deadline dispose called on timeout path", async () => {
-      const handler: CapabilityHandler = async (input, signal) => {
+      const handler: CapabilityHandler = async (_input, _signal) => {
         await new Promise((resolve) => setTimeout(resolve, 1000));
         return {
           observed: { route: "support" },
@@ -1034,12 +1048,13 @@ describe("results utilities", () => {
       expect(metadata.evidenceCount).toBe(1);
       expect(metadata.timestamp).toBeDefined();
       // Ensure no raw payload fields
-      expect((metadata as any).input).toBeUndefined();
-      expect((metadata as any).expected).toBeUndefined();
-      expect((metadata as any).observed).toBeUndefined();
-      expect((metadata as any).query).toBeUndefined();
-      expect((metadata as any).content).toBeUndefined();
-      expect((metadata as any).raw).toBeUndefined();
+      const metadataRecord = metadata as unknown as Record<string, unknown>;
+      expect(metadataRecord.input).toBeUndefined();
+      expect(metadataRecord.expected).toBeUndefined();
+      expect(metadataRecord.observed).toBeUndefined();
+      expect(metadataRecord.query).toBeUndefined();
+      expect(metadataRecord.content).toBeUndefined();
+      expect(metadataRecord.raw).toBeUndefined();
     });
   });
 
@@ -1086,7 +1101,7 @@ describe("results utilities", () => {
 });
 
 describe("real capability handlers", () => {
-  const context = createContext({
+  const _context = createContext({
     handlers: new Map(CAPABILITY_HANDLERS),
   });
 
@@ -1224,7 +1239,7 @@ describe("real capability handlers", () => {
   });
 
   test("all handlers produce nonempty evidence paths", async () => {
-    for (const [capabilityId, handler] of CAPABILITY_HANDLERS) {
+    for (const [_capabilityId, handler] of CAPABILITY_HANDLERS) {
       const result = await handler(
         { query: "test" },
         new AbortController().signal,
@@ -1544,7 +1559,7 @@ describe("evaluation metrics", () => {
 
 describe("provider evaluation opt-in", () => {
   test("provider mode is blocked in offline slice without provider evaluator", async () => {
-    const handler: CapabilityHandler = async (input) => ({
+    const handler: CapabilityHandler = async (_input) => ({
       observed: { route: "support" },
       evidencePaths: ["/evidence/1.json"],
     });

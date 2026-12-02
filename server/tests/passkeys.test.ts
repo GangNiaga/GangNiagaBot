@@ -316,7 +316,10 @@ function makeApp(service: PasskeyService) {
     });
     await next();
   });
-  const requireUser = async (context: any, next: any) => {
+  const requireUser: Parameters<typeof createPasskeyRoutes>[1] = async (
+    _context,
+    next,
+  ) => {
     await next();
   };
   app.route("/", createPasskeyRoutes(service, requireUser));

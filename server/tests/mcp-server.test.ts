@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { Hono } from "hono";
-import { createMcpServerHandler } from "../src/plugins/mcp-server";
 import type { AppVariables } from "../src/auth/guards";
+import { createMcpServerHandler } from "../src/plugins/mcp-server";
 import type { GrantedPlugins } from "../src/plugins/store";
 
 const read = {
@@ -81,7 +81,7 @@ function fixture() {
     suffix = "?botId=owned",
     headers: Record<string, string> = {},
   ) => {
-    const response = await app.request("/mcp" + suffix, {
+    const response = await app.request(`/mcp${suffix}`, {
       method: "POST",
       headers: {
         "content-type": "application/json",

@@ -1,22 +1,22 @@
-import { useQuery, useQueries } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState, type CSSProperties } from "react";
-import { spriteLayout } from "@/lib/living-agent-atlas";
-import { THE_GANG } from "@/lib/gang-characters";
+import { type CSSProperties, useEffect, useState } from "react";
+import { NiagaIcon } from "@/components/edition/niaga-icons";
 import { agentListQueryOptions } from "@/lib/agents/queries";
 import {
   botActivityQueryOptions,
   botAttentionQueryOptions,
 } from "@/lib/bot-lifecycle/queries";
+import { THE_GANG } from "@/lib/gang-characters";
+import { appConfig } from "@/lib/generated/application-config";
+import { spriteLayout } from "@/lib/living-agent-atlas";
 import {
   freshActivity,
-  resolveLivingStatus,
   type LivingStatus,
-  petdexRowFor,
   PETDEX_ROWS,
+  petdexRowFor,
+  resolveLivingStatus,
 } from "@/lib/living-agent-state";
-import { NiagaIcon } from "@/components/edition/niaga-icons";
-import { appConfig } from "@/lib/generated/application-config";
 
 type Character = (typeof THE_GANG)[number];
 // Optional source-derived master artwork and reviewed strips. Vite embeds local assets; no user-supplied URLs.
@@ -33,7 +33,7 @@ try {
   /* static master fallback */
 }
 const asset = (name: string) =>
-  artwork["/src/assets/brand/pixel/living/" + name];
+  artwork[`/src/assets/brand/pixel/living/${name}`];
 const icons = {
   unknown: "more",
   quiet: "more",
@@ -76,12 +76,12 @@ function LivingSprite({
           style={
             {
               backgroundImage: `url("${src}")`,
-              "--sprite-columns": layout.columns * 100 + "%",
-              "--sprite-rows": layout.rows * 100 + "%",
-              "--sprite-row": layout.rowPercent + "%",
-              "--sprite-end": layout.endPercent + "%",
+              "--sprite-columns": `${layout.columns * 100}%`,
+              "--sprite-rows": `${layout.rows * 100}%`,
+              "--sprite-row": `${layout.rowPercent}%`,
+              "--sprite-end": `${layout.endPercent}%`,
               "--sprite-frames": layout.frames,
-              "--sprite-duration": layout.durationMs + "ms",
+              "--sprite-duration": `${layout.durationMs}ms`,
             } as CSSProperties
           }
         />
@@ -122,12 +122,12 @@ export function LivingCharacter({
   status: LivingStatus;
 }) {
   const row = petdexRowFor(status.phase);
-  const atlas = asset(character.id + "-atlas.png");
+  const atlas = asset(`${character.id}-atlas.png`);
   const pilot =
     !atlas && status.phase === "working" && character.id === "boss"
       ? asset("boss-working.png")
       : undefined;
-  const master = asset(character.id + "-master.png") ?? character.image;
+  const master = asset(`${character.id}-master.png`) ?? character.image;
   const sprite =
     status.phase !== "unknown" && status.phase !== "paused"
       ? (atlas ?? pilot)

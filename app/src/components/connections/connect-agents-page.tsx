@@ -76,7 +76,7 @@ export function AgentConnectionCatalog({
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Client | null>(null);
   const matches = clients.filter((entry) =>
-    (entry.name + " " + entry.description + " " + entry.group)
+    `${entry.name} ${entry.description} ${entry.group}`
       .toLowerCase()
       .includes(query.trim().toLowerCase()),
   );
@@ -98,7 +98,7 @@ export function AgentConnectionCatalog({
       {selected ? (
         <section
           className="rounded-xl border bg-card p-4 sm:p-6 space-y-4"
-          aria-label={selected.name + " setup"}
+          aria-label={`${selected.name} setup`}
         >
           <Button
             type="button"
@@ -203,7 +203,7 @@ export function AgentConnectionCatalog({
                       type="button"
                       size="sm"
                       variant="outline"
-                      aria-label={"Connect " + entry.name}
+                      aria-label={`Connect ${entry.name}`}
                       onClick={() => setSelected(entry)}
                     >
                       Connect <IconArrowUpRight />

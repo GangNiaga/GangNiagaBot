@@ -8,7 +8,6 @@ import {
   resetSceneStore,
   type Scene,
   type SceneDetectionInput,
-  SceneNotFoundError,
   SceneValidationError,
 } from "../src/library/scenes";
 

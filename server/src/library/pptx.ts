@@ -23,7 +23,7 @@ const REL_SLIDE_MASTER = `${R_NS}/slideMaster`;
 const REL_SLIDE = `${R_NS}/slide`;
 const REL_NOTES_SLIDE = `${R_NS}/notesSlide`;
 const REL_IMAGE = `${R_NS}/image`;
-const REL_THEME = `${R_NS}/theme`;
+const _REL_THEME = `${R_NS}/theme`;
 const REL_SLIDE_LAYOUT = `${R_NS}/slideLayout`;
 
 const CT_DEFAULT_RELS =
@@ -229,7 +229,7 @@ function presentationXml(slideCount: number): string {
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><presentation xmlns="${P_NS}" xmlns:a="${A_NS}" xmlns:r="${R_NS}"><sldMasterIdLst>${masters}</sldMasterIdLst><sldIdLst>${slides}</sldIdLst><sldSz cx="12192000" cy="6858000"/><notesSz cx="7500000" cy="7500000"/></presentation>`;
 }
 
-function presentationRels(slideCount: number, imageCount: number): string {
+function _presentationRels(slideCount: number, _imageCount: number): string {
   const relationships: { id: string; type: string; target: string }[] = [
     {
       id: "rId1",
@@ -296,7 +296,7 @@ function shapeXml(
 function slideXml(
   slideIndex: number,
   slide: PptxSlide,
-  notesRelId: number,
+  _notesRelId: number,
   imageRelIds: (number | undefined)[],
 ): string {
   const titleBody = paragraphRuns(slide.title);
@@ -345,7 +345,7 @@ function slideRels(
   return rels(items);
 }
 
-function notesXml(slideIndex: number, notes: string): string {
+function notesXml(_slideIndex: number, notes: string): string {
   const notesBody = notes ? paragraphRuns(notes) : "";
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><notes xmlns="${P_NS}" xmlns:a="${A_NS}" xmlns:r="${R_NS}"><cSld><spTree><nvGrpSpPr><cNvPr id="1" name=""/><cNvPr/></nvGrpSpPr><grpSpPr><xfrm><off x="0" y="0"/><ext cx="0" cy="0"/></xfrm><ch/></grpSpPr></spTree><clrMapOvr><a:masterClrMapping/></clrMapOvr></cSld><notesTx><a:bodyPr/><a:lstStyle/>${notesBody}</notesTx></notes>`;
 }

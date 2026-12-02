@@ -3,7 +3,7 @@ import { Hono, type MiddlewareHandler } from "hono";
 import type { AccessContextVariables } from "../src/access/context";
 import type { AppVariables, AuthenticatedActor } from "../src/auth/guards";
 import type { Database } from "../src/db/client";
-import { libraryFolderEntries, libraryFolders } from "../src/db/schema/library";
+import { libraryFolders } from "../src/db/schema/library";
 import { createLibraryRoutes } from "../src/library/routes";
 import {
   generatePptx,
@@ -18,7 +18,7 @@ function makeDatabase(entries: Map<string, { folderId: string }>): Database {
   return {
     select: () =>
       ({
-        from: (table: unknown) => {
+        from: (_table: unknown) => {
           const rows = Array.from(entries.values()).map((e) => ({
             id: e.folderId,
             folderId: e.folderId,
@@ -27,7 +27,7 @@ function makeDatabase(entries: Map<string, { folderId: string }>): Database {
             revision: 1,
           }));
           return {
-            where: (condition: unknown) => {
+            where: (_condition: unknown) => {
               return {
                 limit: (n: number) => {
                   const match = rows.slice(0, n);
@@ -319,7 +319,7 @@ describe("Slide artifact routes", () => {
   });
 
   test("register stores the artifact entry and rejects duplicates", async () => {
-    const artifactId = "artifact-register-1";
+    const _artifactId = "artifact-register-1";
     const app = makeApp(
       makeRouteDatabase({
         folders: [personalFolder],

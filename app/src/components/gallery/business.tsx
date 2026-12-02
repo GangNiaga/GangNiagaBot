@@ -1,11 +1,11 @@
 import {
-  CashForecastProps,
   CASH_FORECAST_DESCRIPTION,
   CASH_FORECAST_EXAMPLE,
-  calculateForecast,
   type CashForecastInput,
+  CashForecastProps,
+  calculateForecast,
 } from "@openbot/shared/ceo-cash-forecast";
-import { useState, type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { z } from "zod";
 import type { GalleryComponent } from "@/lib/copilot/gallery-registry";
 import { GalleryFrame } from "./frame";
@@ -377,14 +377,14 @@ function Economics(p: z.infer<typeof UnitEconomicsProps>) {
               ["Contribution after ads", money(contribution - v.adSpendMyr)],
               [
                 "Contribution margin",
-                (((v.priceMyr - v.variableCostMyr) / v.priceMyr) * 100).toFixed(
-                  1,
-                ) + "%",
+                `${(
+                  ((v.priceMyr - v.variableCostMyr) / v.priceMyr) * 100
+                ).toFixed(1)}%`,
               ],
               [
                 "ROAS",
                 v.adSpendMyr > 0
-                  ? (revenue / v.adSpendMyr).toFixed(2) + "×"
+                  ? `${(revenue / v.adSpendMyr).toFixed(2)}×`
                   : "Not defined",
               ],
               [

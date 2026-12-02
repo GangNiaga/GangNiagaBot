@@ -1,6 +1,5 @@
 import {
   type AnyPgColumn,
-  boolean,
   index,
   integer,
   pgTable,

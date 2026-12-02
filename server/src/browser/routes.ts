@@ -1554,20 +1554,16 @@ export function createBrowserRoutes(deps: BrowserRouteDeps) {
         );
       }
       const bytes = await response.arrayBuffer();
+      const contentLength = response.headers.get("content-length");
+      const contentDisposition = response.headers.get("content-disposition");
       return new Response(bytes, {
         status: response.status,
         headers: {
           "content-type":
             response.headers.get("content-type") ?? "application/octet-stream",
-          ...(response.headers.get("content-length")
-            ? { "content-length": response.headers.get("content-length")! }
-            : {}),
-          ...(response.headers.get("content-disposition")
-            ? {
-                "content-disposition": response.headers.get(
-                  "content-disposition",
-                )!,
-              }
+          ...(contentLength ? { "content-length": contentLength } : {}),
+          ...(contentDisposition
+            ? { "content-disposition": contentDisposition }
             : {}),
           "x-content-type-options": "nosniff",
           "cache-control": "private, no-store",

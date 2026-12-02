@@ -41,6 +41,12 @@ import {
   type AuditStore,
   recordAuditEvent,
 } from "../audit";
+import {
+  createScriptEngine,
+  ScriptCancelledError,
+  ScriptError,
+  type ScriptValue,
+} from "../automation/script-engine";
 import { withUntrustedNotice } from "../untrusted-content";
 import {
   ComputerStillStartingError,
@@ -59,13 +65,6 @@ import {
 } from "./computer-key";
 import { computerTokenOf } from "./computer-token";
 import { checkComputerAddress } from "./target";
-import {
-  ScriptCancelledError,
-  ScriptError,
-  createScriptEngine,
-  type ScriptResult,
-  type ScriptValue,
-} from "../automation/script-engine";
 
 export {
   ActionUnfinishedError,
@@ -127,15 +126,6 @@ import {
   type PolicyDecision,
   policyInitiator,
 } from "./policy";
-import {
-  type DeclaredSiteTool,
-  type SiteTool,
-  type SiteToolApprovalGate,
-  type SiteToolCallResult,
-  callSiteTool as callSiteToolFn,
-  discoverSiteTools as discoverSiteToolsFromDeclared,
-  UnknownSiteToolError,
-} from "./site-tools";
 import type {
   ComputerProvider,
   ComputerTarget,
@@ -174,6 +164,15 @@ import type {
   WriteFileInput,
   WriteFileResult,
 } from "./schema";
+import {
+  callSiteTool as callSiteToolFn,
+  type DeclaredSiteTool,
+  discoverSiteTools as discoverSiteToolsFromDeclared,
+  type SiteTool,
+  type SiteToolApprovalGate,
+  type SiteToolCallResult,
+  UnknownSiteToolError,
+} from "./site-tools";
 import {
   createInMemorySnapshotStore,
   type SnapshotStore,
@@ -685,7 +684,7 @@ export function createComputerGateway(
    */
   async function callSiteTool(
     seat: ComputerSeat,
-    actor: ActionActor,
+    _actor: ActionActor,
     input: { ref: string; args: unknown; toolCallId?: string },
     signal?: AbortSignal,
     options?: {

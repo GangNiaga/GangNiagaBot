@@ -1,15 +1,15 @@
-import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { type ReactNode, useMemo, useState } from "react";
 import { IconSearch } from "@/components/edition/niaga-icons";
+import { PageSection } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PageSection } from "@/components/layout/page-shell";
-import { ConnectorBrandLogo, connectorLogo } from "./connector-brand-logo";
-import { ConnectionTile } from "./connection-tile";
-import { useManagePaths } from "@/lib/manage-paths";
-import type { ConnectionRow } from "@/lib/connections/rows";
-import type { CatalogueItem } from "@/lib/plugins/queries";
 import directory from "@/lib/connections/composio-directory.json";
+import type { ConnectionRow } from "@/lib/connections/rows";
+import { useManagePaths } from "@/lib/manage-paths";
+import type { CatalogueItem } from "@/lib/plugins/queries";
+import { ConnectionTile } from "./connection-tile";
+import { ConnectorBrandLogo, connectorLogo } from "./connector-brand-logo";
 
 type Entry = {
   id: string;
@@ -86,7 +86,7 @@ export function unifiedEntries(
   const external: Entry[] = directory.entries
     .filter((e) => !keys.has(norm(e.slug)) && !names.has(norm(e.title)))
     .map((e) => ({
-      id: "catalogue:" + e.slug,
+      id: `catalogue:${e.slug}`,
       title: e.title,
       summary: "Managed connector · setup required",
       slug: e.slug,
@@ -160,10 +160,10 @@ export function DiscoverConnectors({
         >
           {(
             [
-              ["all", "All apps (" + entries.length.toLocaleString() + ")"],
+              ["all", `All apps (${entries.length.toLocaleString()})`],
               [
                 "connected",
-                ready ? "Connected (" + connected.length + ")" : "Connected",
+                ready ? `Connected (${connected.length})` : "Connected",
               ],
               ["setup", "Needs setup"],
             ] as const
@@ -250,7 +250,7 @@ export function DiscoverConnectors({
               return (
                 <ConnectionTile
                   key={e.id}
-                  testId={"catalogue-" + e.id}
+                  testId={`catalogue-${e.id}`}
                   title={e.title}
                   summary={
                     e.native ? e.summary : "Available through managed apps"

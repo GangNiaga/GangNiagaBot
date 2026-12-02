@@ -1,5 +1,4 @@
 import { integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
-import { users } from "./core";
 
 export const browserProcedures = pgTable("browser_procedures", {
   id: uuid("id").primaryKey().defaultRandom(),

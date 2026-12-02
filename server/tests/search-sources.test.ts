@@ -6,7 +6,7 @@ import {
   createGroupMessageAdapter,
   escapeLikePattern,
 } from "../src/search/sources";
-import type { SearchHit, SearchSourceAdapter } from "../src/search/types";
+import type { SearchSourceAdapter } from "../src/search/types";
 
 type MockDatabase = Database & {
   select: ReturnType<typeof vi.fn>;
@@ -31,13 +31,13 @@ const createUserContext = (userId: string): AccessContext => ({
   requestId: "test-request-id",
 });
 
-const createBotContext = (botId: string): AccessContext => ({
+const _createBotContext = (botId: string): AccessContext => ({
   actor: { id: botId, email: "bot@example.com", role: "user" },
   scope: { kind: "personal", ownerUserId: botId },
   requestId: "test-request-id",
 });
 
-const createCompanyContext = (
+const _createCompanyContext = (
   userId: string,
   companyId: string,
 ): AccessContext => ({

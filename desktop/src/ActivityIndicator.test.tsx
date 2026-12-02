@@ -30,7 +30,7 @@ afterEach(() => {
 });
 
 /** Press Space and flush the component's async keep-awake round trip. */
-async function startAwake(view: ReturnType<typeof render>) {
+async function startAwake(_view: ReturnType<typeof render>) {
   await act(async () => {
     fireEvent.keyDown(document.documentElement, { key: " " });
     await new Promise((resolve) => setTimeout(resolve, 0));

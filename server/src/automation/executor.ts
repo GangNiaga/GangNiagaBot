@@ -14,14 +14,12 @@ import type {
   ControlWorkflowInput,
   ControlWorkflowResult,
   ExternalReceipt,
-  ExecutionMode,
-  RunStatus,
   RunExecutionConfig,
-  StepCompletedResult,
+  RunStatus,
+  StartWorkflowInput,
   StepEffect,
   StepOutcome,
   StepStatus,
-  StartWorkflowInput,
 } from "./types";
 
 function isTerminal(status: RunStatus | StepStatus): boolean {
@@ -34,17 +32,17 @@ function isRetryableEffect(effect: StepEffect): boolean {
   return effect === "read_only" || effect === "idempotent";
 }
 
-function reasonOf(error: unknown): string {
+function _reasonOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
 /** A step status that still represents work not yet finished. */
-function isLive(status: StepStatus): boolean {
+function _isLive(status: StepStatus): boolean {
   return status === "pending" || status === "running" || status === "waiting";
 }
 
 /** The outgoing edges of a node within a graph. */
-function outgoingEdgesOf(
+function _outgoingEdgesOf(
   graph: { edges: Array<{ from: string; to: string; branch?: string }> },
   from: string,
 ) {
@@ -52,7 +50,7 @@ function outgoingEdgesOf(
 }
 
 /** The incoming edges of a node within a graph. */
-function incomingEdgesOf(
+function _incomingEdgesOf(
   graph: { edges: Array<{ from: string; to: string; branch?: string }> },
   to: string,
 ) {
@@ -60,7 +58,7 @@ function incomingEdgesOf(
 }
 
 /** The config fixed for this run, with safe defaults. */
-function runConfigOf(run: {
+function _runConfigOf(run: {
   config?: RunExecutionConfig | null | undefined;
 }): Required<RunExecutionConfig> {
   return {
@@ -72,7 +70,7 @@ function runConfigOf(run: {
 }
 
 /** A schema violation turns a step's outcome into a failure, reported in plain words. */
-function schemaFailure(reason: string): StepOutcome {
+function _schemaFailure(reason: string): StepOutcome {
   return { kind: "failed", error: `schema validation: ${reason}` };
 }
 

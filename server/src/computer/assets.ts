@@ -1,9 +1,7 @@
-import * as path from "path";
+import * as path from "node:path";
 import type { ActionActor, ComputerGateway } from "./gateway";
 import type {
-  ListFilesInput,
   ListFilesResult,
-  ReadFileInput,
   RunCommandInput,
   WriteFileInput,
 } from "./schema";
@@ -310,7 +308,7 @@ export async function scaffoldProject(
   if (engine === "threejs") {
     await write(
       `${target}/package.json`,
-      JSON.stringify(
+      `${JSON.stringify(
         {
           name: "game-project",
           version: "0.1.0",
@@ -325,7 +323,7 @@ export async function scaffoldProject(
         },
         null,
         2,
-      ) + "\n",
+      )}\n`,
     );
     await write(
       `${target}/index.html`,

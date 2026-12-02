@@ -29,7 +29,7 @@ export function taskNoticeTag(taskId: string): string {
 
 /** Whether a task should raise a native notification: not resolved, with a conversation to open. */
 export function shouldRaiseTaskNotification(task: TaskNotice): boolean {
-  if (!task.channelId || !task.channelId.trim()) return false;
+  if (!task.channelId?.trim()) return false;
   if (task.status === "resolved") return false;
   return true;
 }
@@ -65,7 +65,7 @@ export async function notifyTask(task: TaskNotice): Promise<boolean> {
  * the notification is the OS toast, not a screen surface.
  */
 export function TaskNotification({ task }: { task: TaskNotice }): null {
-  const [raised, setRaised] = useState(false);
+  const [_raised, setRaised] = useState(false);
   const raise = useCallback(() => {
     let current = true;
     void notifyTask(task).then((didRaise) => {

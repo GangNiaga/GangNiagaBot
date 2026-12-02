@@ -30,7 +30,7 @@ export const modelPolicies = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [],
+  (_table) => [],
 );
 
 export const modelBudgetReservations = pgTable(
@@ -47,7 +47,7 @@ export const modelBudgetReservations = pgTable(
       .defaultNow(),
     settledAt: timestamp("settled_at", { withTimezone: true }),
   },
-  (table) => [],
+  (_table) => [],
 );
 
 export type ModelChoice = {

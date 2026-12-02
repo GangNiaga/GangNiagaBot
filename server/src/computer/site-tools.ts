@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { UNTRUSTED_TAG, untrustedNotice } from "../untrusted-content";
+import { untrustedNotice } from "../untrusted-content";
 
 /** A tool a website offers through WebMCP, discovered from the page the Bot is on. */
 export type SiteToolEffect = "read" | "write";
@@ -370,7 +370,7 @@ export async function callSiteTool(options: {
   candidate?: SiteToolApprovalCandidate;
 }): Promise<SiteToolCallResult> {
   const { tool, dispatch, approvalGate } = options;
-  const execution = options.execution ?? {};
+  const _execution = options.execution ?? {};
 
   // Deny unsafe fallback: only a tool this page offered and that capability negotiation agreed is
   // ready may be called. An unknown or not-ready ref is refused, never guessed at.

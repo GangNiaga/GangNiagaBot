@@ -82,7 +82,7 @@ export function ProjectAttach({
   const [entryCount, setEntryCount] = useState(readEntryCount);
   const [consent, setConsent] = useState(false);
   const [project, setProject] = useState<Project | null>(null);
-  const [outcome, setOutcome] = useState<AttachOutcome | null>(null);
+  const [_outcome, setOutcome] = useState<AttachOutcome | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [secretLabel, setSecretLabel] = useState("");
 
@@ -123,7 +123,7 @@ export function ProjectAttach({
     }
   }, [folder, entryCount, consent, onAttached]);
 
-  const giveConsent = useCallback(() => {
+  const _giveConsent = useCallback(() => {
     if (!project) return;
     try {
       const next = attachConsent(project);

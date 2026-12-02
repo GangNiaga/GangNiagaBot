@@ -1,4 +1,4 @@
-import type { TranscriptSegment, TranscriptWord } from "./transcripts";
+import type { TranscriptSegment } from "./transcripts";
 
 export type SubtitleFormat = "srt" | "vtt";
 
@@ -55,7 +55,7 @@ function formatVttTimestamp(seconds: number): string {
  */
 function buildCues(segments: TranscriptSegment[]): SubtitleCue[] {
   const rawCues = segments
-    .filter((s) => s.text && s.text.trim())
+    .filter((s) => s.text?.trim())
     .map((segment, index) => {
       const start = Math.max(0, segment.start);
       const end = segment.end > start ? segment.end : start + 1;
@@ -113,7 +113,7 @@ export function generateSubtitles(
 
   return {
     format,
-    content: lines.join("\n").trimEnd() + "\n",
+    content: `${lines.join("\n").trimEnd()}\n`,
     cues,
   };
 }

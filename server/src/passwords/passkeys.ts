@@ -202,7 +202,7 @@ export function createPasskeyService(deps: {
       input.ownerUserId,
       input.ceremonyId,
     );
-    if (!ceremony || ceremony.kind !== "registration")
+    if (ceremony?.kind !== "registration")
       throw new PasskeyRefusedError("There is no such passkey ceremony.", 404);
     if (isFinalPasskey(ceremony.status))
       throw new PasskeyRefusedError("That ceremony has already finished.", 409);
@@ -276,7 +276,7 @@ export function createPasskeyService(deps: {
       input.ownerUserId,
       input.ceremonyId,
     );
-    if (!ceremony || ceremony.kind !== "authentication")
+    if (ceremony?.kind !== "authentication")
       throw new PasskeyRefusedError("There is no such passkey ceremony.", 404);
     if (isFinalPasskey(ceremony.status))
       throw new PasskeyRefusedError("That ceremony has already finished.", 409);

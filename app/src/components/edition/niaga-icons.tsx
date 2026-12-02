@@ -1,8 +1,8 @@
-import * as Tabler from "@tabler/icons-react";
 import type { IconProps } from "@tabler/icons-react";
+import * as Tabler from "@tabler/icons-react";
 import { forwardRef, type SVGProps } from "react";
 import { appConfig } from "@/lib/generated/application-config";
-import { niagaIconPaths, type NiagaIconName } from "@/lib/niaga-icon-paths";
+import { type NiagaIconName, niagaIconPaths } from "@/lib/niaga-icon-paths";
 
 export * from "@tabler/icons-react";
 export type { NiagaIconName } from "@/lib/niaga-icon-paths";
@@ -67,7 +67,7 @@ export function createNiagaIcon(
       );
     },
   );
-  Component.displayName = "NiagaIcon(" + name + ")";
+  Component.displayName = `NiagaIcon(${name})`;
   return Component;
 }
 export const IconPlus = createNiagaIcon("add", Tabler.IconPlus);
