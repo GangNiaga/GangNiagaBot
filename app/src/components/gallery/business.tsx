@@ -97,11 +97,21 @@ const ExecutiveBriefingProps = z.object({
   decisions: z.array(shortText).max(5),
 });
 
+function withStableKeys<T>(items: readonly T[], base: (item: T) => string) {
+  const seen = new Map<string, number>();
+  return items.map((item) => {
+    const raw = base(item);
+    const count = (seen.get(raw) ?? 0) + 1;
+    seen.set(raw, count);
+    return { item, key: count === 1 ? raw : `${raw}#${count}` };
+  });
+}
+
 function List({ values }: { values: string[] }) {
   return values.length ? (
     <ul className="list-disc space-y-1 pl-5">
-      {values.map((v, i) => (
-        <li key={`${v}-${i}`}>{v}</li>
+      {withStableKeys(values, (v) => v).map(({ item: v, key }) => (
+        <li key={key}>{v}</li>
       ))}
     </ul>
   ) : (
@@ -123,18 +133,17 @@ function Evidence({
 }) {
   return (
     <ul className="divide-y">
-      {entries.map((e, i) => (
-        <li
-          key={`${e.label}-${e.reference}-${i}`}
-          className="space-y-1 py-2 break-words"
-        >
-          <div className="flex flex-wrap justify-between gap-2">
-            <span className="font-medium">{e.label}</span>
-            <span className="text-xs text-muted-foreground">{e.status}</span>
-          </div>
-          <p className="text-xs text-muted-foreground">{e.reference}</p>
-        </li>
-      ))}
+      {withStableKeys(entries, (e) => `${e.label}|${e.reference}`).map(
+        ({ item: e, key }) => (
+          <li key={key} className="space-y-1 py-2 break-words">
+            <div className="flex flex-wrap justify-between gap-2">
+              <span className="font-medium">{e.label}</span>
+              <span className="text-xs text-muted-foreground">{e.status}</span>
+            </div>
+            <p className="text-xs text-muted-foreground">{e.reference}</p>
+          </li>
+        ),
+      )}
     </ul>
   );
 }
@@ -410,21 +419,20 @@ function Briefing(p: z.infer<typeof ExecutiveBriefingProps>) {
     <GalleryFrame title={p.title} caption={p.period}>
       <div className="space-y-3 text-sm">
         <ul className="divide-y">
-          {p.findings.map((f, i) => (
-            <li
-              key={`${f.area}-${f.reference}-${i}`}
-              className="space-y-1 py-2 break-words"
-            >
-              <div className="flex flex-wrap justify-between">
-                <strong>{f.area}</strong>
-                <span className="text-xs text-muted-foreground">
-                  {f.status}
-                </span>
-              </div>
-              <p>{f.finding}</p>
-              <p className="text-xs text-muted-foreground">{f.reference}</p>
-            </li>
-          ))}
+          {withStableKeys(p.findings, (f) => `${f.area}|${f.reference}`).map(
+            ({ item: f, key }) => (
+              <li key={key} className="space-y-1 py-2 break-words">
+                <div className="flex flex-wrap justify-between">
+                  <strong>{f.area}</strong>
+                  <span className="text-xs text-muted-foreground">
+                    {f.status}
+                  </span>
+                </div>
+                <p>{f.finding}</p>
+                <p className="text-xs text-muted-foreground">{f.reference}</p>
+              </li>
+            ),
+          )}
         </ul>
         <Section name="Decisions to consider">
           <List values={p.decisions} />
