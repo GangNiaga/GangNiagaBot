@@ -9,7 +9,6 @@ import {
   AccessDeniedError,
   createAccessContextResolver,
 } from "./access/context";
-import { assertLocalPreviewDatabaseUrl } from "./db/local-preview-guard";
 import { createCapabilityChangeRoutes } from "./admin/capability-translate";
 import { enterpriseControls } from "./admin/controls";
 import { createEnterpriseGate } from "./admin/gate";
@@ -110,11 +109,13 @@ import { createComputerRoutes } from "./computer/routes";
 import { configuredAuthProviders, type DeploymentConfig } from "./config";
 import {
   type CredentialAdminService,
+  CredentialAuditError,
   type CredentialInput,
   CredentialRefusedError,
 } from "./credentials";
 import { createCustomerRoutes } from "./customers/routes";
 import type { Database } from "./db/client";
+import { assertLocalPreviewDatabaseUrl } from "./db/local-preview-guard";
 import { withoutStatement } from "./db/query-failure";
 import {
   createDeliveryRoutes,
@@ -163,6 +164,7 @@ import type { BrokerProvider } from "./plugins/access";
 import type { AccountModeSwitch } from "./plugins/account-mode";
 import type { ComposioBroker } from "./plugins/broker";
 import { createAppGrantDraftRoutes } from "./plugins/grant-translate";
+import { createMcpServerHandler } from "./plugins/mcp-server";
 import { createPluginRoutes } from "./plugins/routes";
 import { createSharedUseRoutes } from "./plugins/shared-use-routes";
 import type { SharedUseStore } from "./plugins/shared-use-store";
@@ -172,7 +174,6 @@ import {
   type PluginStore,
 } from "./plugins/store";
 import { REFUSAL_MARKER, vendorAnswer } from "./plugins/tools";
-import { createMcpServerHandler } from "./plugins/mcp-server";
 import type { ProactiveEngine } from "./proactive/engine";
 import { createProactiveRoutes } from "./proactive/routes";
 import type { ProactiveStore } from "./proactive/store";
@@ -228,8 +229,8 @@ import type { UserPreferencesStore } from "./user-preferences";
 import { userPreferencesRoutes } from "./user-preferences-routes";
 import { createVoiceProvider } from "./voice/provider";
 import { createVoiceRoutes } from "./voice/routes";
-import { createTtsRoutes } from "./voice/tts";
 import type { VoiceSessionServices } from "./voice/session-routes";
+import { createTtsRoutes } from "./voice/tts";
 import {
   DIRECTORY_PATH as WEB_BOT_AUTH_DIRECTORY_PATH,
   directoryResponse as webBotAuthDirectory,
@@ -1512,23 +1513,65 @@ export function createApp(
       return context.json({ error: "You cannot remove your own access." }, 409);
     }
 
+    // Once access changes, an unavailable audit sink must not prevent retirement.
+    // A repeated revoke still attempts retirement, but cannot attest to an earlier audit.
+    let auditRecorded: boolean | null = null;
+    let credentialsRetired: boolean | null = null;
     if (person.revoked !== revoked) {
       if (revoked) {
         await peopleStore.revoke(userId, context.var.actor.id);
       } else {
         await peopleStore.restore(userId);
       }
-      await recordPersonEvent(
-        auditStore,
-        context,
-        revoked ? "person.access_revoked" : "person.access_restored",
-        person,
-        {},
-      );
+      try {
+        await recordPersonEvent(
+          auditStore,
+          context,
+          revoked ? "person.access_revoked" : "person.access_restored",
+          person,
+          {},
+        );
+        auditRecorded = auditStore ? true : null;
+      } catch {
+        auditRecorded = false;
+        console.error(
+          JSON.stringify({
+            event: "person_access_audit_unrecorded",
+            userId,
+            revoked,
+          }),
+        );
+      }
     }
 
     if (revoked) {
-      await peopleStore.retireOwned(userId, context.var.actor.id);
+      try {
+        await peopleStore.retireOwned(userId, context.var.actor.id);
+        credentialsRetired = true;
+      } catch {
+        credentialsRetired = false;
+        console.error(
+          JSON.stringify({
+            event: "person_credentials_retirement_incomplete",
+            userId,
+          }),
+        );
+      }
+    }
+
+    if (auditRecorded === false || credentialsRetired === false) {
+      return context.json(
+        {
+          error: revoked
+            ? "Access was revoked, but audit or credential retirement is incomplete. Refresh and retry cleanup if needed."
+            : "Access was restored, but Audit could not record the change. Refresh before making another change.",
+          code: "PERSON_ACCESS_PARTIAL",
+          accessRevoked: revoked,
+          auditRecorded,
+          credentialsRetired,
+        },
+        503,
+      );
     }
 
     return context.json({ person: await peopleStore.find(userId) });
@@ -1633,10 +1676,25 @@ export function createApp(
       return context.json({ error: "Credential input is invalid." }, 400);
     }
 
-    return context.json(
-      { credential: await credentialService.create(input) },
-      201,
-    );
+    try {
+      return context.json(
+        { credential: await credentialService.create(input) },
+        201,
+      );
+    } catch (error) {
+      if (error instanceof CredentialAuditError) {
+        return context.json(
+          {
+            error: error.message,
+            code: error.code,
+            committed: error.committed,
+            credentialId: error.credentialId,
+          },
+          503,
+        );
+      }
+      throw error;
+    }
   });
   app.post(
     "/api/admin/credentials/:credentialId/rotate",
@@ -1667,6 +1725,17 @@ export function createApp(
           }),
         });
       } catch (error) {
+        if (error instanceof CredentialAuditError) {
+          return context.json(
+            {
+              error: error.message,
+              code: error.code,
+              committed: error.committed,
+              credentialId: error.credentialId,
+            },
+            503,
+          );
+        }
         if (error instanceof CredentialRefusedError) {
           return context.json({ error: error.message }, error.status);
         }
@@ -1698,6 +1767,17 @@ export function createApp(
         });
       } catch (error) {
         // Not found or already revoked: the second click on Revoke, answered as what it is.
+        if (error instanceof CredentialAuditError) {
+          return context.json(
+            {
+              error: error.message,
+              code: error.code,
+              committed: error.committed,
+              credentialId: error.credentialId,
+            },
+            503,
+          );
+        }
         if (error instanceof CredentialRefusedError) {
           return context.json({ error: error.message }, error.status);
         }
