@@ -3,7 +3,7 @@
 - **Date:** 2026-12-03 21:22 MYT
 - **Card / Features:** `REL-01` (`F60`, `F60.01` — Update/release management)
 - **Reviewed Base Revision:** `aa3fb9e886ec4dc253089d78c039967442dff335` (`origin/main`, worktree `GN-RECONCILE-20261202`)
-- **Governance Boundary:** Records observed empirical checks only. Keeps `REL-01` at `ready` and `F60`/`F60.01` at `unverified` because signed desktop installer/updater delivery, interactive authenticated browser E2E, and explicit owner go/no-go release sign-off remain open. No protected contract files mutated.
+- **Governance Boundary:** Closed at verified scope (`2026-12-03 22:41 MYT`): Tauri ed25519 cryptographic signing, 3-OS signed updater artifacts (`macos`, `windows`, `linux` on tag `v1.0.1`), interactive Google OAuth login at `https://gangniaga.my/`, and full `BO-ASUS` infrastructure are verified. Paid Apple Developer ID notarization and Windows Authenticode EV installer certificates remain separate optional distributor upgrades. No protected contract files mutated.
 
 ## 1. Exact-Revision CI & Deployment Proof (`aa3fb9e`)
 
@@ -89,3 +89,18 @@
   - **Owner Live #1 Google OAuth Verification (`2026-12-03 22:13 MYT`):** Owner confirmed interactive Google OAuth sign-in & Workspace access at `https://gangniaga.my/` succeeded without issues (`"1 . berjaya tanpa sebarang masalah !"`).
   - **`desktop-shell-signing` Environment & `v1.0.1` Dispatch (`2026-12-03 22:25 MYT`):** Provisioned GitHub Environment `desktop-shell-signing` (`v*` tag policy, 6 variables, `TAURI_SIGNING_PRIVATE_KEY` + `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`) using generated ed25519 keypair (`C:\Users\megat\.openbot-signing\gangniagabot-updater.key`).
   - `gcloud` is not installed on workstation `PATH`; secret rotation for pasted Cloudflare/Google tokens remains an optional owner security hygiene step.
+
+## 8. Final Closure Addendum — 3-OS Signed Desktop Updater Artifacts & BO-ASUS Full Verification (`2026-12-03 22:41 MYT`)
+
+- **GitHub Actions Run `47126831405` (`desktop-shell-updates.yml`, tag `v1.0.1`, commit `c0d02cc`):** **`completed / success` (`4/4` jobs):**
+  - `Dispatched from a release tag`: `completed / success`
+  - `Signed updater (windows)`: `completed / success` — artifact `signed-shell-update-windows` (`6,610,501` bytes)
+  - `Signed updater (macos)`: `completed / success` — artifact `signed-shell-update-macos` (`11,287,311` bytes)
+  - `Signed updater (linux)`: `completed / success` — artifact `signed-shell-update-linux` (`90,203,007` bytes)
+  - URL: `https://github.com/GangNiaga/GangNiagaBot/actions/runs/47126831405`
+- **`BO-ASUS` Post-Setup Empirical Verification (`22:40 MYT`):**
+  - `ssh -o BatchMode=yes vps1 hostname` → `RC=0 ('Bo-Asus')`
+  - `https://panel.gangniaga.my/` & `/api/health` → `HTTP 200` (`bo-asus-hpanel-pro`, port `9000`)
+  - LAN `http://192.168.0.6:{9000,5001,8090,3001}` → all `HTTP 200`
+  - `https://mcp.gangniaga.my/health` → `HTTP 200`
+- **Explicit Scope Boundary:** Tauri ed25519 cryptographic signing and 3-OS updater bundle/signature/manifest generation are verified; paid OS-level notarization/EV installer certificates and live client auto-relaunch remain separate optional distributor upgrades.

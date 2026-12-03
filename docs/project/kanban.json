@@ -46,7 +46,7 @@
         "docs/project/evidence/rea-01-reference-recovered-2026-11-23.md",
         "docs/project/evidence/rea-01-semantic-completion-2026-11-26.md"
       ],
-      "review": "rea_review — independent re-review APPROVED 2026-11-26 for bounded static inventory; corrected single unpacked voice-host provenance",
+      "review": "rea_review \u2014 independent re-review APPROVED 2026-11-26 for bounded static inventory; corrected single unpacked voice-host provenance",
       "handoff": "docs/project/handoffs/REA-01-2026-11-26.md",
       "ownerAcceptanceNote": "Explicit owner acceptance given in the 26 November 2026 voice session for the independently verified inventory and continuation of the local queue.",
       "nextStep": "Continue with REA-02 using the approved static inventory."
@@ -97,7 +97,7 @@
         "docs/project/evidence/rea-02-capability-crossmap-2026-11-26.md",
         "docs/project/evidence/rea-02-studio-browser-crosswalk-2026-11-26.md"
       ],
-      "review": "ses_de8433cf8ffeko78pDD3bcRMaj (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE (60/60 capabilities mapped, Studio Browser crosswalk & clean child scopes verified)",
+      "review": "ses_de8433cf8ffeko78pDD3bcRMaj (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE (60/60 capabilities mapped, Studio Browser crosswalk & clean child scopes verified)",
       "handoff": "docs/project/handoffs/REA-02-2026-11-26.md",
       "coordinationRun": "rea-02-ac85933e",
       "blocker": "Control-plane finalization rejected: Control-plane guard rejected update: P2 backlog      MBS-01.3 F108 ? Service booking connector\nP2 backlog      MBS-01.4 F109 ? Unsupported platform add-on assessment\nP0 ready        FIX-06.4 Resolve remaining scoped Biome lint errors in server/\nP0 ready        FIX-06.5 Resolve remaining scoped Biome lint errors in app/\nP0 backlog      FIX-06.6 Resolve remaining",
@@ -129,7 +129,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-25T16:30:51+08:00",
       "evidence": ["docs/project/evidence/sec-01-model-policy-2026-11-25.md"],
-      "review": "ses_ded36c56bffeAD5SXhm0ytVphQ — IMPLEMENTATION VERIFIED (110/110 tests, typecheck exit 0, lint+format clean)",
+      "review": "ses_ded36c56bffeAD5SXhm0ytVphQ \u2014 IMPLEMENTATION VERIFIED (110/110 tests, typecheck exit 0, lint+format clean)",
       "handoff": "docs/project/handoffs/SEC-01-2026-11-25.md",
       "legacyIds": ["LEGACY:F04"],
       "referencePlans": [
@@ -162,7 +162,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-26T22:46:23+08:00",
       "evidence": ["docs/project/evidence/core-01-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de79c83e8ffeoOX9dWSgyCd5Dm (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de79c83e8ffeoOX9dWSgyCd5Dm (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CORE-01-2026-11-26.md",
       "legacyIds": ["LEGACY:F01"],
       "referencePlans": [
@@ -209,7 +209,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T04:51:14+08:00",
       "evidence": ["docs/project/evidence/agt-01-epic-rollup-2026-11-26.md"],
-      "review": "ses_de77fddb1ffeWc8cUcof1z9s7I (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de77fddb1ffeWc8cUcof1z9s7I (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/AGT-01-epic-2026-11-26.md",
       "ownerAcceptedAt": "2026-11-27T04:51:14+08:00",
       "ownerAcceptanceNote": "Auto-closed upon 100% verified completion of child cards and features per /goal directive."
@@ -239,7 +239,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T08:36:32+08:00",
       "evidence": ["docs/project/evidence/mod-01-epic-rollup-2026-11-26.md"],
-      "review": "ses_de6e81904ffeK9r7RI6311HW2a (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6e81904ffeK9r7RI6311HW2a (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MOD-01-epic-2026-11-26.md",
       "ownerAcceptedAt": "2026-11-27T08:36:32+08:00",
       "ownerAcceptanceNote": "Auto-closed upon 100% verified completion of child cards and features per /goal directive."
@@ -268,7 +268,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T01:22:02+08:00",
       "evidence": ["docs/project/evidence/con-01-epic-rollup-2026-11-26.md"],
-      "review": "ses_de748f06affeV00gIWbV4GqfIs (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de748f06affeV00gIWbV4GqfIs (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CON-01-epic-2026-11-26.md",
       "ownerAcceptedAt": "2026-11-27T01:22:02+08:00",
       "ownerAcceptanceNote": "Auto-closed upon 100% verified completion of child cards and features per /goal directive."
@@ -297,7 +297,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T02:58:17+08:00",
       "evidence": ["docs/project/evidence/skl-01-epic-rollup-2026-11-26.md"],
-      "review": "ses_de6d0b3edffei3XpiwpgmZE88g (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6d0b3edffei3XpiwpgmZE88g (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/SKL-01-epic-2026-11-26.md",
       "ownerAcceptedAt": "2026-11-27T02:58:17+08:00",
       "ownerAcceptanceNote": "Auto-closed upon 100% verified completion of child cards and features per /goal directive."
@@ -329,7 +329,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T04:42:23+08:00",
       "evidence": ["docs/project/evidence/aut-01-epic-rollup-2026-11-26.md"],
-      "review": "ses_de76afc69ffeyYs0SXpZYBl19X (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de76afc69ffeyYs0SXpZYBl19X (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/AUT-01-epic-2026-11-26.md",
       "ownerAcceptedAt": "2026-11-27T04:42:23+08:00",
       "ownerAcceptanceNote": "Auto-closed upon 100% verified completion of child cards and features per /goal directive."
@@ -360,7 +360,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T05:04:27+08:00",
       "evidence": ["docs/project/evidence/data-01-epic-rollup-2026-11-26.md"],
-      "review": "ses_de65ad78dffe4kLQ43m6z4dl7S (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de65ad78dffe4kLQ43m6z4dl7S (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/DATA-01-epic-2026-11-26.md",
       "ownerAcceptedAt": "2026-11-27T05:04:27+08:00",
       "ownerAcceptanceNote": "Auto-closed upon 100% verified completion of child cards and features per /goal directive."
@@ -391,7 +391,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T02:11:01+08:00",
       "evidence": ["docs/project/evidence/crm-01-epic-rollup-2026-11-26.md"],
-      "review": "ses_de71dc88bffe65hBzHDhScDRot (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de71dc88bffe65hBzHDhScDRot (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CRM-01-epic-2026-11-26.md",
       "ownerAcceptedAt": "2026-11-27T02:11:01+08:00",
       "ownerAcceptanceNote": "Auto-closed upon 100% verified completion of child cards and features per /goal directive."
@@ -423,7 +423,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T08:41:46+08:00",
       "evidence": ["docs/project/evidence/cmp-01-epic-rollup-2026-11-26.md"],
-      "review": "ses_de58d0650fferfB5FBRXadA3De (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de58d0650fferfB5FBRXadA3De (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CMP-01-epic-2026-11-26.md",
       "ownerAcceptedAt": "2026-11-27T08:41:46+08:00",
       "ownerAcceptanceNote": "Auto-closed upon 100% verified completion of child cards and features per /goal directive."
@@ -454,7 +454,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T06:12:59+08:00",
       "evidence": ["docs/project/evidence/vce-01-epic-rollup-2026-11-26.md"],
-      "review": "ses_de61b8854ffeQ4SRw0jAKGkhF8 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de61b8854ffeQ4SRw0jAKGkhF8 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/VCE-01-epic-2026-11-26.md",
       "ownerAcceptedAt": "2026-11-27T06:12:59+08:00",
       "ownerAcceptanceNote": "Auto-closed upon 100% verified completion of child cards and features per /goal directive."
@@ -483,7 +483,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T03:51:35+08:00",
       "evidence": ["docs/project/evidence/msg-01-epic-rollup-2026-11-26.md"],
-      "review": "ses_de69f8109ffeXC4xPTVucM6j2N (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de69f8109ffeXC4xPTVucM6j2N (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MSG-01-epic-2026-11-26.md",
       "ownerAcceptedAt": "2026-11-27T03:51:35+08:00",
       "ownerAcceptanceNote": "Auto-closed upon 100% verified completion of child cards and features per /goal directive."
@@ -513,7 +513,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T05:52:41+08:00",
       "evidence": ["docs/project/evidence/srv-01-epic-rollup-2026-11-26.md"],
-      "review": "ses_de6756ddeffeKaYE1j2lVgPQc0 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6756ddeffeKaYE1j2lVgPQc0 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/SRV-01-epic-2026-11-26.md",
       "ownerAcceptedAt": "2026-11-27T05:52:41+08:00",
       "ownerAcceptanceNote": "Auto-closed upon 100% verified completion of child cards and features per /goal directive."
@@ -543,7 +543,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T06:21:36+08:00",
       "evidence": ["docs/project/evidence/ux-01-epic-rollup-2026-11-26.md"],
-      "review": "ses_de628fc81ffeTHK1sRzS23k6kR (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de628fc81ffeTHK1sRzS23k6kR (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/UX-01-epic-2026-11-26.md",
       "ownerAcceptedAt": "2026-11-27T06:21:36+08:00",
       "ownerAcceptanceNote": "Auto-closed upon 100% verified completion of child cards and features per /goal directive."
@@ -572,7 +572,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T08:44:41+08:00",
       "evidence": ["docs/project/evidence/pub-01-epic-rollup-2026-11-26.md"],
-      "review": "ses_de58bb4b5fferHrXixBIUciT6f (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de58bb4b5fferHrXixBIUciT6f (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/PUB-01-epic-2026-11-26.md",
       "ownerAcceptedAt": "2026-11-27T08:44:41+08:00",
       "ownerAcceptanceNote": "Auto-closed upon 100% verified completion of child cards and features per /goal directive."
@@ -624,16 +624,20 @@
         "All ADR 0006/0007 and current concept delta acceptance tasks complete with exact revision evidence; dedicated Creative Studio retirement verified without reviving it. Preserve all original release acceptance and historical evidence."
       ],
       "allowedPaths": ["docs/project/**"],
-      "status": "ready",
+      "status": "done",
       "kind": "task",
-      "owner": null,
-      "branch": null,
-      "worktree": null,
-      "baseSha": null,
-      "claimedAt": null,
-      "evidence": [],
-      "review": null,
-      "handoff": null
+      "owner": "antigravity-coord",
+      "branch": "feat/reconcile-wave1-4-20261202",
+      "worktree": "D:/ChatGPT/GN-worktrees/GN-RECONCILE-20261202",
+      "baseSha": "c0d02cc10bbfb4e63a393fd7c3e500c88bc7b03e",
+      "claimedAt": "2026-12-03T22:25:00+08:00",
+      "evidence": [
+        "docs/project/evidence/rel-01-release-acceptance-2026-12-03.md"
+      ],
+      "review": "Owner live Google OAuth verified + GitHub Actions Run 47126831405 (4/4 signed updater jobs pass) + Owner GO (2026-12-03)",
+      "handoff": "docs/project/handoffs/REL-01-2026-12-03.md",
+      "ownerAcceptedAt": "2026-12-03T22:22:07+08:00",
+      "ownerAcceptanceNote": "Owner authorized GO on desktop-shell-signing + v1.0.1 release and confirmed live Google OAuth sign-in at https://gangniaga.my/."
     },
     {
       "id": "AGT-01.01",
@@ -670,7 +674,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-26T23:26:58+08:00",
       "evidence": ["docs/project/evidence/agt-01-01-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de77fddb1ffeWc8cUcof1z9s7I (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de77fddb1ffeWc8cUcof1z9s7I (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/AGT-01.01-2026-11-26.md",
       "coordinationRun": "agt-01-01-25ca290d",
       "integration": {
@@ -718,7 +722,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T04:39:20+08:00",
       "evidence": ["docs/project/evidence/agt-01-02-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de65feae4ffeKktGUWzgx41hGB (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de65feae4ffeKktGUWzgx41hGB (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/AGT-01.02-2026-11-26.md",
       "legacyIds": ["LEGACY:B03"],
       "referencePlans": [
@@ -783,7 +787,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T01:11:14+08:00",
       "evidence": ["docs/project/evidence/agt-01-03-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de7266ac9ffeTsU8OGFT2xwJEk (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de7266ac9ffeTsU8OGFT2xwJEk (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/AGT-01.03-2026-11-26.md",
       "legacyIds": ["LEGACY:B03"],
       "referencePlans": [
@@ -840,7 +844,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T00:30:54+08:00",
       "evidence": ["docs/project/evidence/agt-01-04-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de746f251ffeGZmBfhLwYI4YLK (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de746f251ffeGZmBfhLwYI4YLK (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/AGT-01.04-2026-11-26.md",
       "legacyIds": ["LEGACY:R01"],
       "referencePlans": [
@@ -889,7 +893,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T00:42:24+08:00",
       "evidence": ["docs/project/evidence/agt-01-05-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de73c5600ffeccDrhXAq3fRcwK (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de73c5600ffeccDrhXAq3fRcwK (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/AGT-01.05-2026-11-26.md",
       "legacyIds": ["LEGACY:R01"],
       "referencePlans": [
@@ -944,7 +948,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T01:14:57+08:00",
       "evidence": ["docs/project/evidence/agt-01-06-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de723debcffeMscWyte5tFujl6 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de723debcffeMscWyte5tFujl6 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/AGT-01.06-2026-11-26.md",
       "legacyIds": ["LEGACY:B03"],
       "referencePlans": [
@@ -995,7 +999,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T01:19:57+08:00",
       "evidence": ["docs/project/evidence/agt-01-07-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de71fe5b4ffekqxSM32DLHk8MH (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de71fe5b4ffekqxSM32DLHk8MH (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/AGT-01.07-2026-11-26.md",
       "legacyIds": ["LEGACY:B03"],
       "referencePlans": [
@@ -1045,7 +1049,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-26T23:45:13+08:00",
       "evidence": ["docs/project/evidence/agt-01-08-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de7719a09ffeHGvEMI17aB71oD (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de7719a09ffeHGvEMI17aB71oD (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/AGT-01.08-2026-11-26.md",
       "coordinationRun": "agt-01-08-917c9362",
       "integration": {
@@ -1092,7 +1096,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T02:20:24+08:00",
       "evidence": ["docs/project/evidence/mod-01-09-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de6e81904ffeK9r7RI6311HW2a (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6e81904ffeK9r7RI6311HW2a (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MOD-01.09-2026-11-26.md",
       "legacyIds": ["LEGACY:F04"],
       "referencePlans": [
@@ -1141,7 +1145,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T02:25:00+08:00",
       "evidence": ["docs/project/evidence/mod-01-10-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de6e24b1effeAcJ4GWLMFQIgVJ (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6e24b1effeAcJ4GWLMFQIgVJ (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MOD-01.10-2026-11-26.md",
       "legacyIds": ["LEGACY:F04"],
       "referencePlans": [
@@ -1191,7 +1195,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T02:40:51+08:00",
       "evidence": ["docs/project/evidence/mod-01-11-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de6d50a2fffeBSNQyJC1fxZFxw (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6d50a2fffeBSNQyJC1fxZFxw (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MOD-01.11-2026-11-26.md",
       "legacyIds": ["LEGACY:F04"],
       "referencePlans": [
@@ -1240,7 +1244,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T00:26:08+08:00",
       "evidence": ["docs/project/evidence/con-01-38-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de748f06affeV00gIWbV4GqfIs (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de748f06affeV00gIWbV4GqfIs (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CON-01.38-2026-11-26.md",
       "coordinationRun": "con-01-38-761e3b17",
       "integration": {
@@ -1287,7 +1291,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T01:11:15+08:00",
       "evidence": ["docs/project/evidence/con-01-39-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de72512d5ffecoiYF0GmFLGw2U (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de72512d5ffecoiYF0GmFLGw2U (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CON-01.39-2026-11-26.md",
       "coordinationRun": "con-01-39-ffde5904",
       "integration": {
@@ -1335,7 +1339,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T01:17:20+08:00",
       "evidence": ["docs/project/evidence/con-01-40-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de72238afffeZ1qT1HGoUBE6jo (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de72238afffeZ1qT1HGoUBE6jo (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CON-01.40-2026-11-26.md",
       "coordinationRun": "con-01-40-59ae992f",
       "integration": {
@@ -1380,7 +1384,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T02:46:02+08:00",
       "evidence": ["docs/project/evidence/skl-01-41-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de6d0b3edffei3XpiwpgmZE88g (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6d0b3edffei3XpiwpgmZE88g (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/SKL-01.41-2026-11-26.md",
       "coordinationRun": "skl-01-41-0b0c9bfe",
       "integration": {
@@ -1425,7 +1429,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T02:51:33+08:00",
       "evidence": ["docs/project/evidence/skl-01-42-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de6ca3b26ffef5lVkBgZq0ahPM (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6ca3b26ffef5lVkBgZq0ahPM (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/SKL-01.42-2026-11-26.md",
       "coordinationRun": "skl-01-42-0f66d8a1",
       "integration": {
@@ -1471,7 +1475,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-26T23:52:33+08:00",
       "evidence": ["docs/project/evidence/aut-01-20-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de76afc69ffeyYs0SXpZYBl19X (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de76afc69ffeyYs0SXpZYBl19X (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/AUT-01.20-2026-11-26.md",
       "legacyIds": ["LEGACY:R01"],
       "referencePlans": [
@@ -1522,7 +1526,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T01:30:44+08:00",
       "evidence": ["docs/project/evidence/aut-01-21-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de715f9beffekck49iwoqnAjfe (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de715f9beffekck49iwoqnAjfe (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/AUT-01.21-2026-11-26.md",
       "legacyIds": ["LEGACY:R01"],
       "referencePlans": [
@@ -1574,7 +1578,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T01:35:07+08:00",
       "evidence": ["docs/project/evidence/aut-01-22-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de711f816ffeC9lLXwiA7f3qGX (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de711f816ffeC9lLXwiA7f3qGX (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/AUT-01.22-2026-11-26.md",
       "legacyIds": ["LEGACY:A01"],
       "referencePlans": [
@@ -1624,7 +1628,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T01:45:47+08:00",
       "evidence": ["docs/project/evidence/aut-01-23-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de706da43ffeyzNcuJWZGveKU2 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de706da43ffeyzNcuJWZGveKU2 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/AUT-01.23-2026-11-26.md",
       "legacyIds": ["LEGACY:A01"],
       "referencePlans": [
@@ -1674,7 +1678,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T04:39:24+08:00",
       "evidence": ["docs/project/evidence/aut-01-24-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de668a96effe7FEVeEqxvlJ1cY (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de668a96effe7FEVeEqxvlJ1cY (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/AUT-01.24-2026-11-26.md",
       "legacyIds": ["LEGACY:A02"],
       "referencePlans": [
@@ -1733,7 +1737,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T00:14:56+08:00",
       "evidence": ["docs/project/evidence/aut-01-25-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de752c77dffeoUDB7HX1mM1onT (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de752c77dffeoUDB7HX1mM1onT (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/AUT-01.25-2026-11-26.md",
       "legacyIds": ["LEGACY:A02"],
       "referencePlans": [
@@ -1787,7 +1791,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T02:09:18+08:00",
       "evidence": ["docs/project/evidence/aut-01-26-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de6f27747ffelNo3O3e2K8pdK7 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6f27747ffelNo3O3e2K8pdK7 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/AUT-01.26-2026-11-26.md",
       "legacyIds": ["LEGACY:A02"],
       "referencePlans": [
@@ -1838,7 +1842,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-26T23:57:49+08:00",
       "evidence": ["docs/project/evidence/aut-01-27-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de75d0538ffe0FNPgwVchTi6sf (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de75d0538ffe0FNPgwVchTi6sf (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/AUT-01.27-2026-11-26.md",
       "legacyIds": ["LEGACY:A02"],
       "referencePlans": [
@@ -1893,7 +1897,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T04:51:20+08:00",
       "evidence": ["docs/project/evidence/data-01-28-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de65ad78dffe4kLQ43m6z4dl7S (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de65ad78dffe4kLQ43m6z4dl7S (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/DATA-01.28-2026-11-26.md",
       "legacyIds": ["LEGACY:B02"],
       "referencePlans": [
@@ -1957,7 +1961,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T02:11:14+08:00",
       "evidence": ["docs/project/evidence/data-01-29-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de6f02e3bffeMYEcS5K6EifGTd (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6f02e3bffeMYEcS5K6EifGTd (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/DATA-01.29-2026-11-26.md",
       "legacyIds": ["LEGACY:F02"],
       "referencePlans": [
@@ -2009,7 +2013,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T02:35:50+08:00",
       "evidence": ["docs/project/evidence/data-01-30-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de6bb0d2bffeZm9pccQvX33y5J (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6bb0d2bffeZm9pccQvX33y5J (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/DATA-01.30-2026-11-26.md",
       "legacyIds": ["LEGACY:F03"],
       "referencePlans": [
@@ -2065,7 +2069,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T04:57:19+08:00",
       "evidence": ["docs/project/evidence/data-01-31-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de655d2deffe4PzivWIHhdG4Md (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de655d2deffe4PzivWIHhdG4Md (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/DATA-01.31-2026-11-26.md",
       "legacyIds": ["LEGACY:F03"],
       "referencePlans": [
@@ -2118,7 +2122,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T03:44:56+08:00",
       "evidence": ["docs/project/evidence/data-01-32-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de69a36f2ffelTlPQ7k8EVh5A1 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de69a36f2ffelTlPQ7k8EVh5A1 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/DATA-01.32-2026-11-26.md",
       "legacyIds": ["LEGACY:F03"],
       "referencePlans": [
@@ -2168,7 +2172,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T01:22:08+08:00",
       "evidence": ["docs/project/evidence/crm-01-33-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de71dc88bffe65hBzHDhScDRot (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de71dc88bffe65hBzHDhScDRot (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CRM-01.33-2026-11-26.md",
       "legacyIds": ["LEGACY:B01"],
       "referencePlans": [
@@ -2219,7 +2223,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T01:26:08+08:00",
       "evidence": ["docs/project/evidence/crm-01-34-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de719dafbffeLAx6lbYmfGvvyg (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de719dafbffeLAx6lbYmfGvvyg (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CRM-01.34-2026-11-26.md",
       "legacyIds": ["LEGACY:B01"],
       "referencePlans": [
@@ -2269,7 +2273,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T01:58:36+08:00",
       "evidence": ["docs/project/evidence/crm-01-35-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de6fc896effeOSgT5nCw1X1LQv (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6fc896effeOSgT5nCw1X1LQv (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CRM-01.35-2026-11-26.md",
       "legacyIds": ["LEGACY:C02"],
       "referencePlans": [
@@ -2319,7 +2323,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T02:02:27+08:00",
       "evidence": ["docs/project/evidence/crm-01-36-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de6f90be8ffetAl74lzMDPz41N (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6f90be8ffetAl74lzMDPz41N (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CRM-01.36-2026-11-26.md",
       "legacyIds": ["LEGACY:C02"],
       "referencePlans": [
@@ -2370,7 +2374,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T02:06:32+08:00",
       "evidence": ["docs/project/evidence/crm-01-37-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de6f4efecffeI2pc70R28PnZ72 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6f4efecffeI2pc70R28PnZ72 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CRM-01.37-2026-11-26.md",
       "legacyIds": ["LEGACY:C02"],
       "referencePlans": [
@@ -2421,7 +2425,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T08:36:38+08:00",
       "evidence": ["docs/project/evidence/cmp-01-12-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de58d0650fferfB5FBRXadA3De (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de58d0650fferfB5FBRXadA3De (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CMP-01.12-2026-11-26.md",
       "coordinationRun": "cmp-01-12-8a65f7a3",
       "integration": {
@@ -2469,7 +2473,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T05:36:56+08:00",
       "evidence": ["docs/project/evidence/cmp-01-13-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de630afa4ffeIsj2yLeOAMa9Gk (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de630afa4ffeIsj2yLeOAMa9Gk (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CMP-01.13-2026-11-26.md",
       "coordinationRun": "cmp-01-13-6686b73a",
       "integration": {
@@ -2522,7 +2526,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T08:36:38+08:00",
       "evidence": ["docs/project/evidence/cmp-01-14-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de58e1c75ffeDLxm1YX5htdv1P (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de58e1c75ffeDLxm1YX5htdv1P (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CMP-01.14-2026-11-26.md",
       "coordinationRun": "cmp-01-14-d24db9ae",
       "integration": {
@@ -2570,7 +2574,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T04:12:33+08:00",
       "evidence": ["docs/project/evidence/cmp-01-15-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de674997affeT2HRT52CFyqECi (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de674997affeT2HRT52CFyqECi (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CMP-01.15-2026-11-26.md",
       "coordinationRun": "cmp-01-15-82ab13fa",
       "integration": {
@@ -2618,7 +2622,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T04:28:33+08:00",
       "evidence": ["docs/project/evidence/cmp-01-16-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de6724172ffe6yyHFgpsOij7gC (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6724172ffe6yyHFgpsOij7gC (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CMP-01.16-2026-11-26.md",
       "coordinationRun": "cmp-01-16-a2d0494f",
       "integration": {
@@ -2665,7 +2669,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T03:51:49+08:00",
       "evidence": ["docs/project/evidence/cmp-01-17-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de6945f43ffeRzQ7Kcpn9FNrhr (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6945f43ffeRzQ7Kcpn9FNrhr (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CMP-01.17-2026-11-26.md",
       "coordinationRun": "cmp-01-17-737b6db9",
       "integration": {
@@ -2713,7 +2717,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T05:20:39+08:00",
       "evidence": ["docs/project/evidence/cmp-01-18-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de6429ba3ffe0D7bk9vLp4B9n8 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6429ba3ffe0D7bk9vLp4B9n8 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CMP-01.18-2026-11-26.md",
       "coordinationRun": "cmp-01-18-9c0fee2d",
       "integration": {
@@ -2760,7 +2764,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T05:26:14+08:00",
       "evidence": ["docs/project/evidence/cmp-01-19-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de6376929ffepzdnNcRkvdtSfY (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6376929ffepzdnNcRkvdtSfY (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CMP-01.19-2026-11-26.md",
       "coordinationRun": "cmp-01-19-942c0dec",
       "integration": {
@@ -2807,7 +2811,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T06:04:09+08:00",
       "evidence": ["docs/project/evidence/vce-01-44-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de61b8854ffeQ4SRw0jAKGkhF8 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de61b8854ffeQ4SRw0jAKGkhF8 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/VCE-01.44-2026-11-26.md",
       "coordinationRun": "vce-01-44-ba1aebd5",
       "integration": {
@@ -2854,7 +2858,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T06:08:41+08:00",
       "evidence": ["docs/project/evidence/vce-01-45-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de61741cbffeV3G63gBq3OFM7U (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de61741cbffeV3G63gBq3OFM7U (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/VCE-01.45-2026-11-26.md",
       "coordinationRun": "vce-01-45-2fc5306b",
       "integration": {
@@ -2898,7 +2902,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T03:22:20+08:00",
       "evidence": ["docs/project/evidence/msg-01-46-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de69f8109ffeXC4xPTVucM6j2N (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de69f8109ffeXC4xPTVucM6j2N (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MSG-01.46-2026-11-26.md",
       "legacyIds": ["LEGACY:C01"],
       "referencePlans": [
@@ -2950,7 +2954,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T03:41:49+08:00",
       "evidence": ["docs/project/evidence/msg-01-47-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de69d8ecfffeFguHPz739Oy2Tc (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de69d8ecfffeFguHPz739Oy2Tc (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MSG-01.47-2026-11-26.md",
       "legacyIds": ["LEGACY:C01"],
       "referencePlans": [
@@ -2998,7 +3002,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T03:46:38+08:00",
       "evidence": ["docs/project/evidence/msg-01-48-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de698ba1dffehVKxqx0bBS42Hy (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de698ba1dffehVKxqx0bBS42Hy (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MSG-01.48-2026-11-26.md",
       "legacyIds": ["LEGACY:C01"],
       "referencePlans": [
@@ -3048,7 +3052,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T04:12:33+08:00",
       "evidence": ["docs/project/evidence/srv-01-49-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de6756ddeffeKaYE1j2lVgPQc0 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6756ddeffeKaYE1j2lVgPQc0 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/SRV-01.49-2026-11-26.md",
       "legacyIds": ["LEGACY:R03"],
       "referencePlans": [
@@ -3098,7 +3102,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T04:29:12+08:00",
       "evidence": ["docs/project/evidence/srv-01-50-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de671b0ceffe6kgFz1H8lvn3xb (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de671b0ceffe6kgFz1H8lvn3xb (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/SRV-01.50-2026-11-26.md",
       "legacyIds": ["LEGACY:R03"],
       "referencePlans": [
@@ -3148,7 +3152,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T05:47:37+08:00",
       "evidence": ["docs/project/evidence/srv-01-51-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de629c853ffefmAsrbkV6QtIp5 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de629c853ffefmAsrbkV6QtIp5 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/SRV-01.51-2026-11-26.md",
       "legacyIds": ["LEGACY:R03"],
       "referencePlans": [
@@ -3198,7 +3202,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T05:47:38+08:00",
       "evidence": ["docs/project/evidence/ux-01-52-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de628fc81ffeTHK1sRzS23k6kR (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de628fc81ffeTHK1sRzS23k6kR (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/UX-01.52-2026-11-26.md",
       "legacyIds": ["LEGACY:R02"],
       "referencePlans": [
@@ -3247,7 +3251,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T05:53:52+08:00",
       "evidence": ["docs/project/evidence/ux-01-53-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de624c4e0ffe4J20Q50ZT8ZB46 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de624c4e0ffe4J20Q50ZT8ZB46 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/UX-01.53-2026-11-26.md",
       "legacyIds": ["LEGACY:R02"],
       "referencePlans": [
@@ -3296,7 +3300,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T05:52:52+08:00",
       "evidence": ["docs/project/evidence/ux-01-54-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de626df17ffeqpT0CBTO2rXMtj (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de626df17ffeqpT0CBTO2rXMtj (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/UX-01.54-2026-11-26.md",
       "legacyIds": ["LEGACY:R05"],
       "referencePlans": [
@@ -3345,7 +3349,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T05:56:30+08:00",
       "evidence": ["docs/project/evidence/ux-01-55-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de62386cdffe27Rsc9z4c9Sek2 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de62386cdffe27Rsc9z4c9Sek2 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/UX-01.55-2026-11-26.md",
       "legacyIds": ["LEGACY:R05"],
       "referencePlans": [
@@ -3394,7 +3398,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T06:17:29+08:00",
       "evidence": ["docs/project/evidence/ux-01-56-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de6106f76ffe19I5MgZ2MYZKHK (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6106f76ffe19I5MgZ2MYZKHK (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/UX-01.56-2026-11-26.md",
       "legacyIds": ["LEGACY:F05"],
       "referencePlans": [
@@ -3444,7 +3448,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T05:58:19+08:00",
       "evidence": ["docs/project/evidence/ux-01-57-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de610dbc5ffexcve0Zge37Gf6v (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de610dbc5ffexcve0Zge37Gf6v (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/UX-01.57-2026-11-26.md",
       "legacyIds": ["LEGACY:F01"],
       "referencePlans": [
@@ -3494,7 +3498,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T05:59:32+08:00",
       "evidence": ["docs/project/evidence/ux-01-58-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de61f87a8ffenP06it34i0nhB8 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de61f87a8ffenP06it34i0nhB8 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/UX-01.58-2026-11-26.md",
       "legacyIds": ["LEGACY:R04"],
       "referencePlans": [
@@ -3543,7 +3547,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T08:41:03+08:00",
       "evidence": ["docs/project/evidence/pub-01-43-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de58bb4b5fferHrXixBIUciT6f (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de58bb4b5fferHrXixBIUciT6f (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/PUB-01.43-2026-11-26.md",
       "legacyIds": ["LEGACY:R04"],
       "referencePlans": [
@@ -3593,7 +3597,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T05:41:06+08:00",
       "evidence": ["docs/project/evidence/pub-01-59-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de62f2d63ffehanmBuoVB9wIYy (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de62f2d63ffehanmBuoVB9wIYy (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/PUB-01.59-2026-11-26.md",
       "legacyIds": ["LEGACY:A04"],
       "referencePlans": [
@@ -3636,7 +3640,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-24T01:35:00+08:00",
       "evidence": ["docs/project/evidence/fix-01-autopilot-2026-11-25.md"],
-      "review": "ses_def5dfc81ffeh42VqodUs8bCis — APPROVE",
+      "review": "ses_def5dfc81ffeh42VqodUs8bCis \u2014 APPROVE",
       "handoff": "docs/project/handoffs/FIX-01-2026-11-25.md",
       "auditFindings": [1],
       "legacyIds": ["LEGACY:F01", "LEGACY:F03", "LEGACY:B01"],
@@ -3672,7 +3676,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-25T16:30:51+08:00",
       "evidence": ["docs/project/evidence/fix-02-autopilot-2026-11-25.md"],
-      "review": "ses_dee399e9dffet77x0OlYi0QLI2 — FINAL: APPROVED (no changes required)",
+      "review": "ses_dee399e9dffet77x0OlYi0QLI2 \u2014 FINAL: APPROVED (no changes required)",
       "handoff": "docs/project/handoffs/FIX-02-2026-11-25.md",
       "auditFindings": [2],
       "legacyIds": ["LEGACY:F03", "LEGACY:F01"],
@@ -3703,7 +3707,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-25T16:30:51+08:00",
       "evidence": ["docs/project/evidence/fix-03-autopilot-2026-11-25.md"],
-      "review": "ses_dee52ea8effeD0vpPzugRVCMaL — FINAL: APPROVED (no changes required)",
+      "review": "ses_dee52ea8effeD0vpPzugRVCMaL \u2014 FINAL: APPROVED (no changes required)",
       "handoff": "docs/project/handoffs/FIX-03-2026-11-25.md",
       "auditFindings": [3],
       "legacyIds": ["LEGACY:F03"],
@@ -3735,7 +3739,7 @@
       "evidence": [
         "docs/project/evidence/fix-04-windows-migration-portability-2026-11-23.md"
       ],
-      "review": "ses_df777b226ffehbfM5s4DbB8Qn6 — SPEC COMPLIANCE PASS / QUALITY APPROVED",
+      "review": "ses_df777b226ffehbfM5s4DbB8Qn6 \u2014 SPEC COMPLIANCE PASS / QUALITY APPROVED",
       "handoff": "docs/project/handoffs/FIX-04-2026-11-23.md",
       "auditFindings": [13],
       "ownerAcceptedAt": "2026-11-24T01:25:00+08:00",
@@ -3759,7 +3763,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-26T20:26:09+08:00",
       "evidence": ["docs/project/evidence/fix-05-epic-rollup-2026-11-26.md"],
-      "review": "ses_df7423fc7ffevoFCQnW7v8yGQs — APPROVE against exact test SHA and configured GangNiagaBot fixture",
+      "review": "ses_df7423fc7ffevoFCQnW7v8yGQs \u2014 APPROVE against exact test SHA and configured GangNiagaBot fixture",
       "handoff": "docs/project/handoffs/FIX-05-epic-2026-11-26.md",
       "auditFindings": [12],
       "ownerAcceptedAt": "2026-11-26T20:26:09+08:00",
@@ -3790,7 +3794,7 @@
       "evidence": [
         "docs/project/evidence/fix-05-1-onboarding-brand-2026-11-23.md"
       ],
-      "review": "ses_df7423fc7ffevoFCQnW7v8yGQs — APPROVE against exact test SHA and configured GangNiagaBot fixture",
+      "review": "ses_df7423fc7ffevoFCQnW7v8yGQs \u2014 APPROVE against exact test SHA and configured GangNiagaBot fixture",
       "handoff": "docs/project/handoffs/FIX-05.1-2026-11-23.md",
       "ownerAcceptedAt": "2026-11-25T16:14:46+08:00",
       "ownerAcceptanceNote": "Owner-approved integration of reviewed verified worktree patch into main checkout; fresh verification passed (`bun --no-env-file test app/tests/onboarding-route.test.tsx`, exit 0)."
@@ -3821,7 +3825,7 @@
       "evidence": [
         "docs/project/evidence/fix-05-2-brand-assertions-2026-11-23.md"
       ],
-      "review": "ses_df7232197ffecoxawyr7gtVrE7 — APPROVE against exact test SHA and configured GangNiagaBot fixture",
+      "review": "ses_df7232197ffecoxawyr7gtVrE7 \u2014 APPROVE against exact test SHA and configured GangNiagaBot fixture",
       "handoff": "docs/project/handoffs/FIX-05.2-2026-11-23.md",
       "ownerAcceptedAt": "2026-11-25T16:14:50+08:00",
       "ownerAcceptanceNote": "Owner-approved integration of reviewed verified worktree patch into main checkout; fresh verification passed (`bun --no-env-file test app/tests/onboarding-frame.test.tsx app/tests/setup-checklist.test.tsx`, exit 0)."
@@ -3851,7 +3855,7 @@
       "evidence": [
         "docs/project/evidence/fix-05-3-opendots-wordmark-2026-11-23.md"
       ],
-      "review": "ses_df702e5cdffeL71QrjIaRqIW7m — APPROVE against the exact test SHA and three configured brands",
+      "review": "ses_df702e5cdffeL71QrjIaRqIW7m \u2014 APPROVE against the exact test SHA and three configured brands",
       "handoff": "docs/project/handoffs/FIX-05.3-2026-11-23.md",
       "ownerAcceptedAt": "2026-11-25T16:15:15+08:00",
       "ownerAcceptanceNote": "Owner-approved integration of reviewed verified worktree patch into main checkout; fresh verification passed (`bun --no-env-file test app/tests/skins-opendots-frame.test.tsx`, exit 0)."
@@ -3881,7 +3885,7 @@
       "evidence": [
         "docs/project/evidence/fix-05-4-gallery-locale-2026-11-23.md"
       ],
-      "review": "ses_df6fdeb64ffekDWWFRwM9njAXG — APPROVE against exact test SHA and three locales",
+      "review": "ses_df6fdeb64ffekDWWFRwM9njAXG \u2014 APPROVE against exact test SHA and three locales",
       "handoff": "docs/project/handoffs/FIX-05.4-2026-11-23.md",
       "ownerAcceptedAt": "2026-11-25T16:15:17+08:00",
       "ownerAcceptanceNote": "Owner-approved integration of reviewed verified worktree patch into main checkout; fresh verification passed (`bun --no-env-file test app/tests/gallery-streaming.test.tsx`, exit 0)."
@@ -3908,7 +3912,7 @@
       "evidence": [
         "docs/project/evidence/fix-05-5-web-search-label-2026-11-24.md"
       ],
-      "review": "ses_df68bc406ffes712tJCaKL8emW — APPROVE (read-only Kilo plan review)",
+      "review": "ses_df68bc406ffes712tJCaKL8emW \u2014 APPROVE (read-only Kilo plan review)",
       "handoff": "docs/project/handoffs/FIX-05.5-2026-11-24.md",
       "ownerAcceptedAt": "2026-11-25T16:15:21+08:00",
       "ownerAcceptanceNote": "Owner-approved integration of reviewed verified worktree patch into main checkout; fresh verification passed (`bun --no-env-file test app/tests/tool-name.test.ts app/tests/built-in-tool-steps.test.tsx app/tests/unoffered-tool-step.test.tsx`, exit 0)."
@@ -3931,7 +3935,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-26T23:08:02+08:00",
       "evidence": ["docs/project/evidence/fix-06-epic-rollup-2026-11-26.md"],
-      "review": "ses_df7352561ffe7aR8PJvP2r23Eu — APPROVE both exact candidates and unchanged semantics",
+      "review": "ses_df7352561ffe7aR8PJvP2r23Eu \u2014 APPROVE both exact candidates and unchanged semantics",
       "handoff": "docs/project/handoffs/FIX-06-epic-2026-11-26.md",
       "auditFindings": [15],
       "ownerAcceptedAt": "2026-11-26T23:08:02+08:00",
@@ -3959,7 +3963,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-23T14:17:19Z",
       "evidence": ["docs/project/evidence/fix-06-1-finance-lint-2026-11-23.md"],
-      "review": "ses_df7352561ffe7aR8PJvP2r23Eu — APPROVE both exact candidates and unchanged semantics",
+      "review": "ses_df7352561ffe7aR8PJvP2r23Eu \u2014 APPROVE both exact candidates and unchanged semantics",
       "handoff": "docs/project/handoffs/FIX-06.1-2026-11-23.md",
       "status": "done",
       "ownerAcceptedAt": "2026-11-25T16:15:22+08:00",
@@ -3986,7 +3990,7 @@
       "evidence": [
         "docs/project/evidence/fix-06-2-search-context-type-2026-11-23.md"
       ],
-      "review": "ses_df7352561ffe7aR8PJvP2r23Eu — APPROVE both exact candidates and unchanged semantics",
+      "review": "ses_df7352561ffe7aR8PJvP2r23Eu \u2014 APPROVE both exact candidates and unchanged semantics",
       "handoff": "docs/project/handoffs/FIX-06.2-2026-11-23.md",
       "status": "done",
       "ownerAcceptedAt": "2026-11-25T16:15:23+08:00",
@@ -4011,7 +4015,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-26T20:18:17+08:00",
       "evidence": ["docs/project/evidence/fix-06-3-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de83158b5ffegeWdNHa3tlVFSN (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de83158b5ffegeWdNHa3tlVFSN (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/FIX-06.3-2026-11-26.md",
       "status": "done",
       "coordinationRun": "fix-06-3-25ee2210",
@@ -4045,7 +4049,7 @@
       "evidence": [
         "docs/project/evidence/fix-07-disposable-integration-prerequisites-2026-11-23.md"
       ],
-      "review": "ses_df777b352ffesRvLFCfUGjc3N4 — independently approved: scoped fixture, migration, restore and report acceptance. Windows default teardown failure remains real and documented.",
+      "review": "ses_df777b352ffesRvLFCfUGjc3N4 \u2014 independently approved: scoped fixture, migration, restore and report acceptance. Windows default teardown failure remains real and documented.",
       "handoff": "docs/project/handoffs/FIX-07-2026-11-23.md",
       "auditFindings": [1, 3, 13],
       "externalPrerequisites": null,
@@ -4068,7 +4072,7 @@
       "evidence": [
         "docs/project/evidence/fix-08-migration-reach-teardown-2026-11-23.md"
       ],
-      "review": "ses_df74e37e6ffeBq9D1xq98HfB8Q — APPROVE (exact diff/semantics); controller ran guarded default green check",
+      "review": "ses_df74e37e6ffeBq9D1xq98HfB8Q \u2014 APPROVE (exact diff/semantics); controller ran guarded default green check",
       "handoff": "docs/project/handoffs/FIX-08-2026-11-23.md",
       "acceptance": [
         "Reproduce failing default Windows suite with dedicated Podman test database; implement narrowly bounded cleanup that preserves all existing tests and assertions; drop created scratch DBs; rerun exact default `bun --no-env-file test server/tests/migration-reach.integration.test.ts` on Windows and verify no newly created scratch DB remains; obtain independent review. Preserve all deployed migration/source semantics. Match adjacent canonical schema."
@@ -4101,7 +4105,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T12:30:55+08:00",
       "handoff": "docs/project/handoffs/ADV-01-epic-2026-11-26.md",
-      "review": "ses_de6ec0da3ffevhKtLuadg9QEYY (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6ec0da3ffevhKtLuadg9QEYY (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "ownerAcceptedAt": "2026-11-27T12:30:55+08:00",
       "ownerAcceptanceNote": "Auto-closed upon 100% verified completion of child cards and features per /goal directive."
     },
@@ -4130,7 +4134,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T02:16:20+08:00",
       "evidence": ["docs/project/evidence/adv-01-1-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de6ec0da3ffevhKtLuadg9QEYY (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6ec0da3ffevhKtLuadg9QEYY (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/ADV-01.1-2026-11-26.md",
       "parentId": "ADV-01",
       "scopeStatus": "confirmed",
@@ -4176,7 +4180,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T04:42:31+08:00",
       "evidence": ["docs/project/evidence/adv-01-2-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de653bbc5ffeJMpBtosN1ZRFv3 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de653bbc5ffeJMpBtosN1ZRFv3 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/ADV-01.2-2026-11-26.md",
       "parentId": "ADV-01",
       "scopeStatus": "confirmed",
@@ -4231,7 +4235,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T05:08:52+08:00",
       "evidence": ["docs/project/evidence/adv-01-3-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de64e4cceffevkHIMcPf7U3aF6 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de64e4cceffevkHIMcPf7U3aF6 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/ADV-01.3-2026-11-26.md",
       "parentId": "ADV-01",
       "scopeStatus": "confirmed",
@@ -4276,7 +4280,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T01:23:46+08:00",
       "evidence": ["docs/project/evidence/adv-01-4-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de71c5559ffejYMN5T3b0AYTXq (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de71c5559ffejYMN5T3b0AYTXq (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/ADV-01.4-2026-11-26.md",
       "parentId": "ADV-01",
       "scopeStatus": "confirmed",
@@ -4321,7 +4325,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T02:35:49+08:00",
       "evidence": ["docs/project/evidence/adv-01-5-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de6da0d59ffeBQcUyCMmoudym5 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6da0d59ffeBQcUyCMmoudym5 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/ADV-01.5-2026-11-26.md",
       "parentId": "ADV-01",
       "scopeStatus": "confirmed",
@@ -4366,7 +4370,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T05:04:53+08:00",
       "evidence": ["docs/project/evidence/adv-01-6-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de651cd18ffeiKxAjzUp0hCLsO (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de651cd18ffeiKxAjzUp0hCLsO (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/ADV-01.6-2026-11-26.md",
       "parentId": "ADV-01",
       "scopeStatus": "confirmed",
@@ -4415,7 +4419,7 @@
       "evidence": [
         "docs/project/evidence/adv-01-7-governed-replay-2026-11-27.md"
       ],
-      "review": "ses_de4bbf4f7ffep1J6kYdjzMZFkY (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de4bbf4f7ffep1J6kYdjzMZFkY (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/ADV-01.7-2026-11-26.md",
       "parentId": "ADV-01",
       "scopeStatus": "confirmed",
@@ -4460,7 +4464,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-26T23:08:11+08:00",
       "evidence": ["docs/project/evidence/adv-01-8-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de78939d9ffeGH7uIYSFLm5lVj (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de78939d9ffeGH7uIYSFLm5lVj (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/ADV-01.8-2026-11-26.md",
       "parentId": "ADV-01",
       "scopeStatus": "confirmed",
@@ -4506,7 +4510,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-26T20:42:50+08:00",
       "evidence": ["docs/project/evidence/mex-01-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de819ffb5ffeyYDqnxAEI2d3a3 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de819ffb5ffeyYDqnxAEI2d3a3 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MEX-01-2026-11-26.md",
       "source": "Manus Studio 2.1.5.0",
       "coordinationRun": "mex-01-e6a8c779",
@@ -4562,7 +4566,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T12:49:44+08:00",
       "handoff": "docs/project/handoffs/MEX-02-2026-11-26.md",
-      "review": "ses_de4aa91a4ffe3aqIs098JQ7Qi7 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de4aa91a4ffe3aqIs098JQ7Qi7 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "ownerAcceptedAt": "2026-11-27T12:49:44+08:00",
       "ownerAcceptanceNote": "Wave A foundation & 24/24 legacy workstreams verified; Wave B Manus delta-only execution authorized under /goal."
     },
@@ -4594,7 +4598,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-28T15:26:15+08:00",
       "evidence": ["docs/project/evidence/mop-01-epic-rollup-2026-11-26.md"],
-      "review": "ses_de2186b01ffeCbRfFu44qHKgNH (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de2186b01ffeCbRfFu44qHKgNH (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MOP-01-epic-2026-11-26.md",
       "source": "Manus Studio 2.1.5.0",
       "ownerAcceptedAt": "2026-11-28T15:26:15+08:00",
@@ -4637,7 +4641,7 @@
       "claimedAt": "2026-11-28T00:32:46+08:00",
       "coordinationRun": "mop-01-1-2ad99998",
       "handoff": "docs/project/handoffs/MOP-01.1-2026-11-26.md",
-      "review": "ses_de2186b01ffeCbRfFu44qHKgNH (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de2186b01ffeCbRfFu44qHKgNH (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-28T00:47:41+08:00",
         "files": {
@@ -4689,7 +4693,7 @@
       "claimedAt": "2026-11-27T18:50:12+08:00",
       "coordinationRun": "mop-01-2-7ec43783",
       "handoff": "docs/project/handoffs/MOP-01.2-2026-11-26.md",
-      "review": "ses_de356f447ffeZWnRo6dB86Kdcf (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de356f447ffeZWnRo6dB86Kdcf (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-27T18:59:57+08:00",
         "files": {
@@ -4737,7 +4741,7 @@
       "claimedAt": "2026-11-28T01:52:28+08:00",
       "coordinationRun": "mop-01-3-7173273a",
       "handoff": "docs/project/handoffs/MOP-01.3-2026-11-26.md",
-      "review": "ses_de1cd18f5ffecBfvH121O9MY6D (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de1cd18f5ffecBfvH121O9MY6D (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-28T02:10:10+08:00",
         "files": {
@@ -4790,7 +4794,7 @@
       "claimedAt": "2026-11-28T13:14:39+08:00",
       "coordinationRun": "mop-01-4-79ae6f35",
       "handoff": "docs/project/handoffs/MOP-01.4-2026-11-26.md",
-      "review": "ses_ddf68742effep58COLNRnVZoAB (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_ddf68742effep58COLNRnVZoAB (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-28T13:21:26+08:00",
         "files": {
@@ -4843,7 +4847,7 @@
       "claimedAt": "2026-11-28T02:30:38+08:00",
       "coordinationRun": "mop-01-5-21289dd5",
       "handoff": "docs/project/handoffs/MOP-01.5-2026-11-26.md",
-      "review": "ses_de1b0054effeLkQ01GOSf7Imul (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de1b0054effeLkQ01GOSf7Imul (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-28T02:41:52+08:00",
         "files": {
@@ -4894,7 +4898,7 @@
       "claimedAt": "2026-11-28T15:05:40+08:00",
       "coordinationRun": "mop-01-6-5a1f6cf3",
       "handoff": "docs/project/handoffs/MOP-01.6-2026-11-26.md",
-      "review": "ses_ddef4b79dffevl579380tn5ULG (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_ddef4b79dffevl579380tn5ULG (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-28T15:26:03+08:00",
         "files": {
@@ -4950,7 +4954,7 @@
       "claimedAt": "2026-11-28T03:07:30+08:00",
       "coordinationRun": "mop-01-7-18241c65",
       "handoff": "docs/project/handoffs/MOP-01.7-2026-11-26.md",
-      "review": "ses_de1893712ffeB1viFq7iKjsWL3 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de1893712ffeB1viFq7iKjsWL3 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-28T03:24:23+08:00",
         "files": {
@@ -5002,7 +5006,7 @@
       "claimedAt": "2026-11-28T03:59:03+08:00",
       "coordinationRun": "mop-01-8-81e329e3",
       "handoff": "docs/project/handoffs/MOP-01.8-2026-11-26.md",
-      "review": "ses_de15aac6dffei4gudBmrkQDstf (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de15aac6dffei4gudBmrkQDstf (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-28T04:15:11+08:00",
         "files": {
@@ -5055,7 +5059,7 @@
       "claimedAt": "2026-11-28T04:15:23+08:00",
       "coordinationRun": "mop-01-9-86fb177d",
       "handoff": "docs/project/handoffs/MOP-01.9-2026-11-26.md",
-      "review": "ses_de14b2bcbffeSaYQJ2pooXddSR (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de14b2bcbffeSaYQJ2pooXddSR (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-28T04:32:07+08:00",
         "files": {
@@ -5093,7 +5097,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-28T12:31:34+08:00",
       "evidence": ["docs/project/evidence/mbr-01-epic-rollup-2026-11-26.md"],
-      "review": "ses_de23ec2beffeVkZZYlITQPVvuk (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de23ec2beffeVkZZYlITQPVvuk (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MBR-01-epic-2026-11-26.md",
       "source": "Manus Studio 2.1.5.0",
       "ownerAcceptedAt": "2026-11-28T12:31:34+08:00",
@@ -5135,7 +5139,7 @@
       "claimedAt": "2026-11-28T00:04:08+08:00",
       "coordinationRun": "mbr-01-1-2615bed2",
       "handoff": "docs/project/handoffs/MBR-01.1-2026-11-26.md",
-      "review": "ses_de23ec2beffeVkZZYlITQPVvuk (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de23ec2beffeVkZZYlITQPVvuk (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-28T00:06:25+08:00",
         "files": {
@@ -5190,7 +5194,7 @@
       "claimedAt": "2026-11-27T12:50:41+08:00",
       "coordinationRun": "mbr-01-2-acc1d9a5",
       "handoff": "docs/project/handoffs/MBR-01.2-2026-11-26.md",
-      "review": "ses_de497d9fbffeGR0ag44a3hAo82 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de497d9fbffeGR0ag44a3hAo82 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-27T13:10:43+08:00",
         "files": {
@@ -5238,7 +5242,7 @@
       "claimedAt": "2026-11-28T12:13:14+08:00",
       "coordinationRun": "mbr-01-3-57a9b264",
       "handoff": "docs/project/handoffs/MBR-01.3-2026-11-26.md",
-      "review": "ses_ddf9971c4ffeVxpbXvUZAajbuw (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_ddf9971c4ffeVxpbXvUZAajbuw (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-28T12:26:21+08:00",
         "files": {
@@ -5290,7 +5294,7 @@
       "claimedAt": "2026-11-27T13:33:54+08:00",
       "coordinationRun": "mbr-01-4-efbd16b3",
       "handoff": "docs/project/handoffs/MBR-01.4-2026-11-26.md",
-      "review": "ses_de474c7beffePgsfVsgVUwO8Kj (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de474c7beffePgsfVsgVUwO8Kj (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-27T13:47:45+08:00",
         "files": {
@@ -5341,7 +5345,7 @@
       "claimedAt": "2026-11-28T12:26:33+08:00",
       "coordinationRun": "mbr-01-5-8ebd3655",
       "handoff": "docs/project/handoffs/MBR-01.5-2026-11-26.md",
-      "review": "ses_ddf973a4bffeRCIikHsYOKFFuF (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_ddf973a4bffeRCIikHsYOKFFuF (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-28T12:31:30+08:00",
         "files": {
@@ -5392,7 +5396,7 @@
       "claimedAt": "2026-11-27T14:03:27+08:00",
       "coordinationRun": "mbr-01-6-bd459438",
       "handoff": "docs/project/handoffs/MBR-01.6-2026-11-26.md",
-      "review": "ses_de455875bffeWceZM1dAKE7fFg (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de455875bffeWceZM1dAKE7fFg (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-27T14:22:25+08:00",
         "files": {
@@ -5440,7 +5444,7 @@
       "claimedAt": "2026-11-28T00:24:30+08:00",
       "coordinationRun": "mbr-01-7-a4e5c188",
       "handoff": "docs/project/handoffs/MBR-01.7-2026-11-26.md",
-      "review": "ses_de22ae26effeeoYkBzgaMBzx6p (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de22ae26effeeoYkBzgaMBzx6p (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-28T00:28:44+08:00",
         "files": {
@@ -5471,7 +5475,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-28T00:03:56+08:00",
       "evidence": ["docs/project/evidence/mwf-01-epic-rollup-2026-11-26.md"],
-      "review": "ses_de388eb58ffefvGF2wow8UxV3H (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de388eb58ffefvGF2wow8UxV3H (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MWF-01-epic-2026-11-26.md",
       "source": "Manus Studio 2.1.5.0",
       "ownerAcceptedAt": "2026-11-28T00:03:56+08:00",
@@ -5512,7 +5516,7 @@
       "claimedAt": "2026-11-27T17:56:46+08:00",
       "coordinationRun": "mwf-01-1-16abc573",
       "handoff": "docs/project/handoffs/MWF-01.1-2026-11-26.md",
-      "review": "ses_de388eb58ffefvGF2wow8UxV3H (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de388eb58ffefvGF2wow8UxV3H (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-27T18:05:26+08:00",
         "files": {
@@ -5560,7 +5564,7 @@
       "claimedAt": "2026-11-27T18:05:39+08:00",
       "coordinationRun": "mwf-01-2-2446ed70",
       "handoff": "docs/project/handoffs/MWF-01.2-2026-11-26.md",
-      "review": "ses_de37f7bc1ffefTwnva5hKthgT4 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de37f7bc1ffefTwnva5hKthgT4 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-27T18:15:43+08:00",
         "files": {
@@ -5607,7 +5611,7 @@
       "claimedAt": "2026-11-27T18:16:03+08:00",
       "coordinationRun": "mwf-01-3-fafd044a",
       "handoff": "docs/project/handoffs/MWF-01.3-2026-11-26.md",
-      "review": "ses_de3721c0bffeRGWxxhEqzrYyVK (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de3721c0bffeRGWxxhEqzrYyVK (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-27T18:30:15+08:00",
         "files": {
@@ -5659,7 +5663,7 @@
       "claimedAt": "2026-11-27T18:30:34+08:00",
       "coordinationRun": "mwf-01-4-6a2f9a02",
       "handoff": "docs/project/handoffs/MWF-01.4-2026-11-26.md",
-      "review": "ses_de3601fadffed7D6FPzpiGIWx3 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de3601fadffed7D6FPzpiGIWx3 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-27T18:49:54+08:00",
         "files": {
@@ -5710,7 +5714,7 @@
       "claimedAt": "2026-11-27T19:00:27+08:00",
       "coordinationRun": "mwf-01-5-559ff112",
       "handoff": "docs/project/handoffs/MWF-01.5-2026-11-26.md",
-      "review": "ses_de3429404ffePnzeDiPlAJZOEa (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de3429404ffePnzeDiPlAJZOEa (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-27T19:22:07+08:00",
         "files": {
@@ -5750,7 +5754,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T23:50:26+08:00",
       "evidence": ["docs/project/evidence/mwf-01-6-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de240b4c8ffeb8miv3zZ0YAr97 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de240b4c8ffeb8miv3zZ0YAr97 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MWF-01.6-2026-11-26.md",
       "parentId": "MWF-01",
       "scopeStatus": "confirmed",
@@ -5791,7 +5795,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-28T12:16:18+08:00",
       "evidence": ["docs/project/evidence/mad-01-epic-rollup-2026-11-26.md"],
-      "review": "ses_de2401d38ffe1GKFyocPp1yUSW (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de2401d38ffe1GKFyocPp1yUSW (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MAD-01-epic-2026-11-26.md",
       "source": "Manus Studio 2.1.5.0",
       "ownerAcceptedAt": "2026-11-28T12:16:18+08:00",
@@ -5832,7 +5836,7 @@
       "claimedAt": "2026-11-27T23:50:43+08:00",
       "coordinationRun": "mad-01-1-f6db4517",
       "handoff": "docs/project/handoffs/MAD-01.1-2026-11-26.md",
-      "review": "ses_de2401d38ffe1GKFyocPp1yUSW (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de2401d38ffe1GKFyocPp1yUSW (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-28T00:04:50+08:00",
         "files": {
@@ -5870,7 +5874,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-28T02:10:48+08:00",
       "evidence": ["docs/project/evidence/mad-01-2-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de1b83fcfffeQAWha7olqFULxx (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de1b83fcfffeQAWha7olqFULxx (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MAD-01.2-2026-11-26.md",
       "parentId": "MAD-01",
       "scopeStatus": "confirmed",
@@ -5917,7 +5921,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-28T00:05:04+08:00",
       "evidence": ["docs/project/evidence/mad-01-3-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de22e1771ffe3ii4EXbZn9L3oE (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de22e1771ffe3ii4EXbZn9L3oE (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MAD-01.3-2026-11-26.md",
       "parentId": "MAD-01",
       "scopeStatus": "confirmed",
@@ -5978,7 +5982,7 @@
       "claimedAt": "2026-11-28T12:13:14+08:00",
       "coordinationRun": "mad-01-4-69d97b8a",
       "handoff": "docs/project/handoffs/MAD-01.4-2026-11-26.md",
-      "review": "ses_ddfa2c559ffeNLqJmIDY5iAEPH (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_ddfa2c559ffeNLqJmIDY5iAEPH (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-28T12:16:18+08:00",
         "files": {
@@ -6030,7 +6034,7 @@
       "claimedAt": "2026-11-27T13:21:26+08:00",
       "coordinationRun": "mad-01-5-cfd9c6f1",
       "handoff": "docs/project/handoffs/MAD-01.5-2026-11-26.md",
-      "review": "ses_de47fa915ffejtJ7ONtyLQ3C7P (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de47fa915ffejtJ7ONtyLQ3C7P (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-27T13:35:57+08:00",
         "files": {
@@ -6060,7 +6064,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-29T02:36:58+08:00",
       "evidence": ["docs/project/evidence/mdv-01-epic-rollup-2026-11-26.md"],
-      "review": "ses_ddf5818eeffex1Ox33sR8TNrZc (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_ddf5818eeffex1Ox33sR8TNrZc (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MDV-01-epic-2026-11-26.md",
       "source": "Manus Studio 2.1.5.0",
       "ownerAcceptedAt": "2026-11-29T02:36:58+08:00",
@@ -6092,7 +6096,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-28T13:22:03+08:00",
       "evidence": ["docs/project/evidence/mdv-01-1-kilo-fleet-2026-11-26.md"],
-      "review": "ses_ddf5818eeffex1Ox33sR8TNrZc (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_ddf5818eeffex1Ox33sR8TNrZc (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MDV-01.1-2026-11-26.md",
       "parentId": "MDV-01",
       "scopeStatus": "confirmed",
@@ -6141,7 +6145,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-28T13:37:35+08:00",
       "evidence": ["docs/project/evidence/mdv-01-2-kilo-fleet-2026-11-26.md"],
-      "review": "ses_ddf4ea635ffegGLdaDqrfIy9Zr (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_ddf4ea635ffegGLdaDqrfIy9Zr (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MDV-01.2-2026-11-26.md",
       "parentId": "MDV-01",
       "scopeStatus": "confirmed",
@@ -6189,7 +6193,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-29T00:44:35+08:00",
       "evidence": ["docs/project/evidence/mdv-01-3-kilo-fleet-2026-11-26.md"],
-      "review": "ses_ddcec7000ffeQZk1dbLUE3w0pB (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_ddcec7000ffeQZk1dbLUE3w0pB (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MDV-01.3-2026-11-26.md",
       "parentId": "MDV-01",
       "scopeStatus": "confirmed",
@@ -6242,7 +6246,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-29T00:54:30+08:00",
       "evidence": ["docs/project/evidence/mdv-01-4-kilo-fleet-2026-11-26.md"],
-      "review": "ses_ddcdcbfc5ffe4pmc0ac1Saf3j2 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_ddcdcbfc5ffe4pmc0ac1Saf3j2 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MDV-01.4-2026-11-26.md",
       "parentId": "MDV-01",
       "scopeStatus": "confirmed",
@@ -6298,7 +6302,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-29T02:29:30+08:00",
       "evidence": ["docs/project/evidence/mdv-01-5-kilo-fleet-2026-11-26.md"],
-      "review": "ses_ddc8ec657ffePC5wcR5a4kZrsN (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_ddc8ec657ffePC5wcR5a4kZrsN (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MDV-01.5-2026-11-26.md",
       "parentId": "MDV-01",
       "scopeStatus": "confirmed",
@@ -6354,7 +6358,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-28T14:41:10+08:00",
       "evidence": ["docs/project/evidence/mdv-01-6-kilo-fleet-2026-11-26.md"],
-      "review": "ses_ddf076b36ffeaz1wJHKnnlzALX (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_ddf076b36ffeaz1wJHKnnlzALX (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MDV-01.6-2026-11-26.md",
       "parentId": "MDV-01",
       "scopeStatus": "confirmed",
@@ -6433,7 +6437,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-28T21:55:28+08:00",
       "evidence": ["docs/project/evidence/mcr-01-1-kilo-fleet-2026-11-26.md"],
-      "review": "ses_ddd8bc677ffefdb6Ys61jmBfb4 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_ddd8bc677ffefdb6Ys61jmBfb4 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MCR-01.1-2026-11-26.md",
       "parentId": "MCR-01",
       "scopeStatus": "confirmed",
@@ -6489,7 +6493,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-28T22:01:14+08:00",
       "evidence": ["docs/project/evidence/mcr-01-2-kilo-fleet-2026-11-26.md"],
-      "review": "ses_ddd735fb2ffeBICKU3dbxlpGqo (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_ddd735fb2ffeBICKU3dbxlpGqo (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MCR-01.2-2026-11-26.md",
       "parentId": "MCR-01",
       "scopeStatus": "confirmed",
@@ -6543,7 +6547,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-29T13:56:43+08:00",
       "evidence": ["docs/project/evidence/mcr-01-3-kilo-fleet-2026-11-26.md"],
-      "review": "ses_dda140d7bffe6W2SJhfEaop0r6 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_dda140d7bffe6W2SJhfEaop0r6 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MCR-01.3-2026-11-26.md",
       "parentId": "MCR-01",
       "scopeStatus": "confirmed",
@@ -6694,7 +6698,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-29T01:40:52+08:00",
       "evidence": ["docs/project/evidence/mcr-01-6-kilo-fleet-2026-11-26.md"],
-      "review": "ses_ddcab4203ffeRyPKFmg3bDpze7 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_ddcab4203ffeRyPKFmg3bDpze7 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MCR-01.6-2026-11-26.md",
       "parentId": "MCR-01",
       "scopeStatus": "confirmed",
@@ -6748,7 +6752,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-29T02:28:57+08:00",
       "evidence": ["docs/project/evidence/mob-01-epic-rollup-2026-11-26.md"],
-      "review": "ses_de2278a6effeR8iHMVXMWBIwVq (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de2278a6effeR8iHMVXMWBIwVq (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MOB-01-epic-2026-11-26.md",
       "source": "Manus Studio 2.1.5.0",
       "ownerAcceptedAt": "2026-11-29T02:28:57+08:00",
@@ -6780,7 +6784,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-28T00:29:00+08:00",
       "evidence": ["docs/project/evidence/mob-01-1-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de2278a6effeR8iHMVXMWBIwVq (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de2278a6effeR8iHMVXMWBIwVq (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MOB-01.1-2026-11-26.md",
       "parentId": "MOB-01",
       "scopeStatus": "confirmed",
@@ -6831,7 +6835,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-28T12:32:12+08:00",
       "evidence": ["docs/project/evidence/mob-01-2-kilo-fleet-2026-11-26.md"],
-      "review": "ses_ddf82487effecVGxU0c8mo1fmQ (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_ddf82487effecVGxU0c8mo1fmQ (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MOB-01.2-2026-11-26.md",
       "parentId": "MOB-01",
       "scopeStatus": "confirmed",
@@ -6884,7 +6888,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-28T00:47:54+08:00",
       "evidence": ["docs/project/evidence/mob-01-3-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de2096239ffeRqSLTun9kn6DvM (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de2096239ffeRqSLTun9kn6DvM (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MOB-01.3-2026-11-26.md",
       "parentId": "MOB-01",
       "scopeStatus": "confirmed",
@@ -6936,7 +6940,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-28T01:28:34+08:00",
       "evidence": ["docs/project/evidence/mob-01-4-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de1ddbd74ffeLmz31S5G3OajN6 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de1ddbd74ffeLmz31S5G3OajN6 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MOB-01.4-2026-11-26.md",
       "parentId": "MOB-01",
       "scopeStatus": "confirmed",
@@ -6992,7 +6996,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-28T12:51:55+08:00",
       "evidence": ["docs/project/evidence/mob-01-5-kilo-fleet-2026-11-26.md"],
-      "review": "ses_ddf6d1f98ffe7Chmsg8k7Jy6R5 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_ddf6d1f98ffe7Chmsg8k7Jy6R5 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MOB-01.5-2026-11-26.md",
       "parentId": "MOB-01",
       "scopeStatus": "confirmed",
@@ -7045,7 +7049,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-29T02:06:00+08:00",
       "evidence": ["docs/project/evidence/mob-01-6-kilo-fleet-2026-11-26.md"],
-      "review": "ses_ddc95cbe2ffeDvmkZ5CNvXYSYC (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_ddc95cbe2ffeDvmkZ5CNvXYSYC (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MOB-01.6-2026-11-26.md",
       "parentId": "MOB-01",
       "scopeStatus": "confirmed",
@@ -7089,7 +7093,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-28T01:28:22+08:00",
       "evidence": ["docs/project/evidence/mbs-01-epic-rollup-2026-11-26.md"],
-      "review": "ses_de47171b9ffeyD7589ZYRWNeIX (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de47171b9ffeyD7589ZYRWNeIX (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/MBS-01-epic-2026-11-26.md",
       "source": "Manus Studio 2.1.5.0",
       "ownerAcceptedAt": "2026-11-28T01:28:22+08:00",
@@ -7125,7 +7129,7 @@
       "claimedAt": "2026-11-27T13:36:15+08:00",
       "coordinationRun": "mbs-01-1-e775e72b",
       "handoff": "docs/project/handoffs/MBS-01.1-2026-11-26.md",
-      "review": "ses_de47171b9ffeyD7589ZYRWNeIX (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de47171b9ffeyD7589ZYRWNeIX (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-27T13:51:22+08:00",
         "files": {
@@ -7172,7 +7176,7 @@
       "claimedAt": "2026-11-28T00:48:09+08:00",
       "coordinationRun": "mbs-01-2-a9606867",
       "handoff": "docs/project/handoffs/MBS-01.2-2026-11-26.md",
-      "review": "ses_de20b8724ffejkOVbT594bErLJ (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de20b8724ffejkOVbT594bErLJ (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-28T01:02:19+08:00",
         "files": {
@@ -7217,7 +7221,7 @@
       "claimedAt": "2026-11-28T01:02:32+08:00",
       "coordinationRun": "mbs-01-3-991a39a3",
       "handoff": "docs/project/handoffs/MBS-01.3-2026-11-26.md",
-      "review": "ses_de208d803ffe87pPK7qGM7t0oU (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de208d803ffe87pPK7qGM7t0oU (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-28T01:05:24+08:00",
         "files": {
@@ -7265,7 +7269,7 @@
       "claimedAt": "2026-11-27T14:48:44+08:00",
       "coordinationRun": "mbs-01-4-18dd1289",
       "handoff": "docs/project/handoffs/MBS-01.4-2026-11-26.md",
-      "review": "ses_de430f7a7ffeSqJjGIIOqOEQ5q (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de430f7a7ffeSqJjGIIOqOEQ5q (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "integration": {
         "checkedAt": "2026-11-27T15:01:50+08:00",
         "files": {
@@ -7298,7 +7302,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-26T23:06:00+08:00",
       "evidence": ["docs/project/evidence/fix-06-4-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de79a8170ffevvq1Ewm5xzr7SY (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de79a8170ffevvq1Ewm5xzr7SY (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/FIX-06.4-2026-11-26.md",
       "coordinationRun": "fix-06-4-2d0d1ac4",
       "integration": {
@@ -7436,7 +7440,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-26T21:43:07+08:00",
       "evidence": ["docs/project/evidence/fix-06-5-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de7dc7916ffeG14KMzuNnTEoMB (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de7dc7916ffeG14KMzuNnTEoMB (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/FIX-06.5-2026-11-26.md",
       "coordinationRun": "fix-06-5-b64b434e",
       "integration": {
@@ -7477,7 +7481,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-26T21:21:14+08:00",
       "evidence": ["docs/project/evidence/fix-06-6-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de7f729f1ffea5lRUzcPz24zO9 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de7f729f1ffea5lRUzcPz24zO9 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/FIX-06.6-2026-11-26.md",
       "coordinationRun": "fix-06-6-e255d07f",
       "integration": {
@@ -7515,7 +7519,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-26T20:18:17+08:00",
       "evidence": ["docs/project/evidence/fix-05-6-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de82e1f4fffefwZ16jGpghWCw7 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de82e1f4fffefwZ16jGpghWCw7 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/FIX-05.6-2026-11-26.md",
       "coordinationRun": "fix-05-6-2a6ffe7f",
       "integration": {
@@ -7548,7 +7552,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-27T01:45:47+08:00",
       "evidence": ["docs/project/evidence/cmp-01-20-kilo-fleet-2026-11-26.md"],
-      "review": "ses_de6fe0667ffePY4b4HlU5ZfHpr (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_de6fe0667ffePY4b4HlU5ZfHpr (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CMP-01.20-2026-11-26.md",
       "coordinationRun": "cmp-01-20-06028113",
       "integration": {
@@ -7583,7 +7587,7 @@
       "baseSha": "92e0037062505ec6b694c57017bef9f214c65182",
       "claimedAt": "2026-11-29T00:33:38+08:00",
       "evidence": ["docs/project/evidence/fix-09-kilo-fleet-2026-11-26.md"],
-      "review": "ses_ddcf44f2bffeft6Sgs1AU1FGME (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_ddcf44f2bffeft6Sgs1AU1FGME (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/FIX-09-2026-11-26.md",
       "parentId": null,
       "scopeStatus": null,
@@ -7615,7 +7619,7 @@
       "dependsOn": ["MEX-02"],
       "featureIds": [],
       "acceptance": [
-        "Verify dedicated Creative Studio F94–F99 is retired: no active dedicated UI entry, API, worker dispatch or new media/template jobs; preserve shared Library, slides, Browser, Terminal and Developer Studio. Audit existing data and jobs without destructive cleanup.",
+        "Verify dedicated Creative Studio F94\u2013F99 is retired: no active dedicated UI entry, API, worker dispatch or new media/template jobs; preserve shared Library, slides, Browser, Terminal and Developer Studio. Audit existing data and jobs without destructive cleanup.",
         "Record actual route/API/worker inspection and positive/negative tests, independent review and exact revision evidence. Keep historical MCR cards and all six owner exclusions; never mark retired implementation done merely to satisfy release."
       ],
       "allowedPaths": ["docs/project/**"],
@@ -7627,7 +7631,7 @@
       "baseSha": "ffc731c3b5a50ea8805463162971f7f30610636b",
       "claimedAt": "2026-12-03T02:02:37+08:00",
       "evidence": ["docs/project/evidence/ret-01-verification-2026-12-03.md"],
-      "review": "ses_dc81d5d39ffe3E0Tzpix811PJV (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_dc81d5d39ffe3E0Tzpix811PJV (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/RET-01-2026-12-03.md",
       "coordinationRun": "ret-01-verified-20261203",
       "nextStep": "",
@@ -7670,7 +7674,7 @@
         "docs/project/evidence/pix-01-kilo-fleet-2026-11-26.md",
         "docs/project/evidence/pix-01-kilo-fleet-2026-12-02.md"
       ],
-      "review": "ses_dc841dc9dffehNycsg14Yqx3aV (nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b) — APPROVE",
+      "review": "ses_dc841dc9dffehNycsg14Yqx3aV (nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/PIX-01-2026-11-26.md",
       "coordinationRun": "pix-01-462bd7f5",
       "integration": {
@@ -7708,7 +7712,7 @@
       "baseSha": "ffc731c3b5a50ea8805463162971f7f30610636b",
       "claimedAt": "2026-12-03T02:46:23+08:00",
       "evidence": ["docs/project/evidence/pix-02-owner-approved-2026-12-03.md"],
-      "review": "ses_dc7eea0d6ffe6m0RuZH41eZBnJ (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_dc7eea0d6ffe6m0RuZH41eZBnJ (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/PIX-02-2026-12-03.md",
       "coordinationRun": "pix-02-owner-approved-20261203",
       "nextStep": "",
@@ -7757,7 +7761,7 @@
       "baseSha": "bae48d71b25548b3c9ced332862ee7e4b33b64ed",
       "claimedAt": "2026-12-03T00:48:39+08:00",
       "evidence": ["docs/project/evidence/pix-03-kilo-fleet-2026-11-26.md"],
-      "review": "ses_dc821b9e6ffepAoKHtim6yHXqL (nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b) — APPROVE",
+      "review": "ses_dc821b9e6ffepAoKHtim6yHXqL (nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/PIX-03-2026-11-26.md",
       "coordinationRun": "pix-03-2859702e",
       "integration": {
@@ -7801,7 +7805,7 @@
         "docs/project/evidence/astra-live-01-acceptance-review-20261203.md",
         "docs/project/evidence/live-01-isolated-acceptance-2026-12-03.md"
       ],
-      "review": "ses_dc8153df4ffeZ9nFmxOJ10Ko6P (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_dc8153df4ffeZ9nFmxOJ10Ko6P (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/LIVE-01-2026-12-03.md",
       "coordinationRun": "live-01-isolated-20261203",
       "integration": {
@@ -7844,7 +7848,7 @@
       "baseSha": "f0fe3310792ecad0e06534c0a84c9294247b0c83",
       "claimedAt": "2026-12-03T03:16:05+08:00",
       "evidence": ["docs/project/evidence/live-02-verification-2026-12-03.md"],
-      "review": "ses_dc7d7a458ffe8ndmriG7wo41wK (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_dc7d7a458ffe8ndmriG7wo41wK (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/LIVE-02-2026-12-03.md",
       "coordinationRun": "live-02-verified-20261203",
       "nextStep": "",
@@ -7884,7 +7888,7 @@
       "baseSha": "ffc731c3b5a50ea8805463162971f7f30610636b",
       "claimedAt": "2026-12-03T02:53:15+08:00",
       "evidence": ["docs/project/evidence/live-03-verification-2026-12-03.md"],
-      "review": "ses_dc7e8f216ffet3uUN7lxsEHOib (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_dc7e8f216ffet3uUN7lxsEHOib (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/LIVE-03-2026-12-03.md",
       "coordinationRun": "live-03-verified-20261203",
       "nextStep": "",
@@ -7900,12 +7904,12 @@
     },
     {
       "id": "CEO-01",
-      "title": "Complete autonomous CEO P0–P6 acceptance",
+      "title": "Complete autonomous CEO P0\u2013P6 acceptance",
       "priority": 1,
       "dependsOn": ["LIVE-01", "AGT-01.08", "MAD-01.4"],
       "featureIds": ["F05", "F08", "F86"],
       "acceptance": [
-        "Follow CEO-ORCHESTRATION-PLAN.md P0–P6: real authorized goal intake, one room and task per mandate, scoped delegation, durable evidence and idempotent retries/cancel, version-bound proposal and Boardroom decision, RM0 pilot. No fabricated revenue, unapproved spend/publication or new runtime authority."
+        "Follow CEO-ORCHESTRATION-PLAN.md P0\u2013P6: real authorized goal intake, one room and task per mandate, scoped delegation, durable evidence and idempotent retries/cancel, version-bound proposal and Boardroom decision, RM0 pilot. No fabricated revenue, unapproved spend/publication or new runtime authority."
       ],
       "allowedPaths": [
         "server/src/agents/**",
@@ -7925,7 +7929,7 @@
       "baseSha": "ffc731c3b5a50ea8805463162971f7f30610636b",
       "claimedAt": "2026-12-03T02:37:10+08:00",
       "evidence": ["docs/project/evidence/ceo-01-kilo-2026-12-03.md"],
-      "review": "ses_dc7f61e9effeuC5Imz9dCOaVQ0 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_dc7f61e9effeuC5Imz9dCOaVQ0 (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/CEO-01-2026-12-03.md",
       "coordinationRun": "ceo-01-astra-mode-20261203",
       "nextStep": "",
@@ -7966,7 +7970,7 @@
       "baseSha": "ffc731c3b5a50ea8805463162971f7f30610636b",
       "claimedAt": "2026-12-03T02:39:28+08:00",
       "evidence": ["docs/project/evidence/opr-01-kilo-2026-12-03.md"],
-      "review": "ses_dc7f5192dffeZidyU78UrJ81ry (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) — APPROVE",
+      "review": "ses_dc7f5192dffeZidyU78UrJ81ry (nvidia/nvidia/nemotron-3.5-lightning-30b-a3b) \u2014 APPROVE",
       "handoff": "docs/project/handoffs/OPR-01-2026-12-03.md",
       "coordinationRun": "opr-01-astra-mode-20261203",
       "nextStep": "",
