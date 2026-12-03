@@ -7,7 +7,10 @@ import {
   createHostAccessBroker,
   HostAccessRefusedError,
 } from "../src/host-access/broker";
-import type { HostAccessDesktopOperation, HostAccessRequestVersion } from "../src/host-access/schema";
+import type {
+  HostAccessDesktopOperation,
+  HostAccessRequestVersion,
+} from "../src/host-access/schema";
 
 describe("host access broker", () => {
   test("a folder grant request queues a native picker operation and stores only the returned opaque grant", async () => {

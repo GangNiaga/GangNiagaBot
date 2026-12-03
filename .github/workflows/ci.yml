@@ -442,6 +442,9 @@ jobs:
       # pinned by the desktop lockfile rather than the root one.
       - run: bun install --frozen-lockfile
         working-directory: desktop
+      # Same for the supervisor: its volume-ownership tests import dockerode from supervisor's own tree.
+      - run: bun install --frozen-lockfile
+        working-directory: supervisor
       # The same migrator a deployment runs, rather than `drizzle-kit migrate`: it is the one that
       # refuses a database holding a stamp newer than the migrations it is about to walk past
       # (server/src/db/migration-reach.ts), and a CI database that is ever reused rather than

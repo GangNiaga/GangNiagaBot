@@ -619,7 +619,7 @@ if (
   const cases = [
     [
       "missing retirement gate",
-      (r, b) => {
+      (_r, b) => {
         b.cards.find((c) => c.id === "REL-01").dependsOn = b.cards
           .find((c) => c.id === "REL-01")
           .dependsOn.filter((d) => d !== "RET-01");
@@ -639,38 +639,38 @@ if (
     ],
     [
       "reactivated retired card",
-      (r, b) => {
+      (_r, b) => {
         b.cards.find((c) => c.id === "MCR-01.4").status = "ready";
       },
     ],
     [
       "restored MCR release edge and reactivated child",
-      (r, b) => {
+      (_r, b) => {
         b.cards.find((c) => c.id === "REL-01").dependsOn.push("MCR-01");
         b.cards.find((c) => c.id === "MCR-01.4").status = "ready";
       },
     ],
     [
       "restored MCR release edge alone",
-      (r, b) => {
+      (_r, b) => {
         b.cards.find((c) => c.id === "REL-01").dependsOn.push("MCR-01");
       },
     ],
     [
       "false done on retired unfinished child",
-      (r, b) => {
+      (_r, b) => {
         b.cards.find((c) => c.id === "MCR-01.4").status = "done";
       },
     ],
     [
       "changed historical done child",
-      (r, b) => {
+      (_r, b) => {
         b.cards.find((c) => c.id === "MCR-01.1").status = "blocked";
       },
     ],
     [
       "unrelated missing Manus gate",
-      (r, b) => {
+      (_r, b) => {
         const rel = b.cards.find((c) => c.id === "REL-01");
         rel.dependsOn = rel.dependsOn.filter((d) => d !== "MDV-01");
       },

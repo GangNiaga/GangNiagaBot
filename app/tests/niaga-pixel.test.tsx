@@ -1,14 +1,35 @@
-import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
+import { afterAll, afterEach, beforeAll, expect, test, vi } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { cleanup, render } from "@testing-library/react";
+import type { AnchorHTMLAttributes, ReactNode } from "react";
+
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({
+    to,
+    children,
+    ...props
+  }: AnchorHTMLAttributes<HTMLAnchorElement> & {
+    to?: string;
+    children?: ReactNode;
+  }) => (
+    <a {...props} href={typeof to === "string" ? to : "#"}>
+      {children}
+    </a>
+  ),
+  useRouter: () => ({ navigate: () => {} }),
+}));
+
+import { AbstractAvatar } from "@/components/agents/abstract-avatar";
+import { BotLookProvider } from "@/components/agents/bot-look";
 import {
   BrandLockup,
   DashboardBrand,
+  GangniagaMark,
 } from "@/components/edition/gangniaga-brand";
+import { GangniagaLanding } from "@/components/edition/gangniaga-landing";
 import { NiagaIcon } from "@/components/edition/niaga-icons";
-import { AbstractAvatar } from "@/components/agents/abstract-avatar";
-import { BotLookProvider } from "@/components/agents/bot-look";
-import { THE_GANG, gangCharacterFor } from "@/lib/gang-characters";
+import { ThemeProvider } from "@/components/theme-provider";
+import { gangCharacterFor, THE_GANG } from "@/lib/gang-characters";
 import { niagaIconPaths } from "@/lib/niaga-icon-paths";
 
 beforeAll(() => GlobalRegistrator.register({ url: "http://localhost/" }));
@@ -29,11 +50,9 @@ test("approved icon registry has 52 non-empty 24-grid pixel paths and an accessi
   expect(
     view.getByRole("img", { name: "Computer use" }).getAttribute("viewBox"),
   ).toBe("0 0 24 24");
-  expect(
-    view.container
-      .querySelector('[data-niaga-icon="add"]')
-      ?.getAttribute("aria-hidden"),
-  ).toBe("true");
+  const addIcon = view.container.querySelector('[data-niaga-icon="add"]');
+  expect(addIcon).not.toBeNull();
+  expect(addIcon?.getAttribute("aria-hidden")).toBe("true");
 });
 
 test("same converted wordmark renders across lockups; dashboard contains concept art without fake statuses", () => {
@@ -80,4 +99,59 @@ test("only known profile seeds map to approved characters; unknown and orb look 
   );
   expect(orb.container.querySelector("[data-niaga-character]")).toBeNull();
   expect(orb.container.querySelector("[data-variant]")).not.toBeNull();
+});
+
+test("brand lockup renders the GANGNIAGA mark, not the legacy OpenBot logo", () => {
+  const view = render(<BrandLockup />);
+  const marks = view.container.querySelectorAll(".gangniaga-mark");
+  expect(marks).toHaveLength(1);
+  const image = marks[0]?.querySelector("image");
+  expect(image?.getAttribute("href")).toContain("mark.svg");
+  expect(view.container.textContent).not.toContain("OpenBot");
+});
+
+test("GangniagaMark renders the converted mark with crisp edges", () => {
+  const view = render(<GangniagaMark size={32} className="test-mark" />);
+  const svg = view.container.querySelector("svg.gangniaga-mark");
+  expect(svg).not.toBeNull();
+  expect(svg?.getAttribute("shape-rendering")).toBe("crispEdges");
+  expect(svg?.querySelector("image")?.getAttribute("href")).toContain(
+    "mark.svg",
+  );
+});
+
+test("landing renders six labeled character cards with portrait fallback", () => {
+  const view = render(
+    <ThemeProvider>
+      <GangniagaLanding />
+    </ThemeProvider>,
+  );
+  const cards = view.container.querySelectorAll(".niaga-character-card");
+  expect(cards).toHaveLength(6);
+  for (const [index, character] of THE_GANG.entries()) {
+    const card = cards[index];
+    expect(card).toBeDefined();
+    const img = card?.querySelector("img");
+    expect(img?.getAttribute("alt")).toBe(character.name);
+    expect(img?.getAttribute("src")).toContain(character.id);
+    expect(card?.querySelector(".niaga-character-number")?.textContent).toBe(
+      `0${index + 1}`,
+    );
+    expect(card?.querySelector("h3")?.textContent).toBe(character.name);
+  }
+});
+
+test("dashboard brand renders the six gang portraits with real sources", () => {
+  const view = render(<DashboardBrand />);
+  const portraits = view.container.querySelectorAll(
+    ".niaga-dashboard-gang img",
+  );
+  expect(portraits).toHaveLength(6);
+  for (const [index, character] of THE_GANG.entries()) {
+    expect(portraits[index]?.getAttribute("src")).toContain(character.id);
+    expect(portraits[index]?.getAttribute("alt")).toBe(character.name);
+  }
+  expect(
+    view.getByRole("link", { name: "About GANGNIAGA" }).getAttribute("href"),
+  ).toBe("/welcome");
 });

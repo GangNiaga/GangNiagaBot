@@ -1,4 +1,7 @@
-ag2[ag-ui,anthropic,openai]
+# ag2 1.4.0 (2026-11-29) switches OpenAIConfig from /v1/chat/completions to /v1/responses and
+# fails AG-UI contract runs (`cache_write_tokens_details` on None and `'str' object has no attribute 'status'`).
+# 1.3.4 works. Lift this once agent-ag2 and its contract tests support ag2 1.4+.
+ag2[ag-ui,anthropic,openai]<1.4
 fastapi
 python-multipart
 uvicorn[standard]

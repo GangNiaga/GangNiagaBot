@@ -40,11 +40,8 @@ function gatewayWith(
   const gateway = {
     seatFor: async (_botId: string, _personId: string) =>
       personSeat("user-1", "bot-1"),
-    runCode: (
-      _seat: unknown,
-      _actor: unknown,
-      input: RunCodeInput,
-    ) => runCode(input),
+    runCode: (_seat: unknown, _actor: unknown, input: RunCodeInput) =>
+      runCode(input),
   } as unknown as ComputerGateway;
   return gateway;
 }

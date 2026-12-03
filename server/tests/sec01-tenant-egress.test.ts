@@ -4,7 +4,10 @@ import {
   recheckAccessContext,
   resolveAccessContext,
 } from "../src/access/context";
-import { decideFromSnapshot, type EnterpriseSnapshot } from "../src/admin/controls";
+import {
+  decideFromSnapshot,
+  type EnterpriseSnapshot,
+} from "../src/admin/controls";
 import type { NetworkPolicyRow } from "../src/admin/settings-store";
 import { DEV_ACTOR } from "../src/auth/dev-actor";
 import type { AuthenticatedActor } from "../src/auth/guards";
@@ -282,12 +285,12 @@ describe("SEC-01: two-tenant and personal/company access isolation", () => {
         }),
       },
     );
-    expect(alphaCtx.scope.kind === "company" ? alphaCtx.scope.companyId : undefined).toBe(
-      "comp_alpha",
-    );
-    expect(betaCtx.scope.kind === "company" ? betaCtx.scope.companyId : undefined).toBe(
-      "comp_beta",
-    );
+    expect(
+      alphaCtx.scope.kind === "company" ? alphaCtx.scope.companyId : undefined,
+    ).toBe("comp_alpha");
+    expect(
+      betaCtx.scope.kind === "company" ? betaCtx.scope.companyId : undefined,
+    ).toBe("comp_beta");
     expect(alphaCtx.requestId).not.toBe(betaCtx.requestId);
   });
 });

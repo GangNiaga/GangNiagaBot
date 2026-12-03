@@ -140,10 +140,18 @@ export function GangniagaLanding() {
                 <span className="niaga-character-number">0{i + 1}</span>
                 <img
                   src={character.image}
-                  alt=""
+                  alt={character.name}
                   width="72"
                   height="128"
                   loading="lazy"
+                  onError={(event) => {
+                    if (
+                      event.currentTarget.getAttribute("src") !==
+                      character.portrait
+                    ) {
+                      event.currentTarget.src = character.portrait;
+                    }
+                  }}
                 />
               </div>
               <div className="niaga-character-info">

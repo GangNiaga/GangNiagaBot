@@ -1,13 +1,35 @@
 import { QueryClientContext, useQuery } from "@tanstack/react-query";
 import { useContext } from "react";
+import mark from "@/assets/brand/pixel/mark.svg";
 import wordmark from "@/assets/brand/pixel/wordmark.svg";
+import { LivingGangPanel } from "@/components/agents/living-gang";
+import { THE_GANG } from "@/lib/gang-characters";
+import { appConfig } from "@/lib/generated/application-config";
 import { pluginsPageQueryOptions } from "@/lib/plugins/queries";
 import { setupChecklistQueryOptions } from "@/lib/setup/queries";
-import { OpenBotLogo } from "./openbot-logo";
-import { THE_GANG } from "@/lib/gang-characters";
-import { LivingGangPanel } from "@/components/agents/living-gang";
-import { appConfig } from "@/lib/generated/application-config";
 import "@/components/agents/living-gang.css";
+
+/** The GANGNIAGA monogram drawn from the approved converted mark. No OpenBot artwork in the edition lockup. */
+export function GangniagaMark({
+  size = 32,
+  className = "",
+}: {
+  size?: number;
+  className?: string;
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={`gangniaga-mark ${className}`}
+      width={size}
+      height={size}
+      viewBox="0 0 39 39"
+      shapeRendering="crispEdges"
+    >
+      <image height="39" href={mark} width="39" />
+    </svg>
+  );
+}
 
 export function BrandLockup({
   compact = false,
@@ -24,7 +46,7 @@ export function BrandLockup({
       className={`gangniaga-lockup ${className}`}
       role="img"
     >
-      <OpenBotLogo size={32} />
+      <GangniagaMark size={32} />
       {!compact && (
         <svg
           aria-hidden="true"

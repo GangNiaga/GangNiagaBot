@@ -363,6 +363,7 @@ test("containerSkills reads a container's published files, SKILL.md first", asyn
 
 test("learning runtime records hook latencies across acquire and containerForThread", async () => {
   const f = fixture();
+  f.client.getLearnedSkillsSnapshot = async () => skillSnapshot();
   const hookTracker = createHookPerformanceTracker();
   const runtime = createLearningRuntime({
     client: f.client,

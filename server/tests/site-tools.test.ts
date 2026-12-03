@@ -357,8 +357,10 @@ describe("Site tool allowlist boundaries", () => {
     });
 
     expect(tools).toHaveLength(1);
-    expect(tools[0]?.ready).toBe(false);
-    expect(tools[0]?.negotiated).toBeUndefined();
+    const [tool] = tools;
+    expect(tool).toBeDefined();
+    expect(tool.ready).toBe(false);
+    expect(tool).not.toHaveProperty("negotiated");
   });
 
   test("refuses a consequential site write as a denied unauthorized target without an approval permit", async () => {

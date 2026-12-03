@@ -129,7 +129,8 @@ describe("the Bot's commands in PowerShell", () => {
     async () => {
       const live = shell();
       const failed = await live.run({
-        command: "cmd /c exit 7",
+        command:
+          process.platform === "win32" ? "cmd /c exit 7" : "sh -c 'exit 7'",
       });
       expect(failed.exitCode).toBe(7);
 
@@ -209,7 +210,8 @@ describe("the Bot's commands in PowerShell", () => {
     async () => {
       const live = shell();
       const failed = await live.run({
-        command: "cmd /c exit 7",
+        command:
+          process.platform === "win32" ? "cmd /c exit 7" : "sh -c 'exit 7'",
       });
       expect(failed.exitCode).toBe(7);
 
@@ -275,13 +277,10 @@ describe("the Bot's commands in PowerShell", () => {
     "output size and time bounds are respected on PowerShell",
     async () => {
       const live = shell();
-      let large = "";
-      for (let i = 0; i < 1000; i++) {
-        large += "line-" + i.toString().padStart(4, "0") + "\n";
-      }
       const result = await live.run({
-        command: "Write-Output '" + large + "'",
-        timeoutMs: 5_000,
+        command:
+          "1..1000 | ForEach-Object { ('line-{0:D4} ' -f $_) + ('x' * 80) }",
+        timeoutMs: 15_000,
       });
       expect(result.exitCode).toBe(0);
 

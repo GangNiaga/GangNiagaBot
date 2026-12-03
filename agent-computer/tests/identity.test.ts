@@ -24,7 +24,7 @@ async function lookup(
         onMessage(callback) { if (${JSON.stringify(reply)} === "identity") queueMicrotask(() => callback({svids:[{spiffeId:"spiffe://test.invalid/bot/probe"}]})); },
         onError(callback) { if (${JSON.stringify(reply)} === "error") queueMicrotask(() => callback(new Error("synthetic unavailable"))); }
       } }; } };
-    } ));
+    } }));
     const {identity} = await import(${JSON.stringify(identityModule)});
     const first = await identity();
     const second = await identity();

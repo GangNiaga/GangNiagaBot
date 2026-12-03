@@ -30,34 +30,18 @@ if (isWin32) {
   test.skip("Windows PowerShell pwd outputs a table format (\"Path\\n----\\n...\") that cannot be reliably parsed to extract the Bot's computer directory; the assertion would be platform-specific and not comparable to POSIX behaviour. The test's EBUSY cleanup issue also stems from PowerShell retaining the cwd after process termination.", async () => {});
 } else {
   test("a command starts in its Bot's folder, with HOME there too", async () => {
-    const testRoot = await mkdtemp(join(tmpdir(), "workspaces-test-"));
-    const workspaces = createWorkspaces(testRoot, true, {
+    const workspaces = createWorkspaces(root, true, {
       PATH: process.env.PATH,
     });
     const { shell } = await workspaces.for("sales");
-    const result = await shell.run({ command: 'pwd; echo "$HOME"' });
-    // Ensure the shell process is fully terminated before cleanup.
-    await new Promise<void>((resolve) => setTimeout(resolve, 1000));
-    // Explicitly kill the shell process to release the cwd.
-    if (shell.terminal?.process) {
-      try {
-        shell.terminal.process.kill();
-      } catch {}
-    }
-    // Wait additional time for process to release directory handles.
-    await new Promise<void>((resolve) => setTimeout(resolve, 1000));
-    shell.dispose();
-    // rm the test directory explicitly to avoid EBUSY from afterEach holding locks.
-    await rm(testRoot, { recursive: true, force: true });
+    const result = await shell
+      .run({ command: 'pwd; echo "$HOME"' })
+      .finally(() => shell.dispose());
     // pwd reports the real path, which differs where the temporary directory is a symlink (macOS).
-    // On POSIX, pwd returns a bare path. The folder is the Bot's computer directory.
-    const folder = await realpath(join(testRoot, "computers", "sales"));
-    // On POSIX, the HOME env var is set by the shell profile; verify it matches the folder.
-    const home = process.env.HOME || "";
-    expect(await realpath(home)).toBe(folder);
-    // Also verify the stdout contains usable path output.
-    const stdout = result.stdout.trim();
-    expect(stdout).not.toBe("");
+    const folder = await realpath(join(root, "computers", "sales"));
+    const [cwd, home] = result.stdout.trim().split("\n");
+    expect(cwd).toBe(folder);
+    expect(await realpath(home ?? "")).toBe(folder);
   });
 }
 

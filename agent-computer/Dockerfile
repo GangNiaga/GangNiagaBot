@@ -22,9 +22,12 @@ COPY toolkit/package.json toolkit/package.json
 COPY extension/package.json extension/package.json
 RUN bun install --frozen-lockfile
 COPY app/src app/src
+COPY scripts scripts
+COPY server server
+COPY examples examples
 COPY shared shared
 COPY extension extension
-RUN bun run --cwd extension build
+RUN bun scripts/generate-app-config.ts && bun run --cwd extension build
 
 FROM ubuntu:24.04
 

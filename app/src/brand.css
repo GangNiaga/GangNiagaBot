@@ -879,11 +879,20 @@
     gap: 10px;
   }
   .niaga-header-actions {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
   .niaga-landing-nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
     gap: 12px;
     font-size: 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+    margin-top: 10px;
+  }
+  .niaga-landing-header .gangniaga-wordmark {
+    width: 72px;
   }
   .niaga-hero {
     padding: 56px 16px 40px;

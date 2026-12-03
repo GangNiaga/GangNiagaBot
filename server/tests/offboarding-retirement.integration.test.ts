@@ -98,7 +98,16 @@ test("a broker that will not answer still leaves the removal on the trail, and a
     return { retired: 0 };
   });
 
-  expect((await remove()).status).toBe(500);
+  const partial = await remove();
+  expect(partial.status).toBe(503);
+  expect(await partial.json()).toEqual({
+    error:
+      "Access was revoked, but audit or credential retirement is incomplete. Refresh and retry cleanup if needed.",
+    code: "PERSON_ACCESS_PARTIAL",
+    accessRevoked: true,
+    auditRecorded: true,
+    credentialsRetired: false,
+  });
 
   const denied = await database
     .select({ email: revokedAccess.email })

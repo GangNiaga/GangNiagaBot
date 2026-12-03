@@ -58,15 +58,20 @@ function artifactPath(
 
 export function defaultDocumentRenderer(): DocumentRenderer {
   return async ({ html, format }) => {
-    const pw = await import("playwright-core");
-    const browser = await pw.chromium.launch({
-      args: [
-        "--no-sandbox",
-        "--disable-dev-shm-usage",
-        "--disable-setuid-sandbox",
-      ],
-    });
+    let browser:
+      | Awaited<
+          ReturnType<typeof import("playwright-core")["chromium"]["launch"]>
+        >
+      | undefined;
     try {
+      const pw = await import("playwright-core");
+      browser = await pw.chromium.launch({
+        args: [
+          "--no-sandbox",
+          "--disable-dev-shm-usage",
+          "--disable-setuid-sandbox",
+        ],
+      });
       const page = await browser.newPage();
       await page.route("**/*", (route) => {
         const url = route.request().url();
@@ -86,7 +91,7 @@ export function defaultDocumentRenderer(): DocumentRenderer {
         `Document rendering is unavailable: ${error instanceof Error ? error.message : String(error)}`,
       );
     } finally {
-      await browser.close().catch(() => undefined);
+      await browser?.close().catch(() => undefined);
     }
   };
 }

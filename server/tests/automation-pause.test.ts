@@ -126,7 +126,9 @@ function fakeQueue(): AutomationQueue & {
 }
 
 async function startedRun(
-  store: AutomationStore & { setGraph(nodes: unknown[], edges: unknown[]): void },
+  store: AutomationStore & {
+    setGraph(nodes: unknown[], edges: unknown[]): void;
+  },
   queue: AutomationQueue,
   ids: string[],
 ) {
