@@ -4,7 +4,6 @@ import { join } from "node:path";
 import { NOT_SHOWN } from "@openbot/shared/component-markers";
 import { z } from "zod";
 import { GALLERY as ACTIVITY } from "../../app/src/components/gallery/activity";
-import { GALLERY as BUSINESS } from "../../app/src/components/gallery/business";
 import { GALLERY as CARDS } from "../../app/src/components/gallery/cards";
 import { GALLERY as CHARTS } from "../../app/src/components/gallery/charts";
 import { GALLERY as DECISIONS } from "../../app/src/components/gallery/decisions";
@@ -25,6 +24,10 @@ import type {
  * The server's copy of each chart schema must be the app's, or a headless turn would record a call
  * the browser's renderer reads differently. Compared as JSON Schema, which is what the model is given.
  */
+const { GALLERY: BUSINESS } = createRequire(import.meta.url)(
+  "../../app/src/components/gallery/business.tsx",
+) as { GALLERY: typeof ACTIVITY };
+
 /** Every gallery module. A new file under components/gallery must be added here. */
 const GALLERY = [
   ...ACTIVITY,
