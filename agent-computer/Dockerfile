@@ -24,6 +24,7 @@ RUN bun install --frozen-lockfile
 COPY app/src app/src
 COPY scripts scripts
 COPY server server
+COPY toolkit toolkit
 COPY examples examples
 COPY shared shared
 COPY extension extension

@@ -6,6 +6,7 @@
   - `ses_dc7db2b5effeVRvtitoQFCNv4q` (`nvidia/nvidia/nemotron-3.5-lightning-30b-a3b`) — flagged stale `F60`/`F60.01` `resources/app-update.yml` anchor (resolved) and enumerated Owner Go-Live gates.
   - `ses_dc6b8ea97ffevGTxZ57kGrVpRu` (`nvidia/nvidia/nemotron-3.5-lightning-30b-a3b`) — **`VERDICT: APPROVE`** on `app/build/vite-build.ts`, `app/package.json`, and `server/tests/headless-components.test.ts` remediation.
   - `ses_dc67a91d3ffesE6ofVzfYZon6d` (`nvidia/nvidia/nemotron-3.5-lightning-30b-a3b`) — **`VERDICT: APPROVE`** on the complete CI-green remediation diff (`check-project.mjs`, `PIX-03`, `agent-computer/Dockerfile`, `.github/workflows/ci.yml`, `server/tests/*`, `worker/src/render.ts`, `agent-computer/tests/*`, `agent-ag2/requirements.txt`).
+  - `ses_dc66cf8f8ffenNZ9iIehU5VwMH` (`nvidia/nvidia/nemotron-3.5-lightning-30b-a3b`) — **`VERDICT: APPROVE`** on the CI follow-up fix (`agent-computer/Dockerfile` `COPY toolkit toolkit`, `app/tests/niaga-pixel.test.tsx` real `RouterProvider`, `app/tests/gangniaga-brand.test.tsx` dual `BrandLockup` + `OpenBotLogo` coverage).
 
 ## 1. Exact Repository Revisions (`OBSERVED`)
 

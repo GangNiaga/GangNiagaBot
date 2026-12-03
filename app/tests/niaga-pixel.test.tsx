@@ -1,24 +1,12 @@
-import { afterAll, afterEach, beforeAll, expect, test, vi } from "bun:test";
+import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
 import { cleanup, render } from "@testing-library/react";
-import type { AnchorHTMLAttributes, ReactNode } from "react";
-
-vi.mock("@tanstack/react-router", () => ({
-  Link: ({
-    to,
-    children,
-    ...props
-  }: AnchorHTMLAttributes<HTMLAnchorElement> & {
-    to?: string;
-    children?: ReactNode;
-  }) => (
-    <a {...props} href={typeof to === "string" ? to : "#"}>
-      {children}
-    </a>
-  ),
-  useRouter: () => ({ navigate: () => {} }),
-}));
-
 import { AbstractAvatar } from "@/components/agents/abstract-avatar";
 import { BotLookProvider } from "@/components/agents/bot-look";
 import {
@@ -31,10 +19,14 @@ import { NiagaIcon } from "@/components/edition/niaga-icons";
 import { ThemeProvider } from "@/components/theme-provider";
 import { gangCharacterFor, THE_GANG } from "@/lib/gang-characters";
 import { niagaIconPaths } from "@/lib/niaga-icon-paths";
+import { settleReactWork } from "./settle-react-work";
 
 beforeAll(() => GlobalRegistrator.register({ url: "http://localhost/" }));
 afterEach(cleanup);
-afterAll(async () => GlobalRegistrator.unregister());
+afterAll(async () => {
+  await settleReactWork();
+  await GlobalRegistrator.unregister();
+});
 
 test("approved icon registry has 52 non-empty 24-grid pixel paths and an accessible standalone icon", () => {
   expect(Object.keys(niagaIconPaths)).toHaveLength(52);
@@ -120,12 +112,19 @@ test("GangniagaMark renders the converted mark with crisp edges", () => {
   );
 });
 
-test("landing renders six labeled character cards with portrait fallback", () => {
-  const view = render(
-    <ThemeProvider>
-      <GangniagaLanding />
-    </ThemeProvider>,
-  );
+test("landing renders six labeled character cards with portrait fallback", async () => {
+  const router = createRouter({
+    routeTree: createRootRoute({
+      component: () => (
+        <ThemeProvider>
+          <GangniagaLanding />
+        </ThemeProvider>
+      ),
+    }),
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+  });
+  const view = render(<RouterProvider router={router} />);
+  await view.findByText("Meet THE GANG.");
   const cards = view.container.querySelectorAll(".niaga-character-card");
   expect(cards).toHaveLength(6);
   for (const [index, character] of THE_GANG.entries()) {

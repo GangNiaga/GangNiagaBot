@@ -7,6 +7,7 @@ import {
   BrandLockup,
   DashboardBrand,
 } from "@/components/edition/gangniaga-brand";
+import { OpenBotLogo } from "@/components/edition/openbot-logo";
 
 const originalFetch = globalThis.fetch;
 
@@ -35,14 +36,25 @@ test("the compact brand keeps its accessible name without a wordmark", () => {
   ).toBeNull();
 });
 
-test("repeated brand marks have independent SVG masks", () => {
-  const view = render(
+test("repeated brand marks render cleanly without SVG mask collisions", () => {
+  const brandView = render(
     <>
       <BrandLockup />
       <BrandLockup />
     </>,
   );
-  const masks = [...view.container.querySelectorAll("mask")];
+  const marks = [...brandView.container.querySelectorAll("svg.gangniaga-mark")];
+  expect(marks).toHaveLength(2);
+  expect(brandView.container.querySelectorAll("mask")).toHaveLength(0);
+  cleanup();
+
+  const legacyView = render(
+    <>
+      <OpenBotLogo />
+      <OpenBotLogo />
+    </>,
+  );
+  const masks = [...legacyView.container.querySelectorAll("mask")];
   expect(masks).toHaveLength(2);
   expect(new Set(masks.map((mask) => mask.id)).size).toBe(2);
 });
