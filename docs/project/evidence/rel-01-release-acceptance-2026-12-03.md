@@ -85,6 +85,7 @@
   - `cargo test --manifest-path desktop/src-tauri/Cargo.toml --locked --lib upgrade` → **25 passed, 0 failed, 3 ignored** (`RC=0`).
   - `bun --no-env-file run format:check` (`3,331` files) & `lint` (`3,369` files) → **`RC=0`**.
 - **Observed External Credential / OS Boundaries (Truthfully Recorded — Not Bypassed):**
-  - `BO-ASUS` MCP process runs non-elevated (`IS_ELEVATED=False`): writing `C:\ProgramData\ssh\administrators_authorized_keys` returned Windows ACL `Access is denied` (`ssh -o BatchMode=yes vps1 hostname` → `RC=255 Permission denied`). Requires one-time elevated/password run of `vps1-setup-ssh-key`.
-  - GitHub `GangNiaga/GangNiagaBot` has `0` configured Environments and `0` Actions Secrets (`desktop-shell-signing` signing keys/certs not provisioned yet).
-  - `gcloud` is not installed on workstation `PATH`; Google OAuth Client Secret rotation and interactive Google Sign-In (`accounts.google.com` + 2FA) require owner credentials.
+  - `BO-ASUS` MCP process runs non-elevated (`IS_ELEVATED=False`): writing `C:\ProgramData\ssh\administrators_authorized_keys` returned Windows ACL `Access is denied` (`ssh -o BatchMode=yes vps1 hostname` → `RC=255 Permission denied`). Requires one-time elevated/password run of `vps1-setup-ssh-key` (or `Setup-Semua-BO-ASUS.bat` on `BO-ASUS`).
+  - **Owner Live #1 Google OAuth Verification (`2026-12-03 22:13 MYT`):** Owner confirmed interactive Google OAuth sign-in & Workspace access at `https://gangniaga.my/` succeeded without issues (`"1 . berjaya tanpa sebarang masalah !"`).
+  - **`desktop-shell-signing` Environment & `v1.0.1` Dispatch (`2026-12-03 22:25 MYT`):** Provisioned GitHub Environment `desktop-shell-signing` (`v*` tag policy, 6 variables, `TAURI_SIGNING_PRIVATE_KEY` + `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`) using generated ed25519 keypair (`C:\Users\megat\.openbot-signing\gangniagabot-updater.key`).
+  - `gcloud` is not installed on workstation `PATH`; secret rotation for pasted Cloudflare/Google tokens remains an optional owner security hygiene step.
