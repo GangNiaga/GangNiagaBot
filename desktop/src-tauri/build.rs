@@ -33,6 +33,16 @@ fn main() {
     build_identity();
     bundled_cli();
     pin_deployment();
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows")
+        && std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc")
+    {
+        // Unit-test binaries (`cargo test --lib`) do not receive `tauri-build`'s bin manifest, so
+        // `--features shell-updater` fails at load time (`0xc0000139`) without comctl32 v6.
+        // Passing `/MANIFESTDEPENDENCY` via `rustc-link-arg` supplies the SxS v6 dependency.
+        println!(
+            "cargo:rustc-link-arg=/MANIFESTDEPENDENCY:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'"
+        );
+    }
     // The one way the OpenBot app's own page reaches the shell: an inline plugin whose commands get
     // permissions of their own, granted at runtime to the exact owned app origin. App commands stay
     // out of a remote page's reach.

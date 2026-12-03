@@ -131,7 +131,9 @@ describe("creating an isolated checkpoint", () => {
   });
 
   test("creating a checkpoint does not mutate the input manifest", () => {
-    const manifest = [{ path: "src/index.ts", kind: "file", bytes: 120 }];
+    const manifest = [
+      { path: "src/index.ts", kind: "file" as const, bytes: 120 },
+    ];
     const before = [...manifest];
     createCheckpoint({
       projectId: "project-123",

@@ -134,7 +134,10 @@ impl GlobalDictationSession {
     pub fn insert_allowed(&self) -> bool {
         self.is_listening()
             && matches!(self.confirmation, Confirmation::Confirmed)
-            && self.target.as_ref().is_some_and(|target| target.insertable())
+            && self
+                .target
+                .as_ref()
+                .is_some_and(|target| target.insertable())
     }
 
     /// The person confirms the target and transcript.
@@ -234,7 +237,8 @@ mod tests {
 
     #[test]
     fn a_new_session_is_pending_and_not_insertable() {
-        let session = GlobalDictationSession::new(DictationLanguage::English, ClipboardHandling::Avoid);
+        let session =
+            GlobalDictationSession::new(DictationLanguage::English, ClipboardHandling::Avoid);
         assert_eq!(session.confirmation, Confirmation::Pending);
         assert!(!session.insert_allowed());
         assert!(session.is_listening());

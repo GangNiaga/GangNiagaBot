@@ -79,10 +79,9 @@ pub enum PetRoamBlockReason {
 impl DesktopPetState {
     /// Clamp dimensions and position inside safe bounds (and optional screen work area).
     pub fn clamp(&mut self, area: Option<WorkArea>) {
-        self.width = sanitize(self.width, DEFAULT_PET_WIDTH)
-            .clamp(MIN_PET_WIDTH, MAX_PET_WIDTH);
-        self.height = sanitize(self.height, DEFAULT_PET_HEIGHT)
-            .clamp(MIN_PET_HEIGHT, MAX_PET_HEIGHT);
+        self.width = sanitize(self.width, DEFAULT_PET_WIDTH).clamp(MIN_PET_WIDTH, MAX_PET_WIDTH);
+        self.height =
+            sanitize(self.height, DEFAULT_PET_HEIGHT).clamp(MIN_PET_HEIGHT, MAX_PET_HEIGHT);
         self.x = sanitize(self.x, 64.0);
         self.y = sanitize(self.y, 64.0);
 
@@ -147,7 +146,11 @@ impl DesktopPetState {
 }
 
 fn sanitize(value: f64, fallback: f64) -> f64 {
-    if value.is_finite() { value } else { fallback }
+    if value.is_finite() {
+        value
+    } else {
+        fallback
+    }
 }
 
 pub fn state_path(data_dir: &Path) -> PathBuf {

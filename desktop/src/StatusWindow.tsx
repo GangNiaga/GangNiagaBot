@@ -318,7 +318,7 @@ export function StatusWindow({
               }
             : null,
           openBot: status.openbotRunning ? "connected" : "not-connected",
-          provider: status.openbotRunning ? "validated" : "unknown",
+          provider: status.openbotRunning ? "validated" : "unvalidated",
         }),
       )
     : null;
@@ -338,7 +338,7 @@ export function StatusWindow({
               }
             : null,
           openBot: status?.openbotRunning ? "connected" : "not-connected",
-          provider: status?.openbotRunning ? "validated" : "unknown",
+          provider: status?.openbotRunning ? "validated" : "unvalidated",
         }),
         approvals.length,
       )

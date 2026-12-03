@@ -1,5 +1,4 @@
 import { afterAll, afterEach, beforeAll, expect, mock, test } from "bun:test";
-import "@testing-library/jest-dom";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import {
@@ -45,7 +44,7 @@ test("renders nothing when idle and not pinned", () => {
 
 test("shows an idle indicator when pinned and requests nothing yet", () => {
   const view = render(<ActivityIndicator pinned />);
-  expect(view.getByRole("status", { name: /Idle/ })).toBeInTheDocument();
+  expect(view.getByRole("status", { name: /Idle/ }).isConnected).toBe(true);
   expect(invokeCalls).toHaveLength(0);
 });
 
@@ -58,7 +57,7 @@ test("clicking Start on a pinned idle indicator starts awake", async () => {
   expect(invokeCalls).toEqual([
     { command: KEEP_AWAKE, args: { active: true } },
   ]);
-  expect(view.getByRole("status", { name: /Awake/ })).toBeInTheDocument();
+  expect(view.getByRole("status", { name: /Awake/ }).isConnected).toBe(true);
 });
 
 test("starts awake on Space, asks the desktop to keep awake, and shows the indicator", async () => {
@@ -67,8 +66,8 @@ test("starts awake on Space, asks the desktop to keep awake, and shows the indic
   expect(invokeCalls).toEqual([
     { command: KEEP_AWAKE, args: { active: true } },
   ]);
-  expect(view.getByRole("status", { name: /Awake/ })).toBeInTheDocument();
-  expect(view.getByText("Presenting")).toBeInTheDocument();
+  expect(view.getByRole("status", { name: /Awake/ }).isConnected).toBe(true);
+  expect(view.getByText("Presenting").isConnected).toBe(true);
 });
 
 test("starts awake on Enter too", async () => {
@@ -80,7 +79,7 @@ test("starts awake on Enter too", async () => {
   expect(invokeCalls).toEqual([
     { command: KEEP_AWAKE, args: { active: true } },
   ]);
-  expect(view.getByRole("status", { name: /Awake/ })).toBeInTheDocument();
+  expect(view.getByRole("status", { name: /Awake/ }).isConnected).toBe(true);
 });
 
 test("ignores Space while already awake", async () => {
@@ -92,7 +91,7 @@ test("ignores Space while already awake", async () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
   expect(invokeCalls).toHaveLength(0);
-  expect(view.getByRole("status", { name: /Awake/ })).toBeInTheDocument();
+  expect(view.getByRole("status", { name: /Awake/ }).isConnected).toBe(true);
 });
 
 test("stop asks the desktop to release keep-awake", async () => {
@@ -106,7 +105,7 @@ test("stop asks the desktop to release keep-awake", async () => {
   expect(invokeCalls).toEqual([
     { command: KEEP_AWAKE, args: { active: false } },
   ]);
-  expect(view.getByRole("button", { name: "Reset" })).toBeInTheDocument();
+  expect(view.getByRole("button", { name: "Reset" }).isConnected).toBe(true);
 });
 
 test("reset returns to idle and releases keep-awake", async () => {
@@ -134,7 +133,7 @@ test("reset after stop returns to idle", async () => {
     fireEvent.click(view.getByRole("button", { name: "Reset" }));
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
-  expect(view.getByRole("status", { name: /Idle/ })).toBeInTheDocument();
+  expect(view.getByRole("status", { name: /Idle/ }).isConnected).toBe(true);
 });
 
 test("fires onAwake when started and onRelease when stopped", async () => {
@@ -163,13 +162,13 @@ test("a failing keep-awake does not crash starting or stopping", async () => {
   const view = render(<ActivityIndicator />);
   await startAwake(view);
   // Still awake in the UI even though the desktop could not keep the system awake.
-  expect(view.getByRole("status", { name: /Awake/ })).toBeInTheDocument();
+  expect(view.getByRole("status", { name: /Awake/ }).isConnected).toBe(true);
   failing = false;
   await act(async () => {
     fireEvent.click(view.getByRole("button", { name: "Stop" }));
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
-  expect(view.getByRole("button", { name: "Reset" })).toBeInTheDocument();
+  expect(view.getByRole("button", { name: "Reset" }).isConnected).toBe(true);
 });
 
 test("a failing onAwake returns to idle instead of staying awake", async () => {

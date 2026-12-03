@@ -20,9 +20,8 @@ mod test_support;
 
 use openbot_desktop_lib::{
     acquire, app_update, deployment, deployment_release, desktop_pet, docker_config,
-    early_downloads, engine,
-    engine_versions, env as openbot_env, harness, host_access, install, local_eval,
-    local_eval_state, logging, own_machine, preparation,
+    early_downloads, engine, engine_versions, env as openbot_env, harness, host_access, install,
+    local_eval, local_eval_state, logging, own_machine, preparation,
     problem::{LeftoverReset, Problem},
     provider, pull_metrics, quiet, recorder_external, recorder_host, recorder_install, stack,
     telemetry, tray, troubleshooting, update_ready, upgrade, windows as win,

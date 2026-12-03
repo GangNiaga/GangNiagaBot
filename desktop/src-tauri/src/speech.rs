@@ -22,7 +22,9 @@ the Web Speech API names it, and an end. The audio stays in this process; only w
 the page that asked.
 */
 
-use crate::global_dictation::{ClipboardHandling, DictationLanguage, ForegroundTarget, GlobalDictationSession};
+use crate::global_dictation::{
+    ClipboardHandling, DictationLanguage, ForegroundTarget, GlobalDictationSession,
+};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -456,21 +458,18 @@ pub fn global_dictation_start(
         control(before, Control::Abort);
     }
     let id = NEXT_SESSION.fetch_add(1, Ordering::SeqCst);
-    let speech_id = start(
-        &tag,
-        move |event: Event| -> bool {
-            if let Event::Result { text, is_final, .. } = &event {
-                if *is_final {
-                    if let Ok(mut session) = GLOBAL_DICTATION.lock() {
-                        if let Some(session) = session.as_mut() {
-                            session.set_transcript(text.clone());
-                        }
+    let speech_id = start(&tag, move |event: Event| -> bool {
+        if let Event::Result { text, is_final, .. } = &event {
+            if *is_final {
+                if let Ok(mut session) = GLOBAL_DICTATION.lock() {
+                    if let Some(session) = session.as_mut() {
+                        session.set_transcript(text.clone());
                     }
                 }
             }
-            send(event)
-        },
-    );
+        }
+        send(event)
+    });
     *GLOBAL_DICTATION_SPEECH.lock().unwrap() = Some(speech_id);
     Some(id)
 }

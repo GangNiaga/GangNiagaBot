@@ -209,11 +209,9 @@ async fn global_dictation_start(
         "avoid" => global_dictation::ClipboardHandling::Avoid,
         _ => global_dictation::ClipboardHandling::Preserve,
     };
-    speech::global_dictation_start(
-        &language,
-        clipboard,
-        move |event| on_event.send(event).is_ok(),
-    )
+    speech::global_dictation_start(&language, clipboard, move |event| {
+        on_event.send(event).is_ok()
+    })
 }
 
 /// Hand over the phrase in progress, then end.
@@ -242,10 +240,7 @@ async fn global_dictation_decline(session: u64) {
 
 /// Record the foreground target observed just before insertion for session `session`.
 #[tauri::command]
-async fn global_dictation_set_target(
-    session: u64,
-    target: global_dictation::ForegroundTarget,
-) {
+async fn global_dictation_set_target(session: u64, target: global_dictation::ForegroundTarget) {
     speech::global_dictation_set_target(session, target);
 }
 

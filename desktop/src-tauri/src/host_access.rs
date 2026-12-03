@@ -797,13 +797,19 @@ impl Inner {
         ))
     }
 
-    fn read_call_history(&self, _operation: &DesktopOperation) -> HostAccessResult<OperationSuccess> {
+    fn read_call_history(
+        &self,
+        _operation: &DesktopOperation,
+    ) -> HostAccessResult<OperationSuccess> {
         Err(HostAccessError::Denied(
             "Call history is not available from this desktop.".into(),
         ))
     }
 
-    fn read_sms_history(&self, _operation: &DesktopOperation) -> HostAccessResult<OperationSuccess> {
+    fn read_sms_history(
+        &self,
+        _operation: &DesktopOperation,
+    ) -> HostAccessResult<OperationSuccess> {
         Err(HostAccessError::Denied(
             "SMS history is not available from this desktop.".into(),
         ))

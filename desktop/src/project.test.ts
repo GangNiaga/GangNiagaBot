@@ -15,7 +15,7 @@ import {
   requestSecret,
 } from "./project";
 
-function projectOverrides(partial: Partial<Project>): Project {
+function projectOverrides(partial: Partial<Project> = {}): Project {
   return {
     id: "project-123",
     name: "my-app",
@@ -91,16 +91,17 @@ describe("attaching to a project folder", () => {
   });
 
   test("a nonempty folder is refused without consent, and nothing is attached", () => {
-    const { kind, project, reason } = attachProject({
+    const outcome = attachProject({
       folder: "/Users/dev/my-app",
       entryCount: 12,
       consent: false,
     });
-    expect(kind).toBe("refused");
-    expect(reason).toBe("nonempty-folder-consent-required");
-    expect(project.status).toBe("refused");
-    expect(project.consented).toBe(false);
-    expect(project.id).toMatch(/^project-\d+$/);
+    expect(outcome.kind).toBe("refused");
+    if (outcome.kind !== "refused") throw new Error("expected refused outcome");
+    expect(outcome.reason).toBe("nonempty-folder-consent-required");
+    expect(outcome.project.status).toBe("refused");
+    expect(outcome.project.consented).toBe(false);
+    expect(outcome.project.id).toMatch(/^project-\d+$/);
   });
 
   test("the same folder always yields the same project identity", () => {
@@ -342,6 +343,9 @@ describe("convenience attach paths", () => {
       consent: false,
     });
     expect(withoutConsent.kind).toBe("refused");
+    if (withoutConsent.kind !== "refused") {
+      throw new Error("expected refused outcome");
+    }
     expect(withoutConsent.reason).toBe("nonempty-folder-consent-required");
   });
 });
