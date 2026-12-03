@@ -1,6 +1,6 @@
 # REL-01 Pre-Release Acceptance Gate Report
 
-- **Date:** `2026-12-03 MYT` (updated `09:32 MYT` after GitHub CI run `47002920941` full remediation, `PIX-03` absorption, and independent RM0 Kilo Code approval)
+- **Date:** `2026-12-03 MYT` (updated `10:15 MYT` after GitHub Actions CI run `47014354068` 25/25 PASS on `origin/main` `bee902d`, Owner Path A licensing compliance record, and `THIRD-PARTY-NOTICES.md`)
 - **Card:** `REL-01` (`Regression, signed desktop and release acceptance`) — **Status: `ready` (awaiting Owner Go-Live Sign-Off; NOT marked `done`)**
 - **Independent RM0 Kilo Code Audits:**
   - `ses_dc7db2b5effeVRvtitoQFCNv4q` (`nvidia/nvidia/nemotron-3.5-lightning-30b-a3b`) — flagged stale `F60`/`F60.01` `resources/app-update.yml` anchor (resolved) and enumerated Owner Go-Live gates.
@@ -12,7 +12,7 @@
 
 | Repository | Branch | HEAD | Working Tree State |
 | --- | --- | --- | --- |
-| `GangNiagaBot` (integration worktree) | `feat/reconcile-wave1-4-20261202` / `main` | `c08e5f1d4d072804a8b17907e4585e7799cf9168` (plus this REL-01 remediation commit) | Pushed fast-forward to `origin/main` |
+| `GangNiagaBot` (integration worktree) | `feat/reconcile-wave1-4-20261202` / `main` | `bee902d27fc49dbea836afa7497153846bea1d4b` (CI run `47014354068` **25/25 PASS**; plus local `THIRD-PARTY-NOTICES.md` compliance update) | `bee902d` pushed fast-forward to `origin/main` |
 | `GangNiaga-OpenMuse` | `main` | `79a7f00` | Verified local working tree (existing user edits preserved; not pushed per owner A2 choice) |
 | `PILOTKIT` | `master` | `8973496` | Verified local working tree (`LICENSE` + `stripe-billing/package.json` MIT added; not pushed per owner A2 choice) |
 
@@ -60,9 +60,11 @@
 - **PASS:** `tests/persistence.test.ts` — **`8 pass, 0 fail`** (`RC=0`, `agy-verify` `stable: true`, fixed `verify.ssl` narrowing without breaking runtime behavior).
 - **PASS (focused) / OBSERVED CONCURRENCY LIMITATION:** Serial full suite (`--test-concurrency=1`) previously ran `559 pass, 2 fail, 3 skipped` (`432.1s`): `tests/persistence.test.ts:32` is now fixed & passing `8/8`; `tests/model-outcome.test.ts:103` passed `5/5` standalone (`RC=0`, intermittent concurrency/timing sensitivity during 7-minute serial full run). Default concurrent `pnpm test` still exceeds 180s on Windows due to parallel PGlite WASM instances.
 
-## 4. Licensing & Upstream Drift Dispositions (`OBSERVED`)
+## 4. Licensing & Upstream Drift Dispositions (`OBSERVED` — Dated Correction `2026-12-03 10:15 MYT`)
 
-- **`GangNiagaBot/LICENSE`:** MIT License (`Copyright (c) 2026 CopilotKit`). Upstream OpenBot licensing note in `HANDOVER.md` records `PolyForm-Noncommercial-1.0.0` for commercial disposition review before commercial distribution.
+- **`GangNiagaBot/LICENSE` (CopilotKit/OpenBot base):** **MIT License** (`Copyright (c) 2026 CopilotKit`). Earlier notes referencing `PolyForm-Noncommercial-1.0.0` conflated two distinct projects: `CopilotKit/OpenBot` (MIT — GangNiagaBot's actual codebase) vs. `nightly-labs/openbot` v0.72/v0.73 (`PolyForm-Noncommercial-1.0.0` + Sunshine/Moonlight `GPL-3.0` — external functional parity reference only; `0` source matches across `app/`, `server/`, `desktop/`, `worker/`, `agent-computer/`, `shared/`, `extension/`).
+- **Third-Party Attribution & SBOM (`THIRD-PARTY-NOTICES.md`):** Added `THIRD-PARTY-NOTICES.md` preserving MIT notice + full SIL OFL 1.1 text for bundled fonts (`Departure Mono`, `Schibsted Grotesk`) and documenting clean-room exclusions. JS/TS dependency scan across `4,298` packages in `node_modules/.bun` found `0` `GPL`/`AGPL`/`SSPL`/`PolyForm`/`Noncommercial` declarations (`1` undeclared: `khroma@2.1.0`).
+- **Owner Commercial Disposition (Path A, `2026-12-03`):** Retain MIT attribution & `THIRD-PARTY-NOTICES.md`, keep outbound CopilotKit/product telemetry disabled (`COPILOTKIT_TELEMETRY_DISABLED=true`, `DO_NOT_TRACK=1`), and use an authorized CopilotKit commercial plan / valid `COPILOTKIT_LICENSE_TOKEN` for commercial Intelligence-backed deployments.
 - **`GangNiaga-OpenMuse/LICENSE`:** MIT License (`Copyright (c) 2026 OpenMuse contributors`).
 - **`PILOTKIT/LICENSE`:** MIT License added in local working tree (`PILOTKIT/LICENSE` + `PILOTKIT/stripe-billing/package.json`); pending Owner commit/push decision for `PILOTKIT`.
 - **Manus Studio Reference Drift (observed in local `.rea-audit/manus-2.1.7.0/REPORT-PART-1-VERSION-DRIFT.md`):** Installed Windows MSIX moved from `2.1.5.0` to `2.1.7.0` (+2 bundled add-ons `manus-cue-share`, `manus-kkday`; +3 unsupported Windows IDs `manus-shopback`, `manus-ticketmaster`, `manus-visualize-addon`, 12 → 15). Retained as reference observation; does not alter approved Wave 1–5 scope without explicit change control.
@@ -70,8 +72,8 @@
 ## 5. Remaining Owner Go-Live Gates (`NOT TESTED` — Must NOT Be Self-Signed)
 
 Per `docs/project/RELEASE-CHECKLIST.md`, `REL-01` remains `ready` until the Owner explicitly executes/approves:
-1. **Remote CI on exact `main` commit:** Verify GitHub Actions green on pushed `main` revision (and commit/push `GangNiaga-OpenMuse` & `PILOTKIT` local working trees if co-released).
+1. **Remote CI on `origin/main` (`OBSERVED PASS` on `bee902d`, Run `47014354068`, `25/25 PASS`):** Re-verify if `THIRD-PARTY-NOTICES.md` & doc updates are pushed, and decide whether to commit/push `GangNiaga-OpenMuse` & `PILOTKIT` local working trees for co-release.
 2. **Signed Desktop Application & Updater (`F60` / `F60.01`):** Build and sign Windows/macOS/Linux installers + Tauri updater artifacts (`desktop-shell-updates.yml` + `desktop-shell-signing` protected environment + OS code signing) and verify install/relaunch/rollback on a clean host.
 3. **Authenticated Browser E2E & Live Stack Verification:** Run `PILOTKIT` live gates (`verify-stack.ps1 -Check -Strict`, `stack-doctor.mjs --config stack-doctor.config.json`, authorized Stripe live tests on disposable `TEST_DATABASE_URL`) and staging smoke/backup-restore checks.
-4. **Commercial Licensing Disposition:** Record commercial disposition for upstream OpenBot (`PolyForm-Noncommercial-1.0.0`) before commercial go-live.
+4. **Commercial Licensing Provisioning (Path A Recorded):** Provision valid commercial CopilotKit Intelligence plan / `COPILOTKIT_LICENSE_TOKEN` before paid customer rollout (MIT & SIL OFL 1.1 compliance documented in `THIRD-PARTY-NOTICES.md`).
 5. **Explicit Owner Go/No-Go Sign-Off:** Record Owner release approval before transitioning `REL-01` from `ready` → `done`.
