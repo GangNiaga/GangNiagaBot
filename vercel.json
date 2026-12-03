@@ -4,14 +4,11 @@
   "buildCommand": "TENANT_PACKAGE_DIR=../examples/gangniaga bun --no-env-file run --filter app build",
   "outputDirectory": "app/dist",
   "framework": null,
-  "redirects": [
-    {
-      "source": "/",
-      "destination": "/welcome",
-      "permanent": false
-    }
-  ],
   "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://api.gangniaga.my/api/:path*"
+    },
     {
       "source": "/((?!api(?:/|$)).*)",
       "destination": "/index.html"
