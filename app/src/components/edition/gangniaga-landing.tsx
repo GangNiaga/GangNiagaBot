@@ -1,51 +1,15 @@
 import { Link } from "@tanstack/react-router";
+import { LivingAnimationPreview } from "@/components/agents/living-gang";
 import { BrandLockup } from "@/components/edition/gangniaga-brand";
+import { GangniagaCapabilities } from "@/components/edition/gangniaga-capabilities";
+import { GangniagaProductDemo } from "@/components/edition/gangniaga-product-demo";
 import {
   NiagaIcon,
   type NiagaIconName,
 } from "@/components/edition/niaga-icons";
-import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/theme-provider";
+import { Button } from "@/components/ui/button";
 import { THE_GANG } from "@/lib/gang-characters";
-import { LivingAnimationPreview } from "@/components/agents/living-gang";
-
-const capabilities: readonly {
-  title: string;
-  detail: string;
-  icon: NiagaIconName;
-}[] = [
-  {
-    title: "AI workforce",
-    detail: "Direct your Bots and organize specialist work in one workspace.",
-    icon: "workforce",
-  },
-  {
-    title: "Computer use",
-    detail: "Inspect, navigate and use available browser and computer tools.",
-    icon: "computer-use",
-  },
-  {
-    title: "Knowledge & SOPs",
-    detail: "Work with your approved files, skills and knowledge.",
-    icon: "knowledge",
-  },
-  {
-    title: "Workflows",
-    detail: "Organize recurring tasks and existing automations.",
-    icon: "workflow",
-  },
-  {
-    title: "Governance",
-    detail: "Review scoped actions, permissions and approval rules.",
-    icon: "approval",
-  },
-  {
-    title: "Developer workspace",
-    detail:
-      "Use the existing Studio, browser, files and terminal when available.",
-    icon: "terminal",
-  },
-];
 
 export function GangniagaLanding() {
   const { dark, setDark } = useTheme();
@@ -61,7 +25,7 @@ export function GangniagaLanding() {
         <nav aria-label="Product navigation" className="niaga-landing-nav">
           <a href="#the-gang">The Gang</a>
           <a href="#capabilities">Capabilities</a>
-          <a href="#how-it-works">How it works</a>
+          <a href="#how-it-works">For teams</a>
         </nav>
         <div className="niaga-header-actions">
           <Button
@@ -79,52 +43,36 @@ export function GangniagaLanding() {
       </header>
       <section id="niaga-content" className="niaga-hero niaga-grid-surface">
         <div className="niaga-hero-inner">
-          <p className="niaga-kicker">
-            <span className="niaga-square" /> AI BUSINESS OPERATING SYSTEM /
-            NIAGA-PIXEL
-          </p>
-          <h1 className="niaga-display">
-            <span>Bring the GANG.</span>
-            <br />
-            <span className="niaga-accent">We'll handle the NIAGA.</span>
-          </h1>
-          <p className="niaga-hero-copy">
-            One workspace for your AI workforce. Plan with your assistant, work
-            with specialist Bots, review outcomes and stay in control.
-          </p>
-          <div className="niaga-hero-actions">
-            <Button size="lg" render={<Link to="/sign" />}>
-              Launch GANGNIAGA <NiagaIcon name="arrow-right" size={20} />
-            </Button>
-            <Button variant="outline" size="lg" render={<a href="#the-gang" />}>
-              Meet the GANG
-            </Button>
-          </div>
-          <section
-            className="niaga-terminal-preview"
-            aria-label="Illustrative workflow"
-          >
-            <div className="niaga-terminal-top">
-              <span>WORKSPACE / ILLUSTRATION</span>
-              <NiagaIcon name="terminal" size={20} />
-            </div>
-            <div className="niaga-terminal-line">
-              <span className="niaga-accent">&gt;</span> owner: define the
-              outcome
-            </div>
-            <div className="niaga-terminal-line">
-              <span className="niaga-accent">&gt;</span> assistant: prepare a
-              plan
-            </div>
-            <div className="niaga-terminal-line">
-              <span className="niaga-accent">&gt;</span> review: approve
-              permitted execution
-            </div>
-            <p className="niaga-demo-note">
-              Example only. Available actions depend on your deployment and
-              grants.
+          <div className="niaga-hero-intro">
+            <p className="niaga-kicker">
+              <span className="niaga-square" /> AI BUSINESS OPERATING SYSTEM /
+              NIAGA-PIXEL
             </p>
-          </section>
+            <h1 className="niaga-display">
+              <span>Bring the GANG.</span>
+              <br />
+              <span className="niaga-accent">We'll handle the NIAGA.</span>
+            </h1>
+            <p className="niaga-hero-copy">
+              Set the goal with your AI CEO, coordinate specialist Bots in
+              Project Rooms, and approve decisions in the Boardroom. Use the
+              same workspace for workflows, customers, knowledge and connected
+              tools.
+            </p>
+            <div className="niaga-hero-actions">
+              <Button size="lg" render={<Link to="/sign" />}>
+                Launch GANGNIAGA <NiagaIcon name="arrow-right" size={20} />
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                render={<a href="#capabilities" />}
+              >
+                Explore capabilities
+              </Button>
+            </div>
+          </div>
+          <GangniagaProductDemo />
         </div>
       </section>
       <section className="niaga-section" id="the-gang">
@@ -161,23 +109,28 @@ export function GangniagaLanding() {
       <LivingAnimationPreview />
       <section className="niaga-section" id="how-it-works">
         <div className="niaga-section-heading">
-          <p className="niaga-kicker">02 / OPERATING PRINCIPLES</p>
-          <h2>Your business. Your control.</h2>
+          <p className="niaga-kicker">02 / WHO IT’S FOR</p>
+          <h2>One workspace for the people who run the business.</h2>
         </div>
         <div className="niaga-flow-grid">
           {[
-            ["01", "Direct", "Set the objective and scope.", "ceo"],
+            [
+              "01",
+              "Founders & owners",
+              "Set the mandate with THE BOSS. Review the proposed plan, budget and evidence before approving what goes ahead.",
+              "ceo",
+            ],
             [
               "02",
-              "Coordinate",
-              "Prepare a plan and select permitted specialists.",
+              "Operations teams",
+              "Keep tasks and working files in Project Rooms. Turn repeatable work into workflows and scheduled routines.",
               "delegation",
             ],
             [
               "03",
-              "Review & execute",
-              "Use approved tools and inspect evidence.",
-              "approval",
+              "Builders & admins",
+              "Connect approved tools and models, set access and approval rules, and review activity as work progresses.",
+              "admin",
             ],
           ].map(([step, title, detail, icon]) => (
             <article className="niaga-feature-card" key={step}>
@@ -189,25 +142,7 @@ export function GangniagaLanding() {
           ))}
         </div>
       </section>
-      <section className="niaga-section" id="capabilities">
-        <div className="niaga-section-heading">
-          <p className="niaga-kicker">03 / CAPABILITY SYSTEM</p>
-          <h2>Built for real work.</h2>
-          <p>
-            Shared workspace, tools and review controls. Check your runtime for
-            availability.
-          </p>
-        </div>
-        <div className="niaga-capability-grid">
-          {capabilities.map((item) => (
-            <article key={item.title} className="niaga-feature-card">
-              <NiagaIcon name={item.icon} size={32} />
-              <h3>{item.title}</h3>
-              <p>{item.detail}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <GangniagaCapabilities />
       <footer className="niaga-landing-footer">
         <div className="niaga-footer-content">
           <BrandLockup />
