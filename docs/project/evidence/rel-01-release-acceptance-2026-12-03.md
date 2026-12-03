@@ -60,7 +60,31 @@
 
 ## 6. Remaining Gates Required to Close `REL-01`
 
-1. Fix the 16 `desktop/` TypeScript errors (`StatusWindow.tsx` & desktop unit tests), the 1 `cargo fmt` diff in `desktop/src-tauri/src/main.rs`, and resolve the Windows `0xc0000139` loader dependency for `--features shell-updater` tests (or verify on CI Linux/Windows desktop workflow).
-2. Execute signed desktop build and live updater verification via protected `desktop-shell-signing` workflow on a release tag (`v*`) with distributor signing keys.
+1. ~~Fix the 16 `desktop/` TypeScript errors, `cargo fmt` diff, and Windows `0xc0000139` loader error~~ — **RESOLVED (`2026-12-03 21:38 MYT`; see Section 7 addendum below).**
+2. Execute signed desktop build and live updater verification via protected `desktop-shell-signing` workflow on a release tag (`v*`) with distributor signing keys (observed `GangNiaga/GangNiagaBot` currently has `0` configured GitHub Environments and `0` Actions Secrets).
 3. Complete interactive Google OAuth sign-in on `https://gangniaga.my/` with an authorized owner account and verify post-login workspace / Bot execution end-to-end.
 4. Record explicit Owner go/no-go approval and release tag cut (`Create release PR`).
+
+## 7. Dated Addendum — Desktop Typecheck, Rust Formatting & Windows `0xc0000139` Resolved (`2026-12-03 21:38 MYT`)
+
+- **REA Forensic Root Cause (`0xc0000139 STATUS_ENTRYPOINT_NOT_FOUND`):**
+  - `rea:inspect_pe_imports` diffed passing `openbot_desktop_lib-265a8f2c32b4f812.exe` (`upgrade`) vs failing `openbot_desktop_lib-084d3027c26cf7e8.exe` (`--features shell-updater`) and proved the failing binary uniquely imported `comctl32.dll` v6 symbols (`TaskDialogIndirect`, `SetWindowSubclass`, `DefSubclassProc`, `RemoveWindowSubclass`).
+  - `rea:inspect_pe_resources` (`ev_90c2641e2dd3ce3328c3c77330c079cb0c5ff37b73171e6a49d78e26681236ab`) proved `resources: []` (absent `RT_MANIFEST`) on the `--lib` unit-test binary because `tauri-build` only attaches manifests to bin targets.
+- **Minimal Fixes Applied:**
+  - `desktop/src-tauri/build.rs`: emit `cargo:rustc-link-arg=/MANIFESTDEPENDENCY:...Microsoft.Windows.Common-Controls...6.0.0.0...` on Windows MSVC so `--lib` test binaries resolve `comctl32.dll` v6 without conflicting with `tauri-build`.
+  - `desktop/src/StatusWindow.tsx`: replaced `"unknown"` with `"unvalidated"` (`L321, L341`) to match `ChatGateInput["provider"]`.
+  - `desktop/src/ActivityIndicator.test.tsx`, `desktop/src/checkpoint.test.ts`, `desktop/src/project.test.ts`: fixed all remaining 14 strict TypeScript errors.
+  - `cargo fmt --manifest-path desktop/src-tauri/Cargo.toml`: resolved all Rust formatting diffs.
+- **Fresh Post-Fix Verification (ALL `RC=0`):**
+  - `desktop/`: `bun run typecheck` → **`RC=0` (`0` errors)**; `bun run build` (`vite build`) → **`RC=0` (`10.57s`)**.
+  - `desktop/`: `bun test src/ActivityIndicator.test.tsx src/checkpoint.test.ts src/project.test.ts ../tests/desktop-updates.test.ts` → **73 pass, 0 fail** (`191` assertions, `RC=0`).
+  - `desktop/`: `bun test src/StatusWindow.test.tsx` → **11 pass, 0 fail** (`44` assertions, `RC=0`).
+  - `cargo fmt --manifest-path desktop/src-tauri/Cargo.toml --check` → **`RC=0`**.
+  - `cargo test --manifest-path desktop/src-tauri/Cargo.toml --locked --lib --features shell-updater shell_updates` → **6 passed, 0 failed** (`0.01s`, `RC=0`).
+  - `cargo build --manifest-path desktop/src-tauri/Cargo.toml --locked --bin openbot-desktop --features shell-updater` → **`RC=0` (`2m 22s`)**.
+  - `cargo test --manifest-path desktop/src-tauri/Cargo.toml --locked --lib upgrade` → **25 passed, 0 failed, 3 ignored** (`RC=0`).
+  - `bun --no-env-file run format:check` (`3,331` files) & `lint` (`3,369` files) → **`RC=0`**.
+- **Observed External Credential / OS Boundaries (Truthfully Recorded — Not Bypassed):**
+  - `BO-ASUS` MCP process runs non-elevated (`IS_ELEVATED=False`): writing `C:\ProgramData\ssh\administrators_authorized_keys` returned Windows ACL `Access is denied` (`ssh -o BatchMode=yes vps1 hostname` → `RC=255 Permission denied`). Requires one-time elevated/password run of `vps1-setup-ssh-key`.
+  - GitHub `GangNiaga/GangNiagaBot` has `0` configured Environments and `0` Actions Secrets (`desktop-shell-signing` signing keys/certs not provisioned yet).
+  - `gcloud` is not installed on workstation `PATH`; Google OAuth Client Secret rotation and interactive Google Sign-In (`accounts.google.com` + 2FA) require owner credentials.
