@@ -42,6 +42,8 @@ COPY toolkit toolkit
 # `server/src/tenant-package`, so the app cannot be built without it.
 COPY server server
 COPY examples examples
+ARG TENANT_PACKAGE_DIR=../examples/fintech
+ENV TENANT_PACKAGE_DIR=${TENANT_PACKAGE_DIR}
 RUN bun run --cwd app build
 
 
