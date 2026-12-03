@@ -23,8 +23,8 @@ export function GangniagaLanding() {
           <BrandLockup />
         </a>
         <nav aria-label="Product navigation" className="niaga-landing-nav">
-          <a href="#the-gang">The Gang</a>
           <a href="#capabilities">Capabilities</a>
+          <a href="#the-gang">The Gang</a>
           <a href="#how-it-works">For teams</a>
         </nav>
         <div className="niaga-header-actions">
@@ -41,12 +41,11 @@ export function GangniagaLanding() {
           </Button>
         </div>
       </header>
-      <section id="niaga-content" className="niaga-hero niaga-grid-surface">
+      <section id="niaga-content" className="niaga-hero">
         <div className="niaga-hero-inner">
           <div className="niaga-hero-intro">
             <p className="niaga-kicker">
-              <span className="niaga-square" /> AI BUSINESS OPERATING SYSTEM /
-              NIAGA-PIXEL
+              <span className="niaga-square" /> AI BUSINESS OPERATING SYSTEM
             </p>
             <h1 className="niaga-display">
               <span>Bring the GANG.</span>
@@ -54,10 +53,8 @@ export function GangniagaLanding() {
               <span className="niaga-accent">We'll handle the NIAGA.</span>
             </h1>
             <p className="niaga-hero-copy">
-              Set the goal with your AI CEO, coordinate specialist Bots in
-              Project Rooms, and approve decisions in the Boardroom. Use the
-              same workspace for workflows, customers, knowledge and connected
-              tools.
+              Give your AI CEO a goal. Follow the work in Project Rooms. Make
+              the call in the Boardroom.
             </p>
             <div className="niaga-hero-actions">
               <Button size="lg" render={<Link to="/sign" />}>
@@ -72,14 +69,17 @@ export function GangniagaLanding() {
               </Button>
             </div>
           </div>
-          <GangniagaProductDemo />
+          <div className="niaga-hero-showcase">
+            <GangniagaProductDemo />
+          </div>
         </div>
       </section>
+      <GangniagaCapabilities />
       <section className="niaga-section" id="the-gang">
         <div className="niaga-section-heading">
-          <p className="niaga-kicker">01 / CHARACTER COLLECTION</p>
+          <p className="niaga-kicker">02 / THE GANG · SERIES 001</p>
           <h2>Meet THE GANG.</h2>
-          <p>Premium pixel streetwear. Different minds, one mission.</p>
+          <p>Six original characters. Six distinct roles.</p>
         </div>
         <div className="niaga-gang-grid">
           {THE_GANG.map((character, i) => (
@@ -89,8 +89,8 @@ export function GangniagaLanding() {
                 <img
                   src={character.image}
                   alt=""
-                  width="72"
-                  height="128"
+                  width="36"
+                  height="64"
                   loading="lazy"
                 />
               </div>
@@ -109,7 +109,7 @@ export function GangniagaLanding() {
       <LivingAnimationPreview />
       <section className="niaga-section" id="how-it-works">
         <div className="niaga-section-heading">
-          <p className="niaga-kicker">02 / WHO IT’S FOR</p>
+          <p className="niaga-kicker">03 / WHO IT’S FOR</p>
           <h2>One workspace for the people who run the business.</h2>
         </div>
         <div className="niaga-flow-grid">
@@ -133,7 +133,7 @@ export function GangniagaLanding() {
               "admin",
             ],
           ].map(([step, title, detail, icon]) => (
-            <article className="niaga-feature-card" key={step}>
+            <article className="niaga-team-role" key={step}>
               <span className="niaga-kicker">{step}</span>
               <NiagaIcon name={icon as NiagaIconName} size={32} />
               <h3>{title}</h3>
@@ -142,7 +142,6 @@ export function GangniagaLanding() {
           ))}
         </div>
       </section>
-      <GangniagaCapabilities />
       <footer className="niaga-landing-footer">
         <div className="niaga-footer-content">
           <BrandLockup />

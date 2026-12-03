@@ -29,20 +29,27 @@ test("public /welcome capability catalogue describes actual product areas withou
     "Governance, security & admin",
     "Living Agents, desktop & mobile",
   ];
-  expect(section.getAllByRole("article")).toHaveLength(entry.length);
+  expect(section.getAllByRole("article")).toHaveLength(3);
+  const disclosures = [...catalogue.querySelectorAll("details")];
+  expect(disclosures).toHaveLength(9);
   for (const name of entry) {
-    const heading = section.getByRole("heading", { level: 3, name });
-    const card = heading.closest("article");
-    if (!card) throw new Error(`Missing capability card: ${name}`);
-    expect(within(card).getAllByRole("listitem")).toHaveLength(3);
+    const heading = section.queryByRole("heading", { level: 3, name });
+    const row = disclosures.find(
+      (details) =>
+        details.querySelector("summary")?.textContent?.trim() === name,
+    );
+    const group = heading?.closest("article") ?? row;
+    if (!group) throw new Error(`Missing capability: ${name}`);
+    expect(group.querySelectorAll("li")).toHaveLength(3);
   }
+  expect(disclosures.every((details) => !details.open)).toBe(true);
   expect(
     section.getByText(/This landing preview does not run the workspace/),
   ).toBeTruthy();
   expect(catalogue.textContent).not.toMatch(
     /creative studio|fully available|all bots online/i,
   );
-  expect(section.queryAllByRole("button")).toHaveLength(0);
+  expect(catalogue.querySelectorAll("button")).toHaveLength(0);
 });
 
 test("public walkthrough switches from mandate to project room and boardroom without launching anything", () => {

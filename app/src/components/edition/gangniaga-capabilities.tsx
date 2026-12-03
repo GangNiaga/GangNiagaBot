@@ -143,35 +143,82 @@ const capabilityGroups = [
   features: readonly string[];
 }[];
 
+// The lead stories are shown first. Supporting product areas remain in the index.
+const leadIndices = new Set([0, 2, 3]);
+
+function CapabilityDetail({
+  capability,
+}: {
+  capability: (typeof capabilityGroups)[number];
+}) {
+  return (
+    <>
+      <p>{capability.detail}</p>
+      <ul>
+        {capability.features.map((feature) => (
+          <li key={feature}>{feature}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 export function GangniagaCapabilities() {
   return (
     <section
-      className="niaga-section"
+      className="niaga-section niaga-catalogue"
       id="capabilities"
       aria-labelledby="niaga-capabilities-title"
     >
       <div className="niaga-section-heading">
-        <p className="niaga-kicker">03 / CAPABILITY SYSTEM</p>
+        <p className="niaga-kicker">01 / CAPABILITIES</p>
         <h2 id="niaga-capabilities-title">Explore the GANGNIAGA workspace.</h2>
         <p>
           See what you can do across the product. This landing preview does not
-          run the workspace. In a connected workspace, available features depend
-          on your role, installed runtime, configured integrations and device.
+          run the workspace. Access depends on your role, device, runtime and
+          configured integrations.
         </p>
       </div>
-      <div className="niaga-capability-grid">
-        {capabilityGroups.map(({ title, icon, detail, features }) => (
-          <article key={title} className="niaga-feature-card">
-            <NiagaIcon name={icon} size={32} />
-            <h3>{title}</h3>
-            <p>{detail}</p>
-            <ul className="mt-3 list-disc space-y-1 ps-4 text-sm">
-              {features.map((feature) => (
-                <li key={feature}>{feature}</li>
-              ))}
-            </ul>
-          </article>
-        ))}
+      <div className="niaga-catalogue-layout">
+        <div className="niaga-lead-features">
+          {capabilityGroups
+            .filter((_, index) => leadIndices.has(index))
+            .map((capability) => (
+              <article className="niaga-lead-feature" key={capability.title}>
+                <NiagaIcon name={capability.icon} size={28} />
+                <div>
+                  <h3>{capability.title}</h3>
+                  <CapabilityDetail capability={capability} />
+                </div>
+              </article>
+            ))}
+        </div>
+        <div className="niaga-feature-index">
+          <h3 className="niaga-kicker">WORKSPACE INDEX</h3>
+          {capabilityGroups
+            .filter((_, index) => !leadIndices.has(index))
+            .map((capability) => (
+              <details key={capability.title}>
+                <summary>
+                  <NiagaIcon name={capability.icon} size={20} />
+                  <span>{capability.title}</span>
+                  <NiagaIcon
+                    name="add"
+                    size={16}
+                    className="niaga-index-plus"
+                  />
+                  <NiagaIcon
+                    name="remove"
+                    size={16}
+                    className="niaga-index-minus"
+                  />
+                </summary>
+                <div className="niaga-index-detail">
+                  <CapabilityDetail capability={capability} />
+                </div>
+              </details>
+            ))}
+        </div>
       </div>
     </section>
   );
