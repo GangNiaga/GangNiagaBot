@@ -1651,7 +1651,7 @@ export function Composer({
               <PromptArea
                 aria-label="Message"
                 className={cn(
-                  "w-full border-0 bg-transparent p-0 text-sm shadow-none",
+                  "w-full border-0 bg-transparent p-0 text-[16px] shadow-none md:text-sm",
                   editorClassName,
                 )}
                 disabled={disabled}
@@ -1716,7 +1716,7 @@ export function Composer({
     // The same `containerRef`, on the wrapper this branch already had: the paste listener is scoped
     // to whatever holds the ref, so a branch without it can be pasted into and nothing happens.
     <div
-      className={cn("flex w-xl flex-col", className)}
+      className={cn("flex w-full max-w-xl flex-col", className)}
       ref={containerRef}
       {...dropZone}
     >
@@ -1755,7 +1755,7 @@ export function Composer({
                 aria-label="Message"
                 autoGrow
                 className={cn(
-                  "w-full border-0 bg-transparent p-0 text-sm shadow-none",
+                  "w-full border-0 bg-transparent p-0 text-[16px] shadow-none md:text-sm",
                   editorClassName,
                 )}
                 disabled={disabled}

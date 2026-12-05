@@ -10,6 +10,7 @@ import {
 import { useEffect, useState } from "react";
 import AgentOrb from "@/components/agents/orb/agent-orb";
 import type { AIState } from "@/components/agents/orb/ai-core";
+import type { PageChromeFacts } from "@/components/layout/page-chrome";
 import { currentUserQueryOptions } from "@/lib/auth/queries";
 import {
   type ChannelWork,
@@ -142,7 +143,7 @@ export function TabHeader({
   return (
     <header
       className={cn(
-        "z-20 flex items-start justify-between px-4 pt-3",
+        "z-20 flex items-start justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))]",
         floating
           ? "pointer-events-none absolute inset-x-0 top-0 h-32 bg-(image:--openduet-fade)"
           : "relative h-[84px] shrink-0 bg-openduet-surface",
@@ -211,56 +212,6 @@ function DoingPill({ line }: { line: string | null }) {
   );
 }
 
-/** What a page drawn under the chrome says about itself. */
-export type PageFacts = {
-  /** The page's own title, from its `page-title` hook. */
-  title: string | null;
-  /** Where the page's own back link goes, and what it calls it, when the page has one. */
-  back: { href: string; label: string } | null;
-};
-
-/**
- * Read the page's title and its own back link, for the chrome to show in their place. Only read:
- * the page is OpenBot's, rendered by React, and nothing here writes to it. The back link sits in the
- * bar `PageShell` draws above the scroller that holds the page's header.
- */
-export function readPageFacts(root: ParentNode): PageFacts {
-  const header = root.querySelector('[data-slot="page-header"]');
-  const title =
-    root.querySelector('[data-slot="page-title"]')?.textContent?.trim() || null;
-  const bar = header?.parentElement?.parentElement?.previousElementSibling;
-  const link = bar?.querySelector<HTMLAnchorElement>("a[href]");
-  const href = link?.getAttribute("href");
-  return {
-    title,
-    back: href ? { href, label: link?.textContent?.trim() ?? "" } : null,
-  };
-}
-
-function usePageFacts(root: HTMLElement | null): PageFacts {
-  const [facts, setFacts] = useState<PageFacts>({ title: null, back: null });
-  useEffect(() => {
-    if (!root) return;
-    const read = () =>
-      setFacts((before) => {
-        const now = readPageFacts(root);
-        return now.title === before.title &&
-          now.back?.href === before.back?.href &&
-          now.back?.label === before.back?.label
-          ? before
-          : now;
-      });
-    read();
-    const observer = new MutationObserver(read);
-    observer.observe(root, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-    });
-    return () => observer.disconnect();
-  }, [root]);
-  return facts;
-}
 
 /**
  * The chrome for a page opened over the app: a back disc on the left, the page's title in a glass
@@ -268,12 +219,13 @@ function usePageFacts(root: HTMLElement | null): PageFacts {
  * as somewhere you came to and go back from. Back goes where the page's own back link goes when it
  * has one (a Bot's page goes to Bots), back through history otherwise, and to Chat with neither.
  */
-export function PageHeader({ main }: { main: HTMLElement | null }) {
+export function PageHeader({ facts }: { facts: PageChromeFacts | null }) {
   const router = useRouter();
   const canGoBack = useCanGoBack();
-  const { title, back } = usePageFacts(main);
+  const title = facts?.title;
+  const back = facts?.back;
   return (
-    <header className="relative z-20 flex h-[72px] shrink-0 items-start gap-2 px-4 pt-3">
+    <header className="relative z-20 flex h-[72px] shrink-0 items-start gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
       <button
         aria-label={back?.label ? `Back to ${back.label}` : "Back"}
         className={DISC}

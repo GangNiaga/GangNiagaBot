@@ -230,10 +230,12 @@ function WebPreviewPanel({
             <input
               type="text"
               aria-label="Preview URL"
+              id="studio-preview-url"
+              name="studio-preview-url"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="Enter preview URL (e.g. http://localhost:3010)..."
-              className="h-7 w-full rounded-md border border-border bg-background pl-8 pr-12 font-mono text-xs text-foreground placeholder:text-muted-foreground outline-none transition focus:border-ring focus:ring-1 focus:ring-ring"
+              className="min-h-9 w-full rounded-md border border-border bg-background pl-8 pr-12 font-mono text-[16px] text-foreground placeholder:text-muted-foreground outline-none transition focus:border-ring focus:ring-1 focus:ring-ring md:h-7 md:min-h-7 md:text-xs"
             />
             <button
               type="submit"

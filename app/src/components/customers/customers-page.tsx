@@ -226,8 +226,7 @@ export function CustomersPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-semibold">Customers</h2>
-        <span className="rounded-md border border-border bg-muted/60 px-2.5 py-1 font-mono text-xs text-muted-foreground">
+        <span className="min-w-0 max-w-full break-all rounded-md border border-border bg-muted/60 px-2.5 py-1 font-mono text-xs text-muted-foreground">
           {companyDisabled
             ? "Company scope inactive"
             : loadError
@@ -440,10 +439,11 @@ export function CustomersPage() {
       {mergeSource && mergeTarget && (
         <div className="space-y-2">
           <h3 className="font-medium mb-2">Merge Proposal</h3>
-          <p>
+          <p className="break-all">
             Source: {mergeSource} → Target: {mergeTarget}
           </p>
           <Button
+            className="h-auto min-h-9 whitespace-normal text-left"
             onClick={() => void handleProposeMerge()}
             disabled={
               Boolean(mergeProposal) ||

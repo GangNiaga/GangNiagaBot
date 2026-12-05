@@ -1,8 +1,12 @@
 import { IconChevronLeft } from "@tabler/icons-react";
-import { Link, type LinkProps } from "@tanstack/react-router";
-import type * as React from "react";
+import { Link, type LinkProps, useLinkProps, useRouterState } from "@tanstack/react-router";
+import { type ContextType, type ReactNode, useContext, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
+import {
+  type PageChromeFacts,
+  PageChromePublisherContext,
+} from "./page-chrome";
 import { PageColumn, PageHeader, type ShellWidth } from "./page-parts";
 import { SidebarToggle, useSidebarToggleVisible } from "./sidebar-toggle";
 
@@ -22,6 +26,34 @@ import { SidebarToggle, useSidebarToggleVisible } from "./sidebar-toggle";
  * whichever it happened to see first.
  */
 
+type PageShellBack = { linkProps: Omit<LinkProps, "children">; label: string };
+
+function PageChromePublication({
+  back,
+  publish,
+  title,
+}: {
+  back?: PageShellBack;
+  publish: NonNullable<ReactContextPublisher>;
+  title: string;
+}) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const { href } = useLinkProps(back?.linkProps ?? { to: "." });
+  const label = back?.label;
+  useEffect(() => {
+    const facts: PageChromeFacts = {
+      pathname,
+      title,
+      back: href && label ? { href, label } : null,
+    };
+    publish(facts);
+    return () => publish((current) => (current === facts ? null : current));
+  }, [href, label, pathname, publish, title]);
+  return null;
+}
+
+type ReactContextPublisher = ContextType<typeof PageChromePublisherContext>;
+
 export function PageShell({
   action,
   children,
@@ -32,16 +64,13 @@ export function PageShell({
   backButton,
 }: {
   /** Sits on the title's baseline. For the page's one primary verb, if it has one. */
-  action?: React.ReactNode;
-  children: React.ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
   className?: string;
-  description?: React.ReactNode;
+  description?: ReactNode;
   title: string;
   width?: ShellWidth;
-  backButton?: {
-    linkProps: LinkProps;
-    label: string;
-  };
+  backButton?: PageShellBack;
 }) {
   /*
    * The bar carries the toggle and the Back link, and is drawn when it has at least one of them.
@@ -60,6 +89,10 @@ export function PageShell({
    */
   const showToggle = useSidebarToggleVisible();
   const bar = showToggle || !!backButton;
+  const publish = useContext(PageChromePublisherContext);
+  const publication = publish ? (
+    <PageChromePublication back={backButton} publish={publish} title={title} />
+  ) : null;
 
   const header = (
     <PageHeader title={title} action={action} description={description} />
@@ -87,6 +120,7 @@ export function PageShell({
        * inside its own container instead of pushing the page sideways.
        */
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+        {publication}
         {barRow}
         <div className={cn("shrink-0 px-4", bar ? "pt-8" : "pt-12")}>
           {header}
@@ -100,6 +134,7 @@ export function PageShell({
 
   return (
     <>
+      {publication}
       {barRow}
       <PageColumn bar={bar} className={className}>
         {header}

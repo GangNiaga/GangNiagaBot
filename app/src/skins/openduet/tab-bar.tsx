@@ -31,7 +31,7 @@ export function TabBar({ current }: { current: OpenDuetTab }) {
   return (
     <nav
       aria-label="Main"
-      className="openduet-glass absolute inset-x-0 bottom-[22px] z-20 mx-auto flex h-16 w-[236px] max-w-[calc(100%-32px)] gap-0.5 rounded-[32px] p-[5px] shadow-openduet-glass"
+      className="openduet-glass absolute inset-x-0 bottom-[max(22px,env(safe-area-inset-bottom))] z-20 mx-auto flex h-16 w-[236px] max-w-[calc(100%-32px)] gap-0.5 rounded-[32px] p-[5px] shadow-openduet-glass"
     >
       {tabs.map(({ id, label, Glyph, badge }) => {
         const on = id === current;

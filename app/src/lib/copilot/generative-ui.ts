@@ -48,3 +48,11 @@ MECHANICS.
 - Guard every read of browser storage in try/catch. It throws outright in some contexts.
 - Interactive controls need a visible focus ring, real button elements, and hit targets of at least 32px.
 - Prefer one clear interface over a dashboard of panels. A single legible chart beats four cramped ones.`;
+
+export function generativeUiDesignSkillFor(tenantId: string): string {
+  if (tenantId !== "gangniaga") return GENERATIVE_UI_DESIGN_SKILL;
+  return GENERATIVE_UI_DESIGN_SKILL.replace(
+    "font-family: Inter, ui-sans-serif, system-ui, sans-serif. Body 14px/1.5.",
+    'font-family: "Departure Mono", ui-monospace, monospace. Body 14px/1.6.',
+  );
+}

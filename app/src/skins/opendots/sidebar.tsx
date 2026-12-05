@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import { Link, type LinkProps, useNavigate } from "@tanstack/react-router";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useRef, useState } from "react";
 import { AbstractAvatar } from "@/components/agents/abstract-avatar";
 import {
   isUnread,
@@ -205,7 +205,7 @@ function BotsSection({
       ) : (
         <nav
           aria-label="Your Bots"
-          className="grid max-h-[32vh] gap-[3px] overflow-y-auto"
+          className="grid gap-[3px] md:max-h-[32vh] md:overflow-y-auto"
         >
           {dots.map((agent) => {
             const latest = latestChannelWith(channels, agent.id);
@@ -376,7 +376,9 @@ function RecentChats({
   place,
   newChat,
   onNavigate,
+  drawerScrollRoot,
 }: {
+  drawerScrollRoot?: RefObject<HTMLDivElement | null>;
   place: Place;
   newChat: LinkProps;
   onNavigate: () => void;
@@ -426,7 +428,7 @@ function RecentChats({
           <Input
             aria-label="Search conversations"
             autoFocus
-            className="h-8 rounded-[9px] bg-background text-sm"
+            className="h-8 rounded-[9px] bg-background text-[16px] md:text-sm"
             onChange={(event) => setSearch(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Escape") closeSearch();
@@ -437,7 +439,7 @@ function RecentChats({
         </div>
       ) : null}
       <div
-        className="min-h-0 flex-1 overflow-y-auto max-md:max-h-[27vh]"
+        className="min-h-0 md:flex-1 md:overflow-y-auto"
         ref={scrollRoot}
       >
         {channels.isPending ? null : channels.error ? (
@@ -467,7 +469,7 @@ function RecentChats({
         {/* OpenBot's own pager: it loads older conversations as the list scrolls to its end. */}
         <ChannelPagination
           query={channels}
-          scrollRoot={scrollRoot}
+          scrollRoot={drawerScrollRoot ?? scrollRoot}
           searching={search.trim().length > 0}
         />
       </div>
@@ -616,17 +618,23 @@ function UserRow() {
  * the workspace views beneath. Every OpenBot surface the default sidebar reaches is here too.
  */
 export function OpenDotsSidebar({
+  drawer = false,
   place,
   newChat,
   onNavigate,
 }: {
+  drawer?: boolean;
   place: Place;
   newChat: LinkProps;
   onNavigate: () => void;
 }) {
   const channels = useInfiniteQuery(channelListQueryOptions());
+  const drawerScrollRoot = useRef<HTMLDivElement>(null);
   return (
-    <div className="flex h-full min-h-0 flex-col px-3 pt-[23px] pb-3 max-md:overflow-y-auto">
+    <div
+      className="flex h-full min-h-0 flex-col px-3 pt-[max(23px,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:overflow-y-auto max-md:overscroll-contain"
+      ref={drawerScrollRoot}
+    >
       <Wordmark onNavigate={onNavigate} />
       <Link
         {...newChat}
@@ -644,7 +652,12 @@ export function OpenDotsSidebar({
         onNavigate={onNavigate}
         place={place}
       />
-      <RecentChats newChat={newChat} onNavigate={onNavigate} place={place} />
+      <RecentChats
+        drawerScrollRoot={drawer ? drawerScrollRoot : undefined}
+        newChat={newChat}
+        onNavigate={onNavigate}
+        place={place}
+      />
       <WorkspaceLinks onNavigate={onNavigate} place={place} />
     </div>
   );

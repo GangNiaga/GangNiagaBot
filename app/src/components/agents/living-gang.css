@@ -15,11 +15,18 @@
 .niaga-living-heading a {
   display: inline-flex;
   align-items: center;
+  min-height: 32px;
+  padding-block: 4px;
   gap: 5px;
   color: var(--brand-link);
   font-size: 12px;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+@media (pointer: coarse) {
+  .niaga-living-heading a {
+    min-height: 44px;
+  }
 }
 .niaga-living-grid {
   display: grid;

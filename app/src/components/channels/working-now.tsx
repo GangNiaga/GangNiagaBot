@@ -21,7 +21,7 @@ export function WorkingNow({
   if (!working) return null;
   const title = working.summary || untitledLine(working) || "New conversation";
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-6 flex justify-center px-4">
+    <div className="pointer-events-none absolute inset-x-0 bottom-[max(1.5rem,calc(env(safe-area-inset-bottom)+0.75rem))] flex justify-center px-4">
       <Link
         className="pointer-events-auto flex max-w-xl min-w-0 items-center gap-3 rounded-full border bg-popover py-2 pr-2 pl-2.5 text-popover-foreground shadow-lg transition-colors hover:bg-muted"
         params={{ channelId: working.id }}

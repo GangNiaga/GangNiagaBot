@@ -42,12 +42,12 @@ import { WorkflowEditor } from "./workflow-editor";
 
 export type AutomationHubTab = "workflows" | "routines" | "goals" | "history";
 
-function RoutineRunDetailList({ routineId }: { routineId: string }) {
+function RoutineRunDetailList({ bm, routineId }: { bm: boolean; routineId: string }) {
   const runs = useQuery(routineRunsQueryOptions(routineId));
   if (runs.isPending) {
     return (
       <p role="status" className="text-xs text-muted-foreground">
-        Loading run log…
+        {bm ? "Memuatkan log larian…" : "Loading run log…"}
       </p>
     );
   }
@@ -60,7 +60,9 @@ function RoutineRunDetailList({ routineId }: { routineId: string }) {
   }
   if (!runs.data?.length) {
     return (
-      <p className="text-xs text-muted-foreground">No recorded runs yet.</p>
+      <p className="text-xs text-muted-foreground">
+        {bm ? "Belum ada larian direkodkan." : "No recorded runs yet."}
+      </p>
     );
   }
   return (
@@ -195,7 +197,7 @@ function ExecutionHistoryPanel({ bm }: { bm: boolean }) {
                 </Item>
                 {expanded ? (
                   <div className="border-t border-border/60 bg-muted/20 px-4 py-3">
-                    <RoutineRunDetailList routineId={routine.id} />
+                    <RoutineRunDetailList bm={bm} routineId={routine.id} />
                   </div>
                 ) : null}
               </div>
@@ -266,7 +268,7 @@ export function AutomationPage() {
     >
       <div
         role="tablist"
-        aria-label="Automation Hub sections"
+        aria-label={bm ? "Bahagian hab automasi" : "Automation Hub sections"}
         className="mt-6 flex flex-wrap items-center gap-1"
       >
         {(
@@ -302,7 +304,7 @@ export function AutomationPage() {
         className="min-w-0"
       >
         {tab === "routines" ? (
-          <section aria-label="Scheduled Routines">
+          <section aria-label={bm ? "Rutin berjadual" : "Scheduled Routines"}>
             <PageSection
               className="mt-0"
               title={bm ? "Jadual berkala" : "Routines"}
@@ -316,11 +318,11 @@ export function AutomationPage() {
             <RoutinesList embedded />
           </section>
         ) : tab === "goals" ? (
-          <section aria-label="Bot Goals">
+          <section aria-label={bm ? "Matlamat Bot" : "Bot Goals"}>
             <BotResponsibilities />
           </section>
         ) : tab === "history" ? (
-          <section aria-label="Execution History">
+          <section aria-label={bm ? "Sejarah pelaksanaan" : "Execution History"}>
             <ExecutionHistoryPanel bm={bm} />
           </section>
         ) : (
@@ -366,7 +368,7 @@ export function AutomationPage() {
                     </label>
                     <Input
                       id="automation-new-workflow-name"
-                      className="min-h-11"
+                      className="min-h-11 text-[16px] md:text-sm"
                       value={name}
                       maxLength={200}
                       required
@@ -381,7 +383,7 @@ export function AutomationPage() {
                     <span>{bm ? "Keterangan" : "Description"}</span>
                     <Textarea
                       id="automation-new-workflow-description"
-                      className="min-h-20 w-full bg-background text-sm"
+                      className="min-h-20 w-full bg-background text-[16px] md:text-sm"
                       value={description}
                       maxLength={2000}
                       onChange={(e) => D(e.target.value)}
@@ -408,7 +410,9 @@ export function AutomationPage() {
                       disabled={!name.trim() || create.isPending}
                     >
                       {create.isPending
-                        ? "Creating…"
+                        ? bm
+                          ? "Sedang mencipta…"
+                          : "Creating…"
                         : bm
                           ? "Cipta"
                           : "Create workflow"}
@@ -419,7 +423,7 @@ export function AutomationPage() {
             ) : null}
             {workflows.isPending ? (
               <p role="status" className="mt-4 text-sm text-muted-foreground">
-                Loading workflows…
+                {bm ? "Memuatkan aliran kerja…" : "Loading workflows…"}
               </p>
             ) : workflows.error ? (
               <div className="mt-4 space-y-2">
@@ -431,7 +435,7 @@ export function AutomationPage() {
                   className="min-h-11"
                   onClick={() => void workflows.refetch()}
                 >
-                  Retry
+                  {bm ? "Cuba lagi" : "Retry"}
                 </Button>
               </div>
             ) : rows.length === 0 ? (
@@ -448,7 +452,7 @@ export function AutomationPage() {
                 <div className="relative mt-4">
                   <IconSearch className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
-                    className="min-h-11 pl-9"
+                    className="min-h-11 pl-9 text-[16px] md:text-sm"
                     aria-label={bm ? "Cari aliran kerja" : "Search workflows"}
                     placeholder={bm ? "Cari…" : "Search workflows…"}
                     value={search}
@@ -499,7 +503,7 @@ export function AutomationPage() {
                   </PageRows>
                 ) : (
                   <p className="mt-4 text-sm text-muted-foreground">
-                    No matching workflows.
+                    {bm ? "Tiada aliran kerja yang sepadan." : "No matching workflows."}
                   </p>
                 )}
               </>

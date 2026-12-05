@@ -308,7 +308,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                         {...props}
                         to={item.to}
                         {...(item.search ? { search: item.search } : {})}
-                        onClick={() => setOpenMobile(false)}
                         activeProps={{
                           className:
                             "bg-sidebar-accent text-sidebar-accent-foreground font-medium",
@@ -378,6 +377,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               <InputGroup className="bg-background text-sm rounded-xs h-9">
                 <InputGroupInput
                   aria-label="Search conversations"
+                  className="text-[16px] md:text-sm"
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search…"
                   value={search}
@@ -442,7 +442,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </SidebarGroup>
         </SidebarMenu>
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className="pb-[max(0.5rem,env(safe-area-inset-bottom))]">
         <SidebarMenu className="gap-px">
           {(["work", "capabilities"] as const).map((groupKey) => {
             const groupItems = navigation

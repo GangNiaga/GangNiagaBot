@@ -240,7 +240,7 @@ function PauseControl({ botId, name }: { botId: string; name: string }) {
   return (
     <button
       aria-label={paused ? `Resume ${name}` : `Pause ${name}`}
-      className="inline-flex items-center gap-[5px] rounded-md p-1 text-[12px] text-(--opendots-pause-ink) outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 [&_svg]:size-3.5"
+      className="inline-flex min-h-8 min-w-8 items-center justify-center gap-[5px] rounded-md p-1 text-[12px] text-(--opendots-pause-ink) outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 [&_svg]:size-3.5"
       disabled={setPaused.isPending}
       onClick={() => setPaused.mutate({ agentId: botId, paused: !paused })}
       title={
@@ -419,6 +419,7 @@ export function OpenDotsFrame({ children }: { children: ReactNode }) {
             >
               <SheetTitle className="sr-only">Navigation</SheetTitle>
               <OpenDotsSidebar
+                drawer
                 newChat={newChat}
                 onNavigate={() => setMobileOpen(false)}
                 place={place}
@@ -461,7 +462,23 @@ export function OpenDotsFrame({ children }: { children: ReactNode }) {
               <CoworkerPersona botId={place.botId} />
             ) : null}
           </main>
-          {paneOpen && !place.ownsWatch ? (
+          {isMobile && !place.ownsWatch ? (
+            <Sheet onOpenChange={setPaneOpen} open={paneOpen}>
+              <SheetContent
+                className="min-h-0 gap-0 border-(--opendots-line) bg-(--opendots-pane) pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] data-[side=right]:w-[min(28rem,calc(100vw_-_1rem))]"
+                data-opendots-chrome
+                showCloseButton={false}
+                side="right"
+              >
+                <SheetTitle className="sr-only">Computer</SheetTitle>
+                <ComputerPane
+                  defaultBotId={place.botId}
+                  onClose={() => setPaneOpen(false)}
+                />
+              </SheetContent>
+            </Sheet>
+          ) : null}
+          {!isMobile && paneOpen && !place.ownsWatch ? (
             <div
               data-opendots-chrome
               className="w-[clamp(390px,40vw,660px)] shrink-0 border-l border-(--opendots-line) max-[1100px]:fixed max-[1100px]:top-16 max-[1100px]:right-0 max-[1100px]:bottom-0 max-[1100px]:z-[15] max-[1100px]:w-[min(600px,100vw)] max-[1100px]:shadow-(--opendots-pane-shadow)"

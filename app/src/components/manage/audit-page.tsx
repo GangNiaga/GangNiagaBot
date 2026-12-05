@@ -349,7 +349,7 @@ export function AuditPage({
                     <span className="text-muted-foreground text-xs">View</span>
                     <fieldset
                       aria-label="View"
-                      className="inline-flex items-center gap-0.5 rounded-lg border border-border p-0.5"
+                      className="inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-lg border border-border p-0.5"
                     >
                       {FILTERS.map((filter) => {
                         const active = view === filter.search;
@@ -376,11 +376,11 @@ export function AuditPage({
                     </fieldset>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <div className="relative w-64">
+                    <div className="relative w-full sm:w-64">
                       <IconSearch className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
                       <Input
                         aria-label="Search events"
-                        className="h-8 pl-8"
+                        className="h-8 pl-8 text-[16px] md:text-sm"
                         onChange={(event) => setQuery(event.target.value)}
                         placeholder="Search events…"
                         type="search"

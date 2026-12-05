@@ -166,8 +166,8 @@ function BotGroup({
     >
       <div className="flex items-center gap-2.5 border-border border-b bg-muted px-3.5 py-2.5">
         <BotOrb name={name} seed={bot?.avatarSeed || botId} size={22} />
-        <span className="font-semibold text-[13px]">{name}</span>
-        <span className="truncate text-muted-foreground text-xs">· {note}</span>
+        <span className="min-w-0 truncate font-semibold text-[13px]">{name}</span>
+        <span className="min-w-0 truncate text-muted-foreground text-xs">· {note}</span>
       </div>
       <div className="flex flex-col">
         {children.map((row, index) => (

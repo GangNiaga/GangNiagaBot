@@ -15,6 +15,7 @@ import {
 } from "@/components/channels/composer";
 import { stashFirstMessage } from "@/components/channels/transcript-messages";
 import { BrandLockup } from "@/components/edition/gangniaga-brand";
+import { SidebarToggle } from "@/components/layout/sidebar-toggle";
 import { StarterSuggestions } from "@/components/starter-tour/starter-suggestions";
 import { defaultAgentProfile } from "@/lib/agents/default-agent";
 import { agentListQueryOptions } from "@/lib/agents/queries";
@@ -194,6 +195,7 @@ export function StudioCanvas({
           {/* Left Pane Header */}
           <div className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-border bg-sidebar/70 px-3 py-2 backdrop-blur-sm">
             <div className="flex items-center gap-2 min-w-0">
+              <SidebarToggle className="shrink-0 md:hidden" />
               <BrandLockup compact className="scale-75 shrink-0" />
               <span className="flex size-2 shrink-0 items-center justify-center">
                 <span
@@ -248,7 +250,7 @@ export function StudioCanvas({
                 type="button"
                 onClick={() => setChatCollapsed(true)}
                 aria-label="Expand Stage"
-                className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground transition hover:text-foreground"
+                className="min-h-7 rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground transition hover:text-foreground"
               >
                 Stage Full
               </button>
@@ -259,7 +261,9 @@ export function StudioCanvas({
           <div className="flex flex-wrap items-center gap-2 border-b border-border/80 bg-card/40 px-3 py-2">
             <select
               aria-label="Select Studio Bot"
-              className="h-7 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-xs text-foreground outline-none focus:border-ring"
+              id="studio-bot"
+              name="studio-bot"
+              className="min-h-9 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-[16px] text-foreground outline-none focus:border-ring md:h-7 md:min-h-7 md:text-xs"
               disabled={agentsQuery.isPending || agentsQuery.isError}
               onChange={(e) => {
                 const nextAgent = e.target.value || undefined;
@@ -284,7 +288,9 @@ export function StudioCanvas({
 
             <select
               aria-label="Select Studio Conversation"
-              className="h-7 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-xs text-foreground outline-none focus:border-ring"
+              id="studio-conversation"
+              name="studio-conversation"
+              className="min-h-9 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-[16px] text-foreground outline-none focus:border-ring md:h-7 md:min-h-7 md:text-xs"
               disabled={channelsQuery.isPending || channelsQuery.isError}
               onChange={(e) => {
                 const nextChannelId = e.target.value || undefined;
@@ -402,6 +408,7 @@ export function StudioCanvas({
                 ) : null}
                 <Composer
                   agents={toAgentOptions([activeAgent])}
+                  className="w-full"
                   commands={skillCommands}
                   disabled={createChannel.isPending}
                   onSubmit={startConversation}

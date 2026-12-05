@@ -113,9 +113,10 @@ export function DesktopPetOverlay({
 
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
+    if (hidden) return;
     const id = window.setInterval(() => setNow(Date.now()), 5_000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [hidden]);
 
   const observedAt = Math.max(
     now,
@@ -213,22 +214,14 @@ export function DesktopPetOverlay({
     event.preventDefault();
     const trimmed = draft.trim();
     if (!trimmed || !matchedProfile || sending) return;
+    if (!onSendAuthorizedChat) {
+      setNotice("Message not sent. Open a conversation with this Bot to send it.");
+      return;
+    }
     setSending(true);
     setNotice(null);
     try {
-      if (onSendAuthorizedChat) {
-        await onSendAuthorizedChat(matchedProfile.id, trimmed);
-      } else {
-        const res = await fetch("/api/channels", {
-          method: "POST",
-          credentials: "include",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ agentIds: [matchedProfile.id] }),
-        });
-        if (!res.ok) {
-          throw new Error("Could not open authorized Bot channel.");
-        }
-      }
+      await onSendAuthorizedChat(matchedProfile.id, trimmed);
       setDraft("");
       setComposerOpen(false);
       setNotice(`Sent explicitly to ${matchedProfile.name}.`);
@@ -267,7 +260,7 @@ export function DesktopPetOverlay({
       {/* Drag bar & window controls */}
       <div
         data-tauri-drag-region=""
-        className="flex items-center justify-between gap-2 border-b border-border pb-2"
+        className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2"
       >
         <div className="flex items-center gap-1.5">
           <NiagaIcon name="bots" size={16} />
@@ -330,8 +323,8 @@ export function DesktopPetOverlay({
             }}
             className={
               character.id === member.id
-                ? "rounded-sm border border-primary bg-primary/15 px-2 py-0.5 font-mono text-xs font-semibold"
-                : "rounded-sm border border-border bg-background px-2 py-0.5 font-mono text-xs text-muted-foreground hover:text-foreground"
+                ? "min-h-7 rounded-sm border border-primary bg-primary/15 px-2 py-0.5 font-mono text-xs font-semibold"
+                : "min-h-7 rounded-sm border border-border bg-background px-2 py-0.5 font-mono text-xs text-muted-foreground hover:text-foreground"
             }
           >
             {member.name}
@@ -422,7 +415,7 @@ export function DesktopPetOverlay({
           </label>
           <textarea
             id="pet-quick-composer"
-            className="min-h-16 w-full rounded-sm border border-border bg-background p-2 text-xs"
+            className="min-h-16 w-full rounded-sm border border-border bg-background p-2 text-[16px] md:text-xs"
             maxLength={2000}
             value={draft}
             disabled={sending}
