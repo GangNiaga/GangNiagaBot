@@ -211,7 +211,7 @@ export function StudioCanvas({
                 <h2 className="truncate text-xs font-semibold tracking-wide text-foreground uppercase">
                   Studio Workspace
                 </h2>
-                <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <span className="truncate font-mono">{liveBadge}</span>
                 </div>
               </div>
@@ -223,7 +223,7 @@ export function StudioCanvas({
                 onClick={() => setLeftWidthPct(40)}
                 aria-label="Layout 40:60"
                 className={cn(
-                  "hidden md:inline-flex rounded px-1.5 py-0.5 font-mono text-[10px] transition",
+                  "hidden md:inline-flex rounded px-1.5 py-0.5 font-mono text-xs transition",
                   leftWidthPct === 40
                     ? "bg-primary/20 text-primary"
                     : "bg-muted text-muted-foreground hover:text-foreground",
@@ -236,7 +236,7 @@ export function StudioCanvas({
                 onClick={() => setLeftWidthPct(50)}
                 aria-label="Layout 50:50"
                 className={cn(
-                  "hidden md:inline-flex rounded px-1.5 py-0.5 font-mono text-[10px] transition",
+                  "hidden md:inline-flex rounded px-1.5 py-0.5 font-mono text-xs transition",
                   leftWidthPct === 50
                     ? "bg-primary/20 text-primary"
                     : "bg-muted text-muted-foreground hover:text-foreground",
@@ -248,7 +248,7 @@ export function StudioCanvas({
                 type="button"
                 onClick={() => setChatCollapsed(true)}
                 aria-label="Expand Stage"
-                className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground transition hover:text-foreground"
+                className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground transition hover:text-foreground"
               >
                 Stage Full
               </button>
@@ -440,7 +440,7 @@ export function StudioCanvas({
           <button
             type="button"
             onClick={() => setChatCollapsed(false)}
-            className="absolute left-3 top-2.5 z-30 rounded border border-border bg-card/95 px-2 py-1 font-mono text-[10px] text-primary shadow-sm hover:bg-muted"
+            className="absolute left-3 top-2.5 z-30 rounded border border-border bg-card/95 px-2 py-1 font-mono text-xs text-primary shadow-sm hover:bg-muted"
           >
             Show Coordinator
           </button>

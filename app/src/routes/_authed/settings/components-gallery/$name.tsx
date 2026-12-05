@@ -183,10 +183,28 @@ function RouteComponent() {
           </FactRow>
           <Separator />
           <FactRow icon={<IconCode />} label="Called as">
-            <code className="rounded bg-foreground/5 px-1.5 py-0.5 text-xs">
+            <code className="rounded-xs bg-foreground/5 px-1.5 py-0.5 text-xs">
               {component.name}
             </code>
           </FactRow>
+          <Separator />
+          <FactRow icon={<IconTag />} label="Readiness">
+            {entry ? "Renderer ready" : "No local renderer"}
+          </FactRow>
+          <Separator />
+          <FactRow icon={<IconCode />} label="Data sources">
+            {component.functions.length > 0
+              ? component.functions.join(", ")
+              : "Model-supplied input"}
+          </FactRow>
+          {component.publishedAt ? (
+            <>
+              <Separator />
+              <FactRow icon={<IconTag />} label="Published">
+                {new Date(component.publishedAt).toLocaleDateString()}
+              </FactRow>
+            </>
+          ) : null}
         </PageRows>
       </PageSection>
     </PageShell>

@@ -513,18 +513,36 @@
     [data-slot="input-group"],
     [data-slot="textarea"],
     [data-slot="select-trigger"],
+    [data-slot="select-content"],
     [data-slot="combobox-trigger"],
+    [data-slot="combobox-content"],
     [data-slot="dialog-content"],
+    [data-slot="alert-dialog-content"],
     [data-slot="sheet-content"],
     [data-slot="popover-content"],
+    [data-slot="tooltip-content"],
     [data-slot="dropdown-menu-content"],
     [data-slot="context-menu-content"],
     [data-slot="tabs-list"],
     [data-slot="tabs-trigger"],
     [data-slot="card"],
+    [data-slot="badge"],
     [data-sidebar="menu-button"]
   ) {
   border-radius: var(--niaga-pixel-radius);
+}
+:root[data-brand="gangniaga"]
+  :is(
+    [data-slot="dialog-content"],
+    [data-slot="alert-dialog-content"],
+    [data-slot="sheet-content"],
+    [data-slot="popover-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="context-menu-content"]
+  ) {
+  border-color: var(--border);
+  background-color: var(--popover);
+  color: var(--popover-foreground);
 }
 :root[data-brand="gangniaga"]
   :is([data-slot="button"], [data-sidebar="menu-button"]) {

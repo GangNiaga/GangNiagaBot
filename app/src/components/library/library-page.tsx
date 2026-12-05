@@ -315,47 +315,28 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
         <div
           role="tablist"
           aria-label="Library Hub sections"
-          className="inline-flex items-center gap-1 rounded-lg border border-border bg-card p-1"
+          data-slot="tabs-list"
+          className="inline-flex items-center gap-1 rounded-xs border border-border bg-card p-1"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "files"}
-            onClick={() => setActiveTab("files")}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
-              activeTab === "files"
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Documents &amp; Folders
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "extractions"}
-            onClick={() => setActiveTab("extractions")}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
-              activeTab === "extractions"
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Document Review
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === "knowledge"}
-            onClick={() => setActiveTab("knowledge")}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
-              activeTab === "knowledge"
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Skills &amp; Memory
-          </button>
+          {(
+            [
+              ["files", "Documents & Folders"],
+              ["extractions", "Document Review"],
+              ["knowledge", "Skills & Memory"],
+            ] as const
+          ).map(([tabId, label]) => (
+            <Button
+              key={tabId}
+              type="button"
+              role="tab"
+              size="sm"
+              aria-selected={activeTab === tabId}
+              variant={activeTab === tabId ? "default" : "ghost"}
+              onClick={() => setActiveTab(tabId)}
+            >
+              {label}
+            </Button>
+          ))}
         </div>
       </div>
 
@@ -443,20 +424,23 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
           {/* Favorites section */}
           <div className="mb-6">
             <h2 className="text-xl font-medium mb-3">Favorites</h2>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {favorites.map((fav) => (
                 <div
                   key={fav.resourceRefId}
-                  className="flex items-center justify-between p-3 rounded border hover:bg-gray-100 dark:hover:bg-gray-800"
+                  className="flex items-center justify-between gap-2 rounded-xs border border-border bg-card p-3 transition-colors hover:bg-muted/60"
                 >
-                  <span className="font-medium">{fav.resourceRefId}</span>
-                  <button
+                  <span className="truncate font-medium">
+                    {fav.resourceRefId}
+                  </span>
+                  <Button
                     type="button"
+                    size="xs"
+                    variant="destructive"
                     onClick={() => void handleRemoveFavorite(fav.resourceRefId)}
-                    className="text-sm text-red-600 hover:underline"
                   >
                     Remove
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
@@ -465,20 +449,23 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
           {/* Recent section */}
           <div className="mb-6">
             <h2 className="text-xl font-medium mb-3">Recent</h2>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {recent.map((rec) => (
                 <div
                   key={rec.resourceRefId}
-                  className="flex items-center justify-between p-3 rounded border hover:bg-gray-100 dark:hover:bg-gray-800"
+                  className="flex items-center justify-between gap-2 rounded-xs border border-border bg-card p-3 transition-colors hover:bg-muted/60"
                 >
-                  <span className="font-medium">{rec.resourceRefId}</span>
-                  <button
+                  <span className="truncate font-medium">
+                    {rec.resourceRefId}
+                  </span>
+                  <Button
                     type="button"
+                    size="xs"
+                    variant="destructive"
                     onClick={() => void handleRemoveRecent(rec.resourceRefId)}
-                    className="text-sm text-red-600 hover:underline"
                   >
                     Remove
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
@@ -504,7 +491,7 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
 
           {/* Folders section */}
           {isLoading ? (
-            <p>Loading folders...</p>
+            <p className="text-sm text-muted-foreground">Loading folders...</p>
           ) : (
             <div>
               <div className="flex items-center justify-between mb-3">
@@ -519,7 +506,7 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
                   Load Folders
                 </Button>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {folders.map((folder) => (
                   <button
                     type="button"
@@ -527,16 +514,12 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
                     onClick={() => {
                       setQuery(folder.name);
                     }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        setQuery(folder.name);
-                      }
-                    }}
-                    className="flex flex-col p-3 rounded border hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer"
+                    className="flex cursor-pointer flex-col rounded-xs border border-border bg-card p-3 text-left transition-colors hover:border-ring hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <span className="font-medium">{folder.name}</span>
-                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                    <span className="font-medium text-foreground">
+                      {folder.name}
+                    </span>
+                    <span className="text-sm text-muted-foreground">
                       Revision: {folder.revision}
                     </span>
                   </button>
@@ -546,7 +529,10 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
           )}
 
           {unavailableSources.length > 0 ? (
-            <p className="mt-4 text-sm text-orange-600">
+            <p
+              role="status"
+              className="mt-4 text-sm text-amber-700 dark:text-amber-400"
+            >
               Unavailable sources: {unavailableSources.join(", ")}
             </p>
           ) : null}
@@ -561,24 +547,20 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
                   return (
                     <div
                       key={`${hit.ref.kind}-${hitId}`}
-                      className="flex items-start justify-between gap-3 p-3 rounded border hover:bg-gray-100 dark:hover:bg-gray-800"
+                      className="flex items-start justify-between gap-3 rounded-xs border border-border bg-card p-3 transition-colors hover:bg-muted/60"
                     >
                       <button
                         type="button"
-                        className="flex-1 cursor-pointer"
+                        className="flex-1 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         onClick={() => void handleOpenResource(hit.ref, "read")}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter" || event.key === " ") {
-                            event.preventDefault();
-                            void handleOpenResource(hit.ref, "read");
-                          }
-                        }}
                       >
-                        <span className="font-medium">{hit.title}</span>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+                        <span className="font-medium text-foreground">
+                          {hit.title}
+                        </span>
+                        <p className="line-clamp-2 text-sm text-muted-foreground">
                           {hit.snippet}
                         </p>
-                        <span className="text-xs text-gray-400">
+                        <span className="font-mono text-xs text-muted-foreground">
                           {hit.sourceRevision}
                         </span>
                       </button>

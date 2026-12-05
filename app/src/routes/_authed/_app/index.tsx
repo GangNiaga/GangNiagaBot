@@ -27,6 +27,7 @@ import {
 import { DashboardBrand } from "@/components/edition/gangniaga-brand";
 import { SidebarToggleBar } from "@/components/layout/sidebar-toggle";
 import { StarterSuggestions } from "@/components/starter-tour/starter-suggestions";
+import { Button } from "@/components/ui/button";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
@@ -223,20 +224,24 @@ function RouteComponent() {
           <span className="hidden text-xs text-muted-foreground md:inline">
             GangNiaga workspace
           </span>
-          <Link
-            to="/boardroom"
-            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border/80 bg-card/90 px-2.5 font-mono text-[11px] text-foreground transition hover:border-primary/60 hover:bg-muted/70"
+          <Button
+            size="sm"
+            variant="outline"
+            className="font-mono text-xs"
+            render={<Link to="/boardroom" />}
           >
             <span className="size-1.5 rounded-full bg-primary" />
             <span>Boardroom</span>
-          </Link>
-          <Link
-            to="/studio"
-            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border/80 bg-card/90 px-2.5 font-mono text-[11px] text-foreground transition hover:border-emerald-500/50 hover:bg-muted/70"
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            className="font-mono text-xs"
+            render={<Link to="/studio" />}
           >
             <span className="size-1.5 rounded-full bg-emerald-500" />
             <span>Studio</span>
-          </Link>
+          </Button>
           {!chatFirst && (
             <LiveSystemTelemetryPill
               onOpenSpotlight={() => setSpotlightOpen(true)}

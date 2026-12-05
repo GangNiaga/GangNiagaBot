@@ -274,7 +274,7 @@ export function DesktopPetOverlay({
           <span className="font-mono text-xs font-semibold uppercase">
             {character.name}
           </span>
-          <span className="rounded-sm border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px]">
+          <span className="rounded-sm border border-border bg-muted px-1.5 py-0.5 font-mono text-xs">
             {isNative ? "NATIVE" : "PREVIEW"}
           </span>
         </div>
@@ -303,7 +303,7 @@ export function DesktopPetOverlay({
       {!isNative && (
         <p
           role="status"
-          className="rounded-sm border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-[11px] text-amber-800 dark:text-amber-300"
+          className="rounded-sm border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-xs text-amber-800 dark:text-amber-300"
         >
           Browser preview only — native always-on-top window controls require
           the Tauri desktop app.
@@ -330,8 +330,8 @@ export function DesktopPetOverlay({
             }}
             className={
               character.id === member.id
-                ? "rounded-sm border border-primary bg-primary/15 px-2 py-0.5 font-mono text-[10px] font-semibold"
-                : "rounded-sm border border-border bg-background px-2 py-0.5 font-mono text-[10px] text-muted-foreground hover:text-foreground"
+                ? "rounded-sm border border-primary bg-primary/15 px-2 py-0.5 font-mono text-xs font-semibold"
+                : "rounded-sm border border-border bg-background px-2 py-0.5 font-mono text-xs text-muted-foreground hover:text-foreground"
             }
           >
             {member.name}
@@ -347,7 +347,7 @@ export function DesktopPetOverlay({
           className="w-full rounded-sm border border-border bg-card px-2.5 py-1.5 text-center text-xs"
         >
           <span className="font-mono font-semibold">{status.label}</span>
-          <span className="block text-[11px] text-muted-foreground">
+          <span className="block text-xs text-muted-foreground">
             {status.detail}
           </span>
         </div>
@@ -359,7 +359,7 @@ export function DesktopPetOverlay({
               : status
           }
         />
-        <p className="font-mono text-[10px] text-muted-foreground">
+        <p className="font-mono text-xs text-muted-foreground">
           Roaming: {roamingActive ? "idle-active" : "paused"} • Size:{" "}
           {PET_SIZE_PRESETS[sizePreset].label}
         </p>
@@ -415,7 +415,7 @@ export function DesktopPetOverlay({
           className="space-y-2 border-t border-border pt-2"
         >
           <label
-            className="block font-mono text-[11px]"
+            className="block font-mono text-xs"
             htmlFor="pet-quick-composer"
           >
             Message {matchedProfile?.name ?? character.name} (explicit send)
@@ -450,7 +450,7 @@ export function DesktopPetOverlay({
       )}
 
       {notice && (
-        <p role="status" className="text-[11px] text-muted-foreground">
+        <p role="status" className="text-xs text-muted-foreground">
           {notice}
         </p>
       )}

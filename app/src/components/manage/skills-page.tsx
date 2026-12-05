@@ -2,6 +2,7 @@ import {
   IconChevronRight,
   IconFileText,
   IconPlus,
+  IconSearch,
 } from "@/components/edition/niaga-icons";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -13,6 +14,7 @@ import {
   PageShell,
 } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Item,
   ItemActions,
@@ -51,6 +53,36 @@ export function SkillsPage() {
     useQuery(deploymentCapabilitiesQueryOptions()).data?.edition === "personal";
 
   const skills = plugins.data?.skills ?? [];
+  const [search, setSearch] = React.useState("");
+  const [statusFilter, setStatusFilter] = React.useState<
+    "all" | "active" | "unassigned"
+  >("all");
+  const serverIds = React.useMemo(
+    () => new Set((plugins.data?.servers ?? []).map((srv) => srv.id)),
+    [plugins.data?.servers],
+  );
+  const filteredSkills = React.useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return skills.filter((skill) => {
+      const bots = grantRoster({
+        roster: agents ?? [],
+        hidden: hiddenAgents ?? [],
+        holders: skill.grantedTo,
+      });
+      const held = bots.filter((bot) =>
+        skill.grantedTo.includes(bot.id),
+      ).length;
+      if (statusFilter === "active" && held === 0) return false;
+      if (statusFilter === "unassigned" && held > 0) return false;
+      if (!q) return true;
+      return (
+        skill.title.toLowerCase().includes(q) ||
+        (skill.summary ?? "").toLowerCase().includes(q) ||
+        skill.slug.toLowerCase().includes(q)
+      );
+    });
+  }, [agents, hiddenAgents, search, skills, statusFilter]);
+
   const newSkill = (size: "lg" | "sm") => (
     <Button
       render={(props) => <Link {...props} {...paths.newSkill()} />}
@@ -76,9 +108,19 @@ export function SkillsPage() {
       <PageSection>
         {/* A read that failed says so; `isPending` goes false on it too, and it is not "none". */}
         {plugins.isPending ? null : !plugins.data ? (
-          <p className="mt-4 text-destructive text-sm" role="alert">
-            Couldn't load skills. Reload the page.
-          </p>
+          <div className="mt-4 space-y-2">
+            <p className="text-destructive text-sm" role="alert">
+              Couldn't load skills. Reload the page.
+            </p>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => void plugins.refetch()}
+            >
+              Retry
+            </Button>
+          </div>
         ) : skills.length === 0 ? (
           <PageEmpty
             action={newSkill("sm")}
@@ -90,49 +132,117 @@ export function SkillsPage() {
               : "Write one, then choose which Bots offer it."}
           </PageEmpty>
         ) : (
-          <PageRows>
-            {skills.map((skill, index) => {
-              /*
-               * Counted over the same Bots the skill's page draws a switch for, so the number here
-               * and the switches there always agree. See `grantRoster` for why hidden holders count.
-               */
-              const bots = grantRoster({
-                roster: agents ?? [],
-                hidden: hiddenAgents ?? [],
-                holders: skill.grantedTo,
-              });
-              const held = bots.filter((bot) =>
-                skill.grantedTo.includes(bot.id),
-              ).length;
-              return (
-                <React.Fragment key={skill.slug}>
-                  {/* A real link with no children: children passed to `render` replace the row's own. */}
-                  <Item
-                    render={<Link {...paths.skill(skill.slug)} />}
-                    size="sm"
+          <div className="space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative flex-1 max-w-sm">
+                <IconSearch className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  aria-label="Search skills"
+                  className="pl-9"
+                  placeholder="Search skills…"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+              </div>
+              <fieldset
+                aria-label="Filter skills by assignment"
+                className="m-0 border-0 p-0 flex flex-wrap items-center gap-1.5"
+              >
+                {(
+                  [
+                    ["all", `All (${skills.length})`],
+                    ["active", "Assigned"],
+                    ["unassigned", "Unassigned"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <Button
+                    key={key}
+                    type="button"
+                    size="xs"
+                    variant={statusFilter === key ? "default" : "outline"}
+                    aria-pressed={statusFilter === key}
+                    onClick={() => setStatusFilter(key)}
                   >
-                    <ItemContent>
-                      <ItemTitle>{skill.title}</ItemTitle>
-                      {/*
-                       * The name and what it is for. Not the command: the `/` menu finds a skill by
-                       * its name, so the command is the skill's key rather than something to read.
-                       */}
-                      {skill.summary ? (
-                        <ItemDescription>{skill.summary}</ItemDescription>
-                      ) : null}
-                    </ItemContent>
-                    <ItemActions>
-                      <span className="text-muted-foreground text-xs">
-                        {grantSummary(held, bots.length)}
-                      </span>
-                      <IconChevronRight className="size-4 shrink-0 text-muted-foreground" />
-                    </ItemActions>
-                  </Item>
-                  {index !== skills.length - 1 && <Separator />}
-                </React.Fragment>
-              );
-            })}
-          </PageRows>
+                    {label}
+                  </Button>
+                ))}
+              </fieldset>
+            </div>
+
+            {filteredSkills.length === 0 ? (
+              <PageEmpty
+                action={
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setSearch("");
+                      setStatusFilter("all");
+                    }}
+                  >
+                    Clear filters
+                  </Button>
+                }
+                icon={IconFileText}
+                title="No matching skills"
+              >
+                Clear your search or filter to see all registered Bot skills.
+              </PageEmpty>
+            ) : (
+              <PageRows>
+                {filteredSkills.map((skill, index) => {
+                  /*
+                   * Counted over the same Bots the skill's page draws a switch for, so the number here
+                   * and the switches there always agree. See `grantRoster` for why hidden holders count.
+                   */
+                  const bots = grantRoster({
+                    roster: agents ?? [],
+                    hidden: hiddenAgents ?? [],
+                    holders: skill.grantedTo,
+                  });
+                  const held = bots.filter((bot) =>
+                    skill.grantedTo.includes(bot.id),
+                  ).length;
+                  const missingServers = skill.tools
+                    .map((ref) => ref.split("/")[0] ?? "")
+                    .filter((srv) => srv.length > 0 && !serverIds.has(srv));
+                  return (
+                    <React.Fragment key={skill.slug}>
+                      {/* A real link with no children: children passed to `render` replace the row's own. */}
+                      <Item
+                        render={<Link {...paths.skill(skill.slug)} />}
+                        size="sm"
+                      >
+                        <ItemContent>
+                          <ItemTitle>{skill.title}</ItemTitle>
+                          {/*
+                           * The name and what it is for. Not the command: the `/` menu finds a skill by
+                           * its name, so the command is the skill's key rather than something to read.
+                           */}
+                          {skill.summary ? (
+                            <ItemDescription>{skill.summary}</ItemDescription>
+                          ) : null}
+                        </ItemContent>
+                        <ItemActions>
+                          {missingServers.length > 0 ? (
+                            <span className="rounded-xs border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 font-mono text-xs text-amber-700 dark:text-amber-400">
+                              Tool missing
+                            </span>
+                          ) : null}
+                          <span className="text-muted-foreground text-xs">
+                            {grantSummary(held, bots.length)}
+                          </span>
+                          <IconChevronRight className="size-4 shrink-0 text-muted-foreground" />
+                        </ItemActions>
+                      </Item>
+                      {index !== filteredSkills.length - 1 && <Separator />}
+                    </React.Fragment>
+                  );
+                })}
+              </PageRows>
+            )}
+          </div>
         )}
       </PageSection>
     </PageShell>
