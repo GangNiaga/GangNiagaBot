@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { client } from "@/lib/client";
+import { client, tryClient } from "@/lib/client";
 
 /**
  * One computer as Admin sees it: a person's, or an isolated Bot's.
@@ -87,10 +87,20 @@ export const computerKeys = {
 export function computerStatusQueryOptions(botId: string) {
   return queryOptions({
     queryKey: computerKeys.status(botId),
-    queryFn: (): Promise<ComputerStatus> =>
-      client(`/api/computers/${encodeURIComponent(botId)}/status`, {
-        fallback: "Couldn't check the computer.",
-      }).then((response) => response.json()),
+    queryFn: async (): Promise<ComputerStatus> => {
+      const response = await tryClient(
+        `/api/computers/${encodeURIComponent(botId)}/status`,
+      );
+      if (response.status === 404) return { botId, state: "absent" };
+      if (!response.ok) {
+        const message = await response
+          .json()
+          .then((body: { error?: string }) => body.error)
+          .catch(() => undefined);
+        throw new Error(message ?? "Couldn't check the computer.");
+      }
+      return response.json();
+    },
   });
 }
 

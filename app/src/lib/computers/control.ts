@@ -18,21 +18,38 @@ import type {
   RequestHelpInput,
 } from "@openbot/shared/computer-control";
 
+export type ControlReadResult = {
+  state: ControlState | null;
+  unavailable: boolean;
+};
+
+async function readControlInternal(
+  computerId: string,
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<ControlReadResult> {
+  const response = await tryClient(
+    `/api/computers/${encodeURIComponent(computerId)}${path}`,
+    { ...(body === undefined ? {} : { method: "POST", body }), signal },
+  );
+  if (response.status === 404) return { state: null, unavailable: true };
+  if (!response.ok) return { state: null, unavailable: false };
+  const value: unknown = await response.json().catch(() => null);
+  if (!value || typeof value !== "object" || !("holder" in value))
+    return { state: null, unavailable: false };
+  if (value.holder !== "bot" && value.holder !== "human")
+    return { state: null, unavailable: false };
+  return { state: value as ControlState, unavailable: false };
+}
+
 async function callControl(
   computerId: string,
   path: string,
   body?: unknown,
   signal?: AbortSignal,
 ): Promise<ControlState | null> {
-  const response = await tryClient(
-    `/api/computers/${encodeURIComponent(computerId)}${path}`,
-    { ...(body === undefined ? {} : { method: "POST", body }), signal },
-  );
-  if (!response.ok) return null;
-  const value: unknown = await response.json().catch(() => null);
-  if (!value || typeof value !== "object" || !("holder" in value)) return null;
-  if (value.holder !== "bot" && value.holder !== "human") return null;
-  return value as ControlState;
+  return (await readControlInternal(computerId, path, body, signal)).state;
 }
 
 /**
@@ -44,6 +61,19 @@ export function botsReason(control: ControlState | null): string | undefined {
   return control?.request && control.request.source !== "manual"
     ? control.reason
     : undefined;
+}
+
+export function readControlStatus(
+  computerId: string,
+  requestId?: string,
+  signal?: AbortSignal,
+): Promise<ControlReadResult> {
+  return readControlInternal(
+    computerId,
+    `/control${requestId ? `?requestId=${encodeURIComponent(requestId)}` : ""}`,
+    undefined,
+    signal,
+  );
 }
 
 export function readControl(

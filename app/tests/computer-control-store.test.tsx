@@ -86,3 +86,16 @@ test("the same answer every second draws the screen once", async () => {
   });
   expect(seen.filter((holder) => holder === "human")).toHaveLength(1);
 });
+
+test("404 stops the 1s poll without showing a reconnecting problem", async () => {
+  let reads = 0;
+  globalThis.fetch = (async () => {
+    reads += 1;
+    return new Response(null, { status: 404 });
+  }) as unknown as typeof fetch;
+  const seen: Array<string | null> = [];
+  render(<Probe computerId="control-404" seen={seen} />);
+  await Bun.sleep(1_500);
+  expect(reads).toBe(1);
+  expect(seen.some((item) => item?.startsWith("Reconnecting:"))).toBe(false);
+});

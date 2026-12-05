@@ -308,6 +308,8 @@ export function applyChannelWork(
 
 const FIRST_RETRY_MS = 500;
 const MAX_RETRY_MS = 30_000;
+const MAX_INITIAL_WS_FAILURES = 3;
+const FALLBACK_POLL_MS = 60_000;
 
 function socketUrl() {
   return buildSocketUrl("/api/channels/events");
@@ -320,14 +322,25 @@ export function useChannelEvents() {
   useEffect(() => {
     let socket: WebSocket | undefined;
     let retryTimer: number | undefined;
+    let fallbackTimer: number | undefined;
     let retryDelay = FIRST_RETRY_MS;
+    let everOpened = false;
+    let initialFailures = 0;
     let stopped = false;
+
+    const refreshOnFocus = () => {
+      if (document.hidden) return;
+      void queryClient.invalidateQueries({ queryKey: channelKeys.list() });
+      void queryClient.invalidateQueries({ queryKey: channelKeys.details() });
+    };
 
     const connect = () => {
       if (stopped) return;
       socket = new WebSocket(socketUrl());
 
       socket.onopen = () => {
+        everOpened = true;
+        initialFailures = 0;
         retryDelay = FIRST_RETRY_MS;
         // Recover events missed while the socket was disconnected.
         void queryClient.invalidateQueries({ queryKey: channelKeys.list() });
@@ -417,6 +430,19 @@ export function useChannelEvents() {
       // WebSocket needs explicit reconnect handling.
       socket.onclose = () => {
         if (stopped) return;
+        if (!everOpened) {
+          initialFailures += 1;
+          if (initialFailures >= MAX_INITIAL_WS_FAILURES) {
+            if (fallbackTimer === undefined) {
+              fallbackTimer = window.setInterval(
+                refreshOnFocus,
+                FALLBACK_POLL_MS,
+              );
+              document.addEventListener("visibilitychange", refreshOnFocus);
+            }
+            return;
+          }
+        }
         retryTimer = window.setTimeout(connect, retryDelay);
         retryDelay = Math.min(retryDelay * 2, MAX_RETRY_MS);
       };
@@ -427,6 +453,8 @@ export function useChannelEvents() {
     return () => {
       stopped = true;
       if (retryTimer !== undefined) window.clearTimeout(retryTimer);
+      if (fallbackTimer !== undefined) window.clearInterval(fallbackTimer);
+      document.removeEventListener("visibilitychange", refreshOnFocus);
       // Cleared first: the close below must not schedule a reconnect for a screen that is gone.
       if (socket) socket.onclose = null;
       socket?.close();

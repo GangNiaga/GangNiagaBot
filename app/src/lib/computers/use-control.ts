@@ -5,7 +5,7 @@ import { queryClient } from "@/query-client";
 import {
   type ControlState,
   cancelControl,
-  readControl,
+  readControlStatus,
   releaseControl,
   takeControl,
 } from "./control";
@@ -45,13 +45,24 @@ function createControlStore(computerId: string): ControlStore {
     reading?.abort();
     const abort = new AbortController();
     reading = abort;
-    const control = await readControl(
+    const { state: control, unavailable } = await readControlStatus(
       computerId,
       undefined,
       abort.signal,
-    ).catch(() => null);
+    ).catch(() => ({ state: null, unavailable: false }));
     if (reading === abort) reading = undefined;
     if (abort.signal.aborted || mine !== version || snapshot.busy) return;
+    if (unavailable) {
+      if (timer !== undefined) {
+        clearInterval(timer);
+        timer = undefined;
+      }
+      failures = 0;
+      if (snapshot.control !== null || snapshot.problem !== null) {
+        publish({ ...snapshot, control: null, problem: null });
+      }
+      return;
+    }
     /*
      * One read that did not come back is not news. It used to blank the control state at once, which
      * took the wheel off a person mid-sentence: their keyboard stopped being forwarded and every key
