@@ -237,7 +237,7 @@ function WebPreviewPanel({
             />
             <button
               type="submit"
-              className="absolute right-1.5 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-foreground transition hover:bg-accent"
+              className="absolute right-1.5 rounded bg-muted px-1.5 py-0.5 text-xs font-medium text-foreground transition hover:bg-accent"
             >
               Go
             </button>
@@ -259,7 +259,7 @@ function WebPreviewPanel({
                 type="button"
                 onClick={() => applyPresetUrl(preset.path)}
                 className={cn(
-                  "rounded-md border px-2 py-1 font-mono text-[10px] transition",
+                  "rounded-md border px-2 py-1 font-mono text-xs transition",
                   activeUrl === preset.path
                     ? "border-primary/50 bg-primary/10 text-primary"
                     : "border-border bg-muted/40 text-muted-foreground hover:text-foreground",
@@ -358,7 +358,7 @@ function WebPreviewPanel({
             className="flex flex-col items-center justify-start transition-all duration-300"
             style={{ width: dims.width, maxWidth: "100%" }}
           >
-            <div className="flex w-full items-center justify-between rounded-t-xl border-x border-t border-border bg-card px-3 py-1.5 text-[10px] text-muted-foreground">
+            <div className="flex w-full items-center justify-between rounded-t-xl border-x border-t border-border bg-card px-3 py-1.5 text-xs text-muted-foreground">
               <span className="font-mono">{dims.label}</span>
               <span>Preview frame</span>
             </div>
@@ -466,7 +466,7 @@ function DiffInspectorPanel() {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-card/80 px-3 py-2">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           <IconGitCompare className="size-4 shrink-0 text-primary" />
-          <span className="rounded bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+          <span className="rounded bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300">
             Example diff
           </span>
           <select
@@ -483,10 +483,10 @@ function DiffInspectorPanel() {
           </select>
 
           <div className="flex items-center gap-1.5 font-mono text-xs tabular-nums">
-            <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+            <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
               +{stats.additions}
             </span>
-            <span className="rounded bg-red-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-red-700 dark:text-red-400">
+            <span className="rounded bg-red-500/10 px-1.5 py-0.5 text-xs font-semibold text-red-700 dark:text-red-400">
               -{stats.deletions}
             </span>
           </div>
@@ -499,7 +499,7 @@ function DiffInspectorPanel() {
               onClick={() => setViewMode("unified")}
               aria-pressed={viewMode === "unified"}
               className={cn(
-                "rounded px-2 py-0.5 text-[11px] font-medium transition",
+                "rounded px-2 py-0.5 text-xs font-medium transition",
                 viewMode === "unified"
                   ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
@@ -512,7 +512,7 @@ function DiffInspectorPanel() {
               onClick={() => setViewMode("split")}
               aria-pressed={viewMode === "split"}
               className={cn(
-                "rounded px-2 py-0.5 text-[11px] font-medium transition",
+                "rounded px-2 py-0.5 text-xs font-medium transition",
                 viewMode === "split"
                   ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
@@ -531,21 +531,21 @@ function DiffInspectorPanel() {
             {copied ? (
               <>
                 <IconCheck className="size-3.5 text-emerald-500" />
-                <span className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                <span className="text-xs text-emerald-600 dark:text-emerald-400">
                   Copied
                 </span>
               </>
             ) : (
               <>
                 <IconCopy className="size-3.5" />
-                <span className="text-[11px]">Copy</span>
+                <span className="text-xs">Copy</span>
               </>
             )}
           </button>
         </div>
       </div>
 
-      <div className="border-b border-border/60 bg-muted/30 px-3 py-1.5 text-[11px] text-muted-foreground">
+      <div className="border-b border-border/60 bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground">
         Example diff preview sample for layout inspection (illustrative only,
         not live working-tree diffs).
       </div>
@@ -568,7 +568,7 @@ function DiffInspectorPanel() {
                   key={hunkKey}
                   className="overflow-hidden rounded-lg border border-border bg-card"
                 >
-                  <div className="border-b border-border bg-muted/50 px-3 py-1 font-mono text-[11px] text-muted-foreground tabular-nums">
+                  <div className="border-b border-border bg-muted/50 px-3 py-1 font-mono text-xs text-muted-foreground tabular-nums">
                     @@ -{hunk.oldStart},{hunk.oldLines} +{hunk.newStart},
                     {hunk.newLines} @@
                   </div>
@@ -594,10 +594,10 @@ function DiffInspectorPanel() {
                               "text-muted-foreground hover:bg-muted/30",
                           )}
                         >
-                          <span className="w-10 shrink-0 select-none border-r border-border/50 pr-2 text-right text-[10px] text-muted-foreground/70 tabular-nums">
+                          <span className="w-10 shrink-0 select-none border-r border-border/50 pr-2 text-right text-xs text-muted-foreground/70 tabular-nums">
                             {curOld}
                           </span>
-                          <span className="w-10 shrink-0 select-none border-r border-border/50 pr-2 text-right text-[10px] text-muted-foreground/70 tabular-nums">
+                          <span className="w-10 shrink-0 select-none border-r border-border/50 pr-2 text-right text-xs text-muted-foreground/70 tabular-nums">
                             {curNew}
                           </span>
                           <span className="w-6 shrink-0 select-none text-center font-bold">
@@ -617,18 +617,18 @@ function DiffInspectorPanel() {
         ) : (
           <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
             <div className="overflow-hidden rounded-lg border border-border bg-card">
-              <div className="border-b border-border bg-muted/50 px-3 py-1 text-[11px] font-semibold text-muted-foreground">
+              <div className="border-b border-border bg-muted/50 px-3 py-1 text-xs font-semibold text-muted-foreground">
                 Example Before
               </div>
-              <pre className="overflow-x-auto p-3 text-[11px] text-foreground/80 leading-5">
+              <pre className="overflow-x-auto p-3 text-xs text-foreground/80 leading-5">
                 {currentFile.oldContent}
               </pre>
             </div>
             <div className="overflow-hidden rounded-lg border border-border bg-card">
-              <div className="border-b border-border bg-muted/50 px-3 py-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+              <div className="border-b border-border bg-muted/50 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 Example After
               </div>
-              <pre className="overflow-x-auto p-3 text-[11px] text-foreground leading-5">
+              <pre className="overflow-x-auto p-3 text-xs text-foreground leading-5">
                 {currentFile.newContent}
               </pre>
             </div>

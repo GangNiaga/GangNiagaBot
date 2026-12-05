@@ -249,7 +249,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <SidebarMenuItem className="flex flex-row gap-1.5">
             {/* The same hover as every other row in the sidebar, not the menu button's accent tint. */}
             <SidebarMenuButton
-              className="font-semibold text-[14px] tracking-tighter h-full leading-tight hover:bg-foreground/5 hover:text-sidebar-foreground active:bg-foreground/5 active:text-sidebar-foreground"
+              className="font-semibold text-sm tracking-tighter h-full leading-tight hover:bg-foreground/5 hover:text-sidebar-foreground active:bg-foreground/5 active:text-sidebar-foreground"
               render={(props) => (
                 <Link {...appLinkOptions} {...props}>
                   <BrandLockup />
@@ -375,7 +375,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </SidebarGroup>
           <SidebarGroup className="gangniaga-sidebar-history gap-px">
             <SidebarMenuItem>
-              <InputGroup className="bg-background text-sm rounded-lg h-9">
+              <InputGroup className="bg-background text-sm rounded-xs h-9">
                 <InputGroupInput
                   aria-label="Search conversations"
                   onChange={(event) => setSearch(event.target.value)}
@@ -495,10 +495,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 <UserAvatar />
                 {/* The name and the release the server runs, side by side: 80/20 of the row. */}
                 <span className="grid min-w-0 flex-1 grid-cols-[4fr_1fr] items-center gap-2">
-                  <span className="truncate text-sm trackint-tight">
+                  <span className="truncate text-sm tracking-tight">
                     {currentUser?.name || currentUser?.email}
                   </span>
-                  <OpenBotVersion className="text-right text-[10px] leading-3 text-muted-foreground" />
+                  <OpenBotVersion className="text-right text-xs leading-3 text-muted-foreground" />
                 </span>
               </DropdownMenuTrigger>
               <DropdownMenuContent

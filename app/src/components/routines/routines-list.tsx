@@ -297,19 +297,16 @@ export function RoutinesList({
                 { value: "paused", label: "Paused" },
               ] as const
             ).map((option) => (
-              <button
-                className={cn(
-                  "min-w-0 rounded-md px-2.5 py-1 text-xs transition-colors",
-                  statusFilter === option.value
-                    ? "bg-primary font-medium text-primary-foreground"
-                    : "bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground",
-                )}
+              <Button
+                aria-pressed={statusFilter === option.value}
                 key={option.value}
                 onClick={() => setStatusFilter(option.value)}
+                size="xs"
                 type="button"
+                variant={statusFilter === option.value ? "default" : "ghost"}
               >
                 {option.label}
-              </button>
+              </Button>
             ))}
           </div>
           {botFilterOptions.length > 1 ? (

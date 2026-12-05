@@ -21,8 +21,10 @@ import {
   IconUsers,
   IconX,
 } from "@tabler/icons-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import type React from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 export type SystemTelemetryState = {
@@ -622,12 +624,14 @@ export function LiveSystemTelemetryPill({
         className,
       )}
     >
-      <button
+      <Button
         type="button"
+        variant="outline"
+        size="sm"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-label="Live System Telemetry"
-        className="inline-flex min-h-7 items-center gap-2 rounded-md border border-border/80 bg-card/90 px-2.5 py-1 font-mono text-[11px] text-foreground transition hover:border-primary/60 hover:bg-muted/70 tabular-nums"
+        className="font-mono text-xs tabular-nums"
       >
         <span
           className={cn(
@@ -642,25 +646,28 @@ export function LiveSystemTelemetryPill({
           )}
         />
         <span>{pillLabel}</span>
-      </button>
+      </Button>
 
       {onOpenSpotlight && (
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="sm"
           onClick={onOpenSpotlight}
           aria-label="Open Command Spotlight (Ctrl+K)"
-          className="inline-flex h-7 items-center gap-1 rounded-md border border-primary/40 bg-primary/10 px-2 font-mono text-[11px] font-medium text-primary transition hover:bg-primary/20"
+          className="border-primary/40 bg-primary/10 font-mono text-xs font-medium text-primary hover:bg-primary/20"
         >
           <IconCommand className="size-3" />
           <span>Ctrl+K</span>
-        </button>
+        </Button>
       )}
 
       {open && (
         <div
           role="dialog"
           aria-label="Runtime & MCP Fabric Status"
-          className="absolute right-0 top-9 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-popover p-3.5 text-xs text-popover-foreground shadow-xl"
+          data-slot="popover-content"
+          className="absolute right-0 top-9 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-xs border border-border bg-popover p-3.5 text-xs text-popover-foreground shadow-xl"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/80 pb-2">
             <div className="flex items-center gap-1.5 font-semibold text-foreground">
@@ -672,23 +679,23 @@ export function LiveSystemTelemetryPill({
                     : "Runtime status unavailable")}
               </span>
             </div>
-            <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+            <span className="rounded-xs bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
               {telemetry.computer ?? "Computer status unavailable"}
             </span>
           </div>
 
           <div className="mt-2.5 space-y-1.5">
-            <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Deployment Checklist
             </div>
             {telemetry.setupRows.length === 0 ? (
-              <p className="font-mono text-[11px] text-muted-foreground">
+              <p className="font-mono text-xs text-muted-foreground">
                 {telemetry.status === "loading"
                   ? "Loading setup checks…"
                   : "Setup checklist unavailable."}
               </p>
             ) : (
-              <ul className="space-y-1 font-mono text-[11px] text-foreground/90">
+              <ul className="space-y-1 font-mono text-xs text-foreground/90">
                 {telemetry.setupRows.map((row) => (
                   <li
                     key={row.id}
@@ -697,7 +704,7 @@ export function LiveSystemTelemetryPill({
                     <span className="min-w-0 truncate">{row.title}</span>
                     <span
                       className={cn(
-                        "shrink-0 text-[10px]",
+                        "shrink-0 text-xs",
                         row.status === "ready"
                           ? "text-emerald-700 dark:text-emerald-400"
                           : "text-amber-700 dark:text-amber-400",
@@ -716,11 +723,11 @@ export function LiveSystemTelemetryPill({
           </div>
 
           <div className="mt-3 space-y-1.5 border-t border-border/80 pt-2.5">
-            <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Active MCP Fabric ({telemetry.serversCount ?? 0} Servers)
             </div>
             {telemetry.mcpServers.length === 0 ? (
-              <p className="font-mono text-[11px] text-muted-foreground">
+              <p className="font-mono text-xs text-muted-foreground">
                 {telemetry.status === "unavailable"
                   ? "Plugins endpoint unavailable."
                   : "No MCP servers connected."}
@@ -730,7 +737,7 @@ export function LiveSystemTelemetryPill({
                 {telemetry.mcpServers.map((srv) => (
                   <span
                     key={srv}
-                    className="rounded border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground/90"
+                    className="rounded-xs border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-xs text-foreground/90"
                   >
                     {srv}
                   </span>
@@ -753,6 +760,7 @@ export function DuitNowQrDrawer({
   onClose: () => void;
   onSendToFinance?: (prompt: string, agentId: string) => void;
 }) {
+  const drawerId = useId();
   const [amountMyr, setAmountMyr] = useState("1250.00");
   const [merchantName, setMerchantName] = useState("GANGNIAGA SDN BHD");
   const [merchantAccount, setMerchantAccount] = useState("MY-DUITNOW-88990011");
@@ -795,89 +803,105 @@ export function DuitNowQrDrawer({
       aria-label="Interactive DuitNow QR & B2B Invoice Studio"
       className="fixed inset-0 z-50 flex items-center justify-end bg-black/75 backdrop-blur-xs"
     >
-      <div className="flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto border-l border-border bg-popover p-5 text-popover-foreground shadow-2xl">
+      <div
+        data-slot="sheet-content"
+        className="flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto border-l border-border bg-popover p-5 text-popover-foreground shadow-2xl"
+      >
         <div className="space-y-4">
           <div className="flex items-center justify-between border-b border-border pb-3">
             <div className="flex items-center gap-2">
-              <div className="flex size-8 items-center justify-center rounded-md border border-primary/40 bg-primary/10 text-primary">
+              <div className="flex size-8 items-center justify-center rounded-xs border border-primary/40 bg-primary/10 text-primary">
                 <IconQrcode className="size-4" />
               </div>
               <div>
                 <h2 className="text-sm font-semibold tracking-tight text-foreground">
                   Interactive DuitNow QR & B2B Invoice Studio
                 </h2>
-                <p className="font-mono text-[11px] text-muted-foreground">
+                <p className="font-mono text-xs text-muted-foreground">
                   PayNet EMVCo CRC-16 • Direct 0% Commission Settlement
                 </p>
               </div>
             </div>
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="icon-sm"
               onClick={onClose}
               aria-label="Close DuitNow QR Drawer"
-              className="flex size-7 items-center justify-center rounded-md border border-border bg-muted/60 text-muted-foreground transition hover:bg-muted hover:text-foreground"
             >
               <IconX className="size-4" />
-            </button>
+            </Button>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="space-y-1 text-xs">
-              <span className="font-mono text-[11px] text-muted-foreground">
+            <div className="space-y-1 text-xs">
+              <label
+                htmlFor={`${drawerId}-amount`}
+                className="font-mono text-xs text-muted-foreground"
+              >
                 Amount (MYR)
-              </span>
-              <input
+              </label>
+              <Input
+                id={`${drawerId}-amount`}
                 type="text"
-                aria-label="Amount (MYR)"
                 value={amountMyr}
                 onChange={(e) => setAmountMyr(e.target.value)}
-                className="h-8 w-full rounded-md border border-border bg-background px-2.5 font-mono text-xs text-foreground outline-none focus:border-primary"
+                className="h-8 font-mono text-xs"
               />
-            </label>
+            </div>
 
-            <label className="space-y-1 text-xs">
-              <span className="font-mono text-[11px] text-muted-foreground">
+            <div className="space-y-1 text-xs">
+              <label
+                htmlFor={`${drawerId}-reference`}
+                className="font-mono text-xs text-muted-foreground"
+              >
                 Invoice Reference
-              </span>
-              <input
+              </label>
+              <Input
+                id={`${drawerId}-reference`}
                 type="text"
-                aria-label="Invoice Reference"
                 value={reference}
                 onChange={(e) => setReference(e.target.value)}
-                className="h-8 w-full rounded-md border border-border bg-background px-2.5 font-mono text-xs text-foreground outline-none focus:border-primary"
+                className="h-8 font-mono text-xs"
               />
-            </label>
+            </div>
 
-            <label className="space-y-1 text-xs">
-              <span className="font-mono text-[11px] text-muted-foreground">
+            <div className="space-y-1 text-xs">
+              <label
+                htmlFor={`${drawerId}-merchant`}
+                className="font-mono text-xs text-muted-foreground"
+              >
                 Merchant Name
-              </span>
-              <input
+              </label>
+              <Input
+                id={`${drawerId}-merchant`}
                 type="text"
-                aria-label="Merchant Name"
                 value={merchantName}
                 onChange={(e) => setMerchantName(e.target.value)}
-                className="h-8 w-full rounded-md border border-border bg-background px-2.5 font-mono text-xs text-foreground outline-none focus:border-primary"
+                className="h-8 font-mono text-xs"
               />
-            </label>
+            </div>
 
-            <label className="space-y-1 text-xs">
-              <span className="font-mono text-[11px] text-muted-foreground">
+            <div className="space-y-1 text-xs">
+              <label
+                htmlFor={`${drawerId}-account`}
+                className="font-mono text-xs text-muted-foreground"
+              >
                 Merchant DuitNow ID
-              </span>
-              <input
+              </label>
+              <Input
+                id={`${drawerId}-account`}
                 type="text"
-                aria-label="Merchant DuitNow ID"
                 value={merchantAccount}
                 onChange={(e) => setMerchantAccount(e.target.value)}
-                className="h-8 w-full rounded-md border border-border bg-background px-2.5 font-mono text-xs text-foreground outline-none focus:border-primary"
+                className="h-8 font-mono text-xs"
               />
-            </label>
+            </div>
           </div>
 
           {/* Crisp SVG QR Matrix Preview */}
-          <div className="flex flex-col items-center justify-between gap-4 rounded-lg border border-border bg-muted/40 p-4 sm:flex-row">
-            <div className="flex flex-col items-center rounded-lg border border-border bg-white p-3 shadow-sm">
+          <div className="flex flex-col items-center justify-between gap-4 rounded-xs border border-border bg-muted/40 p-4 sm:flex-row">
+            <div className="flex flex-col items-center rounded-xs border border-border bg-white p-3 shadow-sm">
               <svg
                 role="img"
                 aria-label="DuitNow QR Matrix"
@@ -903,31 +927,33 @@ export function DuitNowQrDrawer({
                     />
                   ))}
               </svg>
-              <span className="mt-1.5 font-mono text-[10px] font-bold tracking-wider text-zinc-900">
+              <span className="mt-1.5 font-mono text-xs font-bold tracking-wider text-zinc-900">
                 DUITNOW QR • MYR {amountMyr || "0.00"}
               </span>
             </div>
 
             <div className="flex-1 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                   EMVCo Payload Verified
                 </span>
-                <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                <span className="rounded-xs bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
                   CRC-16: {payload.slice(-4)}
                 </span>
               </div>
               <div
                 data-testid="emvco-payload"
-                className="max-h-24 overflow-y-auto break-all rounded border border-border bg-background p-2 font-mono text-[10px] text-foreground"
+                className="max-h-24 overflow-y-auto break-all rounded-xs border border-border bg-background p-2 font-mono text-xs text-foreground"
               >
                 {payload}
               </div>
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={handleCopy}
-                  className="inline-flex h-7 items-center gap-1 rounded border border-border bg-muted/70 px-2.5 font-mono text-[11px] text-foreground transition hover:bg-muted"
+                  className="font-mono text-xs"
                 >
                   {copied ? (
                     <>
@@ -940,28 +966,31 @@ export function DuitNowQrDrawer({
                       <span>Copy EMVCo String</span>
                     </>
                   )}
-                </button>
+                </Button>
 
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex h-7 items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/10 px-2.5 font-mono text-[11px] text-emerald-700 dark:text-emerald-300 transition hover:bg-emerald-500/20"
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="border-emerald-500/40 bg-emerald-500/10 font-mono text-xs text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
+                  render={
+                    <a href={whatsappUrl} target="_blank" rel="noreferrer" />
+                  }
                 >
                   <IconBrandWhatsapp className="size-3.5" />
                   <span>WhatsApp B2B Link</span>
-                </a>
+                </Button>
               </div>
             </div>
           </div>
         </div>
 
         <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
-          <span className="font-mono text-[11px] text-muted-foreground">
+          <span className="font-mono text-xs text-muted-foreground">
             Route to @finance-specialist
           </span>
-          <button
+          <Button
             type="button"
+            size="sm"
             onClick={() => {
               onSendToFinance?.(
                 `/duitnow-payment-verification Sahkan & rekod invois DuitNow QR ${reference} berjumlah RM ${amountMyr} untuk ${merchantName} (EMVCo: ${payload})`,
@@ -969,11 +998,10 @@ export function DuitNowQrDrawer({
               );
               onClose();
             }}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-semibold text-primary-foreground transition hover:bg-primary/90"
           >
             <IconSend className="size-3.5" />
             <span>Audit with @finance-specialist</span>
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -1012,28 +1040,32 @@ export function OmniSpotlightModal({
       aria-label="GangNiaga Omni-Spotlight"
       className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 pt-16 backdrop-blur-xs"
     >
-      <div className="w-full max-w-2xl overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-2xl mx-3">
+      <div
+        data-slot="dialog-content"
+        className="mx-3 w-full max-w-2xl overflow-hidden rounded-xs border border-border bg-popover text-popover-foreground shadow-2xl"
+      >
         <div className="flex items-center gap-2.5 border-b border-border px-3.5 py-2.5">
           <IconSearch className="size-4 text-primary" />
           <input
             type="text"
             aria-label="Search skills, coworkers, or studio actions"
-            placeholder="Search 15 GangNiaga skills, 4 AI coworkers, DuitNow QR, or /studio..."
+            placeholder="Search GangNiaga skills, AI coworkers, DuitNow QR, or /studio…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="h-7 flex-1 bg-transparent text-xs text-foreground placeholder:text-muted-foreground outline-none"
           />
-          <span className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+          <span className="rounded-xs border border-border bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
             ESC
           </span>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={onClose}
             aria-label="Close Omni-Spotlight"
-            className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <IconX className="size-4" />
-          </button>
+          </Button>
         </div>
 
         <div className="max-h-96 overflow-y-auto p-2">
@@ -1045,13 +1077,14 @@ export function OmniSpotlightModal({
             <ul className="space-y-1">
               {filtered.map((item) => (
                 <li key={item.id}>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
                     onClick={() => {
                       onSelectItem(item);
                       onClose();
                     }}
-                    className="flex w-full items-center justify-between gap-3 rounded-lg border border-transparent px-3 py-2 text-left transition hover:border-border hover:bg-muted/70"
+                    className="h-auto w-full justify-between gap-3 px-3 py-2 text-left whitespace-normal"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
@@ -1062,14 +1095,14 @@ export function OmniSpotlightModal({
                           {item.title}
                         </span>
                       </div>
-                      <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                      <p className="mt-0.5 truncate text-xs font-normal text-muted-foreground">
                         {item.description}
                       </p>
                     </div>
-                    <span className="shrink-0 rounded border border-border bg-muted/60 px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+                    <span className="shrink-0 rounded-xs border border-border bg-muted/60 px-2 py-0.5 font-mono text-xs text-muted-foreground">
                       {item.badge}
                     </span>
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -1171,118 +1204,112 @@ export function BentoCommandDeck({
       aria-label="GangNiaga Bento Command Deck"
       className="mt-6 w-full max-w-2xl space-y-3"
     >
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <IconBolt className="size-3.5 text-primary" />
           <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-foreground/80">
             Bento Command Deck
           </h2>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSpotlightOpen(true)}
-            className="inline-flex h-6 items-center gap-1.5 rounded border border-border bg-card px-2 font-mono text-[10px] text-foreground/80 transition hover:border-primary/60 hover:bg-muted/70 hover:text-foreground"
-          >
-            <IconCommand className="size-3 text-primary" />
-            <span>Omni-Spotlight (Ctrl+K)</span>
-          </button>
-        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="xs"
+          onClick={() => setSpotlightOpen(true)}
+          className="font-mono text-xs"
+        >
+          <IconCommand className="size-3 text-primary" />
+          <span>Omni-Spotlight (Ctrl+K)</span>
+        </Button>
       </div>
 
       {/* Mode pilihan mengikut keperluan: ringkas / penuh / pakar */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1">
-          <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-muted-foreground">
-            Pilihan mode
-          </span>
-        </div>
-        <div className="inline-flex items-center rounded-md border border-border bg-card">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Pilihan mode
+        </span>
+        <fieldset
+          aria-label="Pilihan mode"
+          data-slot="button-group"
+          className="inline-flex items-center gap-0.5 rounded-xs border border-border bg-card p-0.5 m-0"
+        >
           {FEATURE_MODES.map((m) => (
-            <button
+            <Button
               key={m.mode}
               type="button"
+              size="xs"
+              variant={mode === m.mode ? "default" : "ghost"}
               onClick={() => setMode(m.mode)}
               aria-pressed={mode === m.mode}
-              className={cn(
-                "px-2.5 py-1 font-mono text-[10px] transition rounded-md",
-                mode === m.mode
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "text-foreground/60 hover:bg-muted hover:text-foreground",
-              )}
+              title={m.hint}
+              className="font-mono text-xs"
             >
               {m.label}
-            </button>
+            </Button>
           ))}
-        </div>
-        <div className="ml-auto flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSpotlightOpen(true)}
-            className="inline-flex h-6 items-center gap-1.5 rounded border border-border bg-card px-2 font-mono text-[10px] text-foreground/80 transition hover:border-primary/60 hover:bg-muted/70 hover:text-foreground"
-          >
-            <IconCommand className="size-3 text-primary" />
-            <span>Omni-Spotlight (Ctrl+K)</span>
-          </button>
-        </div>
+        </fieldset>
       </div>
 
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         {visibleCards.map((card) => (
-          <button
+          <article
             key={card.id}
-            type="button"
-            onClick={() => {
-              if (card.action === "open-duitnow") {
-                setDuitNowOpen(true);
-                return;
-              }
-              if (card.action === "open-studio") {
-                triggerStudio();
-                return;
-              }
-              if (card.prompt) {
-                dispatchPrompt(card.prompt, card.agentId);
-              }
-            }}
+            data-slot="card"
             className={cn(
-              "group flex flex-col justify-between rounded-lg border border-border/80 bg-card/90 p-3.5 text-left transition hover:border-primary/70 hover:bg-muted/50",
+              "gangniaga-bento-card group flex flex-col justify-between rounded-xs border border-border/80 bg-card/90 p-3.5 text-left transition hover:border-primary/70 hover:bg-muted/50",
               card.hoverBorder && "hover:border-primary",
             )}
           >
-            <div className="flex w-full items-center justify-between">
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-[10px] font-semibold",
-                  card.iconColor,
-                  card.iconBg,
-                )}
-              >
-                <card.icon className="size-3" />
-                <span>{card.badge}</span>
-              </span>
-              <IconArrowUpRight className="size-4 text-muted-foreground transition group-hover:text-primary" />
-            </div>
-            <div className="mt-2.5">
-              <div className="text-xs font-semibold text-foreground">
+            <button
+              type="button"
+              onClick={() => {
+                if (card.action === "open-duitnow") {
+                  setDuitNowOpen(true);
+                  return;
+                }
+                if (card.action === "open-studio") {
+                  triggerStudio();
+                  return;
+                }
+                if (card.prompt) {
+                  dispatchPrompt(card.prompt, card.agentId);
+                }
+              }}
+              className="flex w-full flex-col text-left outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <div className="flex w-full items-center justify-between">
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-xs border px-2 py-0.5 font-mono text-xs font-semibold",
+                    card.iconColor,
+                    card.iconBg,
+                  )}
+                >
+                  <card.icon className="size-3" />
+                  <span>{card.badge}</span>
+                </span>
+                <IconArrowUpRight className="size-4 text-muted-foreground transition group-hover:text-primary" />
+              </div>
+              <div className="mt-2.5 text-xs font-semibold text-foreground">
                 {card.title}
               </div>
-              {card.expandable ? (
-                <details className="mt-1 group">
-                  <summary className="text-[11px] leading-relaxed text-muted-foreground cursor-pointer">
-                    {card.description}
-                  </summary>
-                  <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                    {card.expandedDescription}
-                  </p>
-                </details>
-              ) : (
-                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+              {!card.expandable && (
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                   {card.description}
                 </p>
               )}
-            </div>
-          </button>
+            </button>
+            {card.expandable && (
+              <details className="mt-1">
+                <summary className="cursor-pointer text-xs leading-relaxed text-muted-foreground hover:text-foreground">
+                  {card.description}
+                </summary>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                  {card.expandedDescription}
+                </p>
+              </details>
+            )}
+          </article>
         ))}
       </div>
 

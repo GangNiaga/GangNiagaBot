@@ -4,6 +4,7 @@ import { LivingGangPanel } from "@/components/agents/living-gang";
 import { NiagaIcon } from "@/components/edition/niaga-icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   type BoardroomDecisionKind,
   type CeoMandateView,
@@ -162,23 +163,23 @@ function MandateBoardroomCard({
       <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-primary">
+            <span className="font-mono text-xs uppercase tracking-wider text-primary">
               PROJECT ROOM / MANDATE
             </span>
-            <span className="rounded-sm border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] uppercase">
+            <span className="rounded-sm border border-border bg-muted px-1.5 py-0.5 font-mono text-xs uppercase">
               {mandate.status}
             </span>
-            <span className="rounded-sm border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px]">
+            <span className="rounded-sm border border-border bg-muted px-1.5 py-0.5 font-mono text-xs">
               CAP: {formatMyrFromSen(mandate.budgetCapSen)}
             </span>
-            <span className="rounded-sm border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] uppercase">
+            <span className="rounded-sm border border-border bg-muted px-1.5 py-0.5 font-mono text-xs uppercase">
               MODE: {mandate.scope}
             </span>
           </div>
           <h3 className="text-base font-semibold leading-snug">
             {mandate.objective}
           </h3>
-          <p className="font-mono text-[11px] text-muted-foreground">
+          <p className="font-mono text-xs text-muted-foreground">
             Room ID: {mandate.projectId} • Root Task: {mandate.taskId}
           </p>
         </div>
@@ -214,7 +215,7 @@ function MandateBoardroomCard({
                 className="flex items-center justify-between rounded-sm border border-border/70 bg-background px-2.5 py-1.5"
               >
                 <span className="truncate font-medium">{task.title}</span>
-                <span className="ml-2 shrink-0 font-mono text-[10px] uppercase text-muted-foreground">
+                <span className="ml-2 shrink-0 font-mono text-xs uppercase text-muted-foreground">
                   {task.status}
                 </span>
               </li>
@@ -251,16 +252,16 @@ function MandateBoardroomCard({
               <span className="font-mono text-xs font-semibold">
                 Proposal v{latestProposal.version}
               </span>
-              <span className="font-mono text-[10px] text-muted-foreground">
+              <span className="font-mono text-xs text-muted-foreground">
                 SHA {latestProposal.digest.slice(0, 12)}
               </span>
             </div>
             {latestProposal.forecastComputed.mandateBudgetBreached ? (
-              <span className="rounded-sm border border-destructive/50 bg-destructive/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-destructive">
+              <span className="rounded-sm border border-destructive/50 bg-destructive/10 px-2 py-0.5 font-mono text-xs font-semibold text-destructive">
                 BUDGET CAP BREACHED
               </span>
             ) : (
-              <span className="rounded-sm border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+              <span className="rounded-sm border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                 WITHIN MANDATE CAP
               </span>
             )}
@@ -273,7 +274,7 @@ function MandateBoardroomCard({
 
           {/* 12-Month Low / Base / High Cash Forecast Table */}
           <div className="overflow-x-auto">
-            <table className="w-full border-collapse font-mono text-[11px]">
+            <table className="w-full border-collapse font-mono text-xs">
               <thead>
                 <tr className="border-b border-border text-left text-muted-foreground">
                   <th className="py-1 pr-2">Scenario</th>
@@ -312,7 +313,7 @@ function MandateBoardroomCard({
 
           {challenges.length > 0 && (
             <div className="space-y-1 border-t border-border pt-2">
-              <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                 Advisor Challenges ({challenges.length})
               </p>
               <ul className="space-y-1 text-xs">
@@ -321,7 +322,7 @@ function MandateBoardroomCard({
                     key={challenge.challengeId}
                     className="rounded-sm border border-amber-500/30 bg-amber-500/5 px-2.5 py-1.5"
                   >
-                    <span className="font-mono text-[10px] uppercase text-amber-700 dark:text-amber-300">
+                    <span className="font-mono text-xs uppercase text-amber-700 dark:text-amber-300">
                       v{proposalVersion} • {challenge.reviewerRole} (
                       {challenge.reviewerBotId}) • Formula{" "}
                       {challenge.formulaVerified ? "verified" : "unverified"}
@@ -364,7 +365,7 @@ function MandateBoardroomCard({
                     </Button>
                   )}
                 {alreadyUnlocked && (
-                  <span className="rounded-sm border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-700 dark:text-emerald-400">
+                  <span className="rounded-sm border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono text-xs text-emerald-700 dark:text-emerald-400">
                     EXECUTION UNLOCKED
                   </span>
                 )}
@@ -517,7 +518,7 @@ export function BoardroomWorkspace() {
           <h2 className="font-mono text-sm font-semibold uppercase tracking-wider">
             New CEO Mandate (Plan Mode)
           </h2>
-          <span className="font-mono text-[11px] text-muted-foreground">
+          <span className="font-mono text-xs text-muted-foreground">
             {rooms.isSuccess
               ? `${rooms.data.length} authorized Project Room(s)`
               : rooms.isError
@@ -538,9 +539,9 @@ export function BoardroomWorkspace() {
             >
               Business objective
             </label>
-            <textarea
+            <Textarea
               id="boardroom-objective"
-              className="min-h-20 w-full rounded-sm border border-border bg-background p-2 text-sm"
+              className="min-h-20 w-full bg-background text-sm"
               maxLength={4000}
               disabled={submitting}
               placeholder="e.g., Cadangkan cara menjana RM5,000/bulan daripada iklan YouTube dengan modal tambahan RM0."

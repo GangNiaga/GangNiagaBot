@@ -1,8 +1,10 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import {
   IconChevronLeft,
   IconChevronRight,
   IconHierarchy2,
+  IconHistory,
   IconPlus,
   IconSearch,
 } from "@/components/edition/niaga-icons";
@@ -27,11 +29,183 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
 import { useCreateWorkflow } from "@/lib/automation/mutations";
 import { useWorkflows } from "@/lib/automation/queries";
+import { relativeTime } from "@/lib/relative-time";
+import {
+  type RoutineRecord,
+  routineRunsQueryOptions,
+  routinesQueryOptions,
+} from "@/lib/routines/queries";
 import { WorkflowEditor } from "./workflow-editor";
 
-export type AutomationHubTab = "workflows" | "routines" | "goals";
+export type AutomationHubTab = "workflows" | "routines" | "goals" | "history";
+
+function RoutineRunDetailList({ routineId }: { routineId: string }) {
+  const runs = useQuery(routineRunsQueryOptions(routineId));
+  if (runs.isPending) {
+    return (
+      <p role="status" className="text-xs text-muted-foreground">
+        Loading run log…
+      </p>
+    );
+  }
+  if (runs.error) {
+    return (
+      <p role="alert" className="text-xs text-destructive">
+        {runs.error.message}
+      </p>
+    );
+  }
+  if (!runs.data?.length) {
+    return (
+      <p className="text-xs text-muted-foreground">No recorded runs yet.</p>
+    );
+  }
+  return (
+    <ul className="space-y-1.5 text-xs">
+      {runs.data.map((run) => (
+        <li
+          key={run.id}
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xs border border-border/70 bg-background px-2.5 py-1.5"
+        >
+          <span className="font-mono uppercase">{run.status}</span>
+          <span className="text-muted-foreground">
+            {run.source} · {relativeTime(run.startedAt)}
+          </span>
+          {run.error ? (
+            <span className="basis-full text-destructive">{run.error}</span>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ExecutionHistoryPanel({ bm }: { bm: boolean }) {
+  const routines = useQuery(routinesQueryOptions());
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const rows: RoutineRecord[] = routines.data?.routines ?? [];
+  const withRuns = rows.filter((row) => row.lastRun !== null);
+
+  return (
+    <PageSection
+      className="mt-0"
+      title={bm ? "Sejarah Pelaksanaan" : "Execution History"}
+      description={
+        bm
+          ? "Semak status larian terkini bagi rutin dan automasi aktif."
+          : "Inspect recent execution outcomes across your active routines and automations."
+      }
+      action={
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="min-h-11"
+          onClick={() => void routines.refetch()}
+        >
+          {bm ? "Muat semula" : "Refresh"}
+        </Button>
+      }
+    >
+      {routines.isPending ? (
+        <p role="status" className="mt-4 text-sm text-muted-foreground">
+          {bm ? "Memuatkan sejarah pelaksanaan…" : "Loading execution history…"}
+        </p>
+      ) : routines.error ? (
+        <div className="mt-4 space-y-2">
+          <p role="alert" className="text-sm text-destructive">
+            {routines.error.message}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            onClick={() => void routines.refetch()}
+          >
+            {bm ? "Cuba lagi" : "Retry"}
+          </Button>
+        </div>
+      ) : withRuns.length === 0 ? (
+        <PageEmpty
+          icon={IconHistory}
+          title={
+            bm ? "Belum ada larian direkodkan" : "No executions recorded yet"
+          }
+        >
+          {bm
+            ? "Jalankan rutin atau aliran kerja untuk melihat rekod status di sini."
+            : "Run a scheduled routine or workflow to inspect execution status and errors here."}
+        </PageEmpty>
+      ) : (
+        <PageRows>
+          {withRuns.map((routine, index) => {
+            const status = routine.lastRun?.status ?? "running";
+            const expanded = expandedId === routine.id;
+            return (
+              <div key={routine.id}>
+                {index > 0 && <Separator />}
+                <Item size="sm" className="min-w-0">
+                  <ItemMedia variant="icon">
+                    <IconHistory />
+                  </ItemMedia>
+                  <ItemContent className="min-w-0">
+                    <ItemTitle className="break-words">
+                      {routine.title || routine.schedule}
+                    </ItemTitle>
+                    <ItemDescription className="break-words">
+                      {routine.schedule} · {routine.timezone}
+                      {routine.lastRun?.at
+                        ? ` · ${relativeTime(routine.lastRun.at)}`
+                        : ""}
+                    </ItemDescription>
+                  </ItemContent>
+                  <ItemActions className="shrink-0">
+                    <span
+                      className={
+                        status === "failed"
+                          ? "rounded-xs border border-destructive/40 bg-destructive/10 px-1.5 py-0.5 font-mono text-xs uppercase text-destructive"
+                          : status === "succeeded"
+                            ? "rounded-xs border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-xs uppercase text-emerald-700 dark:text-emerald-400"
+                            : "rounded-xs border border-border bg-muted px-1.5 py-0.5 font-mono text-xs uppercase text-muted-foreground"
+                      }
+                    >
+                      {status}
+                    </span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      aria-expanded={expanded}
+                      onClick={() =>
+                        setExpandedId(expanded ? null : routine.id)
+                      }
+                    >
+                      {expanded
+                        ? bm
+                          ? "Tutup log"
+                          : "Hide log"
+                        : bm
+                          ? "Lihat log"
+                          : "Inspect"}
+                    </Button>
+                  </ItemActions>
+                </Item>
+                {expanded ? (
+                  <div className="border-t border-border/60 bg-muted/20 px-4 py-3">
+                    <RoutineRunDetailList routineId={routine.id} />
+                  </div>
+                ) : null}
+              </div>
+            );
+          })}
+        </PageRows>
+      )}
+    </PageSection>
+  );
+}
 
 export function AutomationPage() {
   const bm = globalThis.localStorage?.getItem("language") === "bm";
@@ -85,8 +259,8 @@ export function AutomationPage() {
       title={bm ? "Automasi" : "Automation"}
       description={
         bm
-          ? "Urus aliran kerja, jadual dan matlamat Bot."
-          : "Manage workflows, scheduled routines and ongoing Bot goals."
+          ? "Urus aliran kerja, jadual, matlamat Bot dan sejarah pelaksanaan."
+          : "Manage workflows, scheduled routines, ongoing Bot goals, and execution history."
       }
       className="@container min-w-0"
     >
@@ -100,6 +274,7 @@ export function AutomationPage() {
             ["workflows", bm ? "Aliran kerja" : "Workflows"],
             ["routines", bm ? "Jadual" : "Scheduled Routines"],
             ["goals", bm ? "Matlamat" : "Bot Goals"],
+            ["history", bm ? "Sejarah Pelaksanaan" : "Execution History"],
           ] as const
         ).map(([key, label]) => (
           <Button
@@ -143,6 +318,10 @@ export function AutomationPage() {
         ) : tab === "goals" ? (
           <section aria-label="Bot Goals">
             <BotResponsibilities />
+          </section>
+        ) : tab === "history" ? (
+          <section aria-label="Execution History">
+            <ExecutionHistoryPanel bm={bm} />
           </section>
         ) : (
           <PageSection
@@ -195,10 +374,14 @@ export function AutomationPage() {
                       onChange={(e) => N(e.target.value)}
                     />
                   </div>
-                  <label className="block space-y-1 text-sm">
+                  <label
+                    htmlFor="automation-new-workflow-description"
+                    className="block space-y-1 text-sm"
+                  >
                     <span>{bm ? "Keterangan" : "Description"}</span>
-                    <textarea
-                      className="min-h-20 w-full rounded-md border bg-background p-3 text-sm"
+                    <Textarea
+                      id="automation-new-workflow-description"
+                      className="min-h-20 w-full bg-background text-sm"
                       value={description}
                       maxLength={2000}
                       onChange={(e) => D(e.target.value)}
