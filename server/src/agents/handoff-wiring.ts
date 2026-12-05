@@ -16,6 +16,8 @@ import {
   groupBotThreads,
   intelligenceChannelMappings,
 } from "../db/schema";
+import { createCeoMandateService } from "../tasks/projects/ceo-mandate";
+import { createProjectStore } from "../tasks/projects/store";
 import type { ProductTelemetry } from "../telemetry/product";
 import {
   productHandoffAnalyticsContext,
@@ -102,6 +104,7 @@ export function botNamesFrom(database: Database) {
  */
 export async function startHandoffDelivery(deps: {
   productTelemetry?: ProductTelemetry;
+  enableCeoPlanning?: boolean;
   config: DeploymentConfig;
   database: Database;
   bootAuditStore: AuditStore;
@@ -122,7 +125,21 @@ export async function startHandoffDelivery(deps: {
     channelStore,
   } = deps;
   const productTelemetry = deps.productTelemetry;
+  const ceo = deps.enableCeoPlanning
+    ? createCeoMandateService(createProjectStore(database))
+    : undefined;
   const runner = createHandoffRunner({
+    ...(ceo
+      ? {
+          saveCeoDraft: (work, answer) =>
+            ceo.saveSpecialistDraft(
+              work.actorId,
+              work.ceoMandateId,
+              work.toBotId,
+              answer,
+            ),
+        }
+      : {}),
     queue: createWorkQueue(database),
     owner: workOwner("handoff"),
     auditStore: bootAuditStore,

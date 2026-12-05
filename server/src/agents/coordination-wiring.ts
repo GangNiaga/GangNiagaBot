@@ -19,6 +19,8 @@ import type { PeopleStore } from "../people/store";
 import type { PluginStore } from "../plugins/store";
 import { REFUSAL_MARKER } from "../plugins/tools";
 import { createPrivateShareCheck } from "../proactive/private-share";
+import { createCeoMandateService } from "../tasks/projects/ceo-mandate";
+import { createProjectStore } from "../tasks/projects/store";
 import { createWorkQueue } from "../work/queue";
 import { type RunAssertion, readRunAssertion } from "./callback-token";
 import { type HandoffDesk, resolveAddressedBot } from "./handoff";
@@ -39,6 +41,7 @@ import type { AgentActor } from "./profile-types";
  */
 export function wireCoordination(deps: {
   handoffDesk: HandoffDesk;
+  enableCeoPlanning?: boolean;
   config: DeploymentConfig;
   approvalService: ApprovalService;
   agentProfileStore: AgentProfileStore;
@@ -79,7 +82,64 @@ export function wireCoordination(deps: {
     channelStore,
   } = deps;
   const personQuestions = createWorkQueue(database);
+  const ceo = deps.enableCeoPlanning
+    ? createCeoMandateService(createProjectStore(database))
+    : undefined;
+  const privateCeoRun = async (run: RunAssertion) => {
+    if (
+      run.botId !== "general-assistant" ||
+      !run.threadId ||
+      (run.depth ?? 0) !== 0 ||
+      run.handoff ||
+      (run.initiator && run.initiator.kind !== "person")
+    )
+      return false;
+    const source = await channelSourceForRun(run);
+    if (!source || source.botId !== run.botId) return false;
+    const members = await database
+      .select({ userId: channelMemberships.userId })
+      .from(channelMemberships)
+      .where(eq(channelMemberships.channelId, source.channelId));
+    return members.length === 1 && members[0]?.userId === run.actorId;
+  };
   const coordination = createCoordinationTools({
+    ...(ceo
+      ? {
+          ceoPlanning: {
+            eligible: privateCeoRun,
+            prepare: async (run: RunAssertion, objective: string) => {
+              if (!(await privateCeoRun(run))) {
+                return {
+                  refusal:
+                    "The CEO conversation is no longer private to its owner. Nothing was sent.",
+                };
+              }
+              const key = createHash("sha256")
+                .update(JSON.stringify([run.threadId, run.runId]))
+                .digest("hex");
+              const { mandate } = await ceo.createMandate(run.actorId, {
+                objective,
+                scope: "plan",
+                budgetCapSen: 0,
+                idempotencyKey: key,
+              });
+              if (
+                mandate.objective !== objective ||
+                mandate.status !== "active"
+              ) {
+                return {
+                  refusal:
+                    "This turn already has a different or closed CEO mandate. Nothing was sent.",
+                };
+              }
+              return {
+                mandateId: mandate.mandateId,
+                projectId: mandate.projectId,
+              };
+            },
+          },
+        }
+      : {}),
     desk: handoffDesk,
     caps: config.handoff,
     approvalGate: approvalService.gate,

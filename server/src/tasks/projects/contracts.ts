@@ -87,6 +87,8 @@ export type UpdateTaskInput = {
 export type CreateMessageInput = {
   taskId?: string | null;
   content: string;
+  /** Server-only: concurrent writes to the same logical record keep the first row. */
+  internalDedupeKey?: string;
 };
 
 /** POST /api/projects/:projectId/attachments body. */

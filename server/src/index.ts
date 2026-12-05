@@ -2099,6 +2099,7 @@ const agentFetch = createAgentFetch({
 });
 const { coordination, coordinationForActor } = wireCoordination({
   handoffDesk,
+  enableCeoPlanning: tenantPackage.tenantId === "gangniaga",
   config,
   approvalService,
   agentProfileStore,
@@ -2890,6 +2891,7 @@ let workOfferedListener: WorkOfferedListener | undefined;
 if (config.handoff.maxDepth > 0 && config.handoff.maxPerRun > 0) {
   workOfferedListener = await startHandoffDelivery({
     productTelemetry,
+    enableCeoPlanning: tenantPackage.tenantId === "gangniaga",
     config,
     database,
     bootAuditStore,

@@ -5,6 +5,7 @@ import {
   CORE_ROUTES,
   classifyNoScreenFeatures,
   parseVerifyRoutesArgs,
+  routeNavigationMismatch,
   selectRoutesToVerify,
   summarizeRouteResults,
 } from "./verify-routes";
@@ -66,6 +67,22 @@ describe("classifyNoScreenFeatures", () => {
   });
 });
 
+describe("routeNavigationMismatch", () => {
+  test("rejects login redirects even when the login screen returns 200", () => {
+    const expected = "https://example.test/boardroom";
+    expect(
+      routeNavigationMismatch(
+        expected,
+        "https://example.test/sign?token=example",
+      ),
+    ).toBe("/sign");
+    expect(
+      routeNavigationMismatch(expected, "https://other.test/boardroom"),
+    ).toBe("https://other.test/boardroom");
+    expect(routeNavigationMismatch(expected, `${expected}/#queue`)).toBeNull();
+  });
+});
+
 describe("summarizeRouteResults", () => {
   test("fails on console errors or 5xx responses and passes when clean", () => {
     const clean = summarizeRouteResults([
@@ -74,6 +91,7 @@ describe("summarizeRouteResults", () => {
         theme: "dark",
         viewport: "desktop",
         httpStatus: 200,
+        navigationMismatch: null,
         consoleErrors: [],
         failedRequests: [],
       },
@@ -87,12 +105,27 @@ describe("summarizeRouteResults", () => {
         theme: "dark",
         viewport: "desktop",
         httpStatus: 200,
+        navigationMismatch: null,
         consoleErrors: ["Failed to load workflows"],
         failedRequests: [{ url: "/api/automation/workflows", status: 500 }],
       },
     ]);
     expect(broken.ok).toBe(false);
     expect(broken.failedChecks).toBe(1);
+    const response = {
+      route: "/boardroom",
+      theme: "light",
+      viewport: "desktop",
+      consoleErrors: [],
+      failedRequests: [],
+    };
+    const neverReached = summarizeRouteResults([
+      { ...response, httpStatus: 200, navigationMismatch: "/sign" },
+      { ...response, httpStatus: 404, navigationMismatch: null },
+      { ...response, httpStatus: null, navigationMismatch: null },
+    ]);
+    expect(neverReached.ok).toBe(false);
+    expect(neverReached.failedChecks).toBe(3);
   });
 });
 
