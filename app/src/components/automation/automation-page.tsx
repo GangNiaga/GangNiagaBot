@@ -92,11 +92,11 @@ function ExecutionHistoryPanel({ bm }: { bm: boolean }) {
   return (
     <PageSection
       className="mt-0"
-      title={bm ? "Sejarah Pelaksanaan" : "Execution History"}
+      title={bm ? "Sejarah Larian Rutin" : "Routine Run History"}
       description={
         bm
-          ? "Semak status larian terkini bagi rutin dan automasi aktif."
-          : "Inspect recent execution outcomes across your active routines and automations."
+          ? "Semak status larian terkini bagi rutin berjadual aktif (sejarah aliran kerja belum disatukan di sini)."
+          : "Inspect recent run outcomes for active scheduled routines (workflow run history is not aggregated here)."
       }
       action={
         <Button
@@ -112,7 +112,7 @@ function ExecutionHistoryPanel({ bm }: { bm: boolean }) {
     >
       {routines.isPending ? (
         <p role="status" className="mt-4 text-sm text-muted-foreground">
-          {bm ? "Memuatkan sejarah pelaksanaan…" : "Loading execution history…"}
+          {bm ? "Memuatkan sejarah rutin…" : "Loading routine history…"}
         </p>
       ) : routines.error ? (
         <div className="mt-4 space-y-2">
@@ -136,8 +136,8 @@ function ExecutionHistoryPanel({ bm }: { bm: boolean }) {
           }
         >
           {bm
-            ? "Jalankan rutin atau aliran kerja untuk melihat rekod status di sini."
-            : "Run a scheduled routine or workflow to inspect execution status and errors here."}
+            ? "Jalankan rutin berjadual untuk melihat rekod status di sini."
+            : "Run a scheduled routine to inspect run status and errors here."}
         </PageEmpty>
       ) : (
         <PageRows>
@@ -259,8 +259,8 @@ export function AutomationPage() {
       title={bm ? "Automasi" : "Automation"}
       description={
         bm
-          ? "Urus aliran kerja, jadual, matlamat Bot dan sejarah pelaksanaan."
-          : "Manage workflows, scheduled routines, ongoing Bot goals, and execution history."
+          ? "Urus aliran kerja, jadual, matlamat Bot dan sejarah larian rutin."
+          : "Manage workflows, scheduled routines, ongoing Bot goals, and routine run history."
       }
       className="@container min-w-0"
     >
@@ -274,7 +274,7 @@ export function AutomationPage() {
             ["workflows", bm ? "Aliran kerja" : "Workflows"],
             ["routines", bm ? "Jadual" : "Scheduled Routines"],
             ["goals", bm ? "Matlamat" : "Bot Goals"],
-            ["history", bm ? "Sejarah Pelaksanaan" : "Execution History"],
+            ["history", bm ? "Sejarah Rutin" : "Routine History"],
           ] as const
         ).map(([key, label]) => (
           <Button
