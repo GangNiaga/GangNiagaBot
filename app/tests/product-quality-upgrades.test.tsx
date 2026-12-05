@@ -89,7 +89,7 @@ describe("GANGNIAGA product quality upgrades", () => {
         updatedBy: "admin",
         updatedAt: "2026-12-03T00:00:00Z",
         hasUnpublishedChanges: false,
-        withheldFrom: [],
+        withheldFrom: ["bot-2"],
         functions: [],
       },
     ];
@@ -126,8 +126,11 @@ describe("GANGNIAGA product quality upgrades", () => {
         </QueryClientProvider>,
       );
 
-      expect(await view.findByText("Renderer ready")).toBeTruthy();
+      expect(await view.findByText("Renderer compiled")).toBeTruthy();
       expect(view.getByText("No local renderer")).toBeTruthy();
+      expect(view.getByText("Access: all Bots")).toBeTruthy();
+      expect(view.getByText("Restricted (1 Bot withheld)")).toBeTruthy();
+      expect(view.getAllByText("Runtime not probed").length).toBeGreaterThan(0);
       expect(view.getByText("1 data source")).toBeTruthy();
 
       await user.click(view.getByRole("button", { name: "decision" }));
@@ -242,7 +245,7 @@ describe("GANGNIAGA product quality upgrades", () => {
     expect(view.queryByText("Diagram Design")).toBeNull();
   });
 
-  test("AutomationPage exposes Execution History tab with real routine run outcomes", async () => {
+  test("AutomationPage exposes Routine History tab with honest routine-only scope", async () => {
     globalThis.fetch = Object.assign(
       async (input: RequestInfo | URL) => {
         const url = String(input);
@@ -303,10 +306,13 @@ describe("GANGNIAGA product quality upgrades", () => {
     );
 
     const historyTab = await view.findByRole("tab", {
-      name: "Execution History",
+      name: "Routine History",
     });
     await user.click(historyTab);
     expect(await view.findByText("Morning Digest")).toBeTruthy();
+    expect(view.container.textContent).toContain(
+      "workflow run history is not aggregated here",
+    );
     await user.click(view.getByRole("button", { name: "Inspect" }));
     await waitFor(() => {
       expect(view.container.textContent).toContain("schedule");

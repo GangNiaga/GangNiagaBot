@@ -1,10 +1,10 @@
+import * as React from "react";
+import { BrandName } from "@/components/edition/brand-name";
 import {
   IconChevronRight,
   type IconProps,
   IconX,
 } from "@/components/edition/niaga-icons";
-import * as React from "react";
-import { BrandName } from "@/components/edition/brand-name";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
@@ -32,11 +32,11 @@ import { cn } from "@/lib/utils";
 export type MuseIcon = React.ComponentType<IconProps>;
 
 export const museText = {
-  body: "text-[15px] leading-[23px] text-foreground",
-  muted: "text-[14px] leading-[21px] text-muted-foreground",
-  small: "text-[11px] leading-[17px] text-muted-foreground",
-  heading: "text-[16px] font-semibold tracking-[-0.25px] text-foreground",
-  title: "text-[23px] font-semibold tracking-[-0.7px] text-foreground",
+  body: "text-base leading-[23px] text-foreground",
+  muted: "text-sm leading-[21px] text-muted-foreground",
+  small: "text-xs leading-[17px] text-muted-foreground",
+  heading: "text-base font-semibold tracking-[-0.25px] text-foreground",
+  title: "text-2xl font-semibold tracking-[-0.7px] text-foreground",
 } as const;
 
 type MuseButtonLook = { primary?: boolean; small?: boolean; danger?: boolean };
@@ -49,7 +49,7 @@ export function museButtonClass({
 }: MuseButtonLook = {}) {
   return cn(
     buttonVariants({ variant: "secondary" }),
-    "h-auto min-h-[42px] gap-2 rounded-full border-0 px-[17px] py-2.5 font-semibold text-[14px] shadow-none active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 [&_svg]:size-[15px]",
+    "h-auto min-h-[42px] gap-2 rounded-full border-0 px-[17px] py-2.5 font-semibold text-sm shadow-none active:translate-y-0 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 [&_svg]:size-[15px]",
     primary
       ? "bg-primary text-primary-foreground hover:bg-[var(--openmuse-primary-hover)]"
       : "bg-secondary text-secondary-foreground hover:bg-[var(--openmuse-pressed)]",
@@ -213,12 +213,12 @@ export function LinkRow({
         <IconTile icon={icon} tint={tint} />
       </ItemMedia>
       <ItemContent className="min-w-0 gap-[3px]">
-        <ItemTitle className="font-medium text-[15px] leading-[23px]">
+        <ItemTitle className="font-medium text-base leading-[23px]">
           {title}
         </ItemTitle>
         {detail ? (
           <ItemDescription
-            className={cn(museText.small, "line-clamp-1 text-[11px]")}
+            className={cn(museText.small, "line-clamp-1 text-xs")}
           >
             {detail}
           </ItemDescription>
@@ -262,7 +262,7 @@ export function ErrorNotice({ error }: { error?: string | null }) {
   if (!error) return null;
   return (
     <div
-      className="my-2.5 rounded-[14px] bg-[var(--openmuse-danger-tint)] p-4 text-[15px] text-destructive leading-[23px]"
+      className="my-2.5 rounded-[14px] bg-[var(--openmuse-danger-tint)] p-4 text-base text-destructive leading-[23px]"
       role="alert"
     >
       {error}
@@ -359,7 +359,7 @@ export function MuseScreen({
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <div className="px-[22px] pb-7 min-[900px]:px-[42px]">
-        <h1 className="mb-[22px] font-semibold text-[25px] text-foreground tracking-[-0.7px]">
+        <h1 className="mb-[22px] font-semibold text-2xl text-foreground tracking-[-0.7px]">
           {title}
         </h1>
         {children}

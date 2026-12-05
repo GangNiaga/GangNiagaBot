@@ -212,7 +212,17 @@ function RouteComponent() {
                               : "rounded-xs border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-amber-700 dark:text-amber-400"
                           }
                         >
-                          {compiled ? "Renderer ready" : "No local renderer"}
+                          {compiled ? "Renderer compiled" : "No local renderer"}
+                        </span>
+                        <span className="rounded-xs border border-border bg-muted/60 px-1.5 py-0.5 text-muted-foreground">
+                          {component.withheldFrom.length > 0
+                            ? `Restricted (${component.withheldFrom.length} Bot${component.withheldFrom.length === 1 ? "" : "s"} withheld)`
+                            : "Access: all Bots"}
+                        </span>
+                        <span className="rounded-xs border border-border bg-muted/60 px-1.5 py-0.5 text-muted-foreground">
+                          {component.hasUnpublishedChanges
+                            ? "Draft changes pending"
+                            : "Runtime not probed"}
                         </span>
                         <span className="rounded-xs border border-border bg-muted/60 px-1.5 py-0.5 text-muted-foreground">
                           {fnCount > 0
