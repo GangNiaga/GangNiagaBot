@@ -1,0 +1,123 @@
+import { describe, expect, test } from "bun:test";
+import { spawnSync } from "node:child_process";
+import { resolve } from "node:path";
+import {
+  CORE_ROUTES,
+  classifyNoScreenFeatures,
+  parseVerifyRoutesArgs,
+  selectRoutesToVerify,
+  summarizeRouteResults,
+} from "./verify-routes";
+
+describe("parseVerifyRoutesArgs", () => {
+  test("parses flags with defaults", () => {
+    const defaults = parseVerifyRoutesArgs([]);
+    expect(defaults.mode).toBe("core");
+    expect(defaults.themes).toEqual(["light", "dark"]);
+    expect(defaults.viewports).toEqual(["desktop", "mobile"]);
+
+    const custom = parseVerifyRoutesArgs([
+      "--all",
+      "--themes",
+      "dark",
+      "--viewports",
+      "mobile",
+      "--dry-run",
+      "--json",
+    ]);
+    expect(custom.mode).toBe("all");
+    expect(custom.themes).toEqual(["dark"]);
+    expect(custom.viewports).toEqual(["mobile"]);
+    expect(custom.dryRun).toBe(true);
+    expect(custom.json).toBe(true);
+  });
+});
+
+describe("selectRoutesToVerify", () => {
+  test("filters parameterized routes and deduplicates", () => {
+    const selected = selectRoutesToVerify(
+      ["/", "/automation", "/bots/$botId", "/files/*", "/automation"],
+      { mode: "all" },
+    );
+    expect(selected).toEqual(["/", "/automation"]);
+  });
+
+  test("returns CORE_ROUTES in core mode", () => {
+    const selected = selectRoutesToVerify(["/other"], { mode: "core" });
+    expect(selected).toEqual([...CORE_ROUTES]);
+  });
+});
+
+describe("classifyNoScreenFeatures", () => {
+  test("groups non-web capabilities separately from potential web gaps", () => {
+    const grouped = classifyNoScreenFeatures(
+      ["F60", "F48", "F10", "F99X"],
+      [
+        { id: "F60", title: "Desktop updater", anchors: ["desktop/src"] },
+        { id: "F48", title: "Mobile companion", anchors: ["mobile/app"] },
+        { id: "F10", title: "Server policy", anchors: ["server/src/policy"] },
+        { id: "F99X", title: "Unmapped widget" },
+      ],
+    );
+    expect(grouped.desktop.map((x) => x.id)).toEqual(["F60"]);
+    expect(grouped.mobile.map((x) => x.id)).toEqual(["F48"]);
+    expect(grouped.server_infra.map((x) => x.id)).toEqual(["F10"]);
+    expect(grouped.potential_web_gap.map((x) => x.id)).toEqual(["F99X"]);
+  });
+});
+
+describe("summarizeRouteResults", () => {
+  test("fails on console errors or 5xx responses and passes when clean", () => {
+    const clean = summarizeRouteResults([
+      {
+        route: "/welcome",
+        theme: "dark",
+        viewport: "desktop",
+        httpStatus: 200,
+        consoleErrors: [],
+        failedRequests: [],
+      },
+    ]);
+    expect(clean.ok).toBe(true);
+    expect(clean.failedChecks).toBe(0);
+
+    const broken = summarizeRouteResults([
+      {
+        route: "/automation",
+        theme: "dark",
+        viewport: "desktop",
+        httpStatus: 200,
+        consoleErrors: ["Failed to load workflows"],
+        failedRequests: [{ url: "/api/automation/workflows", status: 500 }],
+      },
+    ]);
+    expect(broken.ok).toBe(false);
+    expect(broken.failedChecks).toBe(1);
+  });
+});
+
+describe("CLI --dry-run", () => {
+  test(
+    "prints core route matrix in JSON without launching browser",
+    () => {
+      const repoRoot = resolve(import.meta.dir, "..");
+      const proc = spawnSync(
+        "bun",
+        ["scripts/verify-routes.ts", "--core", "--dry-run", "--json"],
+        { cwd: repoRoot, encoding: "utf8" },
+      );
+      expect(proc.status).toBe(0);
+      const parsed = JSON.parse(proc.stdout) as {
+        ok: boolean;
+        dryRun: boolean;
+        routeCount: number;
+        totalChecks: number;
+      };
+      expect(parsed.ok).toBe(true);
+      expect(parsed.dryRun).toBe(true);
+      expect(parsed.routeCount).toBe(CORE_ROUTES.length);
+      expect(parsed.totalChecks).toBe(CORE_ROUTES.length * 4);
+    },
+    15_000,
+  );
+});
