@@ -1,3 +1,15 @@
+import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
+import { Link, type LinkProps, useNavigate } from "@tanstack/react-router";
+import { type ReactNode, useRef, useState } from "react";
+import { AbstractAvatar } from "@/components/agents/abstract-avatar";
+import {
+  isUnread,
+  matchingChannels,
+  pinnedFirst,
+} from "@/components/app-sidebar/app-sidebar";
+import { ChannelPagination } from "@/components/app-sidebar/channel-pagination";
+import { DeleteConversationDialog } from "@/components/channels/delete-conversation-dialog";
+import { BrandName } from "@/components/edition/brand-name";
 import {
   IconBook,
   IconClockHour3,
@@ -11,18 +23,6 @@ import {
   IconTrash,
   IconX,
 } from "@/components/edition/niaga-icons";
-import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
-import { Link, type LinkProps, useNavigate } from "@tanstack/react-router";
-import { type ReactNode, useRef, useState } from "react";
-import { AbstractAvatar } from "@/components/agents/abstract-avatar";
-import {
-  isUnread,
-  matchingChannels,
-  pinnedFirst,
-} from "@/components/app-sidebar/app-sidebar";
-import { ChannelPagination } from "@/components/app-sidebar/channel-pagination";
-import { DeleteConversationDialog } from "@/components/channels/delete-conversation-dialog";
-import { BrandName } from "@/components/edition/brand-name";
 import { NavigationTarget } from "@/components/edition/team-features-dialog";
 import { OpenBotVersion } from "@/components/layout/openbot-version";
 import { Button } from "@/components/ui/button";
@@ -55,7 +55,7 @@ import type { Place } from "./place";
 
 /** OpenDots' sidebar row: a quiet line of text that lights lavender when it is the page. */
 export const navItem =
-  "flex w-full min-w-0 items-center gap-[11px] rounded-[7px] px-3.5 py-3 text-left text-[13px] leading-snug text-(--opendots-nav-ink) outline-none transition-colors hover:bg-(--opendots-hover) focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[17px] [&_svg]:shrink-0 [&_svg]:stroke-[1.65]";
+  "flex w-full min-w-0 items-center gap-[11px] rounded-[7px] px-3.5 py-3 text-left text-sm leading-snug text-(--opendots-nav-ink) outline-none transition-colors hover:bg-(--opendots-hover) focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[17px] [&_svg]:shrink-0 [&_svg]:stroke-[1.65]";
 export const navItemActive =
   "bg-(--opendots-active) text-(--opendots-active-ink) hover:bg-(--opendots-active) [&_svg]:stroke-2";
 
@@ -72,7 +72,7 @@ function NavLabel({
   return (
     <div
       className={cn(
-        "mb-[5px] flex min-h-[26px] items-center justify-between pr-[3px] pl-3.5 text-[10px] font-semibold text-(--opendots-label)",
+        "mb-[5px] flex min-h-[26px] items-center justify-between pr-[3px] pl-3.5 text-xs font-semibold text-(--opendots-label)",
         className,
       )}
     >
@@ -122,7 +122,7 @@ function Wordmark({ onNavigate }: { onNavigate: () => void }) {
   return (
     <Link
       aria-label={`${productName} home`}
-      className="mb-[23px] flex h-[18px] min-w-0 items-center self-start rounded-lg px-2.5 text-[16px] leading-[18px] font-bold tracking-[-0.5px] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="mb-[23px] flex h-[18px] min-w-0 items-center self-start rounded-lg px-2.5 text-base leading-[18px] font-bold tracking-[-0.5px] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
       data-testid="opendots-wordmark"
       onClick={onNavigate}
       to="/"
@@ -195,11 +195,11 @@ function BotsSection({
         BOTS
       </NavLabel>
       {agents.isPending ? null : agents.error ? (
-        <p className="px-3.5 py-1.5 text-[12px] text-destructive" role="alert">
+        <p className="px-3.5 py-1.5 text-xs text-destructive" role="alert">
           Couldn't load your Bots. Reload the page.
         </p>
       ) : dots.length === 0 ? (
-        <p className="px-3.5 py-1.5 text-[12px] leading-relaxed text-(--opendots-faint)">
+        <p className="px-3.5 py-1.5 text-xs leading-relaxed text-(--opendots-faint)">
           No Bots yet. Use + to create one.
         </p>
       ) : (
@@ -216,7 +216,7 @@ function BotsSection({
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     navItem,
-                    "min-h-[42px] gap-[9px] px-2.5 py-1.5 text-[12px] text-(--opendots-dot-ink) hover:bg-(--opendots-hover)",
+                    "min-h-[42px] gap-[9px] px-2.5 py-1.5 text-xs text-(--opendots-dot-ink) hover:bg-(--opendots-hover)",
                     // The row's only drawing is the avatar, which keeps its own size.
                     "[&_svg]:size-full",
                     active &&
@@ -315,7 +315,7 @@ function ThreadRow({
             <IconMessageCircle />
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate">{title}</span>
-              <small className="truncate bg-(--opendots-tag) text-[11px] leading-[1.4] text-(--opendots-tag-ink)">
+              <small className="truncate bg-(--opendots-tag) text-xs leading-[1.4] text-(--opendots-tag-ink)">
                 {names}
               </small>
             </span>
@@ -357,7 +357,7 @@ function ThreadRow({
         </ContextMenuContent>
       </ContextMenu>
       {pinProblem ? (
-        <p className="px-3 pb-1 text-[11px] text-destructive" role="alert">
+        <p className="px-3 pb-1 text-xs text-destructive" role="alert">
           {pinProblem}
         </p>
       ) : null}
@@ -426,7 +426,7 @@ function RecentChats({
           <Input
             aria-label="Search conversations"
             autoFocus
-            className="h-8 rounded-[9px] bg-background text-[13px]"
+            className="h-8 rounded-[9px] bg-background text-sm"
             onChange={(event) => setSearch(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Escape") closeSearch();
@@ -441,11 +441,11 @@ function RecentChats({
         ref={scrollRoot}
       >
         {channels.isPending ? null : channels.error ? (
-          <p className="px-3.5 py-1.5 text-[12px] text-(--opendots-error-ink)">
+          <p className="px-3.5 py-1.5 text-xs text-(--opendots-error-ink)">
             Couldn't load your conversations. Reload the page.
           </p>
         ) : visible.length === 0 ? (
-          <p className="px-3.5 py-1.5 text-[12px] leading-relaxed text-(--opendots-faint)">
+          <p className="px-3.5 py-1.5 text-xs leading-relaxed text-(--opendots-faint)">
             {search.trim()
               ? `No conversation has “${search.trim()}” in its name or latest message.`
               : "No conversations yet. Start one with New chat."}
@@ -478,7 +478,7 @@ function RecentChats({
 function Count({ value }: { value: number | undefined }) {
   if (!value) return null;
   return (
-    <small className="bg-(--opendots-tag) text-[10px] text-(--opendots-tag-ink) tabular-nums">
+    <small className="bg-(--opendots-tag) text-xs text-(--opendots-tag-ink) tabular-nums">
       {value}
     </small>
   );
@@ -587,15 +587,13 @@ function UserRow() {
     <div className="mt-1.5 flex items-center gap-2.5 px-2.5 pt-1.5 md:hidden">
       <span
         aria-hidden
-        className="grid size-[29px] shrink-0 place-items-center rounded-full border border-(--opendots-avatar-line) bg-(--opendots-avatar) text-[10px] text-(--opendots-avatar-ink)"
+        className="grid size-[29px] shrink-0 place-items-center rounded-full border border-(--opendots-avatar-line) bg-(--opendots-avatar) text-xs text-(--opendots-avatar-ink)"
       >
         {initials}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-[12px] text-(--opendots-muted)">
-          {name}
-        </span>
-        <OpenBotVersion className="text-[10px] leading-3 text-(--opendots-icon)" />
+        <span className="truncate text-xs text-(--opendots-muted)">{name}</span>
+        <OpenBotVersion className="text-xs leading-3 text-(--opendots-icon)" />
       </span>
       {signOutOffered ? (
         <IconAction
