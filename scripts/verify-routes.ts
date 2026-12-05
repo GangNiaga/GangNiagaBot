@@ -377,9 +377,9 @@ export async function runLiveRouteVerification(
 if (import.meta.main) {
   const args = parseVerifyRoutesArgs(process.argv.slice(2));
   const repoRoot = resolve(import.meta.dir, "..");
-  const inventory = loadInventorySnapshot(repoRoot);
 
   if (args.classifyNoScreen) {
+    const inventory = loadInventorySnapshot(repoRoot);
     const rawReg = readFileSync(
       join(repoRoot, "docs", "project", "feature-registry.json"),
       "utf8",
@@ -409,7 +409,9 @@ if (import.meta.main) {
     process.exit(0);
   }
 
-  const routes = selectRoutesToVerify(inventory.routes, {
+  const allRoutes =
+    args.mode === "all" ? loadInventorySnapshot(repoRoot).routes : [];
+  const routes = selectRoutesToVerify(allRoutes, {
     mode: args.mode,
     explicitRoutes: args.explicitRoutes,
   });

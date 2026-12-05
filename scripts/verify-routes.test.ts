@@ -97,27 +97,23 @@ describe("summarizeRouteResults", () => {
 });
 
 describe("CLI --dry-run", () => {
-  test(
-    "prints core route matrix in JSON without launching browser",
-    () => {
-      const repoRoot = resolve(import.meta.dir, "..");
-      const proc = spawnSync(
-        "bun",
-        ["scripts/verify-routes.ts", "--core", "--dry-run", "--json"],
-        { cwd: repoRoot, encoding: "utf8" },
-      );
-      expect(proc.status).toBe(0);
-      const parsed = JSON.parse(proc.stdout) as {
-        ok: boolean;
-        dryRun: boolean;
-        routeCount: number;
-        totalChecks: number;
-      };
-      expect(parsed.ok).toBe(true);
-      expect(parsed.dryRun).toBe(true);
-      expect(parsed.routeCount).toBe(CORE_ROUTES.length);
-      expect(parsed.totalChecks).toBe(CORE_ROUTES.length * 4);
-    },
-    15_000,
-  );
+  test("prints core route matrix in JSON without launching browser", () => {
+    const repoRoot = resolve(import.meta.dir, "..");
+    const proc = spawnSync(
+      "bun",
+      ["scripts/verify-routes.ts", "--core", "--dry-run", "--json"],
+      { cwd: repoRoot, encoding: "utf8" },
+    );
+    expect(proc.status).toBe(0);
+    const parsed = JSON.parse(proc.stdout) as {
+      ok: boolean;
+      dryRun: boolean;
+      routeCount: number;
+      totalChecks: number;
+    };
+    expect(parsed.ok).toBe(true);
+    expect(parsed.dryRun).toBe(true);
+    expect(parsed.routeCount).toBe(CORE_ROUTES.length);
+    expect(parsed.totalChecks).toBe(CORE_ROUTES.length * 4);
+  }, 15_000);
 });
