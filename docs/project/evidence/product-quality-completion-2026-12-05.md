@@ -28,3 +28,10 @@
 - Live Google OAuth interactive browser sign-in on `https://gangniaga.my/` was not re-run in this session.
 - Local dev server route-harness live crawl (`127.0.0.1:3001` / `:3010`) did not start cleanly inside the background PowerShell wrapper (`LOCAL_SRV_UP=False`); `verify-routes.ts` is verified via `--dry-run`, `--classify-no-screen`, and unit tests.
 - Production `public.skills` installation (`15` catalogue rows) and `ADR 0009` approval remain Owner-gated.
+
+
+## Owner Approval, PR #4 Merge & BO-ASUS Skill Grant Correction (2026-12-05)
+
+- **PR #4 Merged to `main`:** `9a7fda34794b75ff5ad323cb031a5e763b99f4b3` after all `25/25` `full-ci` GitHub Actions jobs passed (run `47515265332`, including `image`, `component dockerfiles`, `tests` shards 1–5, `migrations`, `build`, `project-contract`, `verify`).
+- **ADR 0009 Accepted:** Owner formally approved `docs/project/adr/0009-product-acceptance-evidence-tiers.md` (`Proposed` → `Accepted` on `2026-12-05`).
+- **Dated Empirical Correction (`BO-ASUS` `bo-gangniagabot-pg` Skills):** Read-only inspection of `public.plugin_grants` on `2026-12-05` confirmed `22` active `skill` grants (`granted_by = 'tenant-package'`) and `168` `mcp` grants across all 4 production Bots (`general-assistant`, `finance-specialist`, `knowledge`, `risk-analyst`), including `business-sop-lookup`, `research-public-web`, and `b2b-transaction-audit`. The `installed_by IS NULL` column in `public.skills` reflects `origin = 'catalogue'` seeding by `tenant-package.ts`, not uninstalled status; no production DB mutation was required.

@@ -1,7 +1,7 @@
 # ADR 0009: Product Acceptance Evidence Tiers
 
 - **Date:** 2026-12-05
-- **Status:** Proposed (Pending Owner Approval)
+- **Status:** Accepted (Owner Approved — 2026-12-05)
 - **Scope:** `GangNiagaBot` governance receipts and product-quality verification (`PIX-03`, `UX-01`, `REL-01`, `AGT-01`, `SKL-01`, `AUT-01`).
 
 ## Context
@@ -24,4 +24,4 @@ The 5 December 2026 audit (`docs/project/evidence/product-quality-acceptance-aud
 ## Consequences
 
 - Existing 201 `verified` structural records remain intact while interactive and operational gaps are tracked transparently by tier.
-- Formal adoption requires Owner approval of this ADR.
+- Formally adopted on 2026-12-05 by Owner approval; existing 3-state registry and locked contracts remain preserved.
