@@ -28,6 +28,7 @@ export type HandoffWork = {
   fromBotId: string;
   toBotId: string;
   actorId: string;
+  ceoMandateId?: string;
   threadId: string;
   runId: string;
   depth: number;
@@ -110,6 +111,7 @@ function asHandoffWork(value: unknown): HandoffWork | null {
     toName,
     answerIn,
     answer,
+    ceoMandateId,
   } = value;
   if (
     typeof fromBotId !== "string" ||
@@ -129,7 +131,8 @@ function asHandoffWork(value: unknown): HandoffWork | null {
     (fromName !== undefined && typeof fromName !== "string") ||
     (toName !== undefined && typeof toName !== "string") ||
     (answerIn !== undefined && typeof answerIn !== "string") ||
-    (answer !== undefined && typeof answer !== "string")
+    (answer !== undefined && typeof answer !== "string") ||
+    (ceoMandateId !== undefined && typeof ceoMandateId !== "string")
   )
     return null;
   return {
@@ -147,6 +150,7 @@ function asHandoffWork(value: unknown): HandoffWork | null {
     ...(toName !== undefined ? { toName } : {}),
     ...(answerIn !== undefined ? { answerIn } : {}),
     ...(answer !== undefined ? { answer } : {}),
+    ...(ceoMandateId !== undefined ? { ceoMandateId } : {}),
   };
 }
 
@@ -254,6 +258,11 @@ export function createHandoffRunner(options: {
    * the hop is in flight, so it cannot be the one that says it is over. Best-effort: never thrown.
    */
   onSettled?: (work: HandoffWork) => Promise<void>;
+  /** Save the addressed Bot's original reply as an unapproved draft in the linked Project Room. */
+  saveCeoDraft?: (
+    work: HandoffWork & { ceoMandateId: string },
+    answer: string,
+  ) => Promise<void>;
 }) {
   const {
     queue,
@@ -268,6 +277,7 @@ export function createHandoffRunner(options: {
     busyRetryFirstMs = BUSY_RETRY_FIRST_MS,
     answerGone,
     onSettled,
+    saveCeoDraft,
   } = options;
 
   /**
@@ -609,6 +619,24 @@ export function createHandoffRunner(options: {
              * `answerIn` check exists to stop, and a wordless turn has nothing to say.
              */
             if (!work.answerIn && answer) {
+              if (work.ceoMandateId && saveCeoDraft) {
+                try {
+                  await saveCeoDraft(
+                    { ...work, ceoMandateId: work.ceoMandateId },
+                    answer,
+                  );
+                } catch {
+                  // The specialist has already answered. Keep the chat reply and never bill a
+                  // second turn solely to retry a Project Room write.
+                  console.warn(
+                    JSON.stringify({
+                      type: "ceo-draft-save-failed",
+                      mandateId: work.ceoMandateId,
+                      runId: work.runId,
+                    }),
+                  );
+                }
+              }
               await relay(work, item.key, answer).catch((failure) => {
                 // The turn happened and is on record; a relay that cannot be queued must not undo
                 // that by failing the hop into a retry and a second turn.

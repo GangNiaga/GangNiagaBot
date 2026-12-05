@@ -17,6 +17,9 @@ import {
 
 export type MandateScope = "plan" | "execute";
 export type MandateStatus = "active" | "revoked" | "completed";
+
+import { projectMessageEventId } from "./store";
+
 export type BoardroomDecisionKind = "approve" | "amend" | "defer" | "reject";
 
 export type CeoMandateRecord = {
@@ -42,7 +45,7 @@ export type ProposalChallenge = {
   createdAt: string;
 };
 
-export type CeoProposalRecord = {
+type CeoProposalBase = {
   kind: "ceo_proposal";
   proposalId: string;
   mandateId: string;
@@ -53,15 +56,27 @@ export type CeoProposalRecord = {
   alternatives: string[];
   assumptions: string[];
   sources: Array<{ label: string; ref: string; verifiedAt?: string }>;
-  cashForecast: CashForecastInput;
-  forecastComputed: {
-    low: ReturnType<typeof calculateForecast>;
-    base: ReturnType<typeof calculateForecast>;
-    high: ReturnType<typeof calculateForecast>;
-    mandateBudgetBreached: boolean;
-  };
   createdAt: string;
 };
+
+export type CeoProposalRecord = CeoProposalBase &
+  (
+    | {
+        proposalType?: "business";
+        cashForecast: CashForecastInput;
+        forecastComputed: {
+          low: ReturnType<typeof calculateForecast>;
+          base: ReturnType<typeof calculateForecast>;
+          high: ReturnType<typeof calculateForecast>;
+          mandateBudgetBreached: boolean;
+        };
+      }
+    | {
+        proposalType: "report";
+        reportText: string;
+        draftBotId: string;
+      }
+  );
 
 export type BoardroomDecisionRecord = {
   kind: "ceo_boardroom_decision";
@@ -88,6 +103,18 @@ export type CeoExecutionUnlockRecord = {
   createdAt: string;
 };
 
+export type CeoSpecialistDraft = {
+  kind: "ceo_specialist_draft";
+  mandateId: string;
+  botId: string;
+  text: string;
+  createdAt: string;
+};
+
+const SPECIALIST_DRAFT_KEY = "ceo-specialist-draft-v1";
+const REPORT_PROPOSAL_KEY = "ceo-report-proposal-v1";
+const reportDecisionKey = (digest: string) => `ceo-report-decision:${digest}`;
+
 export type CeoMandateRevocationRecord = {
   kind: "ceo_mandate_revoked";
   mandateId: string;
@@ -109,7 +136,8 @@ type CeoEnvelope =
   | CeoProposalChallengeRecord
   | BoardroomDecisionRecord
   | CeoExecutionUnlockRecord
-  | CeoMandateRevocationRecord;
+  | CeoMandateRevocationRecord
+  | CeoSpecialistDraft;
 
 const ENVELOPE_PREFIX = "__GN_CEO_V1__:";
 
@@ -202,6 +230,7 @@ const unlockExecutionSchema = z.object({
 export type CeoMandateView = {
   mandate: CeoMandateRecord;
   proposals: CeoProposalRecord[];
+  specialistDraft?: CeoSpecialistDraft;
   challenges: Array<{ proposalVersion: number; challenge: ProposalChallenge }>;
   decisions: BoardroomDecisionRecord[];
   unlocks: CeoExecutionUnlockRecord[];
@@ -226,23 +255,59 @@ export function createCeoMandateService(
       proposalVersion: number;
       challenge: ProposalChallenge;
     }> = [];
-    const decisions: BoardroomDecisionRecord[] = [];
+    const decisionRows: Array<{
+      decision: BoardroomDecisionRecord;
+      messageId: string;
+      taskId: string | null;
+    }> = [];
     const unlocks: CeoExecutionUnlockRecord[] = [];
     let revoked = false;
+    let specialistDraft: CeoSpecialistDraft | undefined;
 
     for (const msg of ordered) {
       const env = decodeEnvelope(msg.content);
       if (!env) continue;
       if (env.kind === "ceo_mandate") mandate = env;
-      else if (env.kind === "ceo_proposal") proposals.push(env);
-      else if (env.kind === "ceo_proposal_challenge")
+      else if (env.kind === "ceo_proposal") {
+        if (
+          env.proposalType !== "report" ||
+          (env.mandateId === project.id &&
+            msg.id ===
+              projectMessageEventId(
+                ownerUserId,
+                project.id,
+                msg.taskId,
+                REPORT_PROPOSAL_KEY,
+              ))
+        ) {
+          proposals.push(env);
+        }
+      } else if (env.kind === "ceo_proposal_challenge")
         challenges.push({
           proposalVersion: env.proposalVersion,
           challenge: env.challenge,
         });
-      else if (env.kind === "ceo_boardroom_decision") decisions.push(env);
-      else if (env.kind === "ceo_execution_unlock") unlocks.push(env);
+      else if (env.kind === "ceo_boardroom_decision") {
+        decisionRows.push({
+          decision: env,
+          messageId: msg.id,
+          taskId: msg.taskId,
+        });
+      } else if (env.kind === "ceo_execution_unlock") unlocks.push(env);
       else if (env.kind === "ceo_mandate_revoked") revoked = true;
+      else if (
+        env.kind === "ceo_specialist_draft" &&
+        env.mandateId === project.id &&
+        msg.id ===
+          projectMessageEventId(
+            ownerUserId,
+            project.id,
+            msg.taskId,
+            SPECIALIST_DRAFT_KEY,
+          )
+      ) {
+        specialistDraft = env;
+      }
     }
 
     if (!mandate) {
@@ -257,9 +322,27 @@ export function createCeoMandateService(
           : mandate.status,
     };
 
+    const reports = new Set(
+      proposals.flatMap((proposal) =>
+        proposal.proposalType === "report" ? [proposal.digest] : [],
+      ),
+    );
+    const decisions = decisionRows.flatMap(({ decision, messageId, taskId }) =>
+      !reports.has(decision.proposalDigest) ||
+      messageId ===
+        projectMessageEventId(
+          ownerUserId,
+          project.id,
+          taskId,
+          reportDecisionKey(decision.proposalDigest),
+        )
+        ? [decision]
+        : [],
+    );
     return {
       mandate: effectiveMandate,
       proposals,
+      ...(specialistDraft ? { specialistDraft } : {}),
       challenges,
       decisions,
       unlocks,
@@ -318,6 +401,7 @@ export function createCeoMandateService(
       await projectStore.createMessage(ownerUserId, project.id, {
         taskId: task.id,
         content: encodeEnvelope(record),
+        internalDedupeKey: "ceo-mandate-created-v1",
       });
     }
 
@@ -336,6 +420,105 @@ export function createCeoMandateService(
       }
     }
     return results;
+  }
+
+  // Only server-owned delivery can call this. A draft is not a proposal, decision or permission.
+  async function saveSpecialistDraft(
+    ownerUserId: string,
+    mandateId: string,
+    botId: string,
+    answer: string,
+  ): Promise<void> {
+    const view = await loadMandateView(ownerUserId, mandateId);
+    if (view.mandate.status !== "active" || !answer.trim()) return;
+    await projectStore.createMessage(ownerUserId, view.mandate.projectId, {
+      taskId: view.mandate.taskId,
+      internalDedupeKey: SPECIALIST_DRAFT_KEY,
+      content: encodeEnvelope({
+        kind: "ceo_specialist_draft",
+        mandateId,
+        botId,
+        text: answer.trim().slice(0, 16_000),
+        createdAt: now().toISOString(),
+      }),
+    });
+  }
+
+  async function submitReportProposal(
+    ownerUserId: string,
+    mandateId: string,
+  ): Promise<CeoProposalRecord> {
+    const view = await loadMandateView(ownerUserId, mandateId);
+    if (view.mandate.status !== "active") {
+      throw new CeoMandateRefusedError(
+        403,
+        "mandate_not_active",
+        "Only an active mandate can submit a report.",
+      );
+    }
+    const existing = view.proposals.find(
+      (proposal) => proposal.proposalType === "report",
+    );
+    if (existing) return existing;
+    const { specialistDraft } = view;
+    if (!specialistDraft) {
+      throw new CeoMandateRefusedError(
+        409,
+        "no_specialist_draft",
+        "Wait for a saved specialist draft before submitting a report.",
+      );
+    }
+    if (view.proposals.length > 0) {
+      throw new CeoMandateRefusedError(
+        409,
+        "proposal_already_exists",
+        "This mandate already has a proposal. A report must not replace it.",
+      );
+    }
+
+    const version = 1;
+    const digest = createHash("sha256")
+      .update(
+        JSON.stringify([
+          "report",
+          mandateId,
+          version,
+          specialistDraft.botId,
+          specialistDraft.text,
+        ]),
+      )
+      .digest("hex");
+    const record: CeoProposalRecord = {
+      kind: "ceo_proposal",
+      proposalType: "report",
+      proposalId: randomUUID(),
+      mandateId,
+      version,
+      digest,
+      summary: "Laporan daripada Bot",
+      recommendation: "Semak dapatan sebelum menerima laporan sebagai rekod.",
+      alternatives: [],
+      assumptions: [],
+      sources: [{ label: specialistDraft.botId, ref: view.mandate.projectId }],
+      draftBotId: specialistDraft.botId,
+      reportText: specialistDraft.text,
+      createdAt: now().toISOString(),
+    };
+    const written = await projectStore.createMessage(ownerUserId, mandateId, {
+      taskId: view.mandate.taskId,
+      internalDedupeKey: REPORT_PROPOSAL_KEY,
+      content: encodeEnvelope(record),
+    });
+    const canonical = decodeEnvelope(written.content);
+    if (
+      canonical?.kind !== "ceo_proposal" ||
+      canonical.proposalType !== "report"
+    ) {
+      throw new ProjectConflictError(
+        "Could not confirm the saved report proposal.",
+      );
+    }
+    return canonical;
   }
 
   async function submitProposal(
@@ -482,6 +665,7 @@ export function createCeoMandateService(
     }
     if (
       input.decision === "approve" &&
+      latest.proposalType !== "report" &&
       latest.forecastComputed.mandateBudgetBreached
     ) {
       throw new CeoMandateRefusedError(
@@ -513,10 +697,29 @@ export function createCeoMandateService(
       expiresAt: input.expiresAt ?? null,
       createdAt: now().toISOString(),
     };
-    await projectStore.createMessage(ownerUserId, mandateId, {
+    const written = await projectStore.createMessage(ownerUserId, mandateId, {
       taskId: view.mandate.taskId,
       content: encodeEnvelope(record),
+      ...(latest.proposalType === "report"
+        ? { internalDedupeKey: reportDecisionKey(latest.digest) }
+        : {}),
     });
+    if (latest.proposalType === "report") {
+      const canonical = decodeEnvelope(written.content);
+      if (
+        canonical?.kind !== "ceo_boardroom_decision" ||
+        canonical.decision !== record.decision ||
+        canonical.note !== record.note ||
+        canonical.expiresAt !== record.expiresAt
+      ) {
+        throw new CeoMandateRefusedError(
+          409,
+          "decision_already_recorded",
+          "A different decision is already saved for this report.",
+        );
+      }
+      return canonical;
+    }
     return record;
   }
 
@@ -543,6 +746,13 @@ export function createCeoMandateService(
         409,
         "proposal_version_mismatch",
         "Execution unlock requires the current approved proposal revision and digest.",
+      );
+    }
+    if (latest.proposalType === "report") {
+      throw new CeoMandateRefusedError(
+        403,
+        "report_only_approval",
+        "Accepting a report does not authorize external execution.",
       );
     }
     const decision = view.decisions.find(
@@ -638,6 +848,8 @@ export function createCeoMandateService(
     getMandate: loadMandateView,
     listMandates,
     submitProposal,
+    submitReportProposal,
+    saveSpecialistDraft,
     addChallenge,
     decideBoardroom,
     unlockExecution,
@@ -710,6 +922,14 @@ export function createCeoMandateRoutes(
         typeof raw?.reason === "string" ? raw.reason : null,
       ),
     );
+  });
+
+  routes.post("/mandates/:mandateId/report-proposal", async (context) => {
+    const proposal = await service.submitReportProposal(
+      context.var.actor.id,
+      context.req.param("mandateId"),
+    );
+    return context.json({ proposal }, 201);
   });
 
   routes.post("/mandates/:mandateId/proposals", async (context) => {

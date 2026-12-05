@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { LivingGangPanel } from "@/components/agents/living-gang";
 import { NiagaIcon } from "@/components/edition/niaga-icons";
 import { Button } from "@/components/ui/button";
@@ -17,8 +17,10 @@ import {
   projectRoomsQueryOptions,
   projectRoomTasksQueryOptions,
   revokeCeoMandate,
+  submitCeoReportProposal,
   unlockBoardroomExecution,
 } from "@/lib/ceo/queries";
+import { newId } from "@/lib/new-id";
 
 function MandateBoardroomCard({
   view,
@@ -27,8 +29,21 @@ function MandateBoardroomCard({
   view: CeoMandateView;
   onChanged: () => Promise<void>;
 }) {
-  const { mandate, proposals, challenges, decisions, unlocks } = view;
+  const {
+    mandate,
+    proposals,
+    challenges,
+    decisions,
+    unlocks,
+    specialistDraft,
+  } = view;
   const latestProposal = proposals.at(-1);
+  const reportProposal =
+    latestProposal?.proposalType === "report" ? latestProposal : null;
+  const forecast =
+    latestProposal?.proposalType !== "report"
+      ? latestProposal?.forecastComputed
+      : undefined;
   const latestDecision = latestProposal
     ? decisions.find(
         (d) =>
@@ -49,6 +64,30 @@ function MandateBoardroomCard({
     kind: "ok" | "error";
     text: string;
   } | null>(null);
+
+  async function handleSubmitReport() {
+    if (busy || latestProposal || mandate.status !== "active") return;
+    setBusy(true);
+    setFeedback(null);
+    try {
+      const proposal = await submitCeoReportProposal(mandate.mandateId);
+      await onChanged();
+      setFeedback({
+        kind: "ok",
+        text: `Laporan v${proposal.version} dihantar untuk semakan Boardroom.`,
+      });
+    } catch (caught) {
+      setFeedback({
+        kind: "error",
+        text:
+          caught instanceof Error
+            ? caught.message
+            : "Tak dapat hantar laporan.",
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function handleDecision(decision: BoardroomDecisionKind) {
     if (!latestProposal || busy) return;
@@ -86,7 +125,7 @@ function MandateBoardroomCard({
   }
 
   async function handleUnlock() {
-    if (!latestProposal || !latestDecision || busy) return;
+    if (!latestProposal || reportProposal || !latestDecision || busy) return;
     setBusy(true);
     setFeedback(null);
     try {
@@ -197,6 +236,31 @@ function MandateBoardroomCard({
       </div>
 
       {/* Project Room Tasks (LIVE-03 / P2) */}
+      {specialistDraft && !reportProposal && (
+        <section
+          aria-label="Draf daripada Bot"
+          className="space-y-2 border border-border p-3"
+        >
+          <h4 className="text-sm font-semibold">Draf daripada Bot</h4>
+          <p className="text-xs text-muted-foreground">
+            Sumber: {specialistDraft.botId}. Belum diluluskan oleh Boardroom.
+          </p>
+          <p className="whitespace-pre-wrap break-words text-sm">
+            {specialistDraft.text}
+          </p>
+          {!latestProposal && mandate.status === "active" && (
+            <Button
+              type="button"
+              size="sm"
+              disabled={busy}
+              onClick={() => void handleSubmitReport()}
+            >
+              Hantar laporan untuk semakan
+            </Button>
+          )}
+        </section>
+      )}
+
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -250,13 +314,18 @@ function MandateBoardroomCard({
             <div className="flex items-center gap-2">
               <NiagaIcon name="approval" size={16} />
               <span className="font-mono text-xs font-semibold">
-                Proposal v{latestProposal.version}
+                {reportProposal ? "Laporan" : "Proposal"} v
+                {latestProposal.version}
               </span>
               <span className="font-mono text-xs text-muted-foreground">
                 SHA {latestProposal.digest.slice(0, 12)}
               </span>
             </div>
-            {latestProposal.forecastComputed.mandateBudgetBreached ? (
+            {reportProposal ? (
+              <span className="font-mono text-xs text-muted-foreground">
+                SEMAKAN LAPORAN SAHAJA
+              </span>
+            ) : forecast?.mandateBudgetBreached ? (
               <span className="rounded-sm border border-destructive/50 bg-destructive/10 px-2 py-0.5 font-mono text-xs font-semibold text-destructive">
                 BUDGET CAP BREACHED
               </span>
@@ -272,44 +341,57 @@ function MandateBoardroomCard({
             <strong>Recommendation:</strong> {latestProposal.recommendation}
           </p>
 
+          {reportProposal && (
+            <section aria-label="Laporan untuk semakan" className="space-y-2">
+              <p className="text-xs text-muted-foreground">
+                Sumber: {reportProposal.draftBotId}. Menerima laporan ini tidak
+                membenarkan pelaksanaan atau perbelanjaan.
+              </p>
+              <p className="whitespace-pre-wrap break-words text-sm">
+                {reportProposal.reportText}
+              </p>
+            </section>
+          )}
           {/* 12-Month Low / Base / High Cash Forecast Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse font-mono text-xs">
-              <thead>
-                <tr className="border-b border-border text-left text-muted-foreground">
-                  <th className="py-1 pr-2">Scenario</th>
-                  <th className="py-1 pr-2">12-Mo Cost</th>
-                  <th className="py-1 pr-2">12-Mo Collected</th>
-                  <th className="py-1 pr-2">Closing Cash</th>
-                  <th className="py-1">Req Views/Mo</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(["low", "base", "high"] as const).map((tier) => {
-                  const row = latestProposal.forecastComputed[tier];
-                  return (
-                    <tr key={tier} className="border-b border-border/50">
-                      <td className="py-1 pr-2 uppercase">{tier}</td>
-                      <td className="py-1 pr-2">
-                        {formatMyrFromSen(row.totalCostSen)}
-                      </td>
-                      <td className="py-1 pr-2">
-                        {formatMyrFromSen(row.totalCollectedSen)}
-                      </td>
-                      <td className="py-1 pr-2">
-                        {formatMyrFromSen(row.closingCashSen)}
-                      </td>
-                      <td className="py-1">
-                        {row.requiredViews !== null
-                          ? row.requiredViews.toLocaleString("en-MY")
-                          : "Unknown"}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          {forecast && (
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse font-mono text-xs">
+                <thead>
+                  <tr className="border-b border-border text-left text-muted-foreground">
+                    <th className="py-1 pr-2">Scenario</th>
+                    <th className="py-1 pr-2">12-Mo Cost</th>
+                    <th className="py-1 pr-2">12-Mo Collected</th>
+                    <th className="py-1 pr-2">Closing Cash</th>
+                    <th className="py-1">Req Views/Mo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(["low", "base", "high"] as const).map((tier) => {
+                    const row = forecast[tier];
+                    return (
+                      <tr key={tier} className="border-b border-border/50">
+                        <td className="py-1 pr-2 uppercase">{tier}</td>
+                        <td className="py-1 pr-2">
+                          {formatMyrFromSen(row.totalCostSen)}
+                        </td>
+                        <td className="py-1 pr-2">
+                          {formatMyrFromSen(row.totalCollectedSen)}
+                        </td>
+                        <td className="py-1 pr-2">
+                          {formatMyrFromSen(row.closingCashSen)}
+                        </td>
+                        <td className="py-1">
+                          {row.requiredViews !== null
+                            ? row.requiredViews.toLocaleString("en-MY")
+                            : "Unknown"}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
 
           {challenges.length > 0 && (
             <div className="space-y-1 border-t border-border pt-2">
@@ -352,7 +434,8 @@ function MandateBoardroomCard({
                     </p>
                   )}
                 </div>
-                {latestDecision.decision === "approve" &&
+                {!reportProposal &&
+                  latestDecision.decision === "approve" &&
                   mandate.status === "active" &&
                   !alreadyUnlocked && (
                     <Button
@@ -383,13 +466,11 @@ function MandateBoardroomCard({
                   <Button
                     type="button"
                     size="sm"
-                    disabled={
-                      busy ||
-                      latestProposal.forecastComputed.mandateBudgetBreached
-                    }
+                    disabled={busy || forecast?.mandateBudgetBreached === true}
                     onClick={() => void handleDecision("approve")}
                   >
-                    Approve v{latestProposal.version}
+                    {reportProposal ? "Terima laporan" : "Approve"} v
+                    {latestProposal.version}
                   </Button>
                   <Button
                     type="button"
@@ -456,6 +537,8 @@ export function BoardroomWorkspace() {
   const [budgetMyr, setBudgetMyr] = useState("0");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const submitInFlight = useRef(false);
+  const pendingCreateKeys = useRef(new Map<string, string>());
 
   async function refreshAll() {
     await Promise.all([
@@ -466,7 +549,7 @@ export function BoardroomWorkspace() {
 
   async function handleCreateMandate(event: React.FormEvent) {
     event.preventDefault();
-    if (submitting) return;
+    if (submitInFlight.current) return;
     setFormError(null);
     const trimmed = objective.trim();
     if (!trimmed) {
@@ -482,12 +565,20 @@ export function BoardroomWorkspace() {
       );
       return;
     }
+    submitInFlight.current = true;
     setSubmitting(true);
     try {
+      // A network error can occur after the server creates the room. Reuse
+      // its key on retry, but use a new key for a different or completed draft.
+      const draft = JSON.stringify([trimmed, budgetCapSen]);
+      const idempotencyKey = pendingCreateKeys.current.get(draft) ?? newId();
+      pendingCreateKeys.current.set(draft, idempotencyKey);
       await createCeoMandate({
         objective: trimmed,
         budgetCapSen,
+        idempotencyKey,
       });
+      pendingCreateKeys.current.delete(draft);
       setObjective("");
       setBudgetMyr("0");
       await refreshAll();
@@ -498,6 +589,7 @@ export function BoardroomWorkspace() {
           : "Couldn't create CEO mandate.",
       );
     } finally {
+      submitInFlight.current = false;
       setSubmitting(false);
     }
   }

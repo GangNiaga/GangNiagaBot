@@ -99,6 +99,19 @@ function offeredParameters(reachable: readonly { id: string; name: string }[]) {
   });
 }
 
+const ceoObjective = z
+  .string()
+  .trim()
+  .min(1)
+  .max(4000)
+  .describe(
+    "Only when the person explicitly asks for a CEO mandate or project plan with no additional cash spending: their original business objective. Adds a Boardroom mandate and Room Projek to this planning handoff.",
+  );
+type PrepareCeoPlan = (
+  run: RunAssertion,
+  objective: string,
+) => Promise<{ mandateId: string; projectId: string } | { refusal: string }>;
+
 /**
  * The tool, for a run that is allowed to have it.
  *
@@ -126,6 +139,7 @@ export function handoffTool(options: {
    */
   approvalGate?: ApprovalGate;
   privateShare?: PrivateShareGate;
+  prepareCeoPlan?: PrepareCeoPlan;
 }): GrantedTool | null {
   const {
     desk,
@@ -136,6 +150,7 @@ export function handoffTool(options: {
     reachable,
     approvalGate,
     privateShare,
+    prepareCeoPlan,
   } = options;
   /*
    * Both zeros mean the same thing, and both have to be checked here.
@@ -157,6 +172,7 @@ export function handoffTool(options: {
    */
   if ((from.depth ?? 0) >= maxDepth) return null;
 
+  const schema = reachable ? offeredParameters(reachable) : parameters;
   return {
     name: HANDOFF_TOOL,
     ref: `bot/${HANDOFF_TOOL}`,
@@ -166,11 +182,18 @@ export function handoffTool(options: {
       "in this conversation, under its own name, so do not wait for it or repeat what it will say: " +
       "tell them who you have asked and what for. If the work is yours to do, do it, and if it needs a " +
       "person's judgement rather than another Bot's, ask the person instead.",
-    parameters: reachable ? offeredParameters(reachable) : parameters,
+    parameters: prepareCeoPlan
+      ? schema.extend({ ceoObjective: ceoObjective.optional() })
+      : schema,
     execute: async (args: unknown) => {
-      const parsed = parameters.safeParse(args);
+      const parsed = parameters
+        .extend({ ceoObjective: ceoObjective.optional() })
+        .safeParse(args);
       if (!parsed.success) {
         return "That handoff was not sent: name the Bot and say what you are asking it to do.";
+      }
+      if (parsed.data.ceoObjective && !prepareCeoPlan) {
+        return "CEO planning handoffs are only available in the private CEO conversation.";
       }
       // A Bot naming itself is the one being asked. Told so before anybody is asked to approve it.
       const self = await desk.addressesSelf?.(from, parsed.data.bot);
@@ -214,19 +237,33 @@ export function handoffTool(options: {
             parsed.data.task,
             parsed.data.constraints,
             parsed.data.expecting,
+            parsed.data.ceoObjective,
           ],
           refused: "That handoff was not sent",
         });
         if (held) return held;
       }
+      const plan = parsed.data.ceoObjective
+        ? await prepareCeoPlan?.(from, parsed.data.ceoObjective)
+        : undefined;
+      if (plan && "refusal" in plan) return plan.refusal;
+      const constraints = plan
+        ? [
+            "Planning and analysis only within the RM0 additional cash cap. Do not purchase, publish or execute an external action.",
+            `Mandate: ${plan.mandateId}`,
+            `Business objective: ${parsed.data.ceoObjective}`,
+            parsed.data.constraints,
+          ]
+            .filter(Boolean)
+            .join("\n")
+        : parsed.data.constraints;
       const outcome = await desk.send({
         from,
         target: parsed.data.bot,
+        ...(plan ? { ceoMandateId: plan.mandateId } : {}),
         envelope: {
           task: parsed.data.task,
-          ...(parsed.data.constraints
-            ? { constraints: parsed.data.constraints }
-            : {}),
+          ...(constraints ? { constraints } : {}),
           ...(parsed.data.expecting
             ? { expecting: parsed.data.expecting }
             : {}),
@@ -241,8 +278,10 @@ export function handoffTool(options: {
        * way, and the model is owed something it can say out loud.
        */
       return outcome.ok
-        ? `${HANDED_OVER}${outcome.toName}. It has not replied yet: its answer arrives later as a separate message in this conversation. End your turn now with one sentence telling the person you asked it and what for, and do not answer on its behalf. Anything you say is its answer before then would be made up, even if you know the answer yourself.`
-        : outcome.refusal;
+        ? `${HANDED_OVER}${outcome.toName}. ${plan ? `Room Projek ${plan.projectId} is saved in Boardroom (/boardroom). ` : ""}It has not replied yet: its answer arrives later as a separate message in this conversation. End your turn now with one sentence telling the person you asked it and what for, and do not answer on its behalf. Anything you say is its answer before then would be made up, even if you know the answer yourself.`
+        : plan
+          ? `${outcome.refusal} The planning room ${plan.projectId} exists in Boardroom, but no new handoff was queued.`
+          : outcome.refusal;
     },
   };
 }
@@ -410,7 +449,22 @@ export function createCoordinationTools(options: {
   authoriseRun: (run: RunAssertion) => Promise<boolean>;
   approvalGate?: ApprovalGate;
   privateShare?: PrivateShareGate;
+  ceoPlanning?: {
+    eligible: (from: RunAssertion) => Promise<boolean>;
+    prepare: PrepareCeoPlan;
+  };
 }) {
+  const prepareFor = async (run: RunAssertion) => {
+    const plan = options.ceoPlanning;
+    if (
+      !plan ||
+      options.caps.maxDepth <= 0 ||
+      options.caps.maxPerRun <= 0 ||
+      !(await plan.eligible(run))
+    )
+      return {};
+    return { prepareCeoPlan: plan.prepare };
+  };
   const asking = (from: RunAssertion): GrantedTool => {
     const tool = escalationTool({
       from,
@@ -469,6 +523,7 @@ export function createCoordinationTools(options: {
             hasSomebodyToAsk,
             ...(reachable && reachable.length > 0 ? { reachable } : {}),
             ...options.caps,
+            ...(await prepareFor(from)),
             ...(options.approvalGate
               ? { approvalGate: options.approvalGate }
               : {}),
@@ -513,6 +568,7 @@ export function createCoordinationTools(options: {
               hasSomebodyToAsk: true,
               maxDepth: Number.POSITIVE_INFINITY,
               maxPerRun: Number.POSITIVE_INFINITY,
+              ...(await prepareFor(input.run)),
               ...(options.approvalGate
                 ? { approvalGate: options.approvalGate }
                 : {}),
