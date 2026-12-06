@@ -213,15 +213,13 @@ function SignScreen() {
           </motion.div>
         )}
         {isGangniaga && (
-          <header className="niaga-sign-ticket-top">
+          <div className="niaga-sign-brand">
             <BrandLockup />
-            <span className="niaga-sign-ticket-code" lang="ms">
-              PAS MASUK
-            </span>
-          </header>
+          </div>
         )}
-        <div className={isGangniaga ? "niaga-sign-ticket-body" : "contents"}>
+        <div>
           <motion.h1
+            lang={isGangniaga ? "ms" : undefined}
             className={
               isGangniaga
                 ? "niaga-sign-title font-semibold"

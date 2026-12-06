@@ -693,93 +693,94 @@
 .niaga-sign-surface {
   display: grid;
   min-height: 100dvh;
-  place-items: start center;
-  padding: clamp(1.25rem, 8vw, 5rem) clamp(1rem, 5vw, 2rem);
-  background: repeating-linear-gradient(
-    135deg,
-    #141617 0 13px,
-    #202223 13px 14px
-  );
+  align-content: start;
+  padding: clamp(2rem, 9vw, 7rem) clamp(1.25rem, 7vw, 7rem);
+  background: var(--background);
+  color: var(--foreground);
 }
 .niaga-sign-form {
-  --sign-ink: #151719;
-  --sign-paper: #f8f1e5;
-  --sign-orange: #ff861f;
-  --sign-edge: #914000;
-  inline-size: min(100%, 31rem);
-  border: 2px solid var(--sign-ink);
-  background: var(--sign-paper);
-  color: var(--sign-ink);
-  box-shadow: 6px 6px 0 var(--sign-orange);
+  inline-size: min(100%, 27rem);
 }
-.niaga-sign-ticket-top {
+.niaga-sign-brand {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.65rem 1rem;
-  padding: 1rem clamp(1rem, 5vw, 2.5rem);
-  border-block-end: 3px solid var(--sign-orange);
-  background: var(--sign-ink);
+  margin-block-end: clamp(2rem, 5vw, 3.5rem);
 }
-.niaga-sign-ticket-top .gangniaga-wordmark {
-  width: clamp(7.5rem, 29vw, 10.5rem);
-  filter: brightness(0) invert(1);
+.niaga-sign-brand .gangniaga-wordmark {
+  width: clamp(8.25rem, 26vw, 11rem);
 }
-.niaga-sign-ticket-code {
-  border: 1px solid var(--sign-orange);
-  padding: 0.2rem 0.45rem;
-  color: var(--sign-orange);
-  font-size: 0.7rem;
-  letter-spacing: 0.07em;
-}
-.niaga-sign-ticket-body {
-  padding: clamp(1rem, 5vw, 2.5rem);
-}
-.niaga-sign-ticket-body .niaga-sign-title {
+.niaga-sign-title {
+  position: relative;
   margin: 0;
-  max-inline-size: 12ch;
-  font-size: clamp(1.6rem, 5.1vw, 2.85rem);
-  line-height: 1.05;
+  max-inline-size: 13ch;
+  padding-block-start: 1.35rem;
+  font-size: clamp(1.65rem, 4.6vw, 3.5rem);
+  line-height: 1.08;
   letter-spacing: -0.045em;
 }
+.niaga-sign-title::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 2rem;
+  block-size: 3px;
+  background: var(--brand-orange);
+}
 .niaga-sign-copy {
-  margin-block-start: 0.8rem;
-  color: #53483c;
-  font-size: 0.88rem;
+  margin-block-start: 0.65rem;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
 }
 .niaga-sign-form .niaga-sign-provider {
   min-block-size: 3rem;
   white-space: normal;
+  /* The colored Google mark stays on white in both application themes. */
   background: #fff;
   color: #1f1f1f;
-  border-color: #666966;
+  border-color: #747775;
 }
 .niaga-sign-form .niaga-sign-provider:hover {
-  background: #fff9ef;
+  background: var(--accent);
+  color: var(--accent-foreground);
 }
 .niaga-sign-footer {
-  border-block-start: 1px dashed #867e73;
-  padding: 0 clamp(1rem, 5vw, 2.5rem);
+  margin-block-start: 1rem;
+  border-block-start: 1px solid var(--border);
 }
 .niaga-sign-form .niaga-sign-about {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   min-block-size: 3rem;
-  color: var(--sign-edge);
+  color: var(--brand-link);
   font-size: 0.85rem;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .niaga-sign-form .niaga-sign-provider:focus-visible,
 .niaga-sign-form .niaga-sign-about:focus-visible {
-  outline: 3px solid var(--sign-edge);
-  outline-offset: 3px;
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
 }
-@media (min-width: 48rem) {
+@media (min-width: 52rem) {
   .niaga-sign-surface {
-    place-items: center;
+    position: relative;
+    isolation: isolate;
+    align-content: center;
+    padding-inline-start: clamp(3.5rem, 12vw, 13rem);
+    padding-inline-end: 42%;
+  }
+  .niaga-sign-surface::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 auto;
+    inline-size: 38%;
+    pointer-events: none;
+    z-index: -1;
+    background:
+      url("./assets/brand/pixel/pattern.svg") right top / 340px auto repeat;
+    opacity: var(--empty-pattern-opacity);
   }
 }
 .niaga-grid-surface {
