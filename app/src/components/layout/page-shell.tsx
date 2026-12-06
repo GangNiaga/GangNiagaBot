@@ -1,5 +1,10 @@
 import { IconChevronLeft } from "@tabler/icons-react";
-import { Link, type LinkProps, useLinkProps, useRouterState } from "@tanstack/react-router";
+import {
+  Link,
+  type LinkProps,
+  useLinkProps,
+  useRouterState,
+} from "@tanstack/react-router";
 import { type ContextType, type ReactNode, useContext, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
@@ -37,7 +42,9 @@ function PageChromePublication({
   publish: NonNullable<ReactContextPublisher>;
   title: string;
 }) {
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
   const { href } = useLinkProps(back?.linkProps ?? { to: "." });
   const label = back?.label;
   useEffect(() => {

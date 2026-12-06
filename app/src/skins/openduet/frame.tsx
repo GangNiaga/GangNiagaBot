@@ -89,7 +89,9 @@ export function OpenDuetFrame({ children }: { children: ReactNode }) {
             onMenu={() => setMenuOpen(true)}
           />
         ) : (
-          <PageHeader facts={pageFacts?.pathname === pathname ? pageFacts : null} />
+          <PageHeader
+            facts={pageFacts?.pathname === pathname ? pageFacts : null}
+          />
         )}
         <main
           className={cn(

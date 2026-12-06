@@ -49,9 +49,7 @@ test("the library searches the server and shows the returned hits", async () => 
   const view = render(<LibraryPage />);
   const person = userEvent.setup({ document: window.document });
 
-  expect(
-    view.getByRole("heading", { name: "Library (Personal)" }),
-  ).toBeTruthy();
+  expect(view.getByRole("heading", { name: "Personal library" })).toBeTruthy();
 
   window.postMessage(
     { type: "access-context", context: personalContext },
@@ -99,9 +97,7 @@ test("a company scope names itself and asks the server for company data", async 
   );
 
   await waitFor(() =>
-    expect(
-      view.getByRole("heading", { name: "Library (Company)" }),
-    ).toBeTruthy(),
+    expect(view.getByRole("heading", { name: "Company library" })).toBeTruthy(),
   );
 
   await person.type(view.getByPlaceholderText("Search library..."), "invoice");
@@ -256,9 +252,7 @@ test("works with default personal context, ignores cross-origin messages, unwrap
       },
     }),
   );
-  expect(
-    view.getByRole("heading", { name: "Library (Personal)" }),
-  ).toBeTruthy();
+  expect(view.getByRole("heading", { name: "Personal library" })).toBeTruthy();
 
   await person.click(view.getByRole("button", { name: "Load Folders" }));
   await waitFor(() => expect(view.getByText("Receipts")).toBeTruthy());

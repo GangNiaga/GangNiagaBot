@@ -42,7 +42,13 @@ import { WorkflowEditor } from "./workflow-editor";
 
 export type AutomationHubTab = "workflows" | "routines" | "goals" | "history";
 
-function RoutineRunDetailList({ bm, routineId }: { bm: boolean; routineId: string }) {
+function RoutineRunDetailList({
+  bm,
+  routineId,
+}: {
+  bm: boolean;
+  routineId: string;
+}) {
   const runs = useQuery(routineRunsQueryOptions(routineId));
   if (runs.isPending) {
     return (
@@ -322,7 +328,9 @@ export function AutomationPage() {
             <BotResponsibilities />
           </section>
         ) : tab === "history" ? (
-          <section aria-label={bm ? "Sejarah pelaksanaan" : "Execution History"}>
+          <section
+            aria-label={bm ? "Sejarah pelaksanaan" : "Execution History"}
+          >
             <ExecutionHistoryPanel bm={bm} />
           </section>
         ) : (
@@ -503,7 +511,9 @@ export function AutomationPage() {
                   </PageRows>
                 ) : (
                   <p className="mt-4 text-sm text-muted-foreground">
-                    {bm ? "Tiada aliran kerja yang sepadan." : "No matching workflows."}
+                    {bm
+                      ? "Tiada aliran kerja yang sepadan."
+                      : "No matching workflows."}
                   </p>
                 )}
               </>

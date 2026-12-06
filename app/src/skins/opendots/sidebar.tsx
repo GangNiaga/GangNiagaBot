@@ -428,7 +428,7 @@ function RecentChats({
           <Input
             aria-label="Search conversations"
             autoFocus
-            className="h-8 rounded-[9px] bg-background text-[16px] md:text-sm"
+            className="h-8 rounded-[9px] bg-background text-base md:text-sm"
             onChange={(event) => setSearch(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Escape") closeSearch();
@@ -438,10 +438,7 @@ function RecentChats({
           />
         </div>
       ) : null}
-      <div
-        className="min-h-0 md:flex-1 md:overflow-y-auto"
-        ref={scrollRoot}
-      >
+      <div className="min-h-0 md:flex-1 md:overflow-y-auto" ref={scrollRoot}>
         {channels.isPending ? null : channels.error ? (
           <p className="px-3.5 py-1.5 text-xs text-(--opendots-error-ink)">
             Couldn't load your conversations. Reload the page.

@@ -212,7 +212,6 @@ function DoingPill({ line }: { line: string | null }) {
   );
 }
 
-
 /**
  * The chrome for a page opened over the app: a back disc on the left, the page's title in a glass
  * pill in the middle, and nothing on the right. No menu, no avatar and no tab bar, so a page reads

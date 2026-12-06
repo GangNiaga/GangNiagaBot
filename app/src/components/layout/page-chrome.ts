@@ -7,6 +7,6 @@ export type PageChromeFacts = {
   back: { href: string; label: string } | null;
 };
 
-export const PageChromePublisherContext = createContext<
-  Dispatch<SetStateAction<PageChromeFacts | null>> | null
->(null);
+export const PageChromePublisherContext = createContext<Dispatch<
+  SetStateAction<PageChromeFacts | null>
+> | null>(null);

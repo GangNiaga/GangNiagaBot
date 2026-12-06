@@ -297,11 +297,11 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
     <div className="mx-auto min-w-0 max-w-4xl space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-4">
         <div>
-          <p className="font-semibold text-sm">
+          <h2 className="font-semibold text-sm">
             {accessContext.scope.kind === "company"
               ? "Company library"
               : "Personal library"}
-          </p>
+          </h2>
           <p className="text-sm text-muted-foreground">
             Unified Knowledge Hub: Documents, Field Extraction Review, SOP
             Skills &amp; Memory

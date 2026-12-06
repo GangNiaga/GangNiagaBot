@@ -246,10 +246,22 @@
 
 /* Native form tokens default to 15px here. Prevent mobile focus zoom on GANGNIAGA forms. */
 @media (max-width: 767px) {
-  :root[data-brand="gangniaga"] :is(
-    :is([data-slot="input"], [data-slot="input-group-control"]):is(input:not([type]), input:is([type="text"], [type="search"], [type="email"], [type="url"], [type="tel"], [type="password"], [type="number"])),
-    textarea[data-slot="textarea"]
-  ) {
+  :root[data-brand="gangniaga"]
+    :is(
+      :is([data-slot="input"], [data-slot="input-group-control"]):is(
+        input:not([type]),
+        input:is(
+          [type="text"],
+          [type="search"],
+          [type="email"],
+          [type="url"],
+          [type="tel"],
+          [type="password"],
+          [type="number"]
+        )
+      ),
+      textarea[data-slot="textarea"]
+    ) {
     font-size: max(16px, 1rem);
   }
 }
@@ -565,7 +577,8 @@
   font-weight: 600;
   margin-bottom: 1.5rem;
 }
-:root[data-brand="gangniaga"] :where(a, button, [data-slot="button"], [data-sidebar="menu-button"]) {
+:root[data-brand="gangniaga"]
+  :where(a, button, [data-slot="button"], [data-sidebar="menu-button"]) {
   transition:
     color 0.2s ease,
     background-color 0.2s ease,
@@ -574,12 +587,19 @@
     transform 0.2s ease,
     box-shadow 0.2s ease;
 }
-:root[data-brand="gangniaga"] :where(a, button, [data-slot="button"], [data-sidebar="menu-button"]):hover {
+:root[data-brand="gangniaga"]
+  :where(a, button, [data-slot="button"], [data-sidebar="menu-button"]):hover {
   filter: brightness(1.2);
   transform: translateY(-1px);
 }
 @media (prefers-reduced-motion: reduce) {
-  :root[data-brand="gangniaga"] :where(a, button, [data-slot="button"], [data-sidebar="menu-button"]):hover {
+  :root[data-brand="gangniaga"]
+    :where(
+      a,
+      button,
+      [data-slot="button"],
+      [data-sidebar="menu-button"]
+    ):hover {
     transform: none;
   }
 }

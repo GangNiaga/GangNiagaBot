@@ -215,7 +215,9 @@ export function DesktopPetOverlay({
     const trimmed = draft.trim();
     if (!trimmed || !matchedProfile || sending) return;
     if (!onSendAuthorizedChat) {
-      setNotice("Message not sent. Open a conversation with this Bot to send it.");
+      setNotice(
+        "Message not sent. Open a conversation with this Bot to send it.",
+      );
       return;
     }
     setSending(true);
