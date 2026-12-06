@@ -691,21 +691,93 @@
   font-size: 12px;
 }
 .niaga-sign-surface {
-  background-color: var(--background);
+  display: grid;
+  min-height: 100dvh;
+  grid-template-rows: auto 1fr;
+  background: var(--background);
 }
-.niaga-sign-surface .gangniaga-lockup .gangniaga-wordmark {
-  width: 10rem;
+.niaga-sign-brand {
+  --sign-orange: #ff861f;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-content: center;
+  gap: clamp(1.25rem, 5vw, 4.5rem);
+  padding: clamp(1.25rem, 5vw, 4.5rem);
+  border-block-end: 3px solid var(--sign-orange);
+  background: #151719;
+  color: #f6f2eb;
+}
+.niaga-sign-brand .gangniaga-wordmark {
+  width: clamp(8rem, 23vw, 12rem);
+  filter: brightness(0) invert(1);
+}
+.niaga-sign-watermark {
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: -0.75rem;
+  inset-block-end: -1.65rem;
+  inline-size: clamp(7rem, 24vw, 24rem);
+  block-size: auto;
+  opacity: 0.15;
+  pointer-events: none;
+}
+.niaga-sign-series {
+  margin-block-end: 0.65rem;
+  font-size: 0.75rem;
+  color: var(--sign-orange);
+  letter-spacing: 0.08em;
+}
+.niaga-sign-tagline {
+  max-inline-size: 20ch;
+  font-size: clamp(1.24rem, 4vw, 3.3rem);
+  line-height: 1.16;
+  letter-spacing: -0.04em;
+}
+.niaga-sign-tagline span {
+  display: block;
+}
+.niaga-sign-tagline strong {
+  color: var(--sign-orange);
+}
+.niaga-sign-form {
+  align-self: start;
+  justify-self: center;
+  inline-size: min(100%, 32rem);
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+}
+.niaga-sign-form .niaga-sign-title {
+  margin: 0;
+  font-size: clamp(1.45rem, 3vw, 2.2rem);
+  line-height: 1.16;
+}
+.niaga-sign-provider {
+  min-block-size: 3rem;
+  white-space: normal;
 }
 .niaga-sign-surface .niaga-sign-about {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding-inline: 8px;
-  margin-top: 1.25rem;
-  font-size: 12px;
+  min-block-size: 3rem;
+  margin-top: 1rem;
+  font-size: 0.85rem;
   color: var(--brand-link);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+@media (min-width: 52rem) {
+  .niaga-sign-surface {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-rows: 1fr;
+  }
+  .niaga-sign-brand {
+    border-block-end: 0;
+    border-inline-end: 3px solid var(--sign-orange);
+  }
+  .niaga-sign-form {
+    align-self: center;
+  }
 }
 .niaga-grid-surface {
   background-image:

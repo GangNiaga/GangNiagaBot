@@ -3,8 +3,11 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import AgentOrb from "@/components/agents/orb/agent-orb";
-import { BrandLockup } from "@/components/edition/gangniaga-brand";
 import { ProviderLogo } from "@/components/auth/provider-logo";
+import {
+  BrandLockup,
+  GangniagaMark,
+} from "@/components/edition/gangniaga-brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -83,6 +86,7 @@ function SignScreen() {
   const [error, setError] = useState<string | null>(null);
   const { data: options } = useQuery(authProvidersQueryOptions());
   const providers = options?.providers ?? [];
+  const isGangniaga = appConfig.brand.tenantId === "gangniaga";
   const [email, setEmail] = useState("");
 
   /**
@@ -144,7 +148,11 @@ function SignScreen() {
          * that configured three has three, and none of them is the recommended one.
          */
         <Button
-          className="h-10 w-full justify-start gap-3 px-3 tracking-tight"
+          className={
+            isGangniaga
+              ? "niaga-sign-provider h-12 w-full justify-start gap-3 px-3 tracking-tight"
+              : "h-10 w-full justify-start gap-3 px-3 tracking-tight"
+          }
           disabled={opening !== null}
           key={provider}
           onClick={() => handleSignIn(provider)}
@@ -178,40 +186,74 @@ function SignScreen() {
   return (
     <div
       className={
-        appConfig.brand.tenantId === "gangniaga"
-          ? "niaga-sign-surface niaga-grid-surface flex min-h-dvh w-full flex-col items-center justify-center"
+        isGangniaga
+          ? "niaga-sign-surface"
           : "flex flex-col h-dvh w-full items-center justify-center -mt-12"
       }
     >
+      {isGangniaga && (
+        <div className="niaga-sign-brand">
+          <BrandLockup />
+          <div>
+            <p className="niaga-sign-series">THE GANG / BUSINESS OS</p>
+            <p className="niaga-sign-tagline">
+              <span>
+                Bring the <strong>GANG.</strong>
+              </span>{" "}
+              <span>
+                We’ll handle the <strong>NIAGA.</strong>
+              </span>
+            </p>
+          </div>
+          <GangniagaMark className="niaga-sign-watermark" size={384} />
+        </div>
+      )}
       <motion.div
         animate="shown"
-        className="flex-1 flex w-full max-w-82 flex-col items-center justify-center p-4"
+        className={
+          isGangniaga
+            ? "niaga-sign-form"
+            : "flex-1 flex w-full max-w-82 flex-col items-center justify-center p-4"
+        }
         initial="hidden"
         variants={{
           hidden: {},
-          shown: { transition: { staggerChildren: ENTRANCE_STAGGER_SECONDS } },
+          shown: {
+            transition: { staggerChildren: ENTRANCE_STAGGER_SECONDS },
+          },
         }}
       >
-        <motion.div
-          transition={{ duration: ENTRANCE_SECONDS, ease: EASE_OUT }}
-          variants={{ hidden, shown }}
-          className="flex items-center justify-center"
-        >
-          {appConfig.brand.tenantId === "gangniaga" ? (
-            <BrandLockup />
-          ) : (
+        {!isGangniaga && (
+          <motion.div
+            transition={{ duration: ENTRANCE_SECONDS, ease: EASE_OUT }}
+            variants={{ hidden, shown }}
+            className="flex items-center justify-center"
+          >
             <AgentOrb size="56px" />
-          )}
-        </motion.div>
+          </motion.div>
+        )}
         <motion.h1
-          className="text-2xl font-medium tracking-tight text-center mt-8"
+          className={
+            isGangniaga
+              ? "niaga-sign-title font-semibold"
+              : "text-2xl font-medium tracking-tight text-center mt-8"
+          }
           transition={{ duration: ENTRANCE_SECONDS, ease: EASE_OUT }}
           variants={{ hidden, shown }}
         >
-          Sign in to {appConfig.brand.productName}
+          {isGangniaga ? (
+            "Masuk ke ruang kerja"
+          ) : (
+            <>Sign in to {appConfig.brand.productName}</>
+          )}
         </motion.h1>
+        {isGangniaga && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            Pilih akaun untuk terus ke ruang kerja GANGNIAGA.
+          </p>
+        )}
         <motion.div
-          className="mt-8 w-full"
+          className={isGangniaga ? "mt-5 w-full" : "mt-8 w-full"}
           transition={{ duration: ENTRANCE_SECONDS, ease: EASE_OUT }}
           variants={{ hidden, shown }}
         >
@@ -284,9 +326,9 @@ function SignScreen() {
             </p>
           ) : null}
         </motion.div>
-        {appConfig.brand.tenantId === "gangniaga" && (
+        {isGangniaga && (
           <a className="niaga-sign-about" href="/welcome">
-            Meet THE GANG / About GANGNIAGA
+            Kenali THE GANG
           </a>
         )}
       </motion.div>
