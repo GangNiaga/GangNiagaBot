@@ -1,13 +1,3 @@
-import {
-  IconClockHour3,
-  IconDeviceDesktop,
-  IconLayoutSidebar,
-  IconLogout,
-  IconMenu2,
-  IconPlayerPause,
-  IconPlayerPlay,
-  IconPlus,
-} from "@/components/edition/niaga-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   Link,
@@ -18,6 +8,16 @@ import {
 import { type ReactNode, useEffect, useState } from "react";
 import AgentOrb from "@/components/agents/orb/agent-orb";
 import { BotsNavBadge } from "@/components/bot-profile/attention";
+import {
+  IconClockHour3,
+  IconDeviceDesktop,
+  IconLayoutSidebar,
+  IconLogout,
+  IconMenu2,
+  IconPlayerPause,
+  IconPlayerPlay,
+  IconPlus,
+} from "@/components/edition/niaga-icons";
 import { NavigationTarget } from "@/components/edition/team-features-dialog";
 import { OpenBotVersion } from "@/components/layout/openbot-version";
 import { SelfHostBanner } from "@/components/layout/self-host-banner";
@@ -47,6 +47,7 @@ import { botLifecycleQueryOptions } from "@/lib/bot-lifecycle/queries";
 import { useChannelEvents } from "@/lib/channels/use-channel-events";
 import { appConfig } from "@/lib/generated/application-config";
 import { type NavigationItem, useNavigationItems } from "@/lib/navigation";
+import { useUiLanguage } from "@/lib/ui-language";
 import { cn } from "@/lib/utils";
 import { queryClient } from "@/query-client";
 import { ComputerPane } from "./computer-pane";
@@ -75,6 +76,7 @@ function RailTip({
 
 /** Who is signed in, and the way out, at the foot of the rail as OpenBot keeps it in its sidebar. */
 function RailUserMenu() {
+  const bm = useUiLanguage() === "bm";
   const user = useQuery(currentUserQueryOptions());
   const navigate = useNavigate();
   const signOut = useMutation(signOutMutationOptions(queryClient));
@@ -85,7 +87,7 @@ function RailUserMenu() {
       <DropdownMenuTrigger
         render={
           <button
-            aria-label="Account"
+            aria-label={bm ? "Akaun" : "Account"}
             className="grid size-[29px] place-items-center rounded-full border border-(--opendots-avatar-line) bg-(--opendots-avatar) text-[10px] text-(--opendots-avatar-ink) outline-none focus-visible:ring-2 focus-visible:ring-ring"
             type="button"
           />
@@ -114,7 +116,7 @@ function RailUserMenu() {
               variant="destructive"
             >
               <IconLogout />
-              Sign out
+              {bm ? "Log keluar" : "Sign out"}
             </DropdownMenuItem>
           </>
         ) : null}
@@ -165,29 +167,52 @@ function Rail({
   /** Whether the rail carries the Bots badge: at desktop width, where the rail is on screen. */
   showBadge: boolean;
 }) {
+  const bm = useUiLanguage() === "bm";
   // OpenDots draws Routines itself, as its own screen just above, so not a second time from the list.
   const navigation = useNavigationItems().filter(
     (item) => item.id !== "routines",
   );
   return (
     <nav
-      aria-label="Workspace navigation"
+      aria-label={bm ? "Navigasi ruang kerja" : "Workspace navigation"}
       data-opendots-chrome
       className="flex w-12 shrink-0 flex-col items-center gap-3 border-r border-(--opendots-line) bg-(--opendots-rail) px-[5px] py-4 max-md:hidden"
     >
       {/* OpenBot's own mark where OpenDots puts its monogram; the deployment owns the identity. */}
       <Link
-        aria-label={`${appConfig.brand.productName} home`}
+        aria-label={
+          bm
+            ? `Laman utama ${appConfig.brand.productName}`
+            : `${appConfig.brand.productName} home`
+        }
         className="mb-3 grid size-9 shrink-0 place-items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
         to="/"
       >
         <AgentOrb size="26px" />
       </Link>
-      <RailTip label={navCollapsed ? "Expand sidebar" : "Collapse sidebar"}>
+      <RailTip
+        label={
+          navCollapsed
+            ? bm
+              ? "Kembangkan bar sisi"
+              : "Expand sidebar"
+            : bm
+              ? "Kuncupkan bar sisi"
+              : "Collapse sidebar"
+        }
+      >
         <button
           aria-controls="opendots-sidebar"
           aria-expanded={!navCollapsed}
-          aria-label={navCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-label={
+            navCollapsed
+              ? bm
+                ? "Kembangkan bar sisi"
+                : "Expand sidebar"
+              : bm
+                ? "Kuncupkan bar sisi"
+                : "Collapse sidebar"
+          }
           className={railButton}
           onClick={onToggleNav}
           type="button"
@@ -195,14 +220,18 @@ function Rail({
           <IconLayoutSidebar />
         </button>
       </RailTip>
-      <RailTip label="New chat">
-        <Link {...newChat} aria-label="New chat" className={railButton}>
+      <RailTip label={bm ? "Perbualan baharu" : "New chat"}>
+        <Link
+          {...newChat}
+          aria-label={bm ? "Perbualan baharu" : "New chat"}
+          className={railButton}
+        >
           <IconPlus className="size-[19px]!" />
         </Link>
       </RailTip>
-      <RailTip label="Routines">
+      <RailTip label={bm ? "Rutin" : "Routines"}>
         <Link
-          aria-label="Routines"
+          aria-label={bm ? "Rutin" : "Routines"}
           className={railButton}
           params={{ screen: "routines" }}
           to="/s/$screen"
@@ -233,13 +262,22 @@ function Rail({
  * pauses each Bot on its own, so this is that Bot's switch and only appears where there is one.
  */
 function PauseControl({ botId, name }: { botId: string; name: string }) {
+  const bm = useUiLanguage() === "bm";
   const lifecycle = useQuery(botLifecycleQueryOptions(botId));
   const setPaused = useMutation(setBotPausedMutationOptions(queryClient));
   if (!lifecycle.data) return null;
   const paused = lifecycle.data.paused;
   return (
     <button
-      aria-label={paused ? `Resume ${name}` : `Pause ${name}`}
+      aria-label={
+        paused
+          ? bm
+            ? `Sambung semula ${name}`
+            : `Resume ${name}`
+          : bm
+            ? `Jeda ${name}`
+            : `Pause ${name}`
+      }
       className="inline-flex min-h-8 min-w-8 items-center justify-center gap-[5px] rounded-md p-1 text-[12px] text-(--opendots-pause-ink) outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 [&_svg]:size-3.5"
       disabled={setPaused.isPending}
       onClick={() => setPaused.mutate({ agentId: botId, paused: !paused })}
@@ -251,7 +289,9 @@ function PauseControl({ botId, name }: { botId: string; name: string }) {
       type="button"
     >
       {paused ? <IconPlayerPlay /> : <IconPlayerPause />}
-      <span className="max-md:hidden">{paused ? "Resume" : "Pause"}</span>
+      <span className="max-md:hidden">
+        {paused ? (bm ? "Sambung semula" : "Resume") : bm ? "Jeda" : "Pause"}
+      </span>
     </button>
   );
 }
@@ -269,6 +309,7 @@ function Topbar({
   computerOpen: boolean;
   onToggleComputer: () => void;
 }) {
+  const bm = useUiLanguage() === "bm";
   const agents = useQuery(agentListQueryOptions());
   const name = botName(agents.data, place.botId);
   return (
@@ -279,7 +320,15 @@ function Topbar({
       <button
         aria-controls="opendots-sidebar"
         aria-expanded={!navCollapsed}
-        aria-label={navCollapsed ? "Show navigation" : "Hide navigation"}
+        aria-label={
+          navCollapsed
+            ? bm
+              ? "Paparkan navigasi"
+              : "Show navigation"
+            : bm
+              ? "Sembunyikan navigasi"
+              : "Hide navigation"
+        }
         className="grid size-10 shrink-0 place-items-center rounded-lg text-(--opendots-toggle-ink) outline-none transition-colors hover:bg-(--opendots-hover) focus-visible:ring-2 focus-visible:ring-ring max-md:hidden [&_svg]:size-[18px]"
         onClick={onToggleNav}
         type="button"
@@ -287,10 +336,10 @@ function Topbar({
         <IconLayoutSidebar />
       </button>
       <nav
-        aria-label="Breadcrumb"
+        aria-label={bm ? "Laluan halaman" : "Breadcrumb"}
         className="flex min-w-0 flex-1 items-center gap-[13px] text-[13px] text-(--opendots-crumb) max-md:gap-[7px]"
       >
-        <span className="shrink-0 max-md:hidden">Bots</span>
+        <span className="shrink-0 max-md:hidden">{bm ? "Bot" : "Bots"}</span>
         <span aria-hidden className="shrink-0 max-md:hidden">
           /
         </span>
@@ -321,7 +370,15 @@ function Topbar({
             "size-8 [&_svg:not([class*='size-'])]:size-[18px]",
             computerOpen && "bg-(--opendots-tab) text-foreground",
           )}
-          label={computerOpen ? "Hide computer" : "Show computer"}
+          label={
+            computerOpen
+              ? bm
+                ? "Sembunyikan komputer"
+                : "Hide computer"
+              : bm
+                ? "Paparkan komputer"
+                : "Show computer"
+          }
           onClick={onToggleComputer}
         >
           <IconDeviceDesktop />
@@ -337,6 +394,7 @@ function Topbar({
  * included, is OpenBot's own and renders as `children`.
  */
 export function OpenDotsFrame({ children }: { children: ReactNode }) {
+  const bm = useUiLanguage() === "bm";
   // One socket for the app, opened where the roster is kept live, as OpenBot's own sidebar does.
   useChannelEvents();
   const place = usePlace();
@@ -397,7 +455,7 @@ export function OpenDotsFrame({ children }: { children: ReactNode }) {
         <>
           <button
             aria-expanded={mobileOpen}
-            aria-label="Open navigation"
+            aria-label={bm ? "Buka navigasi" : "Open navigation"}
             className="fixed top-3.5 left-2.5 z-20 grid size-9 place-items-center rounded-lg text-(--opendots-menu-ink) outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[21px]"
             data-opendots-chrome
             onClick={() => setMobileOpen(true)}
@@ -417,7 +475,9 @@ export function OpenDotsFrame({ children }: { children: ReactNode }) {
               showCloseButton={false}
               side="left"
             >
-              <SheetTitle className="sr-only">Navigation</SheetTitle>
+              <SheetTitle className="sr-only">
+                {bm ? "Navigasi" : "Navigation"}
+              </SheetTitle>
               <OpenDotsSidebar
                 drawer
                 newChat={newChat}
@@ -429,7 +489,7 @@ export function OpenDotsFrame({ children }: { children: ReactNode }) {
         </>
       ) : (
         <aside
-          aria-label="Sidebar"
+          aria-label={bm ? "Bar sisi" : "Sidebar"}
           className="w-[220px] shrink-0 border-r border-(--opendots-line) bg-(--opendots-sidebar)"
           data-opendots-chrome
           hidden={navCollapsed}
@@ -470,7 +530,9 @@ export function OpenDotsFrame({ children }: { children: ReactNode }) {
                 showCloseButton={false}
                 side="right"
               >
-                <SheetTitle className="sr-only">Computer</SheetTitle>
+                <SheetTitle className="sr-only">
+                  {bm ? "Komputer" : "Computer"}
+                </SheetTitle>
                 <ComputerPane
                   defaultBotId={place.botId}
                   onClose={() => setPaneOpen(false)}

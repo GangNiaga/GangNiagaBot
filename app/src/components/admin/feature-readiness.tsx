@@ -1,3 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import {
   IconAlertCircle,
   IconArrowUpRight,
@@ -16,14 +19,12 @@ import {
   IconShieldCheck,
   IconUsers,
 } from "@/components/edition/niaga-icons";
-import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   type FeatureReadinessState,
   fetchFeatureReadiness,
 } from "@/lib/admin/feature-readiness";
+import { type AdminCopy, useAdminCopy } from "@/lib/admin-copy";
 
 function iconForFeature(id: string) {
   switch (id) {
@@ -82,19 +83,27 @@ const STATUS_BADGE: Record<
   },
 };
 
-function badgeForStatus(status: FeatureReadinessState) {
+const statusBm: Record<FeatureReadinessState, string> = {
+  loading: "Memuatkan",
+  ready: "Sedia",
+  needs_setup: "Perlu disediakan",
+  unavailable: "Tidak tersedia",
+};
+
+function badgeForStatus(status: FeatureReadinessState, t: AdminCopy) {
   const badge = STATUS_BADGE[status];
   return (
     <span
       className={`rounded-full px-2 py-0.5 font-medium text-xs whitespace-normal ${badge.className}`}
       data-status={status}
     >
-      {badge.label}
+      {t(badge.label, statusBm[status])}
     </span>
   );
 }
 
 export function FeatureReadinessPanel() {
+  const t = useAdminCopy();
   const [filter, setFilter] = useState<string>("all");
 
   const readinessQuery = useQuery({
@@ -122,9 +131,11 @@ export function FeatureReadinessPanel() {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="font-semibold text-base">Feature Readiness Panel</h2>
+            <h2 className="font-semibold text-base">
+              {t("Feature Readiness Panel", "Panel kesediaan fungsi")}
+            </h2>
             {readinessQuery.isPending ? (
-              badgeForStatus("loading")
+              badgeForStatus("loading", t)
             ) : data ? (
               <span className="rounded-full bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
                 {data.counts.ready}/{data.counts.total} ({readinessPct}%)
@@ -132,8 +143,10 @@ export function FeatureReadinessPanel() {
             ) : null}
           </div>
           <p className="mt-0.5 text-muted-foreground text-xs">
-            Live checklist and endpoint readiness across 15 core GangNiagaBot
-            capabilities.
+            {t(
+              "Live checklist and endpoint readiness across 15 core GangNiagaBot capabilities.",
+              "Senarai semak langsung untuk 15 fungsi teras GangNiagaBot.",
+            )}
           </p>
           {data ? (
             <div className="mt-2 h-1.5 w-48 max-w-full overflow-hidden rounded-full bg-muted">
@@ -149,16 +162,17 @@ export function FeatureReadinessPanel() {
           {data && (
             <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums">
               <span className="rounded bg-emerald-500/10 px-2 py-1 font-medium text-emerald-700 dark:text-emerald-400">
-                {data.counts.ready} Ready
+                {data.counts.ready} {t("Ready", "Sedia")}
               </span>
               {data.counts.needsSetup > 0 && (
                 <span className="rounded bg-amber-500/10 px-2 py-1 font-medium text-amber-700 dark:text-amber-400">
-                  {data.counts.needsSetup} Needs Setup
+                  {data.counts.needsSetup}{" "}
+                  {t("Needs Setup", "Perlu disediakan")}
                 </span>
               )}
               {data.counts.unavailable > 0 && (
                 <span className="rounded bg-destructive/10 px-2 py-1 font-medium text-destructive">
-                  {data.counts.unavailable} Unavailable
+                  {data.counts.unavailable} {t("Unavailable", "Tidak tersedia")}
                 </span>
               )}
             </div>
@@ -175,7 +189,9 @@ export function FeatureReadinessPanel() {
                 readinessQuery.isFetching ? "motion-safe:animate-spin" : ""
               }`}
             />
-            {readinessQuery.isFetching ? "Checking…" : "Re-check"}
+            {readinessQuery.isFetching
+              ? t("Checking…", "Sedang menyemak…")
+              : t("Re-check", "Semak semula")}
           </Button>
         </div>
       </div>
@@ -183,13 +199,19 @@ export function FeatureReadinessPanel() {
       {/* Filter Tabs */}
       <div className="mt-3 flex flex-wrap gap-2">
         {[
-          { key: "all", label: "All Features" },
-          { key: "needs_attention", label: "Needs Action" },
-          { key: "organization", label: "Organization" },
-          { key: "access", label: "Access & Computers" },
-          { key: "capabilities", label: "AI Capabilities" },
-          { key: "people", label: "People & Access" },
-          { key: "governance", label: "Governance" },
+          { key: "all", label: t("All Features", "Semua fungsi") },
+          {
+            key: "needs_attention",
+            label: t("Needs Action", "Perlu tindakan"),
+          },
+          { key: "organization", label: t("Organization", "Organisasi") },
+          {
+            key: "access",
+            label: t("Access & Computers", "Akses dan komputer"),
+          },
+          { key: "capabilities", label: t("AI Capabilities", "Keupayaan AI") },
+          { key: "people", label: t("People & Access", "Ahli dan akses") },
+          { key: "governance", label: t("Governance", "Tadbir urus") },
         ].map((tab) => (
           <button
             className={`min-w-0 rounded-md px-2.5 py-1 text-xs transition-colors ${
@@ -210,7 +232,10 @@ export function FeatureReadinessPanel() {
       {readinessQuery.isPending && (
         <div className="py-8 text-center text-muted-foreground text-sm">
           <IconRefresh className="mx-auto mb-2 h-5 w-5 motion-safe:animate-spin" />
-          Collecting module readiness status…
+          {t(
+            "Collecting module readiness status…",
+            "Menyemak kesediaan fungsi…",
+          )}
         </div>
       )}
 
@@ -218,9 +243,19 @@ export function FeatureReadinessPanel() {
         <div className="mt-4 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-destructive text-sm">
           <div className="flex items-center gap-2 font-medium">
             <IconAlertCircle className="h-4 w-4" />
-            <span>Failed to check feature readiness.</span>
+            <span>
+              {t(
+                "Failed to check feature readiness.",
+                "Kesediaan fungsi gagal disemak.",
+              )}
+            </span>
           </div>
-          <p className="mt-1 text-xs">{readinessQuery.error?.message}</p>
+          <p className="mt-1 text-xs">
+            {t(
+              readinessQuery.error?.message ?? "",
+              "Cuba semak semula selepas sambungan dipulihkan.",
+            )}
+          </p>
         </div>
       )}
 
@@ -229,7 +264,10 @@ export function FeatureReadinessPanel() {
         <div className="mt-4">
           {items.length === 0 ? (
             <div className="rounded-lg border p-4 text-center text-muted-foreground text-xs">
-              No features in this category require attention.
+              {t(
+                "No features in this category require attention.",
+                "Tiada fungsi dalam kategori ini memerlukan perhatian.",
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
@@ -247,16 +285,16 @@ export function FeatureReadinessPanel() {
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-medium text-sm">
-                            {item.name}
+                            {t(item.name, item.nameBm ?? item.name)}
                           </span>
-                          {badgeForStatus(item.status)}
+                          {badgeForStatus(item.status, t)}
                         </div>
                         <p className="mt-1 text-muted-foreground text-xs leading-relaxed">
-                          {item.summary}
+                          {t(item.summary, item.summaryBm ?? item.summary)}
                         </p>
                         {item.detail && (
                           <p className="mt-1 truncate font-mono text-muted-foreground/80 text-[11px]">
-                            {item.detail}
+                            {t(item.detail, item.detailBm ?? item.detail)}
                           </p>
                         )}
                         {item.fixAction && (
@@ -268,15 +306,17 @@ export function FeatureReadinessPanel() {
                                 rel="noreferrer"
                                 target="_blank"
                               >
-                                <span>Setup guide</span>
+                                <span>
+                                  {t("Setup guide", "Panduan persediaan")}
+                                </span>
                                 <IconArrowUpRight className="h-3 w-3" />
                               </a>
                             )}
                             {item.fixAction.envVars &&
                               item.fixAction.envVars.length > 0 && (
                                 <span className="font-mono text-muted-foreground text-[10px]">
-                                  (Required: {item.fixAction.envVars.join(", ")}
-                                  )
+                                  ({t("Required:", "Diperlukan:")}{" "}
+                                  {item.fixAction.envVars.join(", ")})
                                 </span>
                               )}
                           </div>
@@ -288,7 +328,7 @@ export function FeatureReadinessPanel() {
                       <Button
                         render={(props) => (
                           <Link to={item.targetLink} {...props}>
-                            <span>Configure</span>
+                            <span>{t("Configure", "Tetapkan")}</span>
                             <IconArrowUpRight className="ml-1 h-3 w-3" />
                           </Link>
                         )}

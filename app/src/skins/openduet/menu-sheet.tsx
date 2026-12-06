@@ -1,3 +1,12 @@
+import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
+import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import { type ReactNode, useId, useRef, useState } from "react";
+import { isUnread, pinnedFirst } from "@/components/app-sidebar/app-sidebar";
+import { ChannelPagination } from "@/components/app-sidebar/channel-pagination";
+import { waitingOnYou } from "@/components/bot-profile/attention";
+import { ChannelAvatar } from "@/components/channels/avatar";
+import { DeleteConversationDialog } from "@/components/channels/delete-conversation-dialog";
+import { BrandName } from "@/components/edition/brand-name";
 import {
   IconChevronRight,
   IconLogout,
@@ -8,15 +17,6 @@ import {
   IconStack2,
   IconTrash,
 } from "@/components/edition/niaga-icons";
-import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
-import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { type ReactNode, useId, useRef, useState } from "react";
-import { isUnread, pinnedFirst } from "@/components/app-sidebar/app-sidebar";
-import { ChannelPagination } from "@/components/app-sidebar/channel-pagination";
-import { waitingOnYou } from "@/components/bot-profile/attention";
-import { ChannelAvatar } from "@/components/channels/avatar";
-import { DeleteConversationDialog } from "@/components/channels/delete-conversation-dialog";
-import { BrandName } from "@/components/edition/brand-name";
 import { NavigationTarget } from "@/components/edition/team-features-dialog";
 import {
   ContextMenu,
@@ -46,6 +46,7 @@ import { appConfig } from "@/lib/generated/application-config";
 import { isNavigationLink, useNavigationItems } from "@/lib/navigation";
 import { relativeTime } from "@/lib/relative-time";
 import { useMessageListEmphasis } from "@/lib/settings/message-list";
+import { useUiLanguage } from "@/lib/ui-language";
 import { cn } from "@/lib/utils";
 import { queryClient } from "@/query-client";
 import { FOCUS } from "./kit";
@@ -98,6 +99,7 @@ export function MenuSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const bm = useUiLanguage() === "bm";
   const navigate = useNavigate();
   const { data: user } = useQuery(currentUserQueryOptions());
   const signOut = useMutation(signOutMutationOptions(queryClient));
@@ -150,7 +152,14 @@ export function MenuSheet({
             >
               <IconStack2 size={24} stroke={1.9} />
             </span>
-            <RowText line="Start a conversation with any Bot" name="Chat" />
+            <RowText
+              line={
+                bm
+                  ? "Mulakan perbualan dengan mana-mana Bot"
+                  : "Start a conversation with any Bot"
+              }
+              name={bm ? "Sembang" : "Chat"}
+            />
           </Link>
           <div className="mt-1 flex min-h-0 flex-1 flex-col">
             <div
@@ -162,7 +171,9 @@ export function MenuSheet({
                   className="openduet-type-sub px-3 py-2 text-openduet-problem"
                   role="alert"
                 >
-                  Couldn't load your conversations. Reload the page.
+                  {bm
+                    ? "Perbualan anda tidak dapat dimuatkan. Muat semula halaman."
+                    : "Couldn't load your conversations. Reload the page."}
                 </p>
               ) : conversations.length > 0 ? (
                 /*
@@ -170,7 +181,7 @@ export function MenuSheet({
                  * these are the conversations Chat has held, not places beside it.
                  */
                 <ul
-                  aria-label="Conversations"
+                  aria-label={bm ? "Perbualan" : "Conversations"}
                   className="ml-[21px] flex flex-col border-openduet-ink-3/40 border-l pl-1.5"
                 >
                   {conversations.map((channel) => (
@@ -193,7 +204,7 @@ export function MenuSheet({
               to="/channel/new"
             >
               <IconPlus size={22} stroke={1.8} />
-              New conversation
+              {bm ? "Perbualan baharu" : "New conversation"}
             </Link>
           </div>
           <div className="mt-2 flex shrink-0 flex-col border-openduet-hair border-t pt-2">
@@ -216,7 +227,7 @@ export function MenuSheet({
                   size={22}
                   stroke={1.8}
                 />
-                Manage
+                {bm ? "Urus" : "Manage"}
                 {/* Closed, the group would hide what waits on the person, so Manage carries it. */}
                 {manageOpen ? null : <AccentBadge />}
               </button>
@@ -263,7 +274,13 @@ export function MenuSheet({
                 type="button"
               >
                 <IconLogout size={22} stroke={1.8} />
-                {signOut.isPending ? "Signing out…" : "Sign out"}
+                {signOut.isPending
+                  ? bm
+                    ? "Sedang log keluar…"
+                    : "Signing out…"
+                  : bm
+                    ? "Log keluar"
+                    : "Sign out"}
               </button>
             ) : null}
           </div>
@@ -279,13 +296,18 @@ export function MenuSheet({
  * only news is something unread.
  */
 function AccentBadge() {
+  const bm = useUiLanguage() === "bm";
   const attention = useQuery(botAttentionQueryOptions());
   const bots = attention.data ?? [];
   const waiting = bots.reduce((total, bot) => total + waitingOnYou(bot), 0);
   if (waiting > 0)
     return (
       <span
-        aria-label={`${waiting} ${waiting === 1 ? "thing needs" : "things need"} you`}
+        aria-label={
+          bm
+            ? `${waiting} perkara perlu tindakan anda`
+            : `${waiting} ${waiting === 1 ? "thing needs" : "things need"} you`
+        }
         className="openduet-type-caption ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-openduet-accent px-1.5 font-semibold text-openduet-on-accent tabular-nums"
         role="img"
       >
@@ -295,7 +317,7 @@ function AccentBadge() {
   if (bots.some((bot) => bot.unread > 0))
     return (
       <span
-        aria-label="Unread messages"
+        aria-label={bm ? "Mesej belum dibaca" : "Unread messages"}
         className="ml-auto size-2 rounded-full bg-openduet-accent"
         role="img"
       />
@@ -345,6 +367,7 @@ function ConversationRow({
   channel: ChannelSummary;
   onOpen: () => void;
 }) {
+  const bm = useUiLanguage() === "bm";
   const emphasis = useMessageListEmphasis();
   const navigate = useNavigate();
   const bots = useQuery(agentListQueryOptions());
@@ -361,7 +384,10 @@ function ConversationRow({
   const setPinned = useMutation(setChannelPinnedMutationOptions(queryClient));
   const [confirming, setConfirming] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const title = channel.summary || untitledLine(channel) || "New conversation";
+  const title =
+    channel.summary ||
+    untitledLine(channel) ||
+    (bm ? "Perbualan baharu" : "New conversation");
   const when = channel.lastMessageAt
     ? relativeTime(channel.lastMessageAt)
     : null;
@@ -389,14 +415,14 @@ function ConversationRow({
             <RowText line={line} name={name} strong={unread} />
             {channel.pinned ? (
               <IconPinFilled
-                aria-label="Pinned"
+                aria-label={bm ? "Disematkan" : "Pinned"}
                 className="shrink-0 text-openduet-ink-3"
                 size={14}
               />
             ) : null}
             {unread ? (
               <span
-                aria-label="Unread"
+                aria-label={bm ? "Belum dibaca" : "Unread"}
                 className="size-2 shrink-0 rounded-full bg-openduet-accent"
                 role="img"
               />
@@ -414,14 +440,20 @@ function ConversationRow({
             }}
           >
             {channel.pinned ? <IconPinnedOff /> : <IconPin />}
-            {channel.pinned ? "Unpin conversation" : "Pin conversation"}
+            {channel.pinned
+              ? bm
+                ? "Nyahsemat perbualan"
+                : "Unpin conversation"
+              : bm
+                ? "Sematkan perbualan"
+                : "Pin conversation"}
           </ContextMenuItem>
           <ContextMenuItem
             onClick={() => setConfirming(true)}
             variant="destructive"
           >
             <IconTrash />
-            Delete conversation…
+            {bm ? "Padam perbualan…" : "Delete conversation…"}
           </ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>

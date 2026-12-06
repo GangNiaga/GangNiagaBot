@@ -2,6 +2,7 @@ import { IconMessageCircle } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { approvalInboxOptions } from "@/lib/approvals";
+import { useUiLanguage } from "@/lib/ui-language";
 import { cn } from "@/lib/utils";
 import { IconTasksList } from "./icons";
 import { FOCUS } from "./kit";
@@ -17,20 +18,26 @@ const TAB =
  * lists them, so the badge and the screen never disagree.
  */
 export function TabBar({ current }: { current: OpenDuetTab }) {
+  const bm = useUiLanguage() === "bm";
   const inbox = useQuery(approvalInboxOptions());
   const waiting = waitingCount(inbox.data);
   const tabs = [
-    { id: "chat" as const, label: "Chat", Glyph: IconMessageCircle, badge: 0 },
+    {
+      id: "chat" as const,
+      label: bm ? "Sembang" : "Chat",
+      Glyph: IconMessageCircle,
+      badge: 0,
+    },
     {
       id: "tasks" as const,
-      label: "Tasks",
+      label: bm ? "Tugasan" : "Tasks",
       Glyph: IconTasksList,
       badge: waiting,
     },
   ];
   return (
     <nav
-      aria-label="Main"
+      aria-label={bm ? "Utama" : "Main"}
       className="openduet-glass absolute inset-x-0 bottom-[max(22px,env(safe-area-inset-bottom))] z-20 mx-auto flex h-16 w-[236px] max-w-[calc(100%-32px)] gap-0.5 rounded-[32px] p-[5px] shadow-openduet-glass"
     >
       {tabs.map(({ id, label, Glyph, badge }) => {
@@ -68,7 +75,9 @@ export function TabBar({ current }: { current: OpenDuetTab }) {
             ? "bg-openduet-tile text-openduet-ink"
             : "text-openduet-ink-2 hover:text-openduet-ink",
         );
-        const name = badge ? `${label}, ${badge} waiting` : label;
+        const name = badge
+          ? `${label}, ${badge} ${bm ? "menunggu" : "waiting"}`
+          : label;
         return id === "chat" ? (
           <Link
             activeOptions={{ exact: true }}

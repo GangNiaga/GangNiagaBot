@@ -1,3 +1,6 @@
+import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import {
   IconLock,
   IconSearch,
@@ -5,9 +8,6 @@ import {
   IconUser,
   IconUsers,
 } from "@/components/edition/niaga-icons";
-import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import {
   PageEmpty,
   PageRows,
@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
+import { type AdminCopy, useAdminCopy } from "@/lib/admin-copy";
 import { currentUserQueryOptions } from "@/lib/auth/queries";
 import { terminateMemberComputersMutationOptions } from "@/lib/enterprise/mutations";
 import {
@@ -54,23 +55,27 @@ const PROVIDER_NAMES: Record<string, string> = {
  * The address is the title, so this is everything else worth knowing at a glance while deciding
  * whether somebody should still have access.
  */
-function describe(person: Person): string {
+function describe(person: Person, t: AdminCopy): string {
   const providers = person.providers
     .map((provider) => PROVIDER_NAMES[provider] ?? provider)
     .join(", ");
   const when = person.lastSignedInAt
-    ? `last signed in ${new Date(person.lastSignedInAt).toLocaleDateString()}`
-    : "never signed in";
+    ? t(
+        `last signed in ${new Date(person.lastSignedInAt).toLocaleDateString()}`,
+        `Log masuk terakhir ${new Date(person.lastSignedInAt).toLocaleDateString("ms-MY")}`,
+      )
+    : t("never signed in", "Belum pernah log masuk");
 
   if (person.revoked)
-    return `Access removed · ${providers || "no provider"} · ${when}`;
+    return `${t("Access removed", "Akses ditarik balik")} · ${providers || t("no provider", "Tiada penyedia")} · ${when}`;
   if (person.configuredAdmin) {
-    return `Admin by configuration · ${when}`;
+    return `${t("Admin by configuration", "Pentadbir mengikut konfigurasi")} · ${when}`;
   }
-  return `${providers || "no provider"} · ${when}`;
+  return `${providers || t("no provider", "Tiada penyedia")} · ${when}`;
 }
 
 function PeoplePage() {
+  const t = useAdminCopy();
   const [search, setSearch] = useState("");
   /*
    * Debounced, so typing a name is one request rather than one per keystroke against an aggregate
@@ -96,26 +101,35 @@ function PeoplePage() {
 
   return (
     <PageShell
-      description="Manage access for people who have signed in. Only admins can access the Admin pages."
-      title="People"
+      description={t(
+        "Manage access for people who have signed in. Only admins can access the Admin pages.",
+        "Urus akses ahli yang telah log masuk. Hanya pentadbir boleh membuka halaman Pentadbir.",
+      )}
+      title={t("People", "Ahli")}
     >
       <PageSection
-        description="Addresses in INITIAL_ADMIN_EMAILS are always admins. You can't change them here."
-        title="Who is here"
+        description={t(
+          "Addresses in INITIAL_ADMIN_EMAILS are always admins. You can't change them here.",
+          "Alamat dalam INITIAL_ADMIN_EMAILS sentiasa mempunyai peranan pentadbir. Peranan ini tidak boleh diubah di sini.",
+        )}
+        title={t("Who is here", "Senarai ahli")}
       >
         {failure ? (
           <p className="mt-4 text-destructive text-sm" role="alert">
-            {failure.message}
+            {t(
+              failure.message,
+              failure instanceof PersonAccessPartialError
+                ? "Akses telah ditarik balik, tetapi pembersihan belum selesai. Pilih Cuba pembersihan semula tanpa memulihkan akses."
+                : "Tindakan pada ahli gagal. Cuba lagi.",
+            )}
           </p>
         ) : null}
         {terminate.data ? (
           <p className="mt-4 text-muted-foreground text-sm" role="status">
-            Stopped {terminate.data.stopped.length}{" "}
-            {terminate.data.stopped.length === 1 ? "computer" : "computers"}
-            {terminate.data.failed.length > 0
-              ? `. ${terminate.data.failed.length} couldn't be stopped`
-              : ""}
-            . Their disks are kept.
+            {t(
+              `Stopped ${terminate.data.stopped.length} ${terminate.data.stopped.length === 1 ? "computer" : "computers"}${terminate.data.failed.length > 0 ? `. ${terminate.data.failed.length} couldn't be stopped` : ""}. Their disks are kept.`,
+              `${terminate.data.stopped.length} komputer dihentikan${terminate.data.failed.length > 0 ? `. ${terminate.data.failed.length} tidak dapat dihentikan` : ""}. Cakera mereka dikekalkan.`,
+            )}
           </p>
         ) : null}
         {/*
@@ -123,25 +137,41 @@ function PeoplePage() {
           is the opposite of what somebody looking for a colleague needs.
         */}
         <Input
-          aria-label="Search people"
+          aria-label={t("Search people", "Cari ahli")}
           className="mt-4"
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search by name or address"
+          placeholder={t(
+            "Search by name or address",
+            "Cari mengikut nama atau alamat e-mel",
+          )}
           value={search}
         />
 
         {people.isPending ? null : people.error ? (
           <p className="mt-4 text-destructive text-sm" role="alert">
-            Couldn't load people. Reload the page.
+            {t(
+              "Couldn't load people. Reload the page.",
+              "Senarai ahli gagal dimuatkan. Muat semula halaman.",
+            )}
           </p>
         ) : rows.length === 0 ? (
           <PageEmpty
             icon={query ? IconSearch : IconUsers}
-            title={query ? "No matches" : "Nobody has signed in yet"}
+            title={
+              query
+                ? t("No matches", "Tiada padanan")
+                : t("Nobody has signed in yet", "Belum ada ahli yang log masuk")
+            }
           >
             {query
-              ? `Nobody matches "${query}".`
-              : "People show here once they do."}
+              ? t(
+                  `Nobody matches "${query}".`,
+                  `Tiada ahli sepadan dengan “${query}”.`,
+                )
+              : t(
+                  "People show here once they do.",
+                  "Ahli dipaparkan selepas mereka log masuk.",
+                )}
           </PageEmpty>
         ) : (
           <PageRows>
@@ -161,28 +191,30 @@ function PeoplePage() {
                         <IconUser />
                       )}
                     </ItemMedia>
-                    <ItemContent>
+                    <ItemContent className="min-w-0 break-words">
                       <ItemTitle>{person.name ?? person.email}</ItemTitle>
                       <ItemDescription>
                         {person.name ? `${person.email} · ` : ""}
-                        {describe(person)}
+                        {describe(person, t)}
                       </ItemDescription>
                     </ItemContent>
-                    <ItemActions>
+                    <ItemActions className="min-w-0 basis-full flex-wrap gap-2 md:basis-auto">
                       {/*
                        * Removing access is the louder decision, so it is a button rather than a
                        * second switch: two switches on one row invites somebody to flip the wrong
                        * one, and these two do very different things.
                        */}
                       <Button
+                        className="min-h-11 md:min-h-8"
                         disabled={terminate.isPending}
                         onClick={() => terminate.mutate(person.id)}
                         size="sm"
                         variant="outline"
                       >
-                        Stop computers
+                        {t("Stop computers", "Hentikan komputer")}
                       </Button>
                       <Button
+                        className="min-h-11 md:min-h-8"
                         disabled={busy || isSelf || person.configuredAdmin}
                         onClick={() =>
                           setAccess.mutate({
@@ -193,11 +225,14 @@ function PeoplePage() {
                         size="sm"
                         variant={person.revoked ? "outline" : "destructive"}
                       >
-                        {person.revoked ? "Restore" : "Remove"}
+                        {person.revoked
+                          ? t("Restore", "Pulihkan akses")
+                          : t("Remove", "Tarik balik akses")}
                       </Button>
                       {setAccess.error instanceof PersonAccessPartialError &&
                       setAccess.variables?.userId === person.id ? (
                         <Button
+                          className="min-h-11 md:min-h-8"
                           disabled={busy || isSelf || person.configuredAdmin}
                           onClick={() =>
                             setAccess.mutate({
@@ -209,11 +244,15 @@ function PeoplePage() {
                           type="button"
                           variant="outline"
                         >
-                          Retry cleanup
+                          {t("Retry cleanup", "Cuba pembersihan semula")}
                         </Button>
                       ) : null}
                       <Switch
-                        aria-label={`Admin: ${person.email}`}
+                        className="mx-2 my-2"
+                        aria-label={t(
+                          `Admin: ${person.email}`,
+                          `Pentadbir: ${person.email}`,
+                        )}
                         checked={person.role === "admin"}
                         disabled={busy || person.configuredAdmin || isSelf}
                         onCheckedChange={(checked) =>
@@ -244,7 +283,9 @@ function PeoplePage() {
             size="sm"
             variant="outline"
           >
-            {people.isFetchingNextPage ? "Loading…" : "Show more"}
+            {people.isFetchingNextPage
+              ? t("Loading…", "Memuatkan…")
+              : t("Show more", "Papar lagi")}
           </Button>
         ) : null}
       </PageSection>

@@ -1,3 +1,7 @@
+import { Link, type LinkOptions } from "@tanstack/react-router";
+import type * as React from "react";
+import { useState } from "react";
+import { BrandLockup } from "@/components/edition/gangniaga-brand";
 import {
   IconArrowLeft,
   IconBrain,
@@ -20,9 +24,6 @@ import {
   IconUsers,
   IconZoomQuestion,
 } from "@/components/edition/niaga-icons";
-import { Link, type LinkOptions } from "@tanstack/react-router";
-import type * as React from "react";
-import { useState } from "react";
 import {
   Sidebar,
   SidebarContent,
@@ -34,7 +35,7 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { BrandLockup } from "@/components/edition/gangniaga-brand";
+import { adminNavigationCopy, useAdminCopy } from "@/lib/admin-copy";
 import { managePaths } from "@/lib/manage-paths";
 
 const appLinkOptions = { to: "/" } satisfies LinkOptions;
@@ -173,6 +174,7 @@ export function AdminSidebar({
   defaultAdvancedOpen = false,
   ...props
 }: React.ComponentProps<typeof Sidebar> & { defaultAdvancedOpen?: boolean }) {
+  const t = useAdminCopy();
   const [showAdvanced, setShowAdvanced] = useState(defaultAdvancedOpen);
   return (
     <Sidebar variant="inset" {...props}>
@@ -193,7 +195,7 @@ export function AdminSidebar({
               render={(props) => (
                 <Link {...appLinkOptions} {...props}>
                   <IconArrowLeft className="mr-2 h-4 w-4" />
-                  Back to app
+                  {t("Back to app", "Kembali ke aplikasi")}
                 </Link>
               )}
             />
@@ -216,7 +218,7 @@ export function AdminSidebar({
                     activeProps={{ className: "bg-foreground/5" }}
                     {...props}
                   >
-                    Overview
+                    {t("Overview", "Gambaran keseluruhan")}
                   </Link>
                 )}
               />
@@ -224,11 +226,13 @@ export function AdminSidebar({
           </SidebarMenu>
         </SidebarGroup>
         {GROUPS.map((group) => (
-          <SidebarGroup key={group.label}>
-            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+          <SidebarGroup key={adminNavigationCopy(group.label, t)}>
+            <SidebarGroupLabel>
+              {adminNavigationCopy(group.label, t)}
+            </SidebarGroupLabel>
             <SidebarMenu className="gap-px">
               {group.items.map((item) => (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={adminNavigationCopy(item.title, t)}>
                   <SidebarMenuButton
                     render={(props) => (
                       <Link
@@ -237,7 +241,7 @@ export function AdminSidebar({
                         {...props}
                       >
                         <item.icon className="mr-2 h-4 w-4" />
-                        {item.title}
+                        {adminNavigationCopy(item.title, t)}
                       </Link>
                     )}
                   />
@@ -255,7 +259,7 @@ export function AdminSidebar({
                 onClick={() => setShowAdvanced((prev) => !prev)}
                 className="justify-between text-xs font-medium text-muted-foreground hover:text-foreground"
               >
-                <span>Advanced / Lanjutan</span>
+                <span>{t("Advanced", "Lanjutan")}</span>
                 {showAdvanced ? (
                   <IconChevronDown className="h-3.5 w-3.5" />
                 ) : (
@@ -265,7 +269,7 @@ export function AdminSidebar({
             </SidebarMenuItem>
             {showAdvanced
               ? ADVANCED_ITEMS.map((item) => (
-                  <SidebarMenuItem key={item.title}>
+                  <SidebarMenuItem key={adminNavigationCopy(item.title, t)}>
                     <SidebarMenuButton
                       render={(props) => (
                         <Link
@@ -274,7 +278,7 @@ export function AdminSidebar({
                           {...props}
                         >
                           <item.icon className="mr-2 h-4 w-4" />
-                          {item.title}
+                          {adminNavigationCopy(item.title, t)}
                         </Link>
                       )}
                     />

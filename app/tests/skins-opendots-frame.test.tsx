@@ -22,6 +22,7 @@ import userEvent from "@testing-library/user-event";
 import { AbstractAvatar } from "@/components/agents/abstract-avatar";
 import { appConfig } from "@/lib/generated/application-config";
 import { isNavigationLink, NAVIGATION, navigationFor } from "@/lib/navigation";
+import { setUiLanguage } from "@/lib/ui-language";
 import { queryClient } from "@/query-client";
 import { opendots } from "@/skins/opendots";
 import { DEFAULT_SKIN, setSkin } from "@/skins/store";
@@ -302,6 +303,41 @@ function hrefs(container: HTMLElement) {
 }
 
 describe("OpenDots frame", () => {
+  test("changes drawer navigation to BM and back without changing links", async () => {
+    const viewport = (
+      window as unknown as {
+        happyDOM: {
+          setViewport: (size: { width: number; height: number }) => void;
+        };
+      }
+    ).happyDOM;
+    viewport.setViewport({ width: 390, height: 844 });
+    try {
+      const { view, user } = draw("/");
+      await view.findByRole("button", { name: "Open navigation" });
+      act(() => setUiLanguage("bm"));
+      await user.click(
+        await view.findByRole("button", { name: "Buka navigasi" }),
+      );
+      const drawer = within(
+        await view.findByRole("dialog", { name: "Navigasi" }),
+      );
+      expect(
+        drawer
+          .getByRole("link", { name: "Perbualan baharu" })
+          .getAttribute("href"),
+      ).toBe("/channel/new");
+      await drawer.findByText("Planning the Lisbon trip");
+      act(() => setUiLanguage("en"));
+      expect(
+        drawer.getByRole("link", { name: "New chat" }).getAttribute("href"),
+      ).toBe("/channel/new");
+    } finally {
+      act(() => setUiLanguage("en"));
+      viewport.setViewport({ width: 1024, height: 768 });
+    }
+  });
+
   test("BOTS lists the Bots OpenBot's agent list returns, in the roster's order", async () => {
     const { view } = draw("/");
     const list = await view.findByRole("navigation", { name: "Your Bots" });

@@ -12,10 +12,13 @@ export type FeatureStatus = FeatureReadinessState;
 export type FeatureReadinessItem = {
   id: string;
   name: string;
+  nameBm?: string;
   group: "access" | "capabilities" | "people" | "governance" | "organization";
   status: FeatureReadinessState;
   summary: string;
+  summaryBm?: string;
   detail?: string;
+  detailBm?: string;
   targetLink: string;
   fixAction?: {
     label: string;
@@ -327,6 +330,13 @@ export async function fetchFeatureReadiness(
                 "Core deployment setup check requires attention."
               : "Admin status or setup checklist endpoint is unavailable.",
         detail: intelligenceCheck.row?.detail,
+        nameBm: "Gambaran keseluruhan dan status",
+        summaryBm:
+          overviewStatus === "ready"
+            ? "Status Pentadbir dan senarai semak pemasangan bertindak balas seperti biasa."
+            : overviewStatus === "needs_setup"
+              ? "Semakan asas pemasangan memerlukan perhatian."
+              : "Status Pentadbir atau senarai semak pemasangan tidak tersedia.",
         targetLink: "/admin",
         fixAction: fixActionFromSetupRow(
           intelligenceCheck.row,
@@ -349,6 +359,16 @@ export async function fetchFeatureReadiness(
         detail: orgProbe.ok
           ? `${orgTemplatesCount} templates, ${orgRolesCount} roles loaded.`
           : "GET /api/admin/organization-templates failed.",
+        nameBm: "Templat organisasi",
+        summaryBm:
+          orgStatus === "ready"
+            ? `${orgTemplatesCount} templat organisasi sedia digunakan.`
+            : orgStatus === "needs_setup"
+              ? "Katalog organisasi belum mempunyai templat."
+              : "Perkhidmatan templat organisasi tidak tersedia.",
+        detailBm: orgProbe.ok
+          ? `${orgTemplatesCount} templat, ${orgRolesCount} peranan dimuatkan.`
+          : "GET /api/admin/organization-templates gagal.",
         targetLink: "/admin/organization",
       },
 
@@ -370,6 +390,18 @@ export async function fetchFeatureReadiness(
         detail: fleetProbe.ok
           ? `Isolation mode: ${fleetProbe.data.isolation || "shared"}. ${fleetComputers.length} computers detected.`
           : "GET /api/computers/fleet failed.",
+        nameBm: "Komputer (skrin dan terminal)",
+        summaryBm:
+          computerStatus === "ready"
+            ? runningComputers > 0
+              ? `${runningComputers} komputer Bot berjalan.`
+              : "Komputer Bot sedia."
+            : computerStatus === "needs_setup"
+              ? "Tiada komputer Bot sedang berjalan."
+              : "Perkhidmatan komputer Bot tidak tersedia.",
+        detailBm: fleetProbe.ok
+          ? `Mod pengasingan: ${fleetProbe.data.isolation || "shared"}. ${fleetComputers.length} komputer dikesan.`
+          : "GET /api/computers/fleet gagal.",
         targetLink: "/admin/computers",
         fixAction: fixActionFromSetupRow(
           computerCheck.row,
@@ -392,6 +424,16 @@ export async function fetchFeatureReadiness(
         detail: credentialsProbe.ok
           ? `${credentialsList.length} credential entries returned.`
           : "GET /api/admin/credentials failed.",
+        nameBm: "Kelayakan akses",
+        summaryBm:
+          credentialsStatus === "ready"
+            ? `${credentialsList.length} kelayakan akses dikonfigurasi.`
+            : credentialsStatus === "needs_setup"
+              ? "Belum ada kelayakan akses dikonfigurasi."
+              : "Storan kelayakan akses tidak tersedia.",
+        detailBm: credentialsProbe.ok
+          ? `${credentialsList.length} rekod kelayakan akses ditemui.`
+          : "GET /api/admin/credentials gagal.",
         targetLink: "/admin/credentials",
       },
 
@@ -410,6 +452,16 @@ export async function fetchFeatureReadiness(
         detail: policyProbe.ok
           ? `Mode: ${policyProbe.data.mode ?? "unknown"} (${policyRulesCount} rules).`
           : "GET /api/computers/policy failed.",
+        nameBm: "Had tindakan",
+        summaryBm:
+          boundariesStatus === "ready"
+            ? "Dasar had tindakan Bot sedang dikuatkuasakan."
+            : boundariesStatus === "needs_setup"
+              ? "Dasar had tindakan dalam mod ujian dan belum dikuatkuasakan."
+              : "Perkhidmatan dasar had tindakan tidak tersedia.",
+        detailBm: policyProbe.ok
+          ? `Mod: ${policyProbe.data.mode ?? "unknown"} (${policyRulesCount} peraturan).`
+          : "GET /api/computers/policy gagal.",
         targetLink: "/admin/boundaries",
       },
 
@@ -428,6 +480,16 @@ export async function fetchFeatureReadiness(
         detail: approvalsProbe.ok
           ? `${approvalsProbe.data.requests?.length ?? 0} queued approval requests.`
           : "GET /api/approvals failed.",
+        nameBm: "Kelulusan",
+        summaryBm:
+          approvalsStatus === "ready"
+            ? "Pengesahan oleh manusia diaktifkan sebelum tindakan tertentu."
+            : approvalsStatus === "needs_setup"
+              ? "Kelulusan kini dinyahaktifkan."
+              : "Perkhidmatan kelulusan tidak tersedia.",
+        detailBm: approvalsProbe.ok
+          ? `${approvalsProbe.data.requests?.length ?? 0} permintaan kelulusan menunggu.`
+          : "GET /api/approvals gagal.",
         targetLink: "/admin/approvals",
       },
 
@@ -448,6 +510,13 @@ export async function fetchFeatureReadiness(
           modelCheck.row?.status === "not_checked"
             ? `${modelCheck.row.detail} (Not yet verified against provider.)`
             : modelCheck.row?.detail,
+        nameBm: "Penyedia dan model",
+        summaryBm:
+          providersStatus === "ready"
+            ? "Penyedia model AI teras disahkan boleh memproses permintaan."
+            : providersStatus === "needs_setup"
+              ? "Penyedia model memerlukan persediaan atau pengesahan."
+              : "Senarai semak penyedia model tidak tersedia.",
         targetLink: "/admin/providers",
         fixAction: fixActionFromSetupRow(
           modelCheck.row,
@@ -469,6 +538,13 @@ export async function fetchFeatureReadiness(
                 "No plugins connected or external app broker configured yet."
               : "Plugins service is unavailable.",
         detail: appsCheck.row?.detail,
+        nameBm: "Pemalam",
+        summaryBm:
+          pluginsStatus === "ready"
+            ? `${pluginServers.length} pelayan pemalam atau MCP dikonfigurasi.`
+            : pluginsStatus === "needs_setup"
+              ? "Belum ada pemalam atau perantara aplikasi luar dikonfigurasi."
+              : "Perkhidmatan pemalam tidak tersedia.",
         targetLink: "/admin/plugins",
         fixAction: fixActionFromSetupRow(
           appsCheck.row,
@@ -491,6 +567,16 @@ export async function fetchFeatureReadiness(
         detail: pluginsProbe.ok
           ? `${skillsList.length} skills reported by /api/plugins.`
           : "GET /api/plugins failed.",
+        nameBm: "Kemahiran",
+        summaryBm:
+          skillsStatus === "ready"
+            ? `${skillsList.length} kemahiran boleh dijalankan dengan arahan /.`
+            : skillsStatus === "needs_setup"
+              ? "Belum ada kemahiran yang boleh dijalankan."
+              : "Inventori kemahiran gagal dimuatkan.",
+        detailBm: pluginsProbe.ok
+          ? `${skillsList.length} kemahiran dilaporkan oleh /api/plugins.`
+          : "GET /api/plugins gagal.",
         targetLink: "/admin/skills",
       },
 
@@ -510,6 +596,17 @@ export async function fetchFeatureReadiness(
           learningProbe.ok && learningProbe.data.overview
             ? `Latest run status: ${learningProbe.data.overview.latestRunStatus || "none"}.`
             : "GET /api/admin/learning/overview failed.",
+        nameBm: "Pembelajaran automatik",
+        summaryBm:
+          learningStatus === "ready"
+            ? `Bekas: ${learningProbe.ok ? learningProbe.data.overview?.container?.name || "default" : "default"}. ${learningProbe.ok ? learningProbe.data.overview?.pendingThreadCount || 0 : 0} perbualan menunggu.`
+            : learningStatus === "needs_setup"
+              ? "Pembelajaran automatik belum dikonfigurasi."
+              : "Perkhidmatan pembelajaran automatik tidak tersedia.",
+        detailBm:
+          learningProbe.ok && learningProbe.data.overview
+            ? `Status pelaksanaan terakhir: ${learningProbe.data.overview.latestRunStatus || "none"}.`
+            : "GET /api/admin/learning/overview gagal.",
         targetLink: "/admin/learning",
       },
 
@@ -528,6 +625,16 @@ export async function fetchFeatureReadiness(
         detail: proactiveProbe.ok
           ? `${proactiveProbe.data.settings?.length || 0} check-in routines configured.`
           : "GET /api/proactive/settings failed.",
+        nameBm: "Semakan berkala",
+        summaryBm:
+          proactiveStatus === "ready"
+            ? "Semakan berkala dibenarkan untuk pemasangan ini."
+            : proactiveStatus === "needs_setup"
+              ? "Semakan berkala dinyahaktifkan atau memerlukan persediaan."
+              : "Perkhidmatan semakan berkala tidak tersedia.",
+        detailBm: proactiveProbe.ok
+          ? `${proactiveProbe.data.settings?.length || 0} rutin semakan berkala dikonfigurasi.`
+          : "GET /api/proactive/settings gagal.",
         targetLink: "/admin/proactive",
       },
 
@@ -546,6 +653,16 @@ export async function fetchFeatureReadiness(
         detail: componentsProbe.ok
           ? `${componentsList.length} components available across gallery and playground.`
           : "GET /api/components failed.",
+        nameBm: "Komponen antara muka dan ruang ujian",
+        summaryBm:
+          playgroundStatus === "ready"
+            ? `${componentsList.length} komponen antara muka didaftarkan.`
+            : playgroundStatus === "needs_setup"
+              ? "Belum ada komponen antara muka didaftarkan."
+              : "Daftar komponen antara muka tidak tersedia.",
+        detailBm: componentsProbe.ok
+          ? `${componentsList.length} komponen tersedia di galeri dan ruang ujian.`
+          : "GET /api/components gagal.",
         targetLink: "/admin/playground",
       },
 
@@ -564,6 +681,16 @@ export async function fetchFeatureReadiness(
         detail: peopleProbe.ok
           ? `${peopleList.length} directory entries returned.`
           : "GET /api/admin/people failed.",
+        nameBm: "Ahli dan kebenaran",
+        summaryBm:
+          peopleStatus === "ready"
+            ? `${peopleList.length} ahli disenaraikan dalam direktori.`
+            : peopleStatus === "needs_setup"
+              ? "Belum ada ahli dalam direktori."
+              : "Perkhidmatan direktori ahli tidak tersedia.",
+        detailBm: peopleProbe.ok
+          ? `${peopleList.length} rekod direktori ditemui.`
+          : "GET /api/admin/people gagal.",
         targetLink: "/admin/people",
       },
 
@@ -582,6 +709,16 @@ export async function fetchFeatureReadiness(
         detail: idpProbe.ok
           ? "Configure enterprise identity providers such as Google Workspace or Okta."
           : "GET /api/admin/identity-providers failed.",
+        nameBm: "Penyedia identiti (SSO)",
+        summaryBm:
+          idpStatus === "ready"
+            ? `${idpProviders.length} penyedia SSO dikonfigurasi.`
+            : idpStatus === "needs_setup"
+              ? "Tiada penyedia SSO/SAML luaran dikonfigurasi. Pengesahan setempat digunakan."
+              : "Perkhidmatan penyedia identiti tidak tersedia.",
+        detailBm: idpProbe.ok
+          ? "Konfigurasi penyedia identiti seperti Google Workspace atau Okta."
+          : "GET /api/admin/identity-providers gagal.",
         targetLink: "/admin/identity-providers",
       },
 
@@ -598,6 +735,14 @@ export async function fetchFeatureReadiness(
         detail: auditProbe.ok
           ? `${auditProbe.data.events?.length ?? 0} recent audit event sample retrieved.`
           : "GET /api/admin/audit-events failed.",
+        nameBm: "Audit dan simulasi tindakan",
+        summaryBm:
+          auditStatus === "ready"
+            ? "Rekod audit dan simulasi dasar beroperasi."
+            : "Perkhidmatan rekod audit tidak tersedia.",
+        detailBm: auditProbe.ok
+          ? `${auditProbe.data.events?.length ?? 0} sampel peristiwa audit terkini dimuatkan.`
+          : "GET /api/admin/audit-events gagal.",
         targetLink: "/admin/audit",
       },
     ];

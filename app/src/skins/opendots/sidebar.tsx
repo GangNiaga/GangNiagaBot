@@ -49,6 +49,7 @@ import { appConfig } from "@/lib/generated/application-config";
 import { memoriesQueryOptions } from "@/lib/memory";
 import { isNavigationLink, useNavigationItems } from "@/lib/navigation";
 import { routinesQueryOptions } from "@/lib/routines/queries";
+import { useUiLanguage } from "@/lib/ui-language";
 import { cn } from "@/lib/utils";
 import { queryClient } from "@/query-client";
 import type { Place } from "./place";
@@ -118,10 +119,11 @@ export function IconAction({
  * whose product it is.
  */
 function Wordmark({ onNavigate }: { onNavigate: () => void }) {
+  const bm = useUiLanguage() === "bm";
   const productName = appConfig.brand.productName;
   return (
     <Link
-      aria-label={`${productName} home`}
+      aria-label={bm ? `Laman utama ${productName}` : `${productName} home`}
       className="mb-[23px] flex h-[18px] min-w-0 items-center self-start rounded-lg px-2.5 text-base leading-[18px] font-bold tracking-[-0.5px] text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
       data-testid="opendots-wordmark"
       onClick={onNavigate}
@@ -172,17 +174,18 @@ function BotsSection({
   channels: ChannelSummary[] | undefined;
   onNavigate: () => void;
 }) {
+  const bm = useUiLanguage() === "bm";
   const agents = useQuery(agentListQueryOptions());
   const dots = agents.data ? dotOrder(agents.data) : [];
   const bots = useNavigationItems()
     .filter(isNavigationLink)
     .find((item) => item.id === "bots");
   return (
-    <section aria-label="Bots">
+    <section aria-label={bm ? "Bot" : "Bots"}>
       <NavLabel
         actions={
           <IconAction
-            label="Create Bot"
+            label={bm ? "Cipta Bot" : "Create Bot"}
             onClick={onNavigate}
             render={(props) => (
               <Link {...props} search={{ new: true }} to="/bots" />
@@ -192,19 +195,23 @@ function BotsSection({
           </IconAction>
         }
       >
-        BOTS
+        {bm ? "BOT" : "BOTS"}
       </NavLabel>
       {agents.isPending ? null : agents.error ? (
         <p className="px-3.5 py-1.5 text-xs text-destructive" role="alert">
-          Couldn't load your Bots. Reload the page.
+          {bm
+            ? "Bot anda tidak dapat dimuatkan. Muat semula halaman."
+            : "Couldn't load your Bots. Reload the page."}
         </p>
       ) : dots.length === 0 ? (
         <p className="px-3.5 py-1.5 text-xs leading-relaxed text-(--opendots-faint)">
-          No Bots yet. Use + to create one.
+          {bm
+            ? "Belum ada Bot. Guna + untuk mencipta Bot."
+            : "No Bots yet. Use + to create one."}
         </p>
       ) : (
         <nav
-          aria-label="Your Bots"
+          aria-label={bm ? "Bot anda" : "Your Bots"}
           className="grid gap-[3px] md:max-h-[32vh] md:overflow-y-auto"
         >
           {dots.map((agent) => {
@@ -242,7 +249,11 @@ function BotsSection({
                   <span className="min-w-0 flex-1 truncate">{agent.name}</span>
                 </Link>
                 <IconAction
-                  label={`Open ${agent.name}'s settings`}
+                  label={
+                    bm
+                      ? `Buka tetapan ${agent.name}`
+                      : `Open ${agent.name}'s settings`
+                  }
                   onClick={onNavigate}
                   render={(props) => (
                     <Link
@@ -269,7 +280,9 @@ function BotsSection({
           to={bots.to}
         >
           <bots.icon />
-          <span className="min-w-0 flex-1 truncate">All {bots.label}</span>
+          <span className="min-w-0 flex-1 truncate">
+            {bm ? "Semua Bot" : `All ${bots.label}`}
+          </span>
         </Link>
       ) : null}
     </section>
@@ -287,6 +300,7 @@ function ThreadRow({
   open: boolean;
   onNavigate: () => void;
 }) {
+  const bm = useUiLanguage() === "bm";
   const navigate = useNavigate();
   const setPinned = useMutation(setChannelPinnedMutationOptions(queryClient));
   const [confirming, setConfirming] = useState(false);
@@ -321,13 +335,13 @@ function ThreadRow({
             </span>
             {channel.pinned ? (
               <IconPin
-                aria-label="Pinned"
+                aria-label={bm ? "Disematkan" : "Pinned"}
                 className="size-3! text-(--opendots-faint)"
               />
             ) : null}
             {unread ? (
               <span
-                aria-label="Unread"
+                aria-label={bm ? "Belum dibaca" : "Unread"}
                 className="size-1.5 shrink-0 rounded-full bg-(--opendots-teal)"
                 role="img"
               />
@@ -345,14 +359,20 @@ function ThreadRow({
             }}
           >
             {channel.pinned ? <IconPinnedOff /> : <IconPin />}
-            {channel.pinned ? "Unpin conversation" : "Pin conversation"}
+            {channel.pinned
+              ? bm
+                ? "Nyahsemat perbualan"
+                : "Unpin conversation"
+              : bm
+                ? "Sematkan perbualan"
+                : "Pin conversation"}
           </ContextMenuItem>
           <ContextMenuItem
             onClick={() => setConfirming(true)}
             variant="destructive"
           >
             <IconTrash />
-            Delete conversation…
+            {bm ? "Padam perbualan…" : "Delete conversation…"}
           </ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
@@ -383,6 +403,7 @@ function RecentChats({
   newChat: LinkProps;
   onNavigate: () => void;
 }) {
+  const bm = useUiLanguage() === "bm";
   const agents = useQuery(agentListQueryOptions());
   const channels = useInfiniteQuery(channelListQueryOptions());
   const [searching, setSearching] = useState(false);
@@ -397,7 +418,7 @@ function RecentChats({
   };
   return (
     <section
-      aria-label="Recent chats"
+      aria-label={bm ? "Perbualan terkini" : "Recent chats"}
       className="mt-4 flex min-h-0 flex-1 flex-col max-md:flex-none"
     >
       <NavLabel
@@ -405,13 +426,21 @@ function RecentChats({
           <>
             <IconAction
               aria-pressed={searching}
-              label={searching ? "Close search" : "Search conversations"}
+              label={
+                searching
+                  ? bm
+                    ? "Tutup carian"
+                    : "Close search"
+                  : bm
+                    ? "Cari perbualan"
+                    : "Search conversations"
+              }
               onClick={() => (searching ? closeSearch() : setSearching(true))}
             >
               {searching ? <IconX /> : <IconSearch />}
             </IconAction>
             <IconAction
-              label="New conversation"
+              label={bm ? "Perbualan baharu" : "New conversation"}
               onClick={onNavigate}
               render={(props) => <Link {...props} {...newChat} />}
             >
@@ -421,19 +450,19 @@ function RecentChats({
         }
         className="mt-[18px]"
       >
-        RECENT CHATS
+        {bm ? "PERBUALAN TERKINI" : "RECENT CHATS"}
       </NavLabel>
       {searching ? (
         <div className="mb-2 px-1">
           <Input
-            aria-label="Search conversations"
+            aria-label={bm ? "Cari perbualan" : "Search conversations"}
             autoFocus
             className="h-8 rounded-[9px] bg-background text-base md:text-sm"
             onChange={(event) => setSearch(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Escape") closeSearch();
             }}
-            placeholder="Find a conversation…"
+            placeholder={bm ? "Cari perbualan…" : "Find a conversation…"}
             value={search}
           />
         </div>
@@ -441,13 +470,19 @@ function RecentChats({
       <div className="min-h-0 md:flex-1 md:overflow-y-auto" ref={scrollRoot}>
         {channels.isPending ? null : channels.error ? (
           <p className="px-3.5 py-1.5 text-xs text-(--opendots-error-ink)">
-            Couldn't load your conversations. Reload the page.
+            {bm
+              ? "Perbualan anda tidak dapat dimuatkan. Muat semula halaman."
+              : "Couldn't load your conversations. Reload the page."}
           </p>
         ) : visible.length === 0 ? (
           <p className="px-3.5 py-1.5 text-xs leading-relaxed text-(--opendots-faint)">
             {search.trim()
-              ? `No conversation has “${search.trim()}” in its name or latest message.`
-              : "No conversations yet. Start one with New chat."}
+              ? bm
+                ? `Tiada perbualan dengan “${search.trim()}” dalam nama atau mesej terakhir.`
+                : `No conversation has “${search.trim()}” in its name or latest message.`
+              : bm
+                ? "Belum ada perbualan. Mulakan dengan Perbualan baharu."
+                : "No conversations yet. Start one with New chat."}
           </p>
         ) : (
           visible.map((channel) => (
@@ -490,6 +525,7 @@ function WorkspaceLinks({
   place: Place;
   onNavigate: () => void;
 }) {
+  const bm = useUiLanguage() === "bm";
   const routines = useQuery(routinesQueryOptions());
   // No Memories row where memory isn't offered (see `offersMemory`).
   const memory = useOffersMemory();
@@ -516,7 +552,7 @@ function WorkspaceLinks({
   );
   return (
     <nav
-      aria-label="Workspace"
+      aria-label={bm ? "Ruang kerja" : "Workspace"}
       className="mt-auto border-t border-(--opendots-line) pt-2.5"
     >
       <Link
@@ -527,7 +563,9 @@ function WorkspaceLinks({
         to="/s/$screen"
       >
         <IconClockHour3 />
-        <span className="min-w-0 flex-1 truncate">Routines</span>
+        <span className="min-w-0 flex-1 truncate">
+          {bm ? "Rutin" : "Routines"}
+        </span>
         <Count value={routines.data?.routines.length} />
       </Link>
       {memory ? (
@@ -539,7 +577,9 @@ function WorkspaceLinks({
           to="/s/$screen"
         >
           <IconBook />
-          <span className="min-w-0 flex-1 truncate">Memories</span>
+          <span className="min-w-0 flex-1 truncate">
+            {bm ? "Memori" : "Memories"}
+          </span>
           <Count value={memories.data?.length} />
         </Link>
       ) : null}
@@ -575,6 +615,7 @@ export function initialsOf(user: { name?: string | null; email: string }) {
 
 /** Who is signed in, and the way out. OpenBot's sidebar keeps this in its user menu. */
 function UserRow() {
+  const bm = useUiLanguage() === "bm";
   const user = useQuery(currentUserQueryOptions());
   const navigate = useNavigate();
   const signOut = useMutation(signOutMutationOptions(queryClient));
@@ -597,7 +638,7 @@ function UserRow() {
       {signOutOffered ? (
         <IconAction
           disabled={signOut.isPending}
-          label="Sign out"
+          label={bm ? "Log keluar" : "Sign out"}
           onClick={async () => {
             await signOut.mutateAsync();
             await navigate({ to: "/sign" });
@@ -625,6 +666,7 @@ export function OpenDotsSidebar({
   newChat: LinkProps;
   onNavigate: () => void;
 }) {
+  const bm = useUiLanguage() === "bm";
   const channels = useInfiniteQuery(channelListQueryOptions());
   const drawerScrollRoot = useRef<HTMLDivElement>(null);
   return (
@@ -642,7 +684,7 @@ export function OpenDotsSidebar({
         onClick={onNavigate}
       >
         <IconPlus />
-        <span>New chat</span>
+        <span>{bm ? "Perbualan baharu" : "New chat"}</span>
       </Link>
       <BotsSection
         channels={channels.data}

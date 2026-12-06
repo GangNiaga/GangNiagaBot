@@ -12,3 +12,10 @@
 - **Sambungan / Connections:** localize search, filters, counts, actions, availability and failure messages; keep vendor/app names and external catalogue content unchanged. Preserve the distinction between a catalogue entry, an installed connector, and a confirmed connection. A connector must not read as connected if the account-status read failed.
 - **Automasi / Automation:** localize Aliran kerja / Workflows, Rutin berjadual / Scheduled Routines, Matlamat Bot / Bot Goals, and Sejarah pelaksanaan / Execution History. Translate known status and trigger codes for display only. Keep the actual schedule, zone, saved instructions, workflow definitions and user/agent output unchanged.
 - A mobile preview must prove that the same setting applies after toggling in Settings, in already-open tabs, and after reload. Use fixture accounts and mocked responses, with no external sign-in, connection, scheduling, execution or production write. Include at least one real rendered state and one empty or error state; validate mobile reflow and accessible names.
+
+## Administration and alternate themes
+
+- Keep administrative navigation, role actions, plugin states and exact access/consent labels in the selected display language. Button text must not imply a grant or revocation succeeded before the service confirms it; translating a label does not change a permission, role or available action.
+- OpenDots, OpenMuse and OpenDuet keep their brand names and use the same display preference for their navigation, menus and accessible labels. User conversation titles and provider names remain unchanged.
+- Keep invalid-route and error recovery actions in the selected language. Actual diagnostic text remains available as technical detail.
+- The Bot operating language in Organization is independent of display language. Switching the app chrome between Bahasa Melayu and English must not rewrite a Bot's language, saved configuration, or server-provided names.

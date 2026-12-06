@@ -21,6 +21,7 @@ import {
   groupGrants,
   RANK,
 } from "@/lib/plugins/grants";
+import { type UiLanguage, useUiLanguage } from "@/lib/ui-language";
 
 /**
  * What one account holds at one app, action by action, grouped by the permission each action needs.
@@ -39,6 +40,7 @@ import {
 
 /** How many unauthorized actions are drawn before the rest are left to the search. */
 const UNAUTHORIZED_SHOWN = 10;
+const NO_CONSENT_LINK = Symbol("no-consent-link");
 
 export function GrantList({
   serverId,
@@ -55,19 +57,21 @@ export function GrantList({
   landedAction: string | null;
   returnTo: "settings" | "admin";
 }) {
+  const language = useUiLanguage();
+  const bm = language === "bm";
   const grants = useQuery(grantsQueryOptions(serverId, true));
   const [search, setSearch] = useState("");
   const [choosing, setChoosing] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | typeof NO_CONSENT_LINK | null>(
+    null,
+  );
   const authorize = useMutation({
     ...authorizeActionMutationOptions(returnTo),
     onError: (thrown: Error) => setNotice(thrown.message),
     /* A full page navigation: the consent screen is the vendor's own and shown in this browser. */
     onSuccess: (authorizationUrl) => {
       if (authorizationUrl === null) {
-        setNotice(
-          "OpenBot answered without a consent link, so nothing was authorized. Try again, or ask an admin if it keeps happening.",
-        );
+        setNotice(NO_CONSENT_LINK);
         return;
       }
       window.location.href = authorizationUrl;
@@ -77,16 +81,18 @@ export function GrantList({
   if (grants.isPending) return null;
   if (grants.error) {
     return (
-      <PageSection title="Actions">
+      <PageSection title={bm ? "Tindakan" : "Actions"}>
         <p className="text-destructive text-sm" role="alert">
-          Couldn't read what this account allows right now.{" "}
+          {bm
+            ? "Kebenaran akaun ini tidak dapat dibaca buat masa ini."
+            : "Couldn't read what this account allows right now."}{" "}
           <Button
             onClick={() => grants.refetch()}
             size="sm"
             type="button"
             variant="outline"
           >
-            Retry
+            {bm ? "Cuba lagi" : "Retry"}
           </Button>
         </p>
       </PageSection>
@@ -97,11 +103,13 @@ export function GrantList({
   if (couldNotRead(all, appNames)) {
     const [only] = all;
     return (
-      <PageSection title="Actions">
+      <PageSection title={bm ? "Tindakan" : "Actions"}>
         {/* Not an action: the entry's label is the toolkit's own name, which a person must not
             see in their grant list as if it were one. */}
         <p data-could-not-read="" role="status" className="text-sm">
-          Couldn't read what this account allows right now.
+          {bm
+            ? "Kebenaran akaun ini tidak dapat dibaca buat masa ini."
+            : "Couldn't read what this account allows right now."}
           {only?.state === "unknown" ? ` ${only.reason}` : null}{" "}
           <Button
             onClick={() => grants.refetch()}
@@ -109,7 +117,7 @@ export function GrantList({
             type="button"
             variant="outline"
           >
-            Retry
+            {bm ? "Cuba lagi" : "Retry"}
           </Button>
         </p>
       </PageSection>
@@ -141,18 +149,26 @@ export function GrantList({
 
   return (
     <PageSection
-      description="Grouped by the permission each action asks for. This matches what the consent screen shows."
-      title="Actions"
+      description={
+        bm
+          ? "Tindakan dikelompokkan mengikut kebenaran yang diperlukan, seperti pada skrin persetujuan."
+          : "Grouped by the permission each action asks for. This matches what the consent screen shows."
+      }
+      title={bm ? "Tindakan" : "Actions"}
     >
       {notice ? (
         <p className="text-destructive text-sm" role="alert">
-          {notice}
+          {notice === NO_CONSENT_LINK
+            ? bm
+              ? "OpenBot tidak memulangkan pautan persetujuan. Tiada kebenaran diberikan. Cuba lagi atau hubungi pentadbir jika masalah berterusan."
+              : "OpenBot answered without a consent link, so nothing was authorized. Try again, or ask an admin if it keeps happening."
+            : notice}
         </p>
       ) : null}
       <Input
-        aria-label="Search actions"
+        aria-label={bm ? "Cari tindakan" : "Search actions"}
         onChange={(event) => setSearch(event.target.value)}
-        placeholder="Search actions"
+        placeholder={bm ? "Cari tindakan" : "Search actions"}
         type="search"
         value={search}
       />
@@ -165,10 +181,14 @@ export function GrantList({
         >
           <p className="mb-1 text-muted-foreground text-xs">
             {group.kind === "whole-app"
-              ? "Everything in this app, approved together"
+              ? bm
+                ? "Semua tindakan dalam aplikasi ini diluluskan bersama"
+                : "Everything in this app, approved together"
               : group.kind === "none"
-                ? "Asks for no permission of its own"
-                : `Needs ${group.scopes.join(", ")}`}
+                ? bm
+                  ? "Tidak meminta kebenaran tersendiri"
+                  : "Asks for no permission of its own"
+                : `${bm ? "Memerlukan" : "Needs"} ${group.scopes.join(", ")}`}
           </p>
           <PageRows>
             {group.grants.map((grant) => (
@@ -182,7 +202,7 @@ export function GrantList({
                 <ItemContent>
                   <ItemTitle>{grant.action}</ItemTitle>
                   <ItemDescription className="line-clamp-none">
-                    {describe(grant, canAuthorize)}
+                    {describe(grant, canAuthorize, language)}
                   </ItemDescription>
                 </ItemContent>
                 <ItemActions>
@@ -196,7 +216,7 @@ export function GrantList({
                       type="button"
                       variant="outline"
                     >
-                      Authorize
+                      {bm ? "Benarkan" : "Authorize"}
                     </Button>
                   ) : null}
                   {grant.state === "unknown" ? (
@@ -206,7 +226,7 @@ export function GrantList({
                       type="button"
                       variant="outline"
                     >
-                      Retry
+                      {bm ? "Cuba lagi" : "Retry"}
                     </Button>
                   ) : null}
                 </ItemActions>
@@ -217,13 +237,16 @@ export function GrantList({
       ))}
       {hidden > 0 ? (
         <p className="text-muted-foreground text-sm">
-          {hidden} more {hidden === 1 ? "action" : "actions"} not yet
-          authorized. Search to find {hidden === 1 ? "it" : "one"}.
+          {bm
+            ? `Lagi ${hidden} tindakan belum dibenarkan. Gunakan carian untuk mencarinya.`
+            : `${hidden} more ${hidden === 1 ? "action" : "actions"} not yet authorized. Search to find ${hidden === 1 ? "it" : "one"}.`}
         </p>
       ) : null}
       {term.length > 0 && groups.length === 0 ? (
         <p className="text-muted-foreground text-sm">
-          No action matches that search.
+          {bm
+            ? "Tiada tindakan sepadan dengan carian ini."
+            : "No action matches that search."}
         </p>
       ) : null}
       {choosing !== null ? (
@@ -232,7 +255,7 @@ export function GrantList({
           busy={authorize.isPending}
           onCancel={() => setChoosing(null)}
           onContinue={() => authorize.mutate({ serverId, action: choosing })}
-          sentence={consentCopy(choosing, consentActions).sentence}
+          sentence={consentCopy(choosing, consentActions, language).sentence}
         />
       ) : null}
     </PageSection>
@@ -256,16 +279,19 @@ function ConsentNotice({
   onCancel: () => void;
   onContinue: () => void;
 }) {
+  const bm = useUiLanguage() === "bm";
   return (
     <fieldset
-      aria-label={`Before you authorize ${action}`}
+      aria-label={
+        bm ? `Sebelum membenarkan ${action}` : `Before you authorize ${action}`
+      }
       className="m-0 flex min-w-0 flex-col gap-2 rounded-lg border p-3"
       data-consent-copy=""
     >
       <p className="text-sm">{sentence}</p>
       <div className="flex justify-end gap-2">
         <Button onClick={onCancel} size="sm" type="button" variant="ghost">
-          Cancel
+          {bm ? "Batal" : "Cancel"}
         </Button>
         <Button
           disabled={busy}
@@ -274,29 +300,48 @@ function ConsentNotice({
           type="button"
           variant="outline"
         >
-          Continue to consent
+          {bm ? "Teruskan ke skrin persetujuan" : "Continue to consent"}
         </Button>
       </div>
     </fieldset>
   );
 }
 
-function describe(grant: GrantState, canAuthorize: boolean): string {
+function describe(
+  grant: GrantState,
+  canAuthorize: boolean,
+  language: UiLanguage,
+): string {
+  const bm = language === "bm";
   switch (grant.state) {
     case "authorized":
       // Nobody authorized an action that needs no authorization, so the row does not say they did.
       return grant.authorization === "not-required"
-        ? "Needs no authorization."
-        : "Authorized.";
+        ? bm
+          ? "Kebenaran tidak diperlukan."
+          : "Needs no authorization."
+        : bm
+          ? "Dibenarkan."
+          : "Authorized.";
     case "needs-consent":
       return canAuthorize
-        ? "Not authorized yet."
-        : "Not authorized yet. An admin can authorize it.";
+        ? bm
+          ? "Belum dibenarkan."
+          : "Not authorized yet."
+        : bm
+          ? "Belum dibenarkan. Pentadbir boleh membenarkannya."
+          : "Not authorized yet. An admin can authorize it.";
     case "needs-operator":
       return grant.missing.length > 0
-        ? `Missing ${grant.missing.join(", ")}. An admin has to set it. Authorizing can't fix it.`
-        : "A setting is missing. An admin has to set it. Authorizing can't fix it.";
+        ? bm
+          ? `${grant.missing.join(", ")} belum disediakan. Pentadbir perlu menyediakannya; memberikan kebenaran tidak menyelesaikan masalah ini.`
+          : `Missing ${grant.missing.join(", ")}. An admin has to set it. Authorizing can't fix it.`
+        : bm
+          ? "Tetapan belum disediakan. Pentadbir perlu menyediakannya; memberikan kebenaran tidak menyelesaikan masalah ini."
+          : "A setting is missing. An admin has to set it. Authorizing can't fix it.";
     case "unknown":
-      return `Couldn't read this one right now. ${grant.reason}`;
+      return bm
+        ? `Kebenaran ini tidak dapat dibaca buat masa ini. ${grant.reason}`
+        : `Couldn't read this one right now. ${grant.reason}`;
   }
 }

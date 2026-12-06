@@ -17,6 +17,7 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -27,6 +28,7 @@ import userEvent from "@testing-library/user-event";
 import { PageShell } from "@/components/layout/page-shell";
 import { appConfig } from "@/lib/generated/application-config";
 import { navigationFor } from "@/lib/navigation";
+import { setUiLanguage } from "@/lib/ui-language";
 import { SKINS } from "@/skins/registry";
 import { settleReactWork } from "./settle-react-work";
 
@@ -340,6 +342,39 @@ async function openMenu(view: ReturnType<typeof render>) {
 }
 
 describe("the frame reaches every OpenBot surface", () => {
+  test("changes the drawer and Tasks tab to BM and back", async () => {
+    api("admin");
+    const view = renderApp("/");
+    await view.findByRole("navigation", { name: "Main" });
+    try {
+      act(() => setUiLanguage("bm"));
+      const nav = await view.findByRole("navigation", { name: "Utama" });
+      expect(
+        within(nav)
+          .getByRole("link", { name: /^Tugasan/ })
+          .getAttribute("href"),
+      ).toBe("/s/tasks");
+      fireEvent.click(view.getByRole("button", { name: "Menu" }));
+      const menu = within(
+        await view.findByRole("navigation", { name: "Menu" }),
+      );
+      expect(
+        menu
+          .getByRole("link", { name: "Perbualan baharu" })
+          .getAttribute("href"),
+      ).toBe("/channel/new");
+      await menu.findByText("Renewal for the studio policy");
+      act(() => setUiLanguage("en"));
+      expect(
+        menu
+          .getByRole("link", { name: "New conversation" })
+          .getAttribute("href"),
+      ).toBe("/channel/new");
+    } finally {
+      act(() => setUiLanguage("en"));
+    }
+  });
+
   test("Chat, each conversation, and every page OpenBot's sidebar reached are one menu away", async () => {
     api("admin");
     const view = renderApp("/");

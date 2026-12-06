@@ -1,9 +1,9 @@
 import {
   createRootRouteWithContext,
+  type ErrorComponentProps,
   Outlet,
   useCanGoBack,
   useRouter,
-  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useDesktopOpenRequests } from "@/lib/desktop/open-requests";
+import { useUiLanguage } from "@/lib/ui-language";
 import type { RouterContext } from "../router-context";
 import "@fontsource-variable/inter/wght.css";
 
@@ -22,6 +23,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
 function NotFoundComponent() {
   const router = useRouter();
+  const bm = useUiLanguage() === "bm";
 
   return (
     <main className="grid min-h-dvh place-items-center bg-background px-6 text-foreground">
@@ -31,16 +33,18 @@ function NotFoundComponent() {
       >
         <p className="text-sm font-medium text-muted-foreground">404</p>
         <h1 id="not-found-title" className="mt-2 text-3xl font-semibold">
-          Page not found
+          {bm ? "Halaman tidak dijumpai" : "Page not found"}
         </h1>
         <p className="mt-3 text-muted-foreground">
-          The page may have moved or the address may be incorrect.
+          {bm
+            ? "Halaman mungkin telah dipindahkan atau alamatnya tidak tepat."
+            : "The page may have moved or the address may be incorrect."}
         </p>
         <Button
           className="mt-6"
           onClick={() => void router.navigate({ to: "/" })}
         >
-          Go home
+          {bm ? "Ke laman utama" : "Go home"}
         </Button>
       </section>
     </main>
@@ -50,6 +54,7 @@ function NotFoundComponent() {
 function RootErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   const canGoBack = useCanGoBack();
+  const bm = useUiLanguage() === "bm";
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -65,15 +70,23 @@ function RootErrorComponent({ error, reset }: ErrorComponentProps) {
           className="text-3xl font-semibold"
           tabIndex={-1}
         >
-          Something went wrong
+          {bm ? "Ralat berlaku" : "Something went wrong"}
         </h1>
         <p className="mt-3 text-muted-foreground">
-          {error instanceof Error
-            ? error.message
-            : "The page could not be loaded."}
+          {bm
+            ? "Halaman tidak dapat dimuatkan."
+            : error instanceof Error
+              ? error.message
+              : "The page could not be loaded."}
         </p>
-        <div className="mt-6 flex justify-center gap-3">
-          <Button onClick={reset}>Try again</Button>
+        {bm && error instanceof Error && error.message ? (
+          <details className="mt-3 text-sm text-muted-foreground">
+            <summary className="cursor-pointer">Butiran teknikal</summary>
+            <p className="mt-2 break-words">{error.message}</p>
+          </details>
+        ) : null}
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <Button onClick={reset}>{bm ? "Cuba lagi" : "Try again"}</Button>
           <Button
             onClick={() => {
               if (canGoBack) router.history.back();
@@ -81,7 +94,7 @@ function RootErrorComponent({ error, reset }: ErrorComponentProps) {
             }}
             variant="outline"
           >
-            Go back
+            {bm ? "Kembali" : "Go back"}
           </Button>
         </div>
       </section>

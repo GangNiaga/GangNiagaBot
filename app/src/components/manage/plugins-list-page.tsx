@@ -1,3 +1,6 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import * as React from "react";
 import {
   IconApps,
   IconBrandGoogleDrive,
@@ -9,9 +12,6 @@ import {
   IconSearch,
   IconX,
 } from "@/components/edition/niaga-icons";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import * as React from "react";
 import {
   PageEmpty,
   PageRows,
@@ -37,6 +37,7 @@ import {
   ALWAYS_ON_BUILTIN_APPS,
   isAlwaysOnApp,
   KEYLESS_DEFAULT_APPS,
+  nativeConnectionSummary,
 } from "@/lib/connections/rows";
 import { useManagePaths } from "@/lib/manage-paths";
 import {
@@ -46,6 +47,7 @@ import {
 import {
   moreAppsRow,
   moreAppsSectionDescription,
+  providerVocabulary,
 } from "@/lib/plugins/provider-vocabulary";
 import {
   type CatalogueItem,
@@ -56,6 +58,7 @@ import {
   pluginsProvider,
 } from "@/lib/plugins/queries";
 import { toolsListError } from "@/lib/plugins/tools-error";
+import { type UiLanguage, useUiLanguage } from "@/lib/ui-language";
 import { cn } from "@/lib/utils";
 
 /**
@@ -120,11 +123,16 @@ function summaryFor(
    */
   auth: CatalogueItem["auth"] | undefined,
   youConnected: boolean,
+  language: UiLanguage,
 ): string {
-  if (auth === "user-oauth" && !youConnected) return "Not connected";
-  if (server.tools.length === 0) return "No tools yet";
+  const bm = language === "bm";
+  if (auth === "user-oauth" && !youConnected)
+    return bm ? "Belum disambungkan" : "Not connected";
+  if (server.tools.length === 0) return bm ? "Belum ada alat" : "No tools yet";
 
   const bots = new Set(server.tools.flatMap((tool) => tool.grantedTo)).size;
+  if (bm)
+    return `${server.tools.length} alat · ${bots === 0 ? "tiada Bot" : `${bots} Bot`}`;
   const tools = `${server.tools.length} ${server.tools.length === 1 ? "tool" : "tools"}`;
   if (bots === 0) return `${tools} · no Bots`;
   return `${tools} · ${bots} ${bots === 1 ? "Bot" : "Bots"}`;
@@ -139,6 +147,8 @@ export function PluginsListPage({
 }: {
   children?: React.ReactNode;
 } = {}) {
+  const language = useUiLanguage();
+  const bm = language === "bm";
   const paths = useManagePaths();
   const queryClient = useQueryClient();
   const plugins = useQuery(pluginsPageQueryOptions());
@@ -166,6 +176,7 @@ export function PluginsListPage({
    * the signed-in admin connected themselves. Reading it into this set would mark that row "you
    * connected" on a deployment-wide list where nobody connected anything personally.
    */
+  const { envVar } = providerVocabulary(provider);
   const connected = new Set(
     personalConnections(connections.data?.connections ?? []).map(
       (row) => row.serverId,
@@ -185,7 +196,10 @@ export function PluginsListPage({
         (s) =>
           s.title.toLowerCase().includes(query) ||
           s.id.toLowerCase().includes(query) ||
-          s.summary.toLowerCase().includes(query),
+          s.summary.toLowerCase().includes(query) ||
+          nativeConnectionSummary(s.summary, language)
+            .toLowerCase()
+            .includes(query),
       )
     : servers;
   const filteredExplore = query
@@ -193,7 +207,10 @@ export function PluginsListPage({
         (entry) =>
           entry.title.toLowerCase().includes(query) ||
           entry.key.toLowerCase().includes(query) ||
-          entry.summary.toLowerCase().includes(query),
+          entry.summary.toLowerCase().includes(query) ||
+          nativeConnectionSummary(entry.summary, language)
+            .toLowerCase()
+            .includes(query),
       )
     : explore;
 
@@ -218,13 +235,19 @@ export function PluginsListPage({
 
   return (
     <PageShell
-      description="Connect services for your company, then choose which Bots can use each service’s tools."
-      title="Plugins"
+      description={
+        bm
+          ? "Sambungkan perkhidmatan syarikat dan tentukan Bot yang boleh menggunakan alat bagi setiap perkhidmatan."
+          : "Connect services for your company, then choose which Bots can use each service’s tools."
+      }
+      title={bm ? "Pemalam" : "Plugins"}
     >
       {/* Pending, error, empty, rows — pending first, so no sentence asserts anything mid-fetch. */}
       {plugins.isPending ? null : plugins.error ? (
         <p className="mt-12 text-destructive text-sm" role="alert">
-          Couldn't load plugins. Reload the page.
+          {bm
+            ? "Pemalam tidak dapat dimuatkan. Muat semula halaman."
+            : "Couldn't load plugins. Reload the page."}
         </p>
       ) : (
         <>
@@ -248,31 +271,40 @@ export function PluginsListPage({
               <div className="flex flex-wrap items-center gap-3 text-xs tabular-nums">
                 <span className="inline-flex items-center gap-1.5 font-medium text-foreground">
                   <span className="size-1.5 rounded-full bg-emerald-500" />
-                  {servers.length} Connected
+                  {servers.length} {bm ? "disambungkan" : "Connected"}
                 </span>
                 <span className="text-border">•</span>
                 <span className="text-muted-foreground">
-                  {totalTools} {totalTools === 1 ? "tool" : "tools"} loaded
+                  {bm
+                    ? `${totalTools} alat dimuatkan`
+                    : `${totalTools} ${totalTools === 1 ? "tool" : "tools"} loaded`}
                 </span>
                 <span className="text-border">•</span>
                 <span className="text-muted-foreground">
-                  {autoLoadedCount} auto-loaded
+                  {autoLoadedCount}{" "}
+                  {bm ? "dimuatkan secara automatik" : "auto-loaded"}
                 </span>
               </div>
 
               <div className="relative w-full sm:w-64">
                 <IconSearch className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
                 <input
-                  aria-label="Filter plugins"
+                  aria-label={bm ? "Tapis pemalam" : "Filter plugins"}
                   className="h-8 w-full rounded-md border border-border bg-background pr-7 pl-8 text-xs text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-ring"
                   onChange={(e) => setPluginFilter(e.target.value)}
-                  placeholder="Filter plugins or capabilities…"
+                  placeholder={
+                    bm
+                      ? "Tapis pemalam atau keupayaan…"
+                      : "Filter plugins or capabilities…"
+                  }
                   type="search"
                   value={pluginFilter}
                 />
                 {pluginFilter ? (
                   <button
-                    aria-label="Clear plugin filter"
+                    aria-label={
+                      bm ? "Kosongkan penapis pemalam" : "Clear plugin filter"
+                    }
                     className="absolute right-1.5 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     onClick={() => setPluginFilter("")}
                     type="button"
@@ -303,8 +335,12 @@ export function PluginsListPage({
                       variant="outline"
                     >
                       {syncDefaults.isPending
-                        ? "Syncing defaults…"
-                        : "Sync package defaults"}
+                        ? bm
+                          ? "Menyegerakkan tetapan lalai…"
+                          : "Syncing defaults…"
+                        : bm
+                          ? "Segerakkan tetapan lalai pakej"
+                          : "Sync package defaults"}
                     </Button>
                   ) : null}
                   {servers.length > 0 ? (
@@ -324,25 +360,46 @@ export function PluginsListPage({
                           refreshAll.isPending && "motion-safe:animate-spin",
                         )}
                       />
-                      {refreshAll.isPending ? "Refreshing…" : "Refresh all"}
+                      {refreshAll.isPending
+                        ? bm
+                          ? "Memuat semula…"
+                          : "Refreshing…"
+                        : bm
+                          ? "Muat semula semua"
+                          : "Refresh all"}
                     </Button>
                   ) : null}
                 </div>
               ) : undefined
             }
-            description="Added for everybody. Open one to set it up and choose which Bots get its tools."
-            title="Connected"
+            description={
+              bm
+                ? "Ditambah untuk semua pengguna. Buka pemalam untuk menyediakannya dan memilih Bot yang boleh menggunakan alatnya."
+                : "Added for everybody. Open one to set it up and choose which Bots get its tools."
+            }
+            title={bm ? "Disambungkan" : "Connected"}
           >
             {servers.length === 0 ? (
-              <PageEmpty icon={IconPlug} title="Nothing connected yet">
-                Pick one from the list below.
+              <PageEmpty
+                icon={IconPlug}
+                title={bm ? "Belum ada sambungan" : "Nothing connected yet"}
+              >
+                {bm
+                  ? "Pilih daripada senarai di bawah."
+                  : "Pick one from the list below."}
               </PageEmpty>
             ) : filteredServers.length === 0 ? (
               <PageEmpty
                 icon={IconSearch}
-                title="No matching connected plugins"
+                title={
+                  bm
+                    ? "Tiada pemalam tersambung yang sepadan"
+                    : "No matching connected plugins"
+                }
               >
-                Clear the filter to see all {servers.length} connected plugins.
+                {bm
+                  ? `Kosongkan penapis untuk melihat semua ${servers.length} pemalam yang disambungkan.`
+                  : `Clear the filter to see all ${servers.length} connected plugins.`}
               </PageEmpty>
             ) : (
               <PageRows>
@@ -387,7 +444,8 @@ export function PluginsListPage({
                             {toolsListError(server.lastError, {
                               title: server.title,
                               personal: false,
-                            }) ?? server.summary}
+                            }) ??
+                              nativeConnectionSummary(server.summary, language)}
                           </ItemDescription>
                         </ItemContent>
                         <ItemActions className="shrink-0 flex-wrap justify-end gap-2">
@@ -396,15 +454,22 @@ export function PluginsListPage({
                           />
                           {autoLoaded ? (
                             <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 font-medium text-[11px] text-emerald-700 dark:text-emerald-400">
-                              Auto-loaded
+                              {bm
+                                ? "Dimuatkan secara automatik"
+                                : "Auto-loaded"}
                             </span>
                           ) : auth === "none" ? (
                             <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-[11px] text-muted-foreground">
-                              Keyless
+                              {bm ? "Tanpa kunci" : "Keyless"}
                             </span>
                           ) : null}
                           <span className="text-muted-foreground text-xs tabular-nums">
-                            {summaryFor(server, auth, connected.has(server.id))}
+                            {summaryFor(
+                              server,
+                              auth,
+                              connected.has(server.id),
+                              language,
+                            )}
                           </span>
                           <IconChevronRight className="size-4 shrink-0 text-muted-foreground" />
                         </ItemActions>
@@ -418,19 +483,43 @@ export function PluginsListPage({
           </PageSection>
 
           <PageSection
-            description="Reviewed, first-party servers. Open one to add it."
-            title="Explore plugins"
+            description={
+              bm
+                ? "Pelayan pihak pertama yang sudah disemak. Buka pemalam untuk menambahnya."
+                : "Reviewed, first-party servers. Open one to add it."
+            }
+            title={bm ? "Terokai pemalam" : "Explore plugins"}
           >
-            {explore.length === 0 ? (
-              <PageEmpty icon={IconCircleCheck} title="All connected">
-                Every plugin in the catalogue is connected.
+            {catalogue.length === 0 ? (
+              <PageEmpty
+                icon={IconPlug}
+                title={bm ? "Katalog belum tersedia" : "No catalogue available"}
+              >
+                {bm
+                  ? "Tiada pemalam dalam katalog buat masa ini."
+                  : "There are no catalogue plugins to show yet."}
+              </PageEmpty>
+            ) : explore.length === 0 ? (
+              <PageEmpty
+                icon={IconCircleCheck}
+                title={bm ? "Semua sudah disambungkan" : "All connected"}
+              >
+                {bm
+                  ? "Semua pemalam dalam katalog sudah disambungkan."
+                  : "Every plugin in the catalogue is connected."}
               </PageEmpty>
             ) : filteredExplore.length === 0 ? (
               <PageEmpty
                 icon={IconSearch}
-                title="No matching plugins in catalogue"
+                title={
+                  bm
+                    ? "Tiada pemalam sepadan dalam katalog"
+                    : "No matching plugins in catalogue"
+                }
               >
-                Clear the filter to see all {explore.length} catalogue plugins.
+                {bm
+                  ? `Kosongkan penapis untuk melihat semua ${explore.length} pemalam dalam katalog.`
+                  : `Clear the filter to see all ${explore.length} catalogue plugins.`}
               </PageEmpty>
             ) : (
               <PageRows>
@@ -447,7 +536,9 @@ export function PluginsListPage({
                         </RowMark>
                         <ItemContent>
                           <ItemTitle>{entry.title}</ItemTitle>
-                          <ItemDescription>{entry.summary}</ItemDescription>
+                          <ItemDescription>
+                            {nativeConnectionSummary(entry.summary, language)}
+                          </ItemDescription>
                         </ItemContent>
                         <ItemActions className="shrink-0 flex-wrap justify-end gap-2">
                           <PendingRequests
@@ -455,15 +546,15 @@ export function PluginsListPage({
                           />
                           {entry.auth === "none" ? (
                             <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-[11px] text-muted-foreground">
-                              Keyless
+                              {bm ? "Tanpa kunci" : "Keyless"}
                             </span>
                           ) : entry.auth === "builtin" ? (
                             <span className="rounded-full bg-muted px-2 py-0.5 font-medium text-[11px] text-muted-foreground">
-                              Built-in
+                              {bm ? "Terbina dalam" : "Built-in"}
                             </span>
                           ) : null}
                           <span className="text-muted-foreground text-xs">
-                            Not added
+                            {bm ? "Belum ditambah" : "Not added"}
                           </span>
                           <IconChevronRight className="size-4 shrink-0 text-muted-foreground" />
                         </ItemActions>
@@ -477,8 +568,12 @@ export function PluginsListPage({
           </PageSection>
 
           <PageSection
-            description={moreAppsSectionDescription(provider)}
-            title="More apps"
+            description={
+              bm
+                ? "Aplikasi tambahan boleh disambungkan melalui OpenBot. Aplikasi ini belum disemak."
+                : moreAppsSectionDescription(provider)
+            }
+            title={bm ? "Aplikasi lain" : "More apps"}
           >
             <PageRows>
               {/*
@@ -503,8 +598,16 @@ export function PluginsListPage({
                     <IconApps className="size-4" />
                   </RowMark>
                   <ItemContent>
-                    <ItemTitle>{moreApps.title}</ItemTitle>
-                    <ItemDescription>{moreApps.description}</ItemDescription>
+                    <ItemTitle>
+                      {bm ? "Terokai aplikasi" : moreApps.title}
+                    </ItemTitle>
+                    <ItemDescription>
+                      {bm
+                        ? moreApps.linked
+                          ? "Semak katalog untuk mencari aplikasi yang boleh disambungkan."
+                          : `Tetapkan ${envVar} untuk memaparkan katalog aplikasi.`
+                        : moreApps.description}
+                    </ItemDescription>
                   </ItemContent>
                   <ItemActions>
                     <IconChevronRight className="size-4 shrink-0 text-muted-foreground" />
@@ -518,8 +621,16 @@ export function PluginsListPage({
                     <IconApps className="size-4" />
                   </RowMark>
                   <ItemContent>
-                    <ItemTitle>{moreApps.title}</ItemTitle>
-                    <ItemDescription>{moreApps.description}</ItemDescription>
+                    <ItemTitle>
+                      {bm ? "Terokai aplikasi" : moreApps.title}
+                    </ItemTitle>
+                    <ItemDescription>
+                      {bm
+                        ? moreApps.linked
+                          ? "Semak katalog untuk mencari aplikasi yang boleh disambungkan."
+                          : `Tetapkan ${envVar} untuk memaparkan katalog aplikasi.`
+                        : moreApps.description}
+                    </ItemDescription>
                   </ItemContent>
                 </Item>
               )}
@@ -537,10 +648,11 @@ export function PluginsListPage({
  * row that reads as something to do. Nothing at zero: a count of nothing on every row is noise.
  */
 function PendingRequests({ count }: { count: number }) {
+  const bm = useUiLanguage() === "bm";
   if (count === 0) return null;
   return (
     <span className="font-medium text-foreground text-xs tabular-nums">
-      {count} {count === 1 ? "request" : "requests"}
+      {count} {bm ? "permintaan" : count === 1 ? "request" : "requests"}
     </span>
   );
 }

@@ -19,6 +19,7 @@ import {
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
 import { appConfig } from "@/lib/generated/application-config";
 import { isNavigationLink, useNavigationItems } from "@/lib/navigation";
+import { useUiLanguage } from "@/lib/ui-language";
 import { cn } from "@/lib/utils";
 import { IconMenuShort } from "./icons";
 import { DISC, FOCUS } from "./kit";
@@ -61,16 +62,27 @@ function useOpenConversation() {
 }
 
 /** What the Bot is doing, in a few words, for the pill under the orb. */
-export function doingLine(busy: boolean, work: ChannelWork[]): string | null {
+export function doingLine(
+  busy: boolean,
+  work: ChannelWork[],
+  bm = false,
+): string | null {
   const first = work[0];
   if (first?.kind === "handoff" && first.retryStatus)
     return first.retryStatus === "provider_limit"
-      ? "Retrying after model rate limit"
-      : "Retrying Bot request";
+      ? bm
+        ? "Mencuba semula selepas had kadar model"
+        : "Retrying after model rate limit"
+      : bm
+        ? "Mencuba semula permintaan Bot"
+        : "Retrying Bot request";
   if (first?.kind === "handoff")
-    return `Asking ${first.botName ?? "another Bot"}`;
-  if (first?.kind === "routine") return "Running a routine";
-  return busy ? "Thinking" : null;
+    return bm
+      ? `Bertanya kepada ${first.botName ?? "Bot lain"}`
+      : `Asking ${first.botName ?? "another Bot"}`;
+  if (first?.kind === "routine")
+    return bm ? "Menjalankan rutin" : "Running a routine";
+  return busy ? (bm ? "Sedang berfikir" : "Thinking") : null;
 }
 
 /**
@@ -97,6 +109,7 @@ export function TabHeader({
   /** The frame's content, where the composer the orb talks through is drawn. */
   main: HTMLElement | null;
 }) {
+  const bm = useUiLanguage() === "bm";
   const { data: user } = useQuery(currentUserQueryOptions());
   // Settings, from OpenBot's one navigation list, behind the person's initial.
   const settings = useNavigationItems()
@@ -135,10 +148,16 @@ export function TabHeader({
   };
 
   const label = !canDictate
-    ? "Chat"
+    ? bm
+      ? "Sembang"
+      : "Chat"
     : presence.recording
-      ? "Stop and add to your message"
-      : `Talk to ${appConfig.brand.productName}`;
+      ? bm
+        ? "Berhenti dan tambah pada mesej"
+        : "Stop and add to your message"
+      : bm
+        ? `Bercakap dengan ${appConfig.brand.productName}`
+        : `Talk to ${appConfig.brand.productName}`;
 
   return (
     <header
@@ -175,10 +194,10 @@ export function TabHeader({
         >
           <AgentOrb size={`${ORB - 6}px`} state={state} />
         </button>
-        <DoingPill line={doingLine(working, conversation.work)} />
+        <DoingPill line={doingLine(working, conversation.work, bm)} />
       </div>
       <Link
-        aria-label="Your settings"
+        aria-label={bm ? "Tetapan anda" : "Your settings"}
         to={settings?.to ?? "/settings"}
         className={cn(DISC, "pointer-events-auto mt-2")}
         style={{ width: SIDE, height: SIDE }}
@@ -219,6 +238,7 @@ function DoingPill({ line }: { line: string | null }) {
  * has one (a Bot's page goes to Bots), back through history otherwise, and to Chat with neither.
  */
 export function PageHeader({ facts }: { facts: PageChromeFacts | null }) {
+  const bm = useUiLanguage() === "bm";
   const router = useRouter();
   const canGoBack = useCanGoBack();
   const title = facts?.title;
@@ -226,7 +246,15 @@ export function PageHeader({ facts }: { facts: PageChromeFacts | null }) {
   return (
     <header className="relative z-20 flex h-[72px] shrink-0 items-start gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
       <button
-        aria-label={back?.label ? `Back to ${back.label}` : "Back"}
+        aria-label={
+          back?.label
+            ? bm
+              ? `Kembali ke ${back.label}`
+              : `Back to ${back.label}`
+            : bm
+              ? "Kembali"
+              : "Back"
+        }
         className={DISC}
         onClick={() => {
           if (back) void router.navigate({ href: back.href });

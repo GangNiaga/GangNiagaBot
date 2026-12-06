@@ -97,15 +97,21 @@ export function statusLine(input: {
   attention: BotAttention | undefined;
   channels: readonly ChannelSummary[] | undefined;
   agentId: string | undefined;
+  bm?: boolean;
 }): string {
-  const { attention, channels, agentId } = input;
+  const { attention, channels, agentId, bm = false } = input;
   if (attention?.approvals) {
-    return `Ready to review · ${plural(attention.approvals, "approval")}`;
+    return bm
+      ? `Sedia disemak · ${attention.approvals} kelulusan`
+      : `Ready to review · ${plural(attention.approvals, "approval")}`;
   }
   if (attention?.questions) {
-    return `Needs your input · ${plural(attention.questions, "question")}`;
+    return bm
+      ? `Perlu maklum balas anda · ${attention.questions} soalan`
+      : `Needs your input · ${plural(attention.questions, "question")}`;
   }
-  if (attention?.handoffs) return "Waiting on a hand-off";
+  if (attention?.handoffs)
+    return bm ? "Menunggu serahan tugas" : "Waiting on a hand-off";
   const working = agentId
     ? channels?.find(
         (channel) =>
@@ -115,11 +121,13 @@ export function statusLine(input: {
     : undefined;
   if (working) {
     const routine = working.work?.find((work) => work.kind === "routine");
-    if (routine && !working.busy) return "Running a routine…";
-    return `Working on ${working.summary?.trim() || working.name}…`;
+    if (routine && !working.busy)
+      return bm ? "Menjalankan rutin…" : "Running a routine…";
+    const name = working.summary?.trim() || working.name;
+    return bm ? `Sedang mengerjakan ${name}…` : `Working on ${name}…`;
   }
-  if (attention?.paused) return "Paused";
-  return "Ready when you are";
+  if (attention?.paused) return bm ? "Dijeda" : "Paused";
+  return bm ? "Sedia membantu anda" : "Ready when you are";
 }
 
 /** Approvals and questions the person has not answered yet, across every Bot. */
