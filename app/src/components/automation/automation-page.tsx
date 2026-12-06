@@ -38,6 +38,7 @@ import {
   routineRunsQueryOptions,
   routinesQueryOptions,
 } from "@/lib/routines/queries";
+import { useUiLanguage } from "@/lib/ui-language";
 import { WorkflowEditor } from "./workflow-editor";
 
 export type AutomationHubTab = "workflows" | "routines" | "goals" | "history";
@@ -216,7 +217,7 @@ function ExecutionHistoryPanel({ bm }: { bm: boolean }) {
 }
 
 export function AutomationPage() {
-  const bm = globalThis.localStorage?.getItem("language") === "bm";
+  const bm = useUiLanguage() === "bm";
   const [tab, T] = useState<AutomationHubTab>("workflows");
   const [selected, S] = useState("");
   const [creating, C] = useState(false);

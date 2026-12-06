@@ -21,6 +21,21 @@ import {
   unlockBoardroomExecution,
 } from "@/lib/ceo/queries";
 import { newId } from "@/lib/new-id";
+import { useUiLanguage } from "@/lib/ui-language";
+
+const decisionsBm: Record<BoardroomDecisionKind, string> = {
+  approve: "lulus",
+  amend: "minta pindaan",
+  defer: "tangguh",
+  reject: "tolak",
+};
+const statusesBm = {
+  active: "aktif",
+  revoked: "ditarik balik",
+  completed: "selesai",
+  open: "terbuka",
+} as const;
+type Copy = readonly [english: string, malay: string];
 
 function MandateBoardroomCard({
   view,
@@ -29,6 +44,8 @@ function MandateBoardroomCard({
   view: CeoMandateView;
   onChanged: () => Promise<void>;
 }) {
+  const bm = useUiLanguage() === "bm";
+  const t = (en: string, ms: string) => (bm ? ms : en);
   const {
     mandate,
     proposals,
@@ -62,7 +79,7 @@ function MandateBoardroomCard({
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{
     kind: "ok" | "error";
-    text: string;
+    copy: Copy;
   } | null>(null);
 
   async function handleSubmitReport() {
@@ -74,15 +91,20 @@ function MandateBoardroomCard({
       await onChanged();
       setFeedback({
         kind: "ok",
-        text: `Laporan v${proposal.version} dihantar untuk semakan Boardroom.`,
+        copy: [
+          `Report v${proposal.version} submitted for Boardroom review.`,
+          `Laporan v${proposal.version} dihantar untuk semakan Bilik Lembaga.`,
+        ],
       });
     } catch (caught) {
       setFeedback({
         kind: "error",
-        text:
+        copy: [
           caught instanceof Error
             ? caught.message
-            : "Tak dapat hantar laporan.",
+            : "Couldn't submit the report.",
+          "Tak dapat hantar laporan.",
+        ],
       });
     } finally {
       setBusy(false);
@@ -108,16 +130,21 @@ function MandateBoardroomCard({
       setNote("");
       setFeedback({
         kind: "ok",
-        text: `Boardroom decision '${decision}' recorded for v${latestProposal.version}.`,
+        copy: [
+          `Boardroom decision '${decision}' recorded for v${latestProposal.version}.`,
+          `Keputusan Bilik Lembaga untuk v${latestProposal.version} direkodkan: ${decisionsBm[decision]}.`,
+        ],
       });
       await onChanged();
     } catch (caught) {
       setFeedback({
         kind: "error",
-        text:
+        copy: [
           caught instanceof Error
             ? caught.message
             : "Boardroom decision failed.",
+          "Tak dapat merekodkan keputusan Bilik Lembaga.",
+        ],
       });
     } finally {
       setBusy(false);
@@ -137,14 +164,19 @@ function MandateBoardroomCard({
       });
       setFeedback({
         kind: "ok",
-        text: `Execution unlocked once for approved revision v${latestProposal.version}.`,
+        copy: [
+          `Execution unlocked once for approved revision v${latestProposal.version}.`,
+          `Pelaksanaan dibenarkan sekali untuk versi v${latestProposal.version} yang diluluskan.`,
+        ],
       });
       await onChanged();
     } catch (caught) {
       setFeedback({
         kind: "error",
-        text:
+        copy: [
           caught instanceof Error ? caught.message : "Execution unlock failed.",
+          "Tak dapat memberi kebenaran untuk melaksanakan cadangan.",
+        ],
       });
     } finally {
       setBusy(false);
@@ -160,12 +192,18 @@ function MandateBoardroomCard({
         mandate.mandateId,
         "Revoked by Owner in Boardroom",
       );
-      setFeedback({ kind: "ok", text: "Mandate revoked." });
+      setFeedback({
+        kind: "ok",
+        copy: ["Mandate revoked.", "Mandat ditarik balik."],
+      });
       await onChanged();
     } catch (caught) {
       setFeedback({
         kind: "error",
-        text: caught instanceof Error ? caught.message : "Revoke failed.",
+        copy: [
+          caught instanceof Error ? caught.message : "Revoke failed.",
+          "Tak dapat menarik balik mandat.",
+        ],
       });
     } finally {
       setBusy(false);
@@ -186,8 +224,10 @@ function MandateBoardroomCard({
     } catch (caught) {
       setFeedback({
         kind: "error",
-        text:
+        copy: [
           caught instanceof Error ? caught.message : "Could not add room task.",
+          "Tak dapat menambah tugas ke ruang projek.",
+        ],
       });
     } finally {
       setBusy(false);
@@ -203,23 +243,27 @@ function MandateBoardroomCard({
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-xs uppercase tracking-wider text-primary">
-              PROJECT ROOM / MANDATE
+              {t("PROJECT ROOM / MANDATE", "RUANG PROJEK / MANDAT")}
             </span>
             <span className="rounded-sm border border-border bg-muted px-1.5 py-0.5 font-mono text-xs uppercase">
-              {mandate.status}
+              {bm ? statusesBm[mandate.status] : mandate.status}
             </span>
             <span className="rounded-sm border border-border bg-muted px-1.5 py-0.5 font-mono text-xs">
-              CAP: {formatMyrFromSen(mandate.budgetCapSen)}
+              {t("CAP:", "HAD:")} {formatMyrFromSen(mandate.budgetCapSen)}
             </span>
             <span className="rounded-sm border border-border bg-muted px-1.5 py-0.5 font-mono text-xs uppercase">
-              MODE: {mandate.scope}
+              {t("MODE:", "MOD:")}{" "}
+              {mandate.scope === "plan"
+                ? t("plan", "rancang")
+                : t("execute", "laksana")}
             </span>
           </div>
           <h3 className="text-base font-semibold leading-snug">
             {mandate.objective}
           </h3>
           <p className="font-mono text-xs text-muted-foreground">
-            Room ID: {mandate.projectId} • Root Task: {mandate.taskId}
+            {t("Room ID:", "ID ruang:")} {mandate.projectId} •{" "}
+            {t("Root Task:", "Tugas utama:")} {mandate.taskId}
           </p>
         </div>
         {mandate.status === "active" && (
@@ -230,7 +274,7 @@ function MandateBoardroomCard({
             disabled={busy}
             onClick={() => void handleRevoke()}
           >
-            Revoke mandate
+            {t("Revoke mandate", "Tarik balik mandat")}
           </Button>
         )}
       </div>
@@ -238,12 +282,18 @@ function MandateBoardroomCard({
       {/* Project Room Tasks (LIVE-03 / P2) */}
       {specialistDraft && !reportProposal && (
         <section
-          aria-label="Draf daripada Bot"
+          aria-label={t("Bot draft", "Draf daripada Bot")}
           className="space-y-2 border border-border p-3"
         >
-          <h4 className="text-sm font-semibold">Draf daripada Bot</h4>
+          <h4 className="text-sm font-semibold">
+            {t("Bot draft", "Draf daripada Bot")}
+          </h4>
           <p className="text-xs text-muted-foreground">
-            Sumber: {specialistDraft.botId}. Belum diluluskan oleh Boardroom.
+            {t("Source:", "Sumber:")} {specialistDraft.botId}.{" "}
+            {t(
+              "Not yet approved by the Boardroom.",
+              "Belum diluluskan oleh Bilik Lembaga.",
+            )}
           </p>
           <p className="whitespace-pre-wrap break-words text-sm">
             {specialistDraft.text}
@@ -255,7 +305,7 @@ function MandateBoardroomCard({
               disabled={busy}
               onClick={() => void handleSubmitReport()}
             >
-              Hantar laporan untuk semakan
+              {t("Submit report for review", "Hantar laporan untuk semakan")}
             </Button>
           )}
         </section>
@@ -264,12 +314,16 @@ function MandateBoardroomCard({
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Project Room Tasks ({tasksQuery.data?.length ?? 0})
+            {t("Project Room Tasks", "Tugas ruang projek")}
+            {tasksQuery.isSuccess ? ` (${tasksQuery.data.length})` : ""}
           </h4>
         </div>
         {tasksQuery.isError ? (
           <p role="status" className="text-xs text-destructive">
-            Couldn&apos;t load tasks for this room.
+            {t(
+              "Couldn't load tasks for this room.",
+              "Tak dapat memuatkan tugas ruang ini.",
+            )}
           </p>
         ) : (
           <ul className="space-y-1 text-xs">
@@ -280,7 +334,7 @@ function MandateBoardroomCard({
               >
                 <span className="truncate font-medium">{task.title}</span>
                 <span className="ml-2 shrink-0 font-mono text-xs uppercase text-muted-foreground">
-                  {task.status}
+                  {bm ? statusesBm[task.status] : task.status}
                 </span>
               </li>
             ))}
@@ -289,8 +343,14 @@ function MandateBoardroomCard({
         {mandate.status === "active" && (
           <form onSubmit={handleAddTask} className="flex gap-2">
             <Input
-              aria-label={`Add task to ${mandate.objective}`}
-              placeholder="Add scoped room task…"
+              aria-label={t(
+                `Add task to ${mandate.objective}`,
+                `Tambah tugas kepada ${mandate.objective}`,
+              )}
+              placeholder={t(
+                "Add scoped room task…",
+                "Tambah tugas dalam skop ruang…",
+              )}
               value={newTaskTitle}
               disabled={busy}
               onChange={(e) => setNewTaskTitle(e.target.value)}
@@ -301,7 +361,7 @@ function MandateBoardroomCard({
               size="sm"
               disabled={busy || !newTaskTitle.trim()}
             >
-              Add task
+              {t("Add task", "Tambah tugas")}
             </Button>
           </form>
         )}
@@ -314,8 +374,10 @@ function MandateBoardroomCard({
             <div className="flex items-center gap-2">
               <NiagaIcon name="approval" size={16} />
               <span className="font-mono text-xs font-semibold">
-                {reportProposal ? "Laporan" : "Proposal"} v
-                {latestProposal.version}
+                {reportProposal
+                  ? t("Report", "Laporan")
+                  : t("Proposal", "Cadangan")}{" "}
+                v{latestProposal.version}
               </span>
               <span className="font-mono text-xs text-muted-foreground">
                 SHA {latestProposal.digest.slice(0, 12)}
@@ -323,29 +385,36 @@ function MandateBoardroomCard({
             </div>
             {reportProposal ? (
               <span className="font-mono text-xs text-muted-foreground">
-                SEMAKAN LAPORAN SAHAJA
+                {t("REPORT REVIEW ONLY", "SEMAKAN LAPORAN SAHAJA")}
               </span>
             ) : forecast?.mandateBudgetBreached ? (
               <span className="rounded-sm border border-destructive/50 bg-destructive/10 px-2 py-0.5 font-mono text-xs font-semibold text-destructive">
-                BUDGET CAP BREACHED
+                {t("BUDGET CAP BREACHED", "HAD BELANJAWAN DILANGGAR")}
               </span>
             ) : (
               <span className="rounded-sm border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                WITHIN MANDATE CAP
+                {t("WITHIN MANDATE CAP", "DALAM HAD BELANJAWAN")}
               </span>
             )}
           </div>
 
           <p className="text-sm font-medium">{latestProposal.summary}</p>
           <p className="text-xs text-muted-foreground">
-            <strong>Recommendation:</strong> {latestProposal.recommendation}
+            <strong>{t("Recommendation:", "Syor:")}</strong>{" "}
+            {latestProposal.recommendation}
           </p>
 
           {reportProposal && (
-            <section aria-label="Laporan untuk semakan" className="space-y-2">
+            <section
+              aria-label={t("Report for review", "Laporan untuk semakan")}
+              className="space-y-2"
+            >
               <p className="text-xs text-muted-foreground">
-                Sumber: {reportProposal.draftBotId}. Menerima laporan ini tidak
-                membenarkan pelaksanaan atau perbelanjaan.
+                {t("Source:", "Sumber:")} {reportProposal.draftBotId}.{" "}
+                {t(
+                  "Accepting this report does not authorize execution or spending.",
+                  "Menerima laporan ini tidak membenarkan pelaksanaan atau perbelanjaan.",
+                )}
               </p>
               <p className="whitespace-pre-wrap break-words text-sm">
                 {reportProposal.reportText}
@@ -358,11 +427,19 @@ function MandateBoardroomCard({
               <table className="w-full border-collapse font-mono text-xs">
                 <thead>
                   <tr className="border-b border-border text-left text-muted-foreground">
-                    <th className="py-1 pr-2">Scenario</th>
-                    <th className="py-1 pr-2">12-Mo Cost</th>
-                    <th className="py-1 pr-2">12-Mo Collected</th>
-                    <th className="py-1 pr-2">Closing Cash</th>
-                    <th className="py-1">Req Views/Mo</th>
+                    <th className="py-1 pr-2">{t("Scenario", "Senario")}</th>
+                    <th className="py-1 pr-2">
+                      {t("12-Mo Cost", "Kos 12 bulan")}
+                    </th>
+                    <th className="py-1 pr-2">
+                      {t("12-Mo Collected", "Kutipan 12 bulan")}
+                    </th>
+                    <th className="py-1 pr-2">
+                      {t("Closing Cash", "Baki tunai akhir")}
+                    </th>
+                    <th className="py-1">
+                      {t("Req Views/Mo", "Tontonan diperlukan/bulan")}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -370,7 +447,13 @@ function MandateBoardroomCard({
                     const row = forecast[tier];
                     return (
                       <tr key={tier} className="border-b border-border/50">
-                        <td className="py-1 pr-2 uppercase">{tier}</td>
+                        <td className="py-1 pr-2 uppercase">
+                          {bm
+                            ? { low: "rendah", base: "asas", high: "tinggi" }[
+                                tier
+                              ]
+                            : tier}
+                        </td>
                         <td className="py-1 pr-2">
                           {formatMyrFromSen(row.totalCostSen)}
                         </td>
@@ -382,8 +465,10 @@ function MandateBoardroomCard({
                         </td>
                         <td className="py-1">
                           {row.requiredViews !== null
-                            ? row.requiredViews.toLocaleString("en-MY")
-                            : "Unknown"}
+                            ? row.requiredViews.toLocaleString(
+                                bm ? "ms-MY" : "en-MY",
+                              )
+                            : t("Unknown", "Tidak diketahui")}
                         </td>
                       </tr>
                     );
@@ -396,7 +481,8 @@ function MandateBoardroomCard({
           {challenges.length > 0 && (
             <div className="space-y-1 border-t border-border pt-2">
               <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                Advisor Challenges ({challenges.length})
+                {t("Advisor Challenges", "Soalan penasihat")} (
+                {challenges.length})
               </p>
               <ul className="space-y-1 text-xs">
                 {challenges.map(({ proposalVersion, challenge }) => (
@@ -407,7 +493,9 @@ function MandateBoardroomCard({
                     <span className="font-mono text-xs uppercase text-amber-700 dark:text-amber-300">
                       v{proposalVersion} • {challenge.reviewerRole} (
                       {challenge.reviewerBotId}) • Formula{" "}
-                      {challenge.formulaVerified ? "verified" : "unverified"}
+                      {challenge.formulaVerified
+                        ? t("verified", "disahkan")
+                        : t("unverified", "belum disahkan")}
                     </span>
                     <p>{challenge.summary}</p>
                   </li>
@@ -422,10 +510,13 @@ function MandateBoardroomCard({
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div>
                   <span className="font-mono uppercase font-semibold">
-                    Decision: {latestDecision.decision}
+                    {t("Decision:", "Keputusan:")}{" "}
+                    {bm
+                      ? decisionsBm[latestDecision.decision]
+                      : latestDecision.decision}
                   </span>{" "}
                   <span className="text-muted-foreground">
-                    (v{latestDecision.proposalVersion} • by{" "}
+                    (v{latestDecision.proposalVersion} • {t("by", "oleh")}{" "}
                     {latestDecision.decidedBy})
                   </span>
                   {latestDecision.note && (
@@ -444,20 +535,29 @@ function MandateBoardroomCard({
                       disabled={busy}
                       onClick={() => void handleUnlock()}
                     >
-                      Unlock execution (once)
+                      {t(
+                        "Unlock execution (once)",
+                        "Benarkan pelaksanaan sekali",
+                      )}
                     </Button>
                   )}
                 {alreadyUnlocked && (
                   <span className="rounded-sm border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono text-xs text-emerald-700 dark:text-emerald-400">
-                    EXECUTION UNLOCKED
+                    {t("EXECUTION UNLOCKED", "PELAKSANAAN DIBENARKAN")}
                   </span>
                 )}
               </div>
             ) : mandate.status === "active" ? (
               <div className="space-y-2">
                 <Input
-                  aria-label={`Decision note for v${latestProposal.version}`}
-                  placeholder="Optional Boardroom note (bound to this revision)…"
+                  aria-label={t(
+                    `Decision note for v${latestProposal.version}`,
+                    `Nota keputusan untuk v${latestProposal.version}`,
+                  )}
+                  placeholder={t(
+                    "Optional Boardroom note (bound to this revision)…",
+                    "Nota Bilik Lembaga pilihan (untuk versi ini)…",
+                  )}
                   value={note}
                   disabled={busy}
                   onChange={(e) => setNote(e.target.value)}
@@ -469,8 +569,10 @@ function MandateBoardroomCard({
                     disabled={busy || forecast?.mandateBudgetBreached === true}
                     onClick={() => void handleDecision("approve")}
                   >
-                    {reportProposal ? "Terima laporan" : "Approve"} v
-                    {latestProposal.version}
+                    {reportProposal
+                      ? t("Accept report", "Terima laporan")
+                      : t("Approve", "Luluskan")}{" "}
+                    v{latestProposal.version}
                   </Button>
                   <Button
                     type="button"
@@ -479,7 +581,7 @@ function MandateBoardroomCard({
                     disabled={busy}
                     onClick={() => void handleDecision("amend")}
                   >
-                    Amend
+                    {t("Amend", "Minta pindaan")}
                   </Button>
                   <Button
                     type="button"
@@ -488,7 +590,7 @@ function MandateBoardroomCard({
                     disabled={busy}
                     onClick={() => void handleDecision("defer")}
                   >
-                    Defer
+                    {t("Defer", "Tangguh")}
                   </Button>
                   <Button
                     type="button"
@@ -497,7 +599,7 @@ function MandateBoardroomCard({
                     disabled={busy}
                     onClick={() => void handleDecision("reject")}
                   >
-                    Reject
+                    {t("Reject", "Tolak")}
                   </Button>
                 </div>
               </div>
@@ -506,9 +608,10 @@ function MandateBoardroomCard({
         </div>
       ) : (
         <p className="rounded-sm border border-dashed border-border p-3 text-xs text-muted-foreground">
-          No proposal submitted yet for this mandate. Delegate research to
-          authorized Bots and submit a versioned proposal before Boardroom
-          approval.
+          {t(
+            "No proposal submitted yet for this mandate. Delegate research to authorized Bots and submit a versioned proposal before Boardroom approval.",
+            "Belum ada cadangan untuk mandat ini. Serahkan kajian kepada bot yang dibenarkan dan hantar versi cadangan untuk kelulusan Bilik Lembaga.",
+          )}
         </p>
       )}
 
@@ -521,7 +624,7 @@ function MandateBoardroomCard({
               : "text-xs text-emerald-700 dark:text-emerald-400"
           }
         >
-          {feedback.text}
+          {feedback.copy[bm ? 1 : 0]}
         </p>
       )}
     </article>
@@ -529,6 +632,8 @@ function MandateBoardroomCard({
 }
 
 export function BoardroomWorkspace() {
+  const bm = useUiLanguage() === "bm";
+  const t = (en: string, ms: string) => (bm ? ms : en);
   const queryClient = useQueryClient();
   const mandates = useQuery(ceoMandatesQueryOptions());
   const rooms = useQuery(projectRoomsQueryOptions());
@@ -536,7 +641,7 @@ export function BoardroomWorkspace() {
   const [objective, setObjective] = useState("");
   const [budgetMyr, setBudgetMyr] = useState("0");
   const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<Copy | null>(null);
   const submitInFlight = useRef(false);
   const pendingCreateKeys = useRef(new Map<string, string>());
 
@@ -553,16 +658,20 @@ export function BoardroomWorkspace() {
     setFormError(null);
     const trimmed = objective.trim();
     if (!trimmed) {
-      setFormError("Enter a business objective.");
+      setFormError([
+        "Enter a business objective.",
+        "Masukkan matlamat perniagaan.",
+      ]);
       return;
     }
     let budgetCapSen: number;
     try {
       budgetCapSen = parseMyrToSen(budgetMyr);
     } catch (caught) {
-      setFormError(
+      setFormError([
         caught instanceof Error ? caught.message : "Invalid MYR budget.",
-      );
+        "Belanjawan dalam MYR tidak sah.",
+      ]);
       return;
     }
     submitInFlight.current = true;
@@ -583,11 +692,12 @@ export function BoardroomWorkspace() {
       setBudgetMyr("0");
       await refreshAll();
     } catch (caught) {
-      setFormError(
+      setFormError([
         caught instanceof Error
           ? caught.message
           : "Couldn't create CEO mandate.",
-      );
+        "Tak dapat mencipta mandat CEO.",
+      ]);
     } finally {
       submitInFlight.current = false;
       setSubmitting(false);
@@ -597,31 +707,40 @@ export function BoardroomWorkspace() {
   return (
     <div className="space-y-6">
       {/* Virtual Office / Authorized Workforce Status (LIVE-03) */}
-      <section aria-label="Virtual Office Workforce">
+      <section
+        aria-label={t("Virtual Office Workforce", "Pasukan pejabat maya")}
+      >
         <LivingGangPanel />
       </section>
 
       {/* P1: CEO Mandate Intake (Plan Mode Only) */}
       <section
-        aria-label="Create CEO Mandate"
+        aria-label={t("Create CEO Mandate", "Cipta mandat CEO")}
         className="space-y-3 rounded-sm border border-border bg-card p-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-mono text-sm font-semibold uppercase tracking-wider">
-            New CEO Mandate (Plan Mode)
+            {t(
+              "New CEO Mandate (Plan Mode)",
+              "Mandat CEO baharu (mod perancangan)",
+            )}
           </h2>
           <span className="font-mono text-xs text-muted-foreground">
             {rooms.isSuccess
-              ? `${rooms.data.length} authorized Project Room(s)`
+              ? t(
+                  `${rooms.data.length} authorized Project Room(s)`,
+                  `${rooms.data.length} ruang projek yang dibenarkan`,
+                )
               : rooms.isError
-                ? "Project Rooms unavailable"
-                : "Checking Project Rooms…"}
+                ? t("Project Rooms unavailable", "Ruang projek tidak tersedia")
+                : t("Checking Project Rooms…", "Menyemak ruang projek…")}
           </span>
         </div>
         <p className="text-xs text-muted-foreground">
-          Creates one scoped Project Room and root task in plan mode. Spending,
-          publishing, or external execution stays locked until a version-bound
-          Boardroom approval is recorded.
+          {t(
+            "Creates one scoped Project Room and root task in plan mode. Spending, publishing, or external execution stays locked until a version-bound Boardroom approval is recorded.",
+            "Cipta satu ruang projek dan tugas utama dalam mod perancangan. Belanja, penerbitan dan tindakan luar hanya dibenarkan selepas Bilik Lembaga meluluskan versi cadangan yang berkenaan.",
+          )}
         </p>
         <form onSubmit={handleCreateMandate} className="space-y-3">
           <div className="space-y-1">
@@ -629,14 +748,17 @@ export function BoardroomWorkspace() {
               className="block text-xs font-medium"
               htmlFor="boardroom-objective"
             >
-              Business objective
+              {t("Business objective", "Matlamat perniagaan")}
             </label>
             <Textarea
               id="boardroom-objective"
               className="min-h-20 w-full bg-background text-sm"
               maxLength={4000}
               disabled={submitting}
-              placeholder="e.g., Cadangkan cara menjana RM5,000/bulan daripada iklan YouTube dengan modal tambahan RM0."
+              placeholder={t(
+                "e.g., Propose how to earn RM5,000/month from YouTube ads with RM0 additional cash.",
+                "Contoh: Cadangkan cara menjana RM5,000 sebulan daripada iklan YouTube dengan modal tambahan RM0.",
+              )}
               value={objective}
               onChange={(e) => setObjective(e.target.value)}
             />
@@ -647,7 +769,7 @@ export function BoardroomWorkspace() {
                 className="block text-xs font-medium"
                 htmlFor="boardroom-budget"
               >
-                Additional cash cap (MYR)
+                {t("Additional cash cap (MYR)", "Had tunai tambahan (MYR)")}
               </label>
               <Input
                 id="boardroom-budget"
@@ -658,12 +780,17 @@ export function BoardroomWorkspace() {
               />
             </div>
             <Button type="submit" disabled={submitting || !objective.trim()}>
-              {submitting ? "Creating mandate…" : "Create CEO Mandate & Room"}
+              {submitting
+                ? t("Creating mandate…", "Mencipta mandat…")
+                : t(
+                    "Create CEO Mandate & Room",
+                    "Cipta mandat CEO dan ruang projek",
+                  )}
             </Button>
           </div>
           {formError && (
             <p role="alert" className="text-xs text-destructive">
-              {formError}
+              {formError[bm ? 1 : 0]}
             </p>
           )}
         </form>
@@ -671,12 +798,18 @@ export function BoardroomWorkspace() {
 
       {/* Active Mandates & Boardroom Queue */}
       <section
-        aria-label="Active Mandates and Boardroom Decisions"
+        aria-label={t(
+          "Active Mandates and Boardroom Decisions",
+          "Mandat aktif dan keputusan Bilik Lembaga",
+        )}
         className="space-y-4"
       >
         <div className="flex items-center justify-between">
           <h2 className="font-mono text-sm font-semibold uppercase tracking-wider">
-            Mandates &amp; Boardroom Queue
+            {t(
+              "Mandates & Boardroom Queue",
+              "Mandat dan giliran semakan Bilik Lembaga",
+            )}
           </h2>
           <Button
             type="button"
@@ -684,23 +817,31 @@ export function BoardroomWorkspace() {
             size="sm"
             onClick={() => void refreshAll()}
           >
-            Refresh
+            {t("Refresh", "Muat semula")}
           </Button>
         </div>
 
         {mandates.isPending ? (
           <p className="text-xs text-muted-foreground">
-            Loading authorized mandates…
+            {t(
+              "Loading authorized mandates…",
+              "Memuatkan mandat yang dibenarkan…",
+            )}
           </p>
         ) : mandates.isError ? (
           <p role="alert" className="text-xs text-destructive">
-            {mandates.error instanceof Error
-              ? mandates.error.message
-              : "Couldn't load CEO mandates."}
+            {bm
+              ? "Tak dapat memuatkan mandat CEO."
+              : mandates.error instanceof Error
+                ? mandates.error.message
+                : "Couldn't load CEO mandates."}
           </p>
         ) : mandates.data.length === 0 ? (
           <p className="rounded-sm border border-dashed border-border p-4 text-xs text-muted-foreground">
-            No CEO mandates yet. Create one above to open a scoped Project Room.
+            {t(
+              "No CEO mandates yet. Create one above to open a scoped Project Room.",
+              "Belum ada mandat CEO. Cipta mandat di atas untuk membuka ruang projek dengan skop tertentu.",
+            )}
           </p>
         ) : (
           <div className="space-y-4">

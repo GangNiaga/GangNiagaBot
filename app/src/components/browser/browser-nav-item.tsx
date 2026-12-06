@@ -7,6 +7,7 @@ import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { toast } from "@/components/ui/toast";
 import { browserStateQueryOptions } from "@/lib/browser/queries";
 import type { RecorderStore } from "@/lib/recorder/bridge";
+import { useUiLanguage } from "@/lib/ui-language";
 import { elapsed, RecordingMark, useSecondsSince } from "./recording";
 
 const BUTTON_CLASS = "hover:bg-foreground/5 h-10";
@@ -30,13 +31,22 @@ export function BrowserNavItem({
   includeSavedRecordings?: boolean;
 } = {}) {
   const state = useQuery(browserStateQueryOptions());
+  const bm = useUiLanguage() === "bm";
   const available = state.data?.available === true;
   if (!available && !includeSavedRecordings) return null;
   return (
     <SidebarMenuItem>
       <BrowserPageLink
         activity={state.data?.activity}
-        label={available ? TEACH_A_BOT : "Browser & Recorder"}
+        label={
+          available
+            ? bm
+              ? "Ajar Bot"
+              : TEACH_A_BOT
+            : bm
+              ? "Pelayar & Perakam"
+              : "Browser & Recorder"
+        }
       />
     </SidebarMenuItem>
   );
@@ -83,7 +93,7 @@ function BrowserPageLink({
           activeProps={{ className: "bg-foreground/5" }}
         />
       )}
-      tooltip={recordingTooltip(recording)}
+      tooltip={recordingTooltip(recording, label)}
     >
       <BrowserLabel label={label}>
         {recording ? <RecordingDot {...recording} /> : null}
@@ -121,17 +131,23 @@ type RecordingLabel = { label: string; live: boolean };
 function useRecordingLabel(
   activity: RecorderActivity | undefined,
 ): RecordingLabel | null {
+  const bm = useUiLanguage() === "bm";
   const phase = activity?.phase ?? "idle";
   const seconds = useSecondsSince(
     phase === "recording" ? activity?.startedAt : undefined,
   );
   if (!activity || phase === "idle") return null;
-  const named = activity.title ? `Recording: ${activity.title}` : "Recording";
+  const prefix = bm ? "Rakaman" : "Recording";
+  const named = activity.title ? `${prefix}: ${activity.title}` : prefix;
   const progress =
     phase === "starting"
-      ? "starting"
+      ? bm
+        ? "bermula"
+        : "starting"
       : phase === "stopping"
-        ? "stopping"
+        ? bm
+          ? "berhenti"
+          : "stopping"
         : activity.startedAt === undefined
           ? null
           : elapsed(seconds);
@@ -146,9 +162,9 @@ function useRecordingLabel(
  * hidden while nothing records, so the link is never remounted (and never loses the keyboard's focus) as a recording
  * starts and stops.
  */
-function recordingTooltip(recording: RecordingLabel | null) {
+function recordingTooltip(recording: RecordingLabel | null, label: string) {
   return {
-    children: recording?.label ?? TEACH_A_BOT,
+    children: recording?.label ?? label,
     hidden: recording === null,
   };
 }

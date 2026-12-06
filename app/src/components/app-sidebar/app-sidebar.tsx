@@ -46,6 +46,7 @@ import { useChannelEvents } from "@/lib/channels/use-channel-events";
 import { EASE_OUT, ENTRANCE_SECONDS } from "@/lib/motion";
 import {
   isNavigationLink,
+  navigationLabel,
   OPERATIONS_NAV_ITEMS,
   useNavigationItems,
   WORKSPACE_NAV_ITEMS,
@@ -55,6 +56,7 @@ import {
   type MessageListEmphasis,
   useMessageListEmphasis,
 } from "@/lib/settings/message-list";
+import { useUiLanguage } from "@/lib/ui-language";
 import { BotsNavBadge } from "../bot-profile/attention";
 import { BrowserNavItem } from "../browser/browser-nav-item";
 import { navigationRender } from "../edition/team-features-dialog";
@@ -247,6 +249,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const animateOrder =
     !searching && (channels.data?.length ?? 0) <= MAX_ANIMATED_ROWS;
   const navigation = useNavigationItems();
+  const language = useUiLanguage();
+  const bm = language === "bm";
 
   return (
     <Sidebar variant="inset" {...props}>
@@ -265,7 +269,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             {/* Square, as tall as the name beside it, with the sidebar's hover rather than `muted`, which
                 is nearly the sidebar's own colour. */}
             <Button
-              aria-label="New conversation"
+              aria-label={bm ? "Perbualan baharu" : "New conversation"}
               className="gangniaga-sidebar-new aspect-square h-full w-auto hover:bg-foreground/5 dark:hover:bg-foreground/5"
               size="icon"
               variant="ghost"
@@ -290,10 +294,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             <SidebarMenuItem>
               <InputGroup className="bg-background text-sm rounded-xs h-9 min-h-11 md:min-h-9">
                 <InputGroupInput
-                  aria-label="Search conversations"
+                  aria-label={bm ? "Cari perbualan" : "Search conversations"}
                   className="text-base md:text-sm"
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search…"
+                  placeholder={bm ? "Cari…" : "Search…"}
                   value={search}
                 />
                 <InputGroupAddon>
@@ -314,7 +318,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 />
               }
             >
-              Workspace{" "}
+              {bm ? "Ruang Kerja" : "Workspace"}
               <IconChevronDown
                 className={
                   workspaceOpen ? "ml-auto size-3" : "ml-auto size-3 -rotate-90"
@@ -342,7 +346,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                       <item.icon />
                     </div>
                     <span className="min-w-0 truncate text-sm">
-                      {item.label}
+                      {navigationLabel(item, language)}
                     </span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -361,7 +365,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 />
               }
             >
-              Tools &amp; Approvals{" "}
+              {bm ? "Alat & Kelulusan" : "Tools & Approvals"}
               <IconChevronDown
                 className={
                   operationsOpen
@@ -393,7 +397,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                       <item.icon />
                     </div>
                     <span className="min-w-0 truncate text-sm">
-                      {item.label}
+                      {navigationLabel(item, language)}
                     </span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -413,13 +417,21 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   <EmptyHeader>
                     <EmptyTitle>
                       {channels.hasNextPage
-                        ? "No loaded conversations match your search"
-                        : "No conversations match your search"}
+                        ? bm
+                          ? "Tiada perbualan yang dimuatkan sepadan dengan carian"
+                          : "No loaded conversations match your search"
+                        : bm
+                          ? "Tiada perbualan sepadan dengan carian"
+                          : "No conversations match your search"}
                     </EmptyTitle>
                     <EmptyDescription className="text-pretty">
                       {channels.hasNextPage
-                        ? "Load older conversations to search more of your history."
-                        : `No conversation has “${search.trim()}” in its name or latest message.`}
+                        ? bm
+                          ? "Muatkan perbualan lama untuk meluaskan carian."
+                          : "Load older conversations to search more of your history."
+                        : bm
+                          ? `Tiada nama atau mesej terkini yang mengandungi “${search.trim()}”.`
+                          : `No conversation has “${search.trim()}” in its name or latest message.`}
                     </EmptyDescription>
                   </EmptyHeader>
                 </Empty>
@@ -429,9 +441,13 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               <div className="py-4">
                 <Empty className="border border-dashed min-h-[40dvh]">
                   <EmptyHeader>
-                    <EmptyTitle>No conversations yet</EmptyTitle>
+                    <EmptyTitle>
+                      {bm ? "Belum ada perbualan" : "No conversations yet"}
+                    </EmptyTitle>
                     <EmptyDescription className="text-pretty">
-                      Start a conversation with a Bot and it shows up here.
+                      {bm
+                        ? "Mulakan perbualan dengan Bot untuk memaparkannya di sini."
+                        : "Start a conversation with a Bot and it shows up here."}
                     </EmptyDescription>
                   </EmptyHeader>
                 </Empty>
@@ -466,7 +482,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             if (groupItems.length === 0) return null;
             return (
               <fieldset
-                aria-label={groupKey === "work" ? "Work" : "Capabilities"}
+                aria-label={
+                  groupKey === "work"
+                    ? bm
+                      ? "Kerja"
+                      : "Work"
+                    : bm
+                      ? "Keupayaan"
+                      : "Capabilities"
+                }
                 className="contents"
                 key={groupKey}
               >
@@ -548,7 +572,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                     variant="destructive"
                   >
                     <IconLogout />
-                    Sign out
+                    {bm ? "Log keluar" : "Sign out"}
                   </DropdownMenuItem>
                 ) : null}
               </DropdownMenuContent>

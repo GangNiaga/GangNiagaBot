@@ -1,12 +1,12 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import * as React from "react";
 import {
   IconChevronRight,
   IconFileText,
   IconPlus,
   IconSearch,
 } from "@/components/edition/niaga-icons";
-import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import * as React from "react";
 import {
   PageEmpty,
   PageRows,
@@ -29,6 +29,7 @@ import { agentListQueryOptions } from "@/lib/agents/queries";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
 import { useManagePaths } from "@/lib/manage-paths";
 import { pluginsPageQueryOptions } from "@/lib/plugins/queries";
+import { useUiLanguage } from "@/lib/ui-language";
 
 /**
  * The deployment's skills: named instructions a person invokes with `/` and a Bot follows.
@@ -44,6 +45,8 @@ import { pluginsPageQueryOptions } from "@/lib/plugins/queries";
  * (`new-skill-page.tsx`).
  */
 export function SkillsPage() {
+  const bm = useUiLanguage() === "bm";
+  const t = (en: string, ms: string) => (bm ? ms : en);
   const paths = useManagePaths();
   const plugins = useQuery(pluginsPageQueryOptions());
   const { data: agents } = useQuery(agentListQueryOptions());
@@ -90,7 +93,7 @@ export function SkillsPage() {
       variant={size === "lg" ? "default" : "outline"}
     >
       <IconPlus />
-      New skill
+      {t("New skill", "Kemahiran baharu")}
     </Button>
   );
 
@@ -99,10 +102,16 @@ export function SkillsPage() {
       action={newSkill("lg")}
       description={
         personal
-          ? "Write instructions your Bots follow when you pick a skill from the / menu. A skill only uses what a Bot can already do."
-          : "Write instructions a Bot follows when someone picks a skill from the / menu. A skill only uses what a Bot can already do, and you choose which Bots offer it."
+          ? t(
+              "Write instructions your Bots follow when you pick a skill from the / menu. A skill only uses what a Bot can already do.",
+              "Tulis arahan yang diikuti oleh bot apabila kau memilih kemahiran dalam menu /. Kemahiran hanya menggunakan fungsi yang bot sudah boleh jalankan.",
+            )
+          : t(
+              "Write instructions a Bot follows when someone picks a skill from the / menu. A skill only uses what a Bot can already do, and you choose which Bots offer it.",
+              "Tulis arahan yang diikuti apabila seseorang memilih kemahiran dalam menu /. Pilih bot yang menyediakannya. Kemahiran hanya menggunakan fungsi yang bot sudah boleh jalankan.",
+            )
       }
-      title="Skills"
+      title={t("Skills", "Kemahiran")}
     >
       {/* One section, so no title: the page title already names it. */}
       <PageSection>
@@ -110,7 +119,10 @@ export function SkillsPage() {
         {plugins.isPending ? null : !plugins.data ? (
           <div className="mt-4 space-y-2">
             <p className="text-destructive text-sm" role="alert">
-              Couldn't load skills. Reload the page.
+              {t(
+                "Couldn't load skills. Reload the page.",
+                "Tak dapat memuatkan kemahiran. Muat semula halaman.",
+              )}
             </p>
             <Button
               type="button"
@@ -118,18 +130,24 @@ export function SkillsPage() {
               variant="outline"
               onClick={() => void plugins.refetch()}
             >
-              Retry
+              {t("Retry", "Cuba lagi")}
             </Button>
           </div>
         ) : skills.length === 0 ? (
           <PageEmpty
             action={newSkill("sm")}
             icon={IconFileText}
-            title="No skills yet"
+            title={t("No skills yet", "Belum ada kemahiran")}
           >
             {personal
-              ? "Write one. Your Bots offer it as soon as you save."
-              : "Write one, then choose which Bots offer it."}
+              ? t(
+                  "Write one. Your Bots offer it as soon as you save.",
+                  "Tulis kemahiran baharu. Bot boleh menawarkannya sebaik sahaja disimpan.",
+                )
+              : t(
+                  "Write one, then choose which Bots offer it.",
+                  "Tulis kemahiran baharu, kemudian pilih bot yang menawarkannya.",
+                )}
           </PageEmpty>
         ) : (
           <div className="space-y-4">
@@ -137,22 +155,28 @@ export function SkillsPage() {
               <div className="relative flex-1 max-w-sm">
                 <IconSearch className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  aria-label="Search skills"
+                  aria-label={t("Search skills", "Cari kemahiran")}
                   className="pl-9"
-                  placeholder="Search skills…"
+                  placeholder={t("Search skills…", "Cari kemahiran…")}
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                 />
               </div>
               <fieldset
-                aria-label="Filter skills by assignment"
+                aria-label={t(
+                  "Filter skills by assignment",
+                  "Tapis kemahiran mengikut penugasan",
+                )}
                 className="m-0 border-0 p-0 flex flex-wrap items-center gap-1.5"
               >
                 {(
                   [
-                    ["all", `All (${skills.length})`],
-                    ["active", "Assigned"],
-                    ["unassigned", "Unassigned"],
+                    [
+                      "all",
+                      t(`All (${skills.length})`, `Semua (${skills.length})`),
+                    ],
+                    ["active", t("Assigned", "Diberi tugas")],
+                    ["unassigned", t("Unassigned", "Belum diberi tugas")],
                   ] as const
                 ).map(([key, label]) => (
                   <Button
@@ -181,13 +205,16 @@ export function SkillsPage() {
                       setStatusFilter("all");
                     }}
                   >
-                    Clear filters
+                    {t("Clear filters", "Kosongkan penapis")}
                   </Button>
                 }
                 icon={IconFileText}
-                title="No matching skills"
+                title={t("No matching skills", "Tiada kemahiran sepadan")}
               >
-                Clear your search or filter to see all registered Bot skills.
+                {t(
+                  "Clear your search or filter to see all registered Bot skills.",
+                  "Kosongkan carian atau penapis untuk melihat semua kemahiran bot berdaftar.",
+                )}
               </PageEmpty>
             ) : (
               <PageRows>
@@ -227,11 +254,13 @@ export function SkillsPage() {
                         <ItemActions>
                           {missingServers.length > 0 ? (
                             <span className="rounded-xs border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 font-mono text-xs text-amber-700 dark:text-amber-400">
-                              Tool missing
+                              {t("Tool missing", "Alat tidak tersedia")}
                             </span>
                           ) : null}
                           <span className="text-muted-foreground text-xs">
-                            {grantSummary(held, bots.length)}
+                            {bm
+                              ? `${held} daripada ${bots.length} bot`
+                              : grantSummary(held, bots.length)}
                           </span>
                           <IconChevronRight className="size-4 shrink-0 text-muted-foreground" />
                         </ItemActions>

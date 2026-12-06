@@ -12,7 +12,13 @@ import {
   calculateForecast,
 } from "@openbot/shared/ceo-cash-forecast";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { BoardroomWorkspace } from "@/components/ceo/boardroom-workspace";
 import {
@@ -20,6 +26,7 @@ import {
   type CeoProposalRecord,
   parseMyrToSen,
 } from "@/lib/ceo/queries";
+import { setUiLanguage } from "@/lib/ui-language";
 
 const originalFetch = globalThis.fetch;
 
@@ -27,6 +34,7 @@ beforeAll(() => GlobalRegistrator.register({ url: "http://localhost/" }));
 afterEach(() => {
   cleanup();
   globalThis.fetch = originalFetch;
+  setUiLanguage("en");
 });
 afterAll(async () => GlobalRegistrator.unregister());
 
@@ -186,9 +194,9 @@ describe("BoardroomWorkspace (CEO-01 P1–P4 & LIVE-03)", () => {
       );
     });
     expect(rendered.container.textContent).toContain("WITHIN MANDATE CAP");
-    const draft = rendered.getByRole("region", { name: "Draf daripada Bot" });
+    const draft = rendered.getByRole("region", { name: "Bot draft" });
     expect(draft.textContent).toContain("Jumlah jualan RM500");
-    expect(draft.textContent).toContain("Belum diluluskan oleh Boardroom");
+    expect(draft.textContent).toContain("Not yet approved by the Boardroom.");
     expect(rendered.container.textContent).toContain("1,000,000");
     expect(rendered.container.textContent).toContain("risk-analyst");
     expect(rendered.container.textContent).toContain(
@@ -290,21 +298,31 @@ describe("BoardroomWorkspace (CEO-01 P1–P4 & LIVE-03)", () => {
     );
     fireEvent.click(
       await rendered.findByRole("button", {
-        name: "Hantar laporan untuk semakan",
+        name: "Submit report for review",
       }),
     );
     const shown = await rendered.findByRole("region", {
-      name: "Laporan untuk semakan",
+      name: "Report for review",
     });
     expect(shown.textContent).toContain(text);
     expect(rendered.queryByRole("table")).toBeNull();
     expect(posts).toHaveLength(1);
-    fireEvent.click(
-      rendered.getByRole("button", { name: "Terima laporan v1" }),
-    );
+    fireEvent.click(rendered.getByRole("button", { name: "Accept report v1" }));
     await waitFor(() => {
       expect(rendered.container.textContent).toContain("Decision: approve");
     });
+    act(() => setUiLanguage("bm"));
+    const reportBm = rendered.getByRole("region", {
+      name: "Laporan untuk semakan",
+    });
+    expect(reportBm.textContent).toContain(text);
+    expect(reportBm.textContent).toContain(
+      "tidak membenarkan pelaksanaan atau perbelanjaan",
+    );
+    expect(rendered.container.textContent).toContain("Keputusan: lulus");
+    expect(
+      rendered.queryByRole("region", { name: "Report for review" }),
+    ).toBeNull();
     expect(posts).toHaveLength(2);
     expect(posts[1]?.body).toMatchObject({
       proposalVersion: 1,

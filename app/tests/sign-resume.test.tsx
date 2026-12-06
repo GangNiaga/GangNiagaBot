@@ -14,6 +14,7 @@ import { cleanup, render, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { authKeys } from "@/lib/auth/queries";
 import { resumeUrlFor } from "@/lib/auth/resume";
+import { appConfig } from "@/lib/generated/application-config";
 
 /*
  * The Better Auth client is replaced at the module boundary: its fetch is captured when it is built,
@@ -171,6 +172,44 @@ function renderSignScreen(options: {
     user: userEvent.setup({ document: view.container.ownerDocument }),
   };
 }
+
+test.skipIf(appConfig.brand.tenantId !== "gangniaga")(
+  "the GANGNIAGA language selector switches sign-in labels and document language without starting sign-in",
+  async () => {
+    const attempts: string[] = [];
+    signInSpy = async (provider) => {
+      attempts.push(provider);
+    };
+    const { view, user } = renderSignScreen({
+      providers: ["google"],
+      sso: true,
+      ssoRequired: false,
+    });
+    await view.findByRole("button", { name: "Continue with Google" });
+    const selector = view.getByRole("combobox", {
+      name: "Language",
+    });
+    try {
+      await user.selectOptions(selector, "bm");
+      expect(
+        view.getByRole("heading", { name: "Masuk ke ruang kerja" }),
+      ).toBeTruthy();
+      expect(
+        view.getByRole("button", { name: "Teruskan dengan Google" }),
+      ).toBeTruthy();
+      expect(view.getByLabelText("E-mel syarikat")).toBeTruthy();
+      expect(document.documentElement.lang).toBe("ms-MY");
+      expect(window.localStorage.getItem("language")).toBe("bm");
+    } finally {
+      await user.selectOptions(selector, "en");
+    }
+    expect(
+      view.getByRole("button", { name: "Continue with Google" }),
+    ).toBeTruthy();
+    expect(document.documentElement.lang).toBe("en");
+    expect(attempts).toEqual([]);
+  },
+);
 
 /** Where a press on this screen has to send the browser back to, with `?flow_id=h1` carried in. */
 const RESUME_URL = "/api/plugins/arcade/verify?flow_id=h1";

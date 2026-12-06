@@ -25,7 +25,9 @@ export type Hotkey = {
   id: string;
   /** What the shortcut does, as the settings page says it. */
   label: string;
+  labelBm: string;
   description: string;
+  descriptionBm: string;
   combo: HotkeyCombo;
 };
 
@@ -33,7 +35,9 @@ export const HOTKEYS = [
   {
     id: "new-chat",
     label: "New conversation",
+    labelBm: "Perbualan baharu",
     description: "Start a new conversation from anywhere in OpenBot.",
+    descriptionBm: "Mulakan perbualan baharu dari mana-mana halaman.",
     combo: { key: "n", shift: true },
   },
 ] as const satisfies readonly Hotkey[];

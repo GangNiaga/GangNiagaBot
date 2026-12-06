@@ -152,8 +152,9 @@ describe("WorkflowEditor behavioral suite", () => {
     const rootDirEl = heading.closest("[dir]");
     expect(rootDirEl?.getAttribute("dir")).toBe("ltr");
 
-    await user.click(
-      view.getByRole("button", { name: "Switch to Bahasa Malaysia" }),
+    await user.selectOptions(
+      view.getByRole("combobox", { name: "Language" }),
+      "bm",
     );
 
     expect(

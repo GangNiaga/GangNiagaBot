@@ -24,6 +24,7 @@ import {
 import { useIsMobile } from "@/hooks/use-mobile";
 import { keyOf } from "@/lib/hotkeys/hotkeys";
 import { clampSidebarWidth, SIDEBAR_MIN_WIDTH } from "@/lib/sidebar";
+import { useUiLanguage } from "@/lib/ui-language";
 import { cn } from "@/lib/utils";
 
 const SIDEBAR_WIDTH = "16rem";
@@ -206,6 +207,7 @@ function Sidebar({
 }) {
   const { isMobile, state, openMobile, setOpenMobile, hoverExpand } =
     useSidebar();
+  const bm = useUiLanguage() === "bm";
   const panelRef = React.useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = React.useState(false);
   const [keyboardFocus, setKeyboardFocus] = React.useState(false);
@@ -303,8 +305,12 @@ function Sidebar({
           side={side}
         >
           <SheetHeader className="sr-only">
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+            <SheetTitle>{bm ? "Bar sisi" : "Sidebar"}</SheetTitle>
+            <SheetDescription>
+              {bm
+                ? "Navigasi dan senarai perbualan."
+                : "Displays the mobile sidebar."}
+            </SheetDescription>
           </SheetHeader>
           <div className="flex h-full w-full flex-col">{children}</div>
         </SheetContent>
@@ -383,6 +389,7 @@ function SidebarTrigger({
   ...props
 }: React.ComponentProps<typeof Button>) {
   const { toggleSidebar } = useSidebar();
+  const bm = useUiLanguage() === "bm";
 
   return (
     <Button
@@ -398,7 +405,9 @@ function SidebarTrigger({
       {...props}
     >
       <IconLayoutSidebar />
-      <span className="sr-only">Toggle Sidebar</span>
+      <span className="sr-only">
+        {bm ? "Buka atau tutup bar sisi" : "Toggle Sidebar"}
+      </span>
     </Button>
   );
 }
@@ -464,6 +473,7 @@ function footerWidth(panel: HTMLElement): number {
  */
 function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
   const { toggleSidebar, state, isMobile } = useSidebar();
+  const bm = useUiLanguage() === "bm";
   const resize = React.useContext(SidebarResizeContext);
   const drag = React.useRef<{
     startX: number;
@@ -479,7 +489,7 @@ function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
       type="button"
       data-sidebar="rail"
       data-slot="sidebar-rail"
-      aria-label="Toggle Sidebar"
+      aria-label={bm ? "Buka atau tutup bar sisi" : "Toggle Sidebar"}
       tabIndex={-1}
       onPointerDown={(event) => {
         if (!resize || isMobile || state !== "expanded" || event.button !== 0)
@@ -532,7 +542,11 @@ function SidebarRail({ className, ...props }: React.ComponentProps<"button">) {
         }
         toggleSidebar();
       }}
-      title="Drag to resize, click to hide"
+      title={
+        bm
+          ? "Seret untuk mengubah saiz, klik untuk sembunyi"
+          : "Drag to resize, click to hide"
+      }
       className={cn(
         "absolute inset-y-0 z-20 hidden w-4 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2",
         "in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize",

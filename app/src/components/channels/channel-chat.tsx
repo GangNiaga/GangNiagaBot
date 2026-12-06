@@ -10,6 +10,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BotOrb } from "@/components/agents/bot-orb";
+import { LivingCharacter } from "@/components/agents/living-gang";
 import { ConversationAllowances } from "@/components/approvals/conversation-allowances";
 import {
   answerMessage,
@@ -26,7 +27,6 @@ import { ModelPicker } from "@/components/channels/composer/model-picker";
 import { ConversationIntro } from "@/components/channels/conversation-intro";
 import { ConversationView } from "@/components/channels/conversation-view";
 import { ProgressRow } from "@/components/channels/progress-row";
-import { toast } from "@/components/ui/toast";
 import {
   seedMessage,
   takeFirstMessage,
@@ -36,6 +36,8 @@ import { TurnVoiceWidget } from "@/components/channels/turn-voice-widget";
 import { VoiceCallWidget } from "@/components/channels/voice-call-widget";
 import { HandoffResumeNotice } from "@/components/computer/handoff-resume-notice";
 import { StarterSuggestions } from "@/components/starter-tour/starter-suggestions";
+import { toast } from "@/components/ui/toast";
+import { botDisplayName } from "@/lib/agents/bot-display-name";
 import { agentListQueryOptions } from "@/lib/agents/queries";
 import {
   answerPersonQuestionMutationOptions,
@@ -58,10 +60,8 @@ import {
   turnFinishedAway,
 } from "@/lib/channels/turns-finished-away";
 import { useConversationActivity } from "@/lib/computers/activity";
-import { LivingCharacter } from "@/components/agents/living-gang";
+import { useUiLanguage } from "@/lib/ui-language";
 import "@/components/agents/living-gang.css";
-import { appConfig } from "@/lib/generated/application-config";
-import { gangCharacterFor } from "@/lib/gang-characters";
 import { channelAgentId, useActiveBot } from "@/lib/copilot/active-bot";
 import {
   observeApprovalAgent,
@@ -70,7 +70,6 @@ import {
 import { offerItsOwnTools } from "@/lib/copilot/bot-offer";
 import { ConversationProvider } from "@/lib/copilot/conversation";
 import { afterMs, joinWithin } from "@/lib/copilot/join-thread";
-import { fastLaneReceiptMessage, tryFastLane } from "@/lib/fast-lane";
 import {
   repairUnansweredToolCalls,
   unansweredToolCalls,
@@ -82,6 +81,9 @@ import {
   readThreadMessages,
   withCurrentA2uiVersions,
 } from "@/lib/copilot/thread-messages";
+import { fastLaneReceiptMessage, tryFastLane } from "@/lib/fast-lane";
+import { gangCharacterFor } from "@/lib/gang-characters";
+import { appConfig } from "@/lib/generated/application-config";
 import { modelCatalogueQueryOptions } from "@/lib/models/queries";
 import { useConversationModel } from "@/lib/models/run-model";
 import { useSkillCommands } from "@/lib/plugins/skill-commands";
@@ -422,6 +424,7 @@ export function ChannelChat({
   const navigate = useNavigate();
   // Mentions are scoped to the channel's permitted agents.
   const { data: agentProfiles } = useQuery(agentListQueryOptions());
+  const bm = useUiLanguage() === "bm";
   const botProfile = agentProfiles?.find(
     (profile) => profile.id === runtimeAgentId,
   );
@@ -1311,7 +1314,7 @@ export function ChannelChat({
     !agent.messages
       .slice(answeredAt + 1)
       .some((message) => message.role === "assistant");
-  const botName = botProfile?.name ?? channel.name;
+  const botName = botProfile ? botDisplayName(botProfile) : channel.name;
   const botSeed = botProfile?.avatarSeed || runtimeAgentId;
   const chatCharacter =
     appConfig.brand.tenantId === "gangniaga" &&
@@ -1405,10 +1408,7 @@ export function ChannelChat({
           ) : null}
           <VoiceCallWidget
             call={call}
-            name={
-              agentProfiles?.find((profile) => profile.id === runtimeAgentId)
-                ?.name ?? channel.name
-            }
+            name={botName}
             avatarSeed={
               agentProfiles?.find((profile) => profile.id === runtimeAgentId)
                 ?.avatarSeed ?? runtimeAgentId
@@ -1426,25 +1426,33 @@ export function ChannelChat({
                   turnBusy
                     ? {
                         phase: "working",
-                        label: "Working",
-                        detail: "This chat has an active turn.",
+                        label: bm ? "Sedang bekerja" : "Working",
+                        detail: bm
+                          ? "Sesi Bot aktif dalam perbualan ini."
+                          : "This chat has an active turn.",
                       }
                     : question
                       ? {
                           phase: "waiting",
-                          label: "Input needed",
-                          detail: "This chat has an open question.",
+                          label: bm ? "Perlu maklum balas" : "Input needed",
+                          detail: bm
+                            ? "Ada soalan yang belum dijawab dalam perbualan ini."
+                            : "This chat has an open question.",
                         }
                       : runError
                         ? {
                             phase: "failed",
-                            label: "Turn failed",
-                            detail: "This chat reported a turn error.",
+                            label: bm ? "Balasan gagal" : "Turn failed",
+                            detail: bm
+                              ? "Ralat berlaku semasa bot membalas."
+                              : "This chat reported a turn error.",
                           }
                         : {
                             phase: "quiet",
-                            label: "Idle",
-                            detail: "This chat has no active turn.",
+                            label: bm ? "Tiada aktiviti" : "Idle",
+                            detail: bm
+                              ? "Bot tidak sedang membalas dalam perbualan ini."
+                              : "This chat has no active turn.",
                           }
                 }
               />

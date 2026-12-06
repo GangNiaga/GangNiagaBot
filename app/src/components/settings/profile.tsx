@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/item";
 import { updateProfileNameMutationOptions } from "@/lib/auth/mutations";
 import { currentUserQueryOptions } from "@/lib/auth/queries";
+import { useUiLanguage } from "@/lib/ui-language";
 import { queryClient } from "@/query-client";
 
 /**
@@ -49,6 +50,8 @@ export function ProfileNameForm({
   onSaved?: () => void | Promise<void>;
 }) {
   const id = useId();
+  const bm = useUiLanguage() === "bm";
+  const t = (en: string, ms: string) => (bm ? ms : en);
   const [draft, setDraft] = useState<string | null>(null);
   const name = draft ?? initialName;
   const save = useSaveProfileName(onSaved);
@@ -60,7 +63,7 @@ export function ProfileNameForm({
         if (name.trim() && !save.isPending) save.mutate(name.trim());
       }}
     >
-      <label htmlFor={id}>Name</label>
+      <label htmlFor={id}>{t("Name", "Nama")}</label>
       <Input
         id={id}
         autoComplete="name"
@@ -75,12 +78,12 @@ export function ProfileNameForm({
       />
       {save.error && (
         <p role="alert" className="text-sm text-destructive">
-          {save.error.message}
+          {bm ? "Tak dapat menyimpan nama." : save.error.message}
         </p>
       )}
       {save.isSuccess && (
         <p role="status" className="text-sm text-muted-foreground">
-          Your name has been saved.
+          {t("Your name has been saved.", "Nama telah disimpan.")}
         </p>
       )}
       <Button
@@ -88,7 +91,9 @@ export function ProfileNameForm({
         className="self-end"
         disabled={!name.trim() || save.isPending}
       >
-        {save.isPending ? "Saving…" : "Save name"}
+        {save.isPending
+          ? t("Saving…", "Menyimpan…")
+          : t("Save name", "Simpan nama")}
       </Button>
     </form>
   );
@@ -99,6 +104,8 @@ export function ProfileNameForm({
  * and a dialog on these screens, so the page reads as a list of answers rather than a form.
  */
 export function NameRow() {
+  const bm = useUiLanguage() === "bm";
+  const t = (en: string, ms: string) => (bm ? ms : en);
   const { data: user } = useQuery(currentUserQueryOptions());
   const [open, setOpen] = useState(false);
   const name = user && !user.needsName ? (user.name ?? "") : "";
@@ -112,8 +119,10 @@ export function NameRow() {
           <IconUserCircle />
         </ItemMedia>
         <ItemContent>
-          <ItemTitle>Name</ItemTitle>
-          <ItemDescription>{name || "Not set yet."}</ItemDescription>
+          <ItemTitle>{t("Name", "Nama")}</ItemTitle>
+          <ItemDescription>
+            {name || t("Not set yet.", "Belum ditetapkan.")}
+          </ItemDescription>
         </ItemContent>
         <ItemActions>
           <IconChevronRight className="size-4 text-muted-foreground" />
@@ -122,9 +131,12 @@ export function NameRow() {
       <Dialog onOpenChange={setOpen} open={open}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Your name</DialogTitle>
+            <DialogTitle>{t("Your name", "Nama paparan")}</DialogTitle>
             <DialogDescription>
-              Choose the name OpenBot shows for you.
+              {t(
+                "Choose the name OpenBot shows for you.",
+                "Pilih nama yang dipaparkan dalam aplikasi.",
+              )}
             </DialogDescription>
           </DialogHeader>
           <DialogBody className="mt-4">

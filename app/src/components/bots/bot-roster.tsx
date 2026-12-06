@@ -1,9 +1,3 @@
-import {
-  IconBolt,
-  IconChevronRight,
-  IconPlus,
-  IconShare,
-} from "@/components/edition/niaga-icons";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Fragment, useState } from "react";
@@ -12,6 +6,12 @@ import {
   attentionSummary,
   waitingOnYou,
 } from "@/components/bot-profile/attention";
+import {
+  IconBolt,
+  IconChevronRight,
+  IconPlus,
+  IconShare,
+} from "@/components/edition/niaga-icons";
 import {
   PageEmpty,
   PageRows,
@@ -29,6 +29,10 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
+import {
+  botDisplayCharacter,
+  botDisplayName,
+} from "@/lib/agents/bot-display-name";
 import { type AgentProfile, agentListQueryOptions } from "@/lib/agents/queries";
 import { groupRoster } from "@/lib/agents/roster";
 import { shownSubtitle } from "@/lib/agents/subtitle";
@@ -37,6 +41,8 @@ import {
   botAttentionQueryOptions,
 } from "@/lib/bot-lifecycle/queries";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
+import { gangCharacterCopy } from "@/lib/gang-characters";
+import { useUiLanguage } from "@/lib/ui-language";
 
 /**
  * Every Bot the person can reach, in the one place they are listed: what needs the person first,
@@ -50,6 +56,7 @@ import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
  * This replaces three screens (Bots, Agents and Team Bots) that listed the same Bots three ways.
  */
 export function BotRoster() {
+  const bm = useUiLanguage() === "bm";
   const personal =
     useQuery(deploymentCapabilitiesQueryOptions()).data?.edition === "personal";
   const agents = useQuery(agentListQueryOptions());
@@ -63,7 +70,9 @@ export function BotRoster() {
   if (agents.data === undefined) {
     return (
       <p className="mt-6 text-destructive text-sm" role="alert">
-        Couldn't load your Bots. Reload the page.
+        {bm
+          ? "Senarai Bot tidak dapat dimuatkan. Muat semula halaman."
+          : "Couldn't load your Bots. Reload the page."}
       </p>
     );
   }
@@ -79,11 +88,11 @@ export function BotRoster() {
        */}
       <NeedsYouBoard />
       {pinned.length ? (
-        <PageSection title="Pinned">
+        <PageSection title={bm ? "Disemat" : "Pinned"}>
           <RosterRows agents={pinned} byId={byId} />
         </PageSection>
       ) : null}
-      <PageSection title="Yours">
+      <PageSection title={bm ? "Bot kau" : "Yours"}>
         {yours.length ? (
           <RosterRows agents={yours} byId={byId} />
         ) : (
@@ -98,28 +107,53 @@ export function BotRoster() {
                   variant="outline"
                 >
                   <IconPlus />
-                  New Bot
+                  {bm ? "Bot baharu" : "New Bot"}
                 </Button>
               )
             }
             icon={IconBolt}
-            title={yoursPinned ? "All pinned" : "No Bots yet"}
+            title={
+              yoursPinned
+                ? bm
+                  ? "Semua disemat"
+                  : "All pinned"
+                : bm
+                  ? "Belum ada Bot"
+                  : "No Bots yet"
+            }
           >
             {yoursPinned
-              ? "Your Bots are all pinned above."
-              : "Bots you create show up here."}
+              ? bm
+                ? "Semua Bot kau disemat di atas."
+                : "Your Bots are all pinned above."
+              : bm
+                ? "Bot yang kau cipta akan muncul di sini."
+                : "Bots you create show up here."}
           </PageEmpty>
         )}
       </PageSection>
       {shared.length > 0 || !personal ? (
         <PageSection
-          title={personal ? "Included with OpenBot" : "Shared with you"}
+          title={
+            personal
+              ? bm
+                ? "Disertakan dengan OpenBot"
+                : "Included with OpenBot"
+              : bm
+                ? "Dikongsi dengan kau"
+                : "Shared with you"
+          }
         >
           {shared.length ? (
             <RosterRows agents={shared} byId={byId} />
           ) : (
-            <PageEmpty icon={IconShare} title="Nothing shared yet">
-              Bots somebody shares with you show up here.
+            <PageEmpty
+              icon={IconShare}
+              title={bm ? "Belum ada perkongsian" : "Nothing shared yet"}
+            >
+              {bm
+                ? "Bot yang dikongsi dengan kau akan muncul di sini."
+                : "Bots somebody shares with you show up here."}
             </PageEmpty>
           )}
         </PageSection>
@@ -146,16 +180,21 @@ function HiddenSection({
   byId: Map<string, BotAttention>;
   personal: boolean;
 }) {
+  const bm = useUiLanguage() === "bm";
   const [open, setOpen] = useState(false);
   return (
     <PageSection
       action={
         <Button onClick={() => setOpen(!open)} size="sm" variant="ghost">
-          {open ? "Hide" : "Show"}
+          {open ? (bm ? "Sembunyikan" : "Hide") : bm ? "Tunjukkan" : "Show"}
         </Button>
       }
-      description={`${agents.length} ${agents.length === 1 ? "Bot" : "Bots"} you hid.${personal ? "" : " Only your list changes."}`}
-      title="Hidden"
+      description={
+        bm
+          ? `${agents.length} Bot disembunyikan.${personal ? "" : " Hanya senarai peribadi berubah."}`
+          : `${agents.length} ${agents.length === 1 ? "Bot" : "Bots"} you hid.${personal ? "" : " Only your list changes."}`
+      }
+      title={bm ? "Disembunyikan" : "Hidden"}
     >
       {open ? <RosterRows agents={agents} byId={byId} /> : null}
     </PageSection>
@@ -193,8 +232,14 @@ function RosterRow({
   agent: AgentProfile;
   state: BotAttention | undefined;
 }) {
+  const language = useUiLanguage();
+  const character = botDisplayCharacter(agent);
+  const name = botDisplayName(agent);
   const summary = state
-    ? [state.paused ? "Paused" : "", attentionSummary(state)]
+    ? [
+        state.paused ? (language === "bm" ? "Dijeda" : "Paused") : "",
+        attentionSummary(state, language),
+      ]
         .filter(Boolean)
         .join(" · ")
     : "";
@@ -205,12 +250,15 @@ function RosterRow({
       size="sm"
     >
       <ItemMedia>
-        <AbstractAvatar name={agent.name} seed={agent.avatarSeed} size={28} />
+        <AbstractAvatar name={name} seed={agent.avatarSeed} size={28} />
       </ItemMedia>
       <ItemContent>
-        <ItemTitle>{agent.name}</ItemTitle>
+        <ItemTitle>{name}</ItemTitle>
         <ItemDescription>
-          {summary || shownSubtitle(agent.title)}
+          {summary ||
+            (character
+              ? gangCharacterCopy(character, language).role
+              : shownSubtitle(agent.title))}
         </ItemDescription>
       </ItemContent>
       <ItemActions>

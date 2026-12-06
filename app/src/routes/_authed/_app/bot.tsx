@@ -9,6 +9,7 @@ import { IconPlus } from "@/components/edition/niaga-icons";
 import { DetailPanel } from "@/components/layout/detail-panel";
 import { SidebarToggleBar } from "@/components/layout/sidebar-toggle";
 import { Button } from "@/components/ui/button";
+import { botDisplayName } from "@/lib/agents/bot-display-name";
 import { defaultAgentId } from "@/lib/agents/default-agent";
 import {
   type AgentProfile,
@@ -140,7 +141,7 @@ function RouteComponent() {
    * Keyed on the Bot, so the hooks below never see it change under them. They cannot be called
    * conditionally, and the guards above return before any of them run.
    */
-  return <BotChat agentId={agentId} key={agentId} name={bot.name} />;
+  return <BotChat agentId={agentId} key={agentId} name={botDisplayName(bot)} />;
 }
 
 function BotChat({ agentId, name }: { agentId: string; name: string }) {

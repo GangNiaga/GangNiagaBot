@@ -1,8 +1,14 @@
-import { IconArrowRight } from "@/components/edition/niaga-icons";
 import { Link } from "@tanstack/react-router";
 import { AbstractAvatar } from "@/components/agents/abstract-avatar";
+import { IconArrowRight } from "@/components/edition/niaga-icons";
 import { Button } from "@/components/ui/button";
+import {
+  botDisplayCharacter,
+  botDisplayName,
+} from "@/lib/agents/bot-display-name";
 import type { AgentProfile } from "@/lib/agents/queries";
+import { gangCharacterCopy } from "@/lib/gang-characters";
+import { useUiLanguage } from "@/lib/ui-language";
 
 export function AgentCard({
   agent,
@@ -11,6 +17,12 @@ export function AgentCard({
   agent: AgentProfile;
   appearance?: "compact" | "row";
 }) {
+  const language = useUiLanguage();
+  const name = botDisplayName(agent);
+  const character = botDisplayCharacter(agent);
+  const roleDescription = character
+    ? gangCharacterCopy(character, language).description
+    : agent.roleDescription;
   if (appearance === "row") {
     return (
       /*
@@ -19,14 +31,14 @@ export function AgentCard({
        */
       <div className="flex h-16 min-w-0 items-center gap-3 rounded-md border border-border bg-card px-3 transition-colors hover:border-ring ">
         <div aria-hidden="true" className="flex shrink-0">
-          <AbstractAvatar name={agent.name} seed={agent.avatarSeed} size={32} />
+          <AbstractAvatar name={name} seed={agent.avatarSeed} size={32} />
         </div>
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="truncate text-sm font-medium" title={agent.name}>
-            {agent.name}
+          <span className="truncate text-sm font-medium" title={name}>
+            {name}
           </span>
           <span className="truncate text-xs text-muted-foreground">
-            {agent.roleDescription}
+            {roleDescription}
           </span>
         </div>
       </div>
@@ -36,17 +48,17 @@ export function AgentCard({
   return (
     <div className="relative flex h-[160px] w-full min-w-0 flex-col gap-2 overflow-hidden rounded-md border border-border bg-card p-3 ">
       <div aria-hidden="true" className="mb-1 flex shrink-0">
-        <AbstractAvatar name={agent.name} seed={agent.avatarSeed} size={28} />
+        <AbstractAvatar name={name} seed={agent.avatarSeed} size={28} />
       </div>
       <div className="flex min-w-0 flex-col gap-2">
         <span
           className="line-clamp-1 break-words text-sm font-medium leading-5"
-          title={agent.name}
+          title={name}
         >
-          {agent.name}
+          {name}
         </span>
         <span className="line-clamp-2 break-words text-xs leading-4 text-muted-foreground">
-          {agent.roleDescription}
+          {roleDescription}
         </span>
       </div>
       <div className="mt-auto flex shrink-0 items-center justify-between pt-2">
@@ -54,11 +66,15 @@ export function AgentCard({
         <Button
           variant="ghost"
           size="xs"
-          aria-label={`View details for ${agent.name}`}
+          aria-label={
+            language === "bm"
+              ? `Lihat butiran ${name}`
+              : `View details for ${name}`
+          }
           className="-ml-2 text-muted-foreground after:absolute after:inset-0"
           render={<Link params={{ agentId: agent.id }} to="/bots/$agentId" />}
         >
-          Details
+          {language === "bm" ? "Butiran" : "Details"}
         </Button>
         <IconArrowRight
           aria-hidden="true"

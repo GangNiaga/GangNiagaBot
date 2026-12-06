@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { UiLanguageSelect } from "@/components/ui-language-select";
 import {
   providerName,
   signInWith,
@@ -17,6 +18,7 @@ import {
 import { resumeUrlFor, verifierPathFor } from "@/lib/auth/resume";
 import { appConfig } from "@/lib/generated/application-config";
 import { searchTextEntry } from "@/lib/search-text";
+import { useUiLanguage } from "@/lib/ui-language";
 import {
   type AuthProviderId,
   authProvidersQueryOptions,
@@ -80,10 +82,14 @@ function SignScreen() {
   // Which provider is being opened, rather than whether one is: with three buttons, a single
   // boolean would put "Opening…" on all of them.
   const [opening, setOpening] = useState<AuthProviderId | "sso" | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{
+    detail: string | null;
+    provider: AuthProviderId | "sso";
+  } | null>(null);
   const { data: options } = useQuery(authProvidersQueryOptions());
   const providers = options?.providers ?? [];
   const isGangniaga = appConfig.brand.tenantId === "gangniaga";
+  const bm = useUiLanguage() === "bm" && isGangniaga;
   const [email, setEmail] = useState("");
 
   /**
@@ -104,11 +110,10 @@ function SignScreen() {
         resumeUrlFor(window.location.origin, flowId),
       );
     } catch (caughtError) {
-      setError(
-        caughtError instanceof Error
-          ? caughtError.message
-          : "No company sign-in is set up for that address.",
-      );
+      setError({
+        detail: caughtError instanceof Error ? caughtError.message : null,
+        provider: "sso",
+      });
       setOpening(null);
     }
   }
@@ -124,14 +129,24 @@ function SignScreen() {
         resumeUrlFor(window.location.origin, flowId),
       );
     } catch (caughtError) {
-      setError(
-        caughtError instanceof Error
-          ? caughtError.message
-          : `Couldn't open ${providerName(provider)} sign-in. Try again.`,
-      );
+      setError({
+        detail: caughtError instanceof Error ? caughtError.message : null,
+        provider,
+      });
       setOpening(null);
     }
   }
+
+  const errorMessage = !error
+    ? null
+    : bm
+      ? error.provider === "sso"
+        ? "Tak dapat log masuk dengan akaun syarikat. Semak alamat e-mel dan cuba lagi."
+        : `Tak dapat log masuk dengan ${providerName(error.provider)}. Cuba lagi.`
+      : (error.detail ??
+        (error.provider === "sso"
+          ? "No company sign-in is set up for that address."
+          : `Couldn't open ${providerName(error.provider)} sign-in. Try again.`));
 
   const providerButtons = (
     <div className="flex flex-col gap-2">
@@ -160,8 +175,12 @@ function SignScreen() {
           {/* Centred against the button, not against the space left of the mark. */}
           <span className="flex-1 text-center">
             {opening === provider
-              ? `Opening ${providerName(provider)}…`
-              : `Continue with ${providerName(provider)}`}
+              ? bm
+                ? `Membuka ${providerName(provider)}…`
+                : `Opening ${providerName(provider)}…`
+              : bm
+                ? `Teruskan dengan ${providerName(provider)}`
+                : `Continue with ${providerName(provider)}`}
           </span>
           {/* Balances the mark so the label sits in the middle of the button. */}
           <span aria-hidden="true" className="size-[18px]" />
@@ -213,13 +232,13 @@ function SignScreen() {
           </motion.div>
         )}
         {isGangniaga && (
-          <div className="niaga-sign-brand">
+          <div className="niaga-sign-brand flex flex-wrap items-center justify-between gap-2">
             <BrandLockup />
+            <UiLanguageSelect />
           </div>
         )}
         <div className={isGangniaga ? "w-full" : "contents"}>
           <motion.h1
-            lang={isGangniaga ? "ms" : undefined}
             className={
               isGangniaga
                 ? "niaga-sign-title font-semibold"
@@ -229,14 +248,20 @@ function SignScreen() {
             variants={{ hidden, shown }}
           >
             {isGangniaga ? (
-              "Masuk ke ruang kerja"
+              bm ? (
+                "Masuk ke ruang kerja"
+              ) : (
+                "Sign in to your workspace"
+              )
             ) : (
               <>Sign in to {appConfig.brand.productName}</>
             )}
           </motion.h1>
           {isGangniaga && (
-            <p className="niaga-sign-copy" lang="ms">
-              Sambung kerja kau di GANGNIAGA.
+            <p className="niaga-sign-copy">
+              {bm
+                ? "Sambung kerja kau di GANGNIAGA."
+                : "Pick up where you left off in GANGNIAGA."}
             </p>
           )}
           <motion.div
@@ -246,15 +271,18 @@ function SignScreen() {
           >
             {options?.ssoRequired ? (
               <p className="mb-3 text-center text-sm text-muted-foreground">
-                Your organization requires you to sign in with your company
-                account.
+                {bm
+                  ? "Organisasi kau mewajibkan log masuk dengan akaun syarikat."
+                  : "Your organization requires you to sign in with your company account."}
               </p>
             ) : null}
             {providers.length > 0 && !options?.ssoRequired ? (
               providerButtons
             ) : options?.sso || options?.ssoRequired ? null : (
               <p className="text-center text-sm text-muted-foreground">
-                Sign-in isn't set up yet. An admin has to set it up first.
+                {bm
+                  ? "Log masuk belum tersedia. Pentadbir perlu menyediakannya dahulu."
+                  : "Sign-in isn't set up yet. An admin has to set it up first."}
               </p>
             )}
             {/*
@@ -268,19 +296,21 @@ function SignScreen() {
                 {providers.length > 0 ? (
                   <div className="mb-3 flex items-center gap-3">
                     <Separator className="flex-1" />
-                    <span className="text-muted-foreground text-xs">or</span>
+                    <span className="text-muted-foreground text-xs">
+                      {bm ? "atau" : "or"}
+                    </span>
                     <Separator className="flex-1" />
                   </div>
                 ) : null}
                 <Label className="mb-2" htmlFor="company-email">
-                  Company email
+                  {bm ? "E-mel syarikat" : "Company email"}
                 </Label>
                 <Input
                   autoComplete="email"
                   id="company-email"
                   inputMode="email"
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder="you@company.com"
+                  placeholder={bm ? "nama@syarikat.com" : "you@company.com"}
                   required
                   type="email"
                   value={email}
@@ -293,8 +323,12 @@ function SignScreen() {
                   variant="outline"
                 >
                   {opening === "sso"
-                    ? "Opening…"
-                    : "Continue with your company account"}
+                    ? bm
+                      ? "Membuka…"
+                      : "Opening…"
+                    : bm
+                      ? "Teruskan dengan akaun syarikat"
+                      : "Continue with your company account"}
                 </Button>
               </form>
             ) : null}
@@ -302,22 +336,23 @@ function SignScreen() {
             {options?.ssoRequired && providers.length > 0 ? (
               <details className="mt-4 text-sm">
                 <summary className="cursor-pointer text-center text-muted-foreground">
-                  Admin sign-in
+                  {bm ? "Log masuk pentadbir" : "Admin sign-in"}
                 </summary>
                 <div className="mt-3">{providerButtons}</div>
               </details>
             ) : null}
-            {error ? (
+            {errorMessage ? (
               <p className="mt-3 text-sm text-destructive" role="alert">
-                {error}
+                {errorMessage}
               </p>
             ) : null}
           </motion.div>
         </div>
         {isGangniaga && (
           <footer className="niaga-sign-footer">
-            <a className="niaga-sign-about" href="/welcome" lang="ms">
-              Kenali THE GANG <span aria-hidden="true">→</span>
+            <a className="niaga-sign-about" href="/welcome">
+              {bm ? "Kenali THE GANG" : "Meet THE GANG"}{" "}
+              <span aria-hidden="true">→</span>
             </a>
           </footer>
         )}

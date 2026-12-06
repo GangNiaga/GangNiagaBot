@@ -63,15 +63,29 @@ export function resolveLivingStatus(input: {
   attention?: BotAttention;
   activity?: BotActivity;
   fresh: boolean;
+  language?: "bm" | "en";
 }): LivingStatus {
-  const { attention, activity, fresh } = input;
-  if (!fresh || !attention || !activity) return UNKNOWN_LIVING_STATUS;
+  const { attention, activity, fresh, language = "en" } = input;
+  const text = (english: string, malay: string) =>
+    language === "bm" ? malay : english;
+  if (!fresh || !attention || !activity) {
+    return language === "bm"
+      ? {
+          phase: "unknown",
+          label: "Status tidak tersedia",
+          detail: "Tiada bukti aktiviti semasa yang dibenarkan.",
+        }
+      : UNKNOWN_LIVING_STATUS;
+  }
   const ongoing = activity.inProgress;
   if (attention.paused)
     return {
       phase: "paused",
-      label: "Paused",
-      detail: "Paused in your Bot settings; this is not connectivity.",
+      label: text("Paused", "Dijeda"),
+      detail: text(
+        "Paused in your Bot settings; this is not connectivity.",
+        "Dijeda dalam tetapan Bot; ini bukan status sambungan.",
+      ),
     };
   if (
     attention.approvals > 0 ||
@@ -79,8 +93,11 @@ export function resolveLivingStatus(input: {
   )
     return {
       phase: "approval",
-      label: "Approval needed",
-      detail: "An action is waiting for your decision.",
+      label: text("Approval needed", "Perlu kelulusan"),
+      detail: text(
+        "An action is waiting for your decision.",
+        "Tindakan sedang menunggu keputusan kau.",
+      ),
     };
   if (
     attention.questions > 0 ||
@@ -90,53 +107,73 @@ export function resolveLivingStatus(input: {
   )
     return {
       phase: "waiting",
-      label: "Input needed",
-      detail: "This Bot has work waiting for you.",
+      label: text("Input needed", "Perlu maklum balas"),
+      detail: text(
+        "This Bot has work waiting for you.",
+        "Bot ini ada tugasan yang menunggu maklum balas kau.",
+      ),
     };
   if (activity.localRuntimeActive === true)
     return {
       phase: "working",
-      label: "Active runtime turn",
-      detail:
+      label: text("Active runtime turn", "Sesi Bot aktif"),
+      detail: text(
         "An asked AG-UI turn was observed on the answering server. This is not a provider connectivity check.",
+        "Pelayan melaporkan sesi AG-UI aktif. Ini bukan semakan sambungan penyedia.",
+      ),
     };
   if (ongoing.some((x) => x.status === "running" && x.kind !== "handoff"))
     return {
       phase: "working",
-      label: "Tracked work active",
-      detail:
+      label: text("Tracked work active", "Tugasan sedang berjalan"),
+      detail: text(
         "The server reports a running routine, responsibility or follow-up.",
+        "Pelayan melaporkan rutin, tanggungjawab atau tindakan susulan yang sedang berjalan.",
+      ),
     };
   if (ongoing.some((x) => x.kind === "handoff" && x.status === "running"))
     return {
       phase: "handoff",
-      label: "Handoff active",
-      detail:
+      label: text("Handoff active", "Serahan tugas aktif"),
+      detail: text(
         "A tracked handoff involving this Bot is running; it may be delegated work.",
+        "Serahan tugas yang melibatkan Bot ini sedang berjalan.",
+      ),
     };
   if (ongoing.some((x) => x.status === "failed") || attention.tasks.failed > 0)
     return {
       phase: "failed",
-      label: "Needs attention",
-      detail: "Tracked work needs review after a failure.",
+      label: text("Needs attention", "Perlu perhatian"),
+      detail: text(
+        "Tracked work needs review after a failure.",
+        "Tugasan gagal dan perlu disemak.",
+      ),
     };
   if (attention.tasks.needsInput > 0 || ongoing.some((x) => x.needsYou))
     return {
       phase: "waiting",
-      label: "Input needed",
-      detail: "Tracked activity requires your attention.",
+      label: text("Input needed", "Perlu maklum balas"),
+      detail: text(
+        "Tracked activity requires your attention.",
+        "Aktiviti yang direkodkan memerlukan perhatian kau.",
+      ),
     };
   if (attention.tasks.ready > 0)
     return {
       phase: "review",
-      label: "Result ready",
-      detail: "A tracked result is waiting for review.",
+      label: text("Result ready", "Hasil sedia"),
+      detail: text(
+        "A tracked result is waiting for review.",
+        "Hasil yang direkodkan menunggu semakan.",
+      ),
     };
   return {
     phase: "quiet",
-    label: "No tracked work",
-    detail:
+    label: text("No tracked work", "Tiada tugasan direkodkan"),
+    detail: text(
       "No ongoing tracked activity was reported. Direct chat or external runtime activity may not be covered.",
+      "Tiada aktiviti semasa yang dilaporkan. Sembang terus atau aktiviti luar mungkin tidak direkodkan.",
+    ),
   };
 }
 

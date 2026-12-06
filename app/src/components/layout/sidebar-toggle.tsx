@@ -8,6 +8,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useUiLanguage } from "@/lib/ui-language";
 import { cn } from "@/lib/utils";
 
 /**
@@ -72,6 +73,7 @@ export function useSidebarToggleVisible(): boolean {
 export function SidebarToggle({ className }: { className?: string }) {
   const sidebar = useOptionalSidebar();
   const visible = useSidebarToggleVisible();
+  const bm = useUiLanguage() === "bm";
   if (!sidebar || !visible) return null;
   const { isMobile, open, openMobile, toggleSidebar } = sidebar;
 
@@ -79,11 +81,19 @@ export function SidebarToggle({ className }: { className?: string }) {
   const label =
     !isMobile && sidebar.hoverExpand
       ? open
-        ? "Unpin sidebar"
-        : "Pin sidebar"
+        ? bm
+          ? "Nyahpin bar sisi"
+          : "Unpin sidebar"
+        : bm
+          ? "Pin bar sisi"
+          : "Pin sidebar"
       : (isMobile ? openMobile : open)
-        ? "Hide sidebar"
-        : "Show sidebar";
+        ? bm
+          ? "Sembunyikan bar sisi"
+          : "Hide sidebar"
+        : bm
+          ? "Tunjukkan bar sisi"
+          : "Show sidebar";
 
   return (
     <Tooltip>

@@ -49,7 +49,27 @@ const count = (total: number, one: string, many: string) =>
   `${total} ${total === 1 ? one : many}`;
 
 /** What the badge says, in words, for the row's accessible name and its tooltip. */
-export function attentionSummary(bot: BotAttention): string {
+export function attentionSummary(
+  bot: BotAttention,
+  language: "bm" | "en" = "en",
+): string {
+  if (language === "bm") {
+    return (
+      [
+        [bot.questions, "soalan"],
+        [bot.approvals, "kelulusan"],
+        [bot.handoffs, "serahan tugas tersekat"],
+        [bot.tasks.needsInput, "tugasan menunggu maklum balas"],
+        [bot.items, "perkara memerlukan perhatian"],
+        [bot.tasks.ready, "tugasan untuk disemak"],
+        [bot.tasks.failed, "tugasan gagal"],
+        [bot.unread, "belum dibaca"],
+      ] as const
+    )
+      .filter(([total]) => total > 0)
+      .map(([total, label]) => `${total} ${label}`)
+      .join(", ");
+  }
   const parts: string[] = [];
   if (bot.questions) parts.push(count(bot.questions, "question", "questions"));
   if (bot.approvals) parts.push(count(bot.approvals, "approval", "approvals"));

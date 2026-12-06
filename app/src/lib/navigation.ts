@@ -20,6 +20,37 @@ import { OpenBotLogo } from "@/components/edition/openbot-logo";
 import { currentUserQueryOptions } from "@/lib/auth/queries";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
 
+import { type UiLanguage, useUiLanguage } from "@/lib/ui-language";
+
+const malayLabels = {
+  studio: "Studio",
+  library: "Pustaka",
+  automation: "Aliran Kerja",
+  customers: "Pelanggan",
+  "components-gallery": "Komponen",
+  marketplace: "Pasaran Ejen",
+  "skills-catalog": "Kemahiran & SOP",
+  "approvals-hub": "Peraturan Kelulusan",
+  "admin-console": "Pentadbir",
+  bots: "Bot",
+  routines: "Rutin",
+  capabilities: "Keupayaan",
+  connections: "Sambungan",
+  admin: "Pentadbir",
+  settings: "Tetapan",
+  "team-features": "OpenBot untuk Perniagaan",
+} satisfies Record<
+  NavigationItem["id"] | WorkspaceNavigationItem["id"],
+  string
+>;
+
+export function navigationLabel(
+  item: { id: keyof typeof malayLabels; label: string },
+  language: UiLanguage,
+): string {
+  return language === "bm" ? malayLabels[item.id] : item.label;
+}
+
 export type NavigationGroup = "work" | "capabilities" | "account";
 
 /**
@@ -290,5 +321,11 @@ export function groupedNavigationFor(
 export function useNavigationItems(): readonly NavigationItem[] {
   const { data: user } = useQuery(currentUserQueryOptions());
   const { data: capabilities } = useQuery(deploymentCapabilitiesQueryOptions());
-  return navigationFor(user?.role, capabilities?.edition ?? "team");
+  const language = useUiLanguage();
+  return navigationFor(user?.role, capabilities?.edition ?? "team").map(
+    (item) => ({
+      ...item,
+      label: navigationLabel(item, language),
+    }),
+  );
 }

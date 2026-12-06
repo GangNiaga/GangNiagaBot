@@ -1,8 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { BotOrb } from "@/components/agents/bot-orb";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  botDisplayCharacter,
+  botDisplayName,
+} from "@/lib/agents/bot-display-name";
 import { shownSubtitle } from "@/lib/agents/subtitle";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
+import { gangCharacterCopy } from "@/lib/gang-characters";
+import { useUiLanguage } from "@/lib/ui-language";
 
 /**
  * Room for the orb's halo inside the transcript's scroller, which cuts whatever reaches past its
@@ -36,9 +42,14 @@ export function ConversationIntro({
 }) {
   const personal =
     useQuery(deploymentCapabilitiesQueryOptions()).data?.edition === "personal";
+  const language = useUiLanguage();
+  const bm = language === "bm";
+  const name = botDisplayName(agent);
+  const character = botDisplayCharacter(agent);
+  const copy = character && gangCharacterCopy(character, language);
   const about = [
-    agent.title && shownSubtitle(agent.title),
-    agent.roleDescription,
+    copy?.role ?? (agent.title && shownSubtitle(agent.title)),
+    copy?.description ?? agent.roleDescription,
   ]
     .filter((part): part is string => Boolean(part?.trim()))
     .join(" · ");
@@ -46,14 +57,10 @@ export function ConversationIntro({
     <div className={`flex items-center gap-5 pt-4 pb-2 ${HALO_ROOM}`}>
       <div className="relative isolate grid shrink-0 place-items-center">
         <div aria-hidden className="orb-pattern" />
-        <BotOrb
-          name={agent.name}
-          seed={agent.avatarSeed || agent.id}
-          size={96}
-        />
+        <BotOrb name={name} seed={agent.avatarSeed || agent.id} size={96} />
       </div>
       <div className="min-w-0">
-        <h1 className="font-bold text-3xl tracking-tight">{agent.name}</h1>
+        <h1 className="font-bold text-3xl tracking-tight">{name}</h1>
         {/* Two lines at most: a role can run to a paragraph, and the intro introduces, it doesn't brief.
             The whole role is on the Bot's page and in the detail pane. */}
         {about ? (
@@ -67,7 +74,13 @@ export function ConversationIntro({
         {personal ? null : (
           <div className="mt-3 flex flex-wrap gap-2">
             <span className="inline-flex h-6.5 items-center rounded-lg bg-muted px-2.5 font-semibold text-[13px] text-muted-foreground">
-              {agent.visibility === "public" ? "Public" : "Private"}
+              {agent.visibility === "public"
+                ? bm
+                  ? "Awam"
+                  : "Public"
+                : bm
+                  ? "Peribadi"
+                  : "Private"}
             </span>
           </div>
         )}

@@ -21,6 +21,7 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
+import { UiLanguageSelect } from "@/components/ui-language-select";
 import {
   useDeleteWorkflowVersion,
   useRestoreWorkflowVersion,
@@ -33,6 +34,7 @@ import {
   type WorkflowRevisionRow,
 } from "@/lib/automation/queries";
 import { newId } from "@/lib/new-id";
+import { useUiLanguage } from "@/lib/ui-language";
 
 const kinds = ["tool", "condition", "approval", "delay"] as const;
 const labels = {
@@ -112,9 +114,7 @@ function Editor({
   revision: number;
   versions: WorkflowRevisionRow[];
 }) {
-  const [language, L] = useState<"en" | "bm">(() =>
-    localStorage.getItem("language") === "bm" ? "bm" : "en",
-  );
+  const language = useUiLanguage();
   const [graph, G] = useState(initialGraph),
     [base, B] = useState(revision),
     [savedGraph, SG] = useState(initialGraph);
@@ -401,7 +401,7 @@ function Editor({
     <section
       className="min-w-0 space-y-4"
       dir="ltr"
-      aria-label="Workflow editor"
+      aria-label={bm ? "Penyunting aliran kerja" : "Workflow editor"}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
@@ -412,22 +412,15 @@ function Editor({
             {bm
               ? "Reka bentuk aliran kerja visual dengan sejarah versi"
               : `Versioned definitions · v${base}`}
-            {dirty ? " · Unsaved changes" : ""}
+            {dirty
+              ? bm
+                ? " · Perubahan belum disimpan"
+                : " · Unsaved changes"
+              : ""}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button
-            className="min-h-11"
-            variant="ghost"
-            aria-label={bm ? "Switch to English" : "Switch to Bahasa Malaysia"}
-            onClick={() => {
-              const next = bm ? "en" : "bm";
-              L(next);
-              localStorage.setItem("language", next);
-            }}
-          >
-            {bm ? "EN" : "BM"}
-          </Button>
+          <UiLanguageSelect />
           <Button
             className="min-h-11"
             variant="outline"
@@ -446,8 +439,8 @@ function Editor({
       )}
       <div className="flex flex-wrap items-center gap-2 rounded-lg border p-2">
         <Input
-          aria-label="Search step types"
-          placeholder="Find step…"
+          aria-label={bm ? "Cari jenis langkah" : "Search step types"}
+          placeholder={bm ? "Cari langkah…" : "Find step…"}
           value={palette}
           onChange={(e) => Q(e.target.value)}
           className="min-h-11 w-full sm:w-40"
@@ -503,14 +496,20 @@ function Editor({
           aria-pressed={listMode}
           onClick={() => LM(!listMode)}
         >
-          {listMode ? "Canvas view" : "List view"}
+          {listMode
+            ? bm
+              ? "Paparan kanvas"
+              : "Canvas view"
+            : bm
+              ? "Paparan senarai"
+              : "List view"}
         </Button>
         {!listMode && (
           <>
             <Button
               variant="ghost"
               className="min-h-11"
-              aria-label="Zoom out"
+              aria-label={bm ? "Zum keluar" : "Zoom out"}
               disabled={!!preview || zoom <= 0.5}
               onClick={() => Z((v) => Math.max(0.5, v - 0.25))}
             >
@@ -519,7 +518,7 @@ function Editor({
             <Button
               variant="ghost"
               className="min-h-11 tabular-nums"
-              aria-label="Reset zoom"
+              aria-label={bm ? "Tetapkan semula zum" : "Reset zoom"}
               onClick={() => Z(1)}
             >
               {Math.round(zoom * 100)}%
@@ -527,7 +526,7 @@ function Editor({
             <Button
               variant="ghost"
               className="min-h-11"
-              aria-label="Zoom in"
+              aria-label={bm ? "Zum masuk" : "Zoom in"}
               disabled={!!preview || zoom >= 2}
               onClick={() => Z((v) => Math.min(2, v + 0.25))}
             >
@@ -542,7 +541,9 @@ function Editor({
       {listMode ? (
         <section
           className="space-y-2 rounded-lg border p-2"
-          aria-label="Workflow step list"
+          aria-label={
+            bm ? "Senarai langkah aliran kerja" : "Workflow step list"
+          }
         >
           {graph.nodes.map((n, i) => (
             <Button
@@ -560,7 +561,7 @@ function Editor({
         <div
           className="min-w-0 max-h-[65vh] overflow-auto rounded-lg border bg-muted/20"
           role="grid"
-          aria-label="Workflow graph canvas"
+          aria-label={bm ? "Kanvas graf aliran kerja" : "Workflow graph canvas"}
           tabIndex={0}
         >
           <div style={{ width: width * zoom, height: height * zoom }}>
@@ -707,7 +708,7 @@ function Editor({
                 </label>
                 <Input
                   id={`step-x-${node.id}`}
-                  aria-label="Step X position"
+                  aria-label={bm ? "Kedudukan X langkah" : "Step X position"}
                   type="number"
                   min={0}
                   max={100000}
@@ -730,7 +731,7 @@ function Editor({
                 </label>
                 <Input
                   id={`step-y-${node.id}`}
-                  aria-label="Step Y position"
+                  aria-label={bm ? "Kedudukan Y langkah" : "Step Y position"}
                   type="number"
                   min={0}
                   max={100000}
@@ -762,11 +763,13 @@ function Editor({
               <span>{bm ? "Sambung nod" : "Connect node"}</span>
               <select
                 className="min-h-11 w-full rounded-md border bg-background px-2 text-sm"
-                aria-label="Select target node"
+                aria-label={bm ? "Pilih langkah sasaran" : "Select target node"}
                 value={target}
                 onChange={(e) => T(e.target.value)}
               >
-                <option value="">Select target node</option>
+                <option value="">
+                  {bm ? "Pilih langkah sasaran" : "Select target node"}
+                </option>
                 {graph.nodes
                   .filter((n) => n.id !== node.id)
                   .map((n) => (
@@ -853,19 +856,35 @@ function Editor({
         <Button
           className="min-h-11"
           variant="outline"
-          aria-label="Validate workflow graph"
+          aria-label={
+            bm ? "Semak graf aliran kerja" : "Validate workflow graph"
+          }
           disabled={validate.isPending || !graph.nodes.length || busy}
           onClick={doValidate}
         >
-          {validate.isPending ? "Validating…" : bm ? "Semak" : "Validate"}
+          {validate.isPending
+            ? bm
+              ? "Menyemak…"
+              : "Validating…"
+            : bm
+              ? "Semak"
+              : "Validate"}
         </Button>
         <Button
           className="min-h-11"
-          aria-label="Save workflow revision"
+          aria-label={
+            bm ? "Simpan versi aliran kerja" : "Save workflow revision"
+          }
           disabled={busy || !dirty || revision > base}
           onClick={() => void doSave()}
         >
-          {save.isPending ? "Saving…" : bm ? "Simpan revisi" : "Save revision"}
+          {save.isPending
+            ? bm
+              ? "Menyimpan…"
+              : "Saving…"
+            : bm
+              ? "Simpan revisi"
+              : "Save revision"}
         </Button>
         {dirty && (
           <Button
@@ -883,7 +902,7 @@ function Editor({
         {validationKey === serialized &&
           validate.data &&
           (validate.data.ok ? (
-            <p>Graph is valid</p>
+            <p>{bm ? "Graf sah" : "Graph is valid"}</p>
           ) : (
             <div role="alert" className="text-destructive">
               {validate.data.errors.map((e) => (

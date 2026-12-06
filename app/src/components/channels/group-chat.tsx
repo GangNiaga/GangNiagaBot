@@ -12,6 +12,7 @@ import {
   MessageHeader,
   Message as MessageRow,
 } from "@/components/ui/message";
+import { botDisplayName } from "@/lib/agents/bot-display-name";
 import { agentListQueryOptions } from "@/lib/agents/queries";
 import {
   type ApprovalInboxData,
@@ -56,7 +57,7 @@ export function GroupChat({ channelId }: { channelId: string }) {
     sendGroupMessageMutationOptions(queryClient, channelId),
   );
   const bots = group.data?.bots ?? [];
-  const names = new Map(bots.map((bot) => [bot.id, bot.name]));
+  const names = new Map(bots.map((bot) => [bot.id, botDisplayName(bot)]));
   const messages = group.data?.messages ?? [];
   const working = messages.some(
     (message) => message.status === "running" || message.status === "queued",
@@ -144,8 +145,9 @@ export function GroupChat({ channelId }: { channelId: string }) {
         >
           {messages.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              Say something to {bots.map((bot) => bot.name).join(" and ")}.
-              Every Bot answers in turn; start with @Name to ask just one.
+              Say something to{" "}
+              {bots.map((bot) => botDisplayName(bot)).join(" and ")}. Every Bot
+              answers in turn; start with @Name to ask just one.
             </p>
           ) : null}
           {messages.map((message) => (
@@ -190,7 +192,9 @@ export function GroupChat({ channelId }: { channelId: string }) {
             <QuestionNotice
               avatarSeed={asker?.avatarSeed || (askerId ?? question.id)}
               botName={
-                (askerId && names.get(askerId)) || asker?.name || "A Bot"
+                (askerId && names.get(askerId)) ||
+                (asker && botDisplayName(asker)) ||
+                "A Bot"
               }
               onAnswered={(text) => answerTo(text, question)}
               question={question}

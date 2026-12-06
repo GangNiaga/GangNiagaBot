@@ -20,9 +20,19 @@ import {
   saveSkinMutationOptions,
   useUserPreferences,
 } from "@/lib/settings/message-list";
+import { useUiLanguage } from "@/lib/ui-language";
 import { SKINS } from "./registry";
 import { useSkinId } from "./store";
 import { SKIN_IDS } from "./types";
+
+const skinDescriptionsBm = {
+  openbot: "Paparan biasa dengan senarai perbualan pada bar sisi.",
+  opendots:
+    "Bar sisi padat untuk bot, dengan komputer bot di sebelah perbualan.",
+  openmuse: "Satu bot dalam paparan seperti telefon dengan lima tab.",
+  openduet:
+    "Bot yang memaklumkan perkembangan kerja dalam paparan seperti telefon.",
+} as const;
 
 /**
  * Choose a skin. It is drawn at once and saved on the person's account, so it follows them to every
@@ -30,6 +40,8 @@ import { SKIN_IDS } from "./types";
  * control waits for them.
  */
 export function SkinPicker() {
+  const bm = useUiLanguage() === "bm";
+  const t = (en: string, ms: string) => (bm ? ms : en);
   const skin = useSkinId();
   const preferences = useUserPreferences();
   const queryClient = useQueryClient();
@@ -44,11 +56,12 @@ export function SkinPicker() {
           <IconPalette />
         </ItemMedia>
         <ItemContent>
-          <ItemTitle>Skin</ItemTitle>
+          <ItemTitle>{t("Skin", "Gaya paparan")}</ItemTitle>
           <ItemDescription>
-            Change how {appConfig.brand.productName} looks for you, on every
-            device. Every skin keeps everything {appConfig.brand.productName}{" "}
-            does.
+            {t(
+              `Change how ${appConfig.brand.productName} looks for you, on every device. Every skin keeps everything ${appConfig.brand.productName} does.`,
+              `Ubah rupa ${appConfig.brand.productName} pada semua peranti tanpa mengubah fungsinya.`,
+            )}
           </ItemDescription>
         </ItemContent>
         <ItemActions>
@@ -60,7 +73,7 @@ export function SkinPicker() {
               if (id && id !== skin) save.mutate(id);
             }}
           >
-            <SelectTrigger aria-label="Skin">
+            <SelectTrigger aria-label={t("Skin", "Gaya paparan")}>
               <SelectValue>{SKINS[skin].name}</SelectValue>
             </SelectTrigger>
             {/* Wider than the trigger, so each skin's description has room to wrap. */}
@@ -74,7 +87,7 @@ export function SkinPicker() {
                   <span className="flex min-w-0 flex-col gap-0.5 whitespace-normal">
                     <span>{SKINS[id].name}</span>
                     <span className="text-muted-foreground text-xs">
-                      {SKINS[id].description}
+                      {bm ? skinDescriptionsBm[id] : SKINS[id].description}
                     </span>
                   </span>
                 </SelectItem>
@@ -85,8 +98,10 @@ export function SkinPicker() {
       </Item>
       {save.isError ? (
         <p className="px-3 pb-3 text-sm text-destructive" role="alert">
-          Couldn't save that skin to your account, so {SKINS[skin].name} is
-          back. Try again.
+          {t(
+            `Couldn't save that skin to your account, so ${SKINS[skin].name} is back. Try again.`,
+            `Tak dapat menyimpan gaya pada akaun kau. ${SKINS[skin].name} dipulihkan. Cuba lagi.`,
+          )}
         </p>
       ) : null}
     </>

@@ -22,7 +22,9 @@ import {
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
+import { UiLanguageSelect } from "@/components/ui-language-select";
 import { formatHotkey, HOTKEYS } from "@/lib/hotkeys/hotkeys";
+import { useUiLanguage } from "@/lib/ui-language";
 import { SkinPicker } from "@/skins/skin-picker";
 
 export const Route = createFileRoute("/_authed/settings/")({
@@ -31,6 +33,7 @@ export const Route = createFileRoute("/_authed/settings/")({
 
 function RouteComponent() {
   const { dark, setDark } = useTheme();
+  const bm = useUiLanguage() === "bm";
 
   /*
    * The measurements that used to be written out here now live in `PageShell`, which Skills, Admin
@@ -42,14 +45,28 @@ function RouteComponent() {
    */
   return (
     <PageShell
-      description="Set your name, how OpenBot looks, and the instructions every Bot follows."
-      title="General"
+      description={
+        bm
+          ? "Tetapkan nama, rupa aplikasi dan arahan untuk semua Bot."
+          : "Set your name, how OpenBot looks, and the instructions every Bot follows."
+      }
+      title={bm ? "Umum" : "General"}
     >
       {/*
        * What OpenBot and every Bot know of the person, first: their name and how they want things done. Both are free
        * text, so both are a summary that opens a dialog.
        */}
-      <PageSection title="About you">
+      <PageSection title={bm ? "Bahasa paparan" : "Display language"}>
+        <p className="text-sm text-muted-foreground">
+          {bm
+            ? "Pilihan ini disimpan dalam pelayar ini."
+            : "This choice is saved in this browser."}
+        </p>
+        <div className="mt-3">
+          <UiLanguageSelect />
+        </div>
+      </PageSection>
+      <PageSection title={bm ? "Profil diri" : "About you"}>
         <PageRows>
           <NameRow />
           <Separator />
@@ -60,21 +77,23 @@ function RouteComponent() {
       <AiModelSection />
       {/* Only in OpenBot Desktop, which sends usage data and keeps this choice. */}
       <UsageDataSection />
-      <PageSection title="Appearance">
+      <PageSection title={bm ? "Penampilan" : "Appearance"}>
         <PageRows>
           <Item size="sm">
             <ItemMedia variant="icon">
               <IconMoon />
             </ItemMedia>
             <ItemContent>
-              <ItemTitle>Dark theme</ItemTitle>
+              <ItemTitle>{bm ? "Tema gelap" : "Dark theme"}</ItemTitle>
               <ItemDescription>
-                Use the dark appearance across OpenBot.
+                {bm
+                  ? "Gunakan rupa gelap di seluruh aplikasi."
+                  : "Use the dark appearance across OpenBot."}
               </ItemDescription>
             </ItemContent>
             <ItemActions>
               <Switch
-                aria-label="Dark theme"
+                aria-label={bm ? "Tema gelap" : "Dark theme"}
                 checked={dark}
                 onCheckedChange={setDark}
               />
@@ -90,14 +109,16 @@ function RouteComponent() {
        * actually do rather than what somebody remembered they did. Read-only on purpose: these
        * are not rebindable, and a row with nothing to click says so by having nothing to click.
        */}
-      <PageSection title="Keyboard shortcuts">
+      <PageSection title={bm ? "Pintasan papan kekunci" : "Keyboard shortcuts"}>
         <PageRows>
           {HOTKEYS.map((hotkey, index) => (
             <React.Fragment key={hotkey.id}>
               <Item size="sm">
                 <ItemContent>
-                  <ItemTitle>{hotkey.label}</ItemTitle>
-                  <ItemDescription>{hotkey.description}</ItemDescription>
+                  <ItemTitle>{bm ? hotkey.labelBm : hotkey.label}</ItemTitle>
+                  <ItemDescription>
+                    {bm ? hotkey.descriptionBm : hotkey.description}
+                  </ItemDescription>
                 </ItemContent>
                 <ItemActions>
                   <span className="flex gap-1">

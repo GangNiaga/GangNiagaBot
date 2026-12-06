@@ -7,7 +7,7 @@ import {
   botActivityQueryOptions,
   botAttentionQueryOptions,
 } from "@/lib/bot-lifecycle/queries";
-import { THE_GANG } from "@/lib/gang-characters";
+import { gangCharacterCopy, THE_GANG } from "@/lib/gang-characters";
 import { appConfig } from "@/lib/generated/application-config";
 import { spriteLayout } from "@/lib/living-agent-atlas";
 import {
@@ -17,6 +17,7 @@ import {
   petdexRowFor,
   resolveLivingStatus,
 } from "@/lib/living-agent-state";
+import { useUiLanguage } from "@/lib/ui-language";
 
 type Character = (typeof THE_GANG)[number];
 // Optional source-derived master artwork and reviewed strips. Vite embeds local assets; no user-supplied URLs.
@@ -174,6 +175,8 @@ export function LivingCharacter({
  * Match exact approved deployment IDs AND seeds, never a copied profile seed alone.
  */
 export function LivingGangPanel() {
+  const language = useUiLanguage();
+  const bm = language === "bm";
   const roster = useQuery(agentListQueryOptions());
   const attention = useQuery(botAttentionQueryOptions());
   const [now, setNow] = useState(Date.now);
@@ -210,28 +213,46 @@ export function LivingGangPanel() {
   });
   if (appConfig.brand.tenantId !== "gangniaga") return null;
   if (roster.isPending)
-    return <p className="niaga-living-note">Checking workforce…</p>;
+    return (
+      <p className="niaga-living-note">
+        {bm ? "Menyemak pasukan…" : "Checking workforce…"}
+      </p>
+    );
   if (roster.isError)
     return (
       <p className="niaga-living-note" role="status">
-        Workforce status unavailable.
+        {bm
+          ? "Status pasukan tidak tersedia."
+          : "Workforce status unavailable."}
       </p>
     );
   if (!characters.length)
     return (
       <p className="niaga-living-note">
-        No mapped THE GANG Bots in your visible roster.
+        {bm
+          ? "Tiada Bot THE GANG dalam senarai yang boleh kau lihat."
+          : "No mapped THE GANG Bots in your visible roster."}
       </p>
     );
   return (
-    <section className="niaga-living-gang" aria-label="Living Agent Status">
+    <section
+      className="niaga-living-gang"
+      aria-label={bm ? "Status Aktiviti Bot" : "Living Agent Status"}
+    >
       <div className="niaga-living-heading">
-        <span className="niaga-kicker">THE GANG / TRACKED ACTIVITY</span>
+        <span className="niaga-kicker">
+          {bm
+            ? "THE GANG / AKTIVITI DIREKODKAN"
+            : "THE GANG / TRACKED ACTIVITY"}
+        </span>
         <div className="niaga-living-links">
-          <Link to="/boardroom">Boardroom</Link>
-          <Link to="/welcome">About GANGNIAGA</Link>
+          <Link to="/boardroom">{bm ? "Bilik Lembaga" : "Boardroom"}</Link>
+          <Link to="/welcome">
+            {bm ? "Tentang GANGNIAGA" : "About GANGNIAGA"}
+          </Link>
           <Link to="/bots">
-            View Bots <NiagaIcon name="arrow-right" size={16} />
+            {bm ? "Lihat Bot" : "View Bots"}{" "}
+            <NiagaIcon name="arrow-right" size={16} />
           </Link>
         </div>
       </div>
@@ -246,6 +267,7 @@ export function LivingGangPanel() {
           const status = resolveLivingStatus({
             attention: attention.data?.find((a) => a.agentId === profile.id),
             activity: result?.data,
+            language,
             fresh:
               !!result &&
               freshActivity(attention, observedAt) &&
@@ -257,19 +279,21 @@ export function LivingGangPanel() {
               key={profile.id}
               to="/bots/$agentId"
               params={{ agentId: profile.id }}
-              aria-label={`${profile.name}: ${status.label}`}
+              aria-label={`${character.name}: ${status.label}`}
             >
               <LivingCharacter character={character} status={status} />
               <span className="niaga-living-name">{character.name}</span>
-              <span className="niaga-living-role">{profile.name}</span>
+              <span className="niaga-living-role">
+                {gangCharacterCopy(character, language).role}
+              </span>
             </Link>
           );
         })}
       </div>
       <p className="niaga-living-note">
-        Activity from your authorized Bot records, refreshed every 10–15s.
-        Includes positive runtime turn evidence on the answering server; not a
-        global online indicator.
+        {bm
+          ? "Aktiviti daripada rekod Bot yang dibenarkan dikemas kini setiap 10–15 saat. Status sesi datang daripada pelayan yang menjawab, bukan petunjuk sambungan keseluruhan."
+          : "Activity from your authorized Bot records, refreshed every 10–15s. Runtime evidence comes from the responding server; it is not a global online indicator."}
       </p>
     </section>
   );
@@ -277,36 +301,48 @@ export function LivingGangPanel() {
 
 /** Public artwork demonstration: never invokes the Bot activity API or executes a task. */
 export function LivingAnimationPreview() {
+  const bm = useUiLanguage() === "bm";
   const [working, setWorking] = useState(true);
   const status: LivingStatus = working
     ? {
         phase: "working",
-        label: "Working — animation demo",
-        detail: "An artwork preview, not a live task.",
+        label: bm
+          ? "Sedang bekerja (demo animasi)"
+          : "Working (animation demo)",
+        detail: bm
+          ? "Pratonton karya, bukan tugasan sebenar."
+          : "An artwork preview, not a live task.",
       }
     : {
         phase: "quiet",
-        label: "Static master — animation demo",
-        detail: "The original character artwork.",
+        label: bm
+          ? "Watak pegun (demo animasi)"
+          : "Static master (animation demo)",
+        detail: bm ? "Lukisan watak asal." : "The original character artwork.",
       };
   return (
     <section className="niaga-section niaga-living-preview" id="living-agent">
       <div className="niaga-section-heading">
-        <p className="niaga-kicker">THE GANG / LIVING AGENT PILOT</p>
-        <h2>Characters with purpose.</h2>
+        <p className="niaga-kicker">
+          {bm ? "THE GANG / DEMO WATAK" : "THE GANG / LIVING AGENT DEMO"}
+        </p>
+        <h2>{bm ? "Setiap watak ada peranan." : "Characters with purpose."}</h2>
         <p>
-          Six-frame working animation, inspired by the Petdex state-based
-          approach.
+          {bm
+            ? "Animasi kerja enam bingkai, diinspirasikan oleh Petdex."
+            : "A six-frame working animation inspired by Petdex."}
         </p>
       </div>
       <div className="niaga-living-preview-layout">
         <LivingCharacter character={THE_GANG[0]} status={status} />
         <div>
-          <p className="niaga-kicker">THE BOSS / ARTWORK DEMO</p>
+          <p className="niaga-kicker">
+            {bm ? "THE BOSS / DEMO KARYA" : "THE BOSS / ARTWORK DEMO"}
+          </p>
           <p>
-            Switch the animation to inspect the original static character and
-            working-row pilot. This is not live telemetry and does not execute a
-            Bot.
+            {bm
+              ? "Tukar paparan untuk melihat lukisan asal atau animasi kerja. Demo ini tidak menunjukkan aktiviti sebenar atau menjalankan Bot."
+              : "Switch between the original artwork and the working animation. This demo does not show live activity or run a Bot."}
           </p>
           <button
             className="niaga-preview-toggle"
@@ -314,11 +350,18 @@ export function LivingAnimationPreview() {
             aria-pressed={working}
             onClick={() => setWorking((v) => !v)}
           >
-            {working ? "Show static character" : "Show working animation"}
+            {working
+              ? bm
+                ? "Lihat watak pegun"
+                : "Show static character"
+              : bm
+                ? "Lihat animasi kerja"
+                : "Show working animation"}
           </button>
           <p className="niaga-living-note">
-            Other state artwork remains in production. The signed-in workspace
-            uses authorized tracked activity, not this demo switch.
+            {bm
+              ? "Ruang kerja menggunakan aktiviti Bot yang dibenarkan, bukan suis demo ini."
+              : "The signed-in workspace uses authorized Bot activity, not this demo switch."}
           </p>
         </div>
       </div>

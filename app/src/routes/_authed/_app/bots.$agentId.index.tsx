@@ -4,6 +4,7 @@ import { ManageSection } from "@/components/bot-profile/manage";
 import { BotProfile } from "@/components/bot-profile/profile";
 import { BotSettingsRows } from "@/components/bot-profile/settings-rows";
 import { PageShell } from "@/components/layout/page-shell";
+import { botDisplayName } from "@/lib/agents/bot-display-name";
 import { agentQueryOptions } from "@/lib/agents/queries";
 
 export const Route = createFileRoute("/_authed/_app/bots/$agentId/")({
@@ -19,7 +20,7 @@ function BotProfilePage() {
     <PageShell
       backButton={{ label: "Bots", linkProps: { to: "/bots" } }}
       // No description: the Bot's own role, under its orb just below, says what this page is about.
-      title={agent.data?.name ?? "Bot"}
+      title={agent.data ? botDisplayName(agent.data) : "Bot"}
     >
       {agent.isPending ? null : agent.error ? (
         <p className="mt-6 text-destructive text-sm" role="alert">
