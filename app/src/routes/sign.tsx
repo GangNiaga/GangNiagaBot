@@ -4,10 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useState } from "react";
 import AgentOrb from "@/components/agents/orb/agent-orb";
 import { ProviderLogo } from "@/components/auth/provider-logo";
-import {
-  BrandLockup,
-  GangniagaMark,
-} from "@/components/edition/gangniaga-brand";
+import { BrandLockup } from "@/components/edition/gangniaga-brand";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -191,23 +188,6 @@ function SignScreen() {
           : "flex flex-col h-dvh w-full items-center justify-center -mt-12"
       }
     >
-      {isGangniaga && (
-        <div className="niaga-sign-brand">
-          <BrandLockup />
-          <div>
-            <p className="niaga-sign-series">THE GANG / BUSINESS OS</p>
-            <p className="niaga-sign-tagline">
-              <span>
-                Bring the <strong>GANG.</strong>
-              </span>{" "}
-              <span>
-                We’ll handle the <strong>NIAGA.</strong>
-              </span>
-            </p>
-          </div>
-          <GangniagaMark className="niaga-sign-watermark" size={384} />
-        </div>
-      )}
       <motion.div
         animate="shown"
         className={
@@ -215,7 +195,7 @@ function SignScreen() {
             ? "niaga-sign-form"
             : "flex-1 flex w-full max-w-82 flex-col items-center justify-center p-4"
         }
-        initial="hidden"
+        initial={isGangniaga ? false : "hidden"}
         variants={{
           hidden: {},
           shown: {
@@ -232,104 +212,116 @@ function SignScreen() {
             <AgentOrb size="56px" />
           </motion.div>
         )}
-        <motion.h1
-          className={
-            isGangniaga
-              ? "niaga-sign-title font-semibold"
-              : "text-2xl font-medium tracking-tight text-center mt-8"
-          }
-          transition={{ duration: ENTRANCE_SECONDS, ease: EASE_OUT }}
-          variants={{ hidden, shown }}
-        >
-          {isGangniaga ? (
-            "Masuk ke ruang kerja"
-          ) : (
-            <>Sign in to {appConfig.brand.productName}</>
-          )}
-        </motion.h1>
         {isGangniaga && (
-          <p className="mt-2 text-sm text-muted-foreground">
-            Pilih akaun untuk terus ke ruang kerja GANGNIAGA.
-          </p>
+          <header className="niaga-sign-ticket-top">
+            <BrandLockup />
+            <span className="niaga-sign-ticket-code" lang="ms">
+              PAS MASUK
+            </span>
+          </header>
         )}
-        <motion.div
-          className={isGangniaga ? "mt-5 w-full" : "mt-8 w-full"}
-          transition={{ duration: ENTRANCE_SECONDS, ease: EASE_OUT }}
-          variants={{ hidden, shown }}
-        >
-          {options?.ssoRequired ? (
-            <p className="mb-3 text-center text-sm text-muted-foreground">
-              Your organization requires you to sign in with your company
-              account.
-            </p>
-          ) : null}
-          {providers.length > 0 && !options?.ssoRequired ? (
-            providerButtons
-          ) : options?.sso || options?.ssoRequired ? null : (
-            <p className="text-center text-sm text-muted-foreground">
-              Sign-in isn't set up yet. An admin has to set it up first.
+        <div className={isGangniaga ? "niaga-sign-ticket-body" : "contents"}>
+          <motion.h1
+            className={
+              isGangniaga
+                ? "niaga-sign-title font-semibold"
+                : "text-2xl font-medium tracking-tight text-center mt-8"
+            }
+            transition={{ duration: ENTRANCE_SECONDS, ease: EASE_OUT }}
+            variants={{ hidden, shown }}
+          >
+            {isGangniaga ? (
+              "Masuk ke ruang kerja"
+            ) : (
+              <>Sign in to {appConfig.brand.productName}</>
+            )}
+          </motion.h1>
+          {isGangniaga && (
+            <p className="niaga-sign-copy" lang="ms">
+              Sambung kerja kau di GANGNIAGA.
             </p>
           )}
-          {/*
-           * The way in for a company that runs its own identity provider.
-           *
-           * Below the buttons, because a deployment with both has more people arriving through the
-           * buttons: the registered providers are for the companies whose IdP was added by hand.
-           */}
-          {options?.sso ? (
-            <form className="mt-3" onSubmit={handleDomainSignIn}>
-              {providers.length > 0 ? (
-                <div className="mb-3 flex items-center gap-3">
-                  <Separator className="flex-1" />
-                  <span className="text-muted-foreground text-xs">or</span>
-                  <Separator className="flex-1" />
-                </div>
-              ) : null}
-              <Label className="mb-2" htmlFor="company-email">
-                Company email
-              </Label>
-              <Input
-                autoComplete="email"
-                id="company-email"
-                inputMode="email"
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="you@company.com"
-                required
-                type="email"
-                value={email}
-              />
-              <Button
-                className="mt-2 h-10 w-full tracking-tight"
-                disabled={opening !== null || email.trim().length === 0}
-                size="lg"
-                type="submit"
-                variant="outline"
-              >
-                {opening === "sso"
-                  ? "Opening…"
-                  : "Continue with your company account"}
-              </Button>
-            </form>
-          ) : null}
-          {/* The administrators' audited break-glass while SSO is required; everybody else is refused. */}
-          {options?.ssoRequired && providers.length > 0 ? (
-            <details className="mt-4 text-sm">
-              <summary className="cursor-pointer text-center text-muted-foreground">
-                Admin sign-in
-              </summary>
-              <div className="mt-3">{providerButtons}</div>
-            </details>
-          ) : null}
-          {error ? (
-            <p className="mt-3 text-sm text-destructive" role="alert">
-              {error}
-            </p>
-          ) : null}
-        </motion.div>
+          <motion.div
+            className={isGangniaga ? "mt-5 w-full" : "mt-8 w-full"}
+            transition={{ duration: ENTRANCE_SECONDS, ease: EASE_OUT }}
+            variants={{ hidden, shown }}
+          >
+            {options?.ssoRequired ? (
+              <p className="mb-3 text-center text-sm text-muted-foreground">
+                Your organization requires you to sign in with your company
+                account.
+              </p>
+            ) : null}
+            {providers.length > 0 && !options?.ssoRequired ? (
+              providerButtons
+            ) : options?.sso || options?.ssoRequired ? null : (
+              <p className="text-center text-sm text-muted-foreground">
+                Sign-in isn't set up yet. An admin has to set it up first.
+              </p>
+            )}
+            {/*
+             * The way in for a company that runs its own identity provider.
+             *
+             * Below the buttons, because a deployment with both has more people arriving through the
+             * buttons: the registered providers are for the companies whose IdP was added by hand.
+             */}
+            {options?.sso ? (
+              <form className="mt-3" onSubmit={handleDomainSignIn}>
+                {providers.length > 0 ? (
+                  <div className="mb-3 flex items-center gap-3">
+                    <Separator className="flex-1" />
+                    <span className="text-muted-foreground text-xs">or</span>
+                    <Separator className="flex-1" />
+                  </div>
+                ) : null}
+                <Label className="mb-2" htmlFor="company-email">
+                  Company email
+                </Label>
+                <Input
+                  autoComplete="email"
+                  id="company-email"
+                  inputMode="email"
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="you@company.com"
+                  required
+                  type="email"
+                  value={email}
+                />
+                <Button
+                  className="mt-2 h-10 w-full tracking-tight"
+                  disabled={opening !== null || email.trim().length === 0}
+                  size="lg"
+                  type="submit"
+                  variant="outline"
+                >
+                  {opening === "sso"
+                    ? "Opening…"
+                    : "Continue with your company account"}
+                </Button>
+              </form>
+            ) : null}
+            {/* The administrators' audited break-glass while SSO is required; everybody else is refused. */}
+            {options?.ssoRequired && providers.length > 0 ? (
+              <details className="mt-4 text-sm">
+                <summary className="cursor-pointer text-center text-muted-foreground">
+                  Admin sign-in
+                </summary>
+                <div className="mt-3">{providerButtons}</div>
+              </details>
+            ) : null}
+            {error ? (
+              <p className="mt-3 text-sm text-destructive" role="alert">
+                {error}
+              </p>
+            ) : null}
+          </motion.div>
+        </div>
         {isGangniaga && (
-          <a className="niaga-sign-about" href="/welcome">
-            Kenali THE GANG
-          </a>
+          <footer className="niaga-sign-footer">
+            <a className="niaga-sign-about" href="/welcome" lang="ms">
+              Kenali THE GANG <span aria-hidden="true">→</span>
+            </a>
+          </footer>
         )}
       </motion.div>
     </div>

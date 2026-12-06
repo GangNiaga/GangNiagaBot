@@ -693,90 +693,93 @@
 .niaga-sign-surface {
   display: grid;
   min-height: 100dvh;
-  grid-template-rows: auto 1fr;
-  background: var(--background);
-}
-.niaga-sign-brand {
-  --sign-orange: #ff861f;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: grid;
-  align-content: center;
-  gap: clamp(1.25rem, 5vw, 4.5rem);
-  padding: clamp(1.25rem, 5vw, 4.5rem);
-  border-block-end: 3px solid var(--sign-orange);
-  background: #151719;
-  color: #f6f2eb;
-}
-.niaga-sign-brand .gangniaga-wordmark {
-  width: clamp(8rem, 23vw, 12rem);
-  filter: brightness(0) invert(1);
-}
-.niaga-sign-watermark {
-  position: absolute;
-  z-index: -1;
-  inset-inline-end: -0.75rem;
-  inset-block-end: -1.65rem;
-  inline-size: clamp(7rem, 24vw, 24rem);
-  block-size: auto;
-  opacity: 0.15;
-  pointer-events: none;
-}
-.niaga-sign-series {
-  margin-block-end: 0.65rem;
-  font-size: 0.75rem;
-  color: var(--sign-orange);
-  letter-spacing: 0.08em;
-}
-.niaga-sign-tagline {
-  max-inline-size: 20ch;
-  font-size: clamp(1.24rem, 4vw, 3.3rem);
-  line-height: 1.16;
-  letter-spacing: -0.04em;
-}
-.niaga-sign-tagline span {
-  display: block;
-}
-.niaga-sign-tagline strong {
-  color: var(--sign-orange);
+  place-items: start center;
+  padding: clamp(1.25rem, 8vw, 5rem) clamp(1rem, 5vw, 2rem);
+  background: repeating-linear-gradient(
+    135deg,
+    #141617 0 13px,
+    #202223 13px 14px
+  );
 }
 .niaga-sign-form {
-  align-self: start;
-  justify-self: center;
-  inline-size: min(100%, 32rem);
-  padding: clamp(1.5rem, 5vw, 3.5rem);
+  --sign-ink: #151719;
+  --sign-paper: #f8f1e5;
+  --sign-orange: #ff861f;
+  --sign-edge: #914000;
+  inline-size: min(100%, 31rem);
+  border: 2px solid var(--sign-ink);
+  background: var(--sign-paper);
+  color: var(--sign-ink);
+  box-shadow: 6px 6px 0 var(--sign-orange);
 }
-.niaga-sign-form .niaga-sign-title {
+.niaga-sign-ticket-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  padding: 1rem clamp(1rem, 5vw, 2.5rem);
+  border-block-end: 3px solid var(--sign-orange);
+  background: var(--sign-ink);
+}
+.niaga-sign-ticket-top .gangniaga-wordmark {
+  width: clamp(7.5rem, 29vw, 10.5rem);
+  filter: brightness(0) invert(1);
+}
+.niaga-sign-ticket-code {
+  border: 1px solid var(--sign-orange);
+  padding: 0.2rem 0.45rem;
+  color: var(--sign-orange);
+  font-size: 0.7rem;
+  letter-spacing: 0.07em;
+}
+.niaga-sign-ticket-body {
+  padding: clamp(1rem, 5vw, 2.5rem);
+}
+.niaga-sign-ticket-body .niaga-sign-title {
   margin: 0;
-  font-size: clamp(1.45rem, 3vw, 2.2rem);
-  line-height: 1.16;
+  max-inline-size: 12ch;
+  font-size: clamp(1.6rem, 5.1vw, 2.85rem);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
 }
-.niaga-sign-provider {
+.niaga-sign-copy {
+  margin-block-start: 0.8rem;
+  color: #53483c;
+  font-size: 0.88rem;
+}
+.niaga-sign-form .niaga-sign-provider {
   min-block-size: 3rem;
   white-space: normal;
+  background: #fff;
+  color: #1f1f1f;
+  border-color: #666966;
 }
-.niaga-sign-surface .niaga-sign-about {
+.niaga-sign-form .niaga-sign-provider:hover {
+  background: #fff9ef;
+}
+.niaga-sign-footer {
+  border-block-start: 1px dashed #867e73;
+  padding: 0 clamp(1rem, 5vw, 2.5rem);
+}
+.niaga-sign-form .niaga-sign-about {
   display: inline-flex;
   align-items: center;
+  gap: 0.5rem;
   min-block-size: 3rem;
-  margin-top: 1rem;
+  color: var(--sign-edge);
   font-size: 0.85rem;
-  color: var(--brand-link);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-@media (min-width: 52rem) {
+.niaga-sign-form .niaga-sign-provider:focus-visible,
+.niaga-sign-form .niaga-sign-about:focus-visible {
+  outline: 3px solid var(--sign-edge);
+  outline-offset: 3px;
+}
+@media (min-width: 48rem) {
   .niaga-sign-surface {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    grid-template-rows: 1fr;
-  }
-  .niaga-sign-brand {
-    border-block-end: 0;
-    border-inline-end: 3px solid var(--sign-orange);
-  }
-  .niaga-sign-form {
-    align-self: center;
+    place-items: center;
   }
 }
 .niaga-grid-surface {
