@@ -26,8 +26,10 @@ export const TEACH_A_BOT = "Teach a Bot";
  */
 export function BrowserNavItem({
   includeSavedRecordings = false,
+  mobileTouchTarget = false,
 }: {
   includeSavedRecordings?: boolean;
+  mobileTouchTarget?: boolean;
 } = {}) {
   const state = useQuery(browserStateQueryOptions());
   const available = state.data?.available === true;
@@ -37,6 +39,7 @@ export function BrowserNavItem({
       <BrowserPageLink
         activity={state.data?.activity}
         label={available ? TEACH_A_BOT : "Browser & Recorder"}
+        mobileTouchTarget={mobileTouchTarget}
       />
     </SidebarMenuItem>
   );
@@ -68,14 +71,20 @@ export function noteStoreTabOpened(store: RecorderStore): void {
 function BrowserPageLink({
   activity,
   label,
+  mobileTouchTarget,
 }: {
   activity?: RecorderActivity;
   label: string;
+  mobileTouchTarget: boolean;
 }) {
   const recording = useRecordingLabel(activity);
   return (
     <SidebarMenuButton
-      className={BUTTON_CLASS}
+      className={
+        mobileTouchTarget
+          ? `${BUTTON_CLASS} min-h-11 md:min-h-10`
+          : BUTTON_CLASS
+      }
       render={(props) => (
         <Link
           {...props}
