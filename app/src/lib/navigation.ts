@@ -4,7 +4,6 @@ import {
   IconBook,
   IconBox,
   IconBuildingStore,
-  IconChalkboardTeacher,
   IconCheckbox,
   IconClock,
   IconHierarchy2,
@@ -16,8 +15,8 @@ import {
   IconUsers,
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { OpenBotLogo } from "@/components/edition/openbot-logo";
 import { createNiagaIcon } from "@/components/edition/niaga-icons";
+import { OpenBotLogo } from "@/components/edition/openbot-logo";
 import { currentUserQueryOptions } from "@/lib/auth/queries";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
 
@@ -101,7 +100,6 @@ export type WorkspaceNavigationItem = {
     | "components-gallery"
     | "customers"
     | "marketplace"
-    | "browser-teach"
     | "skills-catalog"
     | "approvals-hub"
     | "admin-console";
@@ -113,7 +111,6 @@ export type WorkspaceNavigationItem = {
     | "/settings/components-gallery"
     | "/customers"
     | "/bots"
-    | "/browser"
     | "/capabilities/skills"
     | "/settings/approvals"
     | "/admin";
@@ -140,17 +137,20 @@ export const WORKSPACE_NAV_ITEMS: readonly WorkspaceNavigationItem[] = [
     group: "work",
   },
   {
-    id: "components-gallery",
-    label: "Components",
-    to: "/settings/components-gallery",
-    icon: createNiagaIcon("dashboard", IconBox),
-    group: "work",
-  },
-  {
     id: "customers",
     label: "Customers",
     to: "/customers",
     icon: createNiagaIcon("customers", IconUsers),
+    group: "work",
+  },
+];
+
+export const OPERATIONS_NAV_ITEMS: readonly WorkspaceNavigationItem[] = [
+  {
+    id: "components-gallery",
+    label: "Components",
+    to: "/settings/components-gallery",
+    icon: createNiagaIcon("dashboard", IconBox),
     group: "work",
   },
   {
@@ -159,16 +159,6 @@ export const WORKSPACE_NAV_ITEMS: readonly WorkspaceNavigationItem[] = [
     to: "/bots",
     search: { tab: "marketplace" },
     icon: createNiagaIcon("marketplace", IconBuildingStore),
-    group: "work",
-  },
-];
-
-export const OPERATIONS_NAV_ITEMS: readonly WorkspaceNavigationItem[] = [
-  {
-    id: "browser-teach",
-    label: "Browser & Recorder",
-    to: "/browser",
-    icon: createNiagaIcon("browser", IconChalkboardTeacher),
     group: "work",
   },
   {
@@ -184,14 +174,6 @@ export const OPERATIONS_NAV_ITEMS: readonly WorkspaceNavigationItem[] = [
     to: "/settings/approvals",
     icon: createNiagaIcon("approval", IconCheckbox),
     group: "work",
-  },
-  {
-    id: "admin-console",
-    label: "Admin & Audit",
-    to: "/admin",
-    icon: createNiagaIcon("admin", IconShieldLock),
-    group: "work",
-    adminOnly: true,
   },
 ];
 

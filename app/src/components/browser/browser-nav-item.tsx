@@ -21,14 +21,23 @@ export const TEACH_A_BOT = "Teach a Bot";
  * link carries a red dot, named for the recording.
  *
  * Drawn only once the server has said OpenBot can run a browser for this person (`available`). While that is asked, and
- * when the server cannot be asked, there is no link, rather than one to a page saying there is nothing there.
+ * when the server cannot be asked, the default is to hide the link. A sidebar can opt in
+ * to keep access to saved recordings without implying browser availability.
  */
-export function BrowserNavItem() {
+export function BrowserNavItem({
+  includeSavedRecordings = false,
+}: {
+  includeSavedRecordings?: boolean;
+} = {}) {
   const state = useQuery(browserStateQueryOptions());
-  if (state.isPending || !state.data?.available) return null;
+  const available = state.data?.available === true;
+  if (!available && !includeSavedRecordings) return null;
   return (
     <SidebarMenuItem>
-      <BrowserPageLink activity={state.data.activity} />
+      <BrowserPageLink
+        activity={state.data?.activity}
+        label={available ? TEACH_A_BOT : "Browser & Recorder"}
+      />
     </SidebarMenuItem>
   );
 }
@@ -56,7 +65,13 @@ export function noteStoreTabOpened(store: RecorderStore): void {
 }
 
 /** A link to the Teach a Bot page. */
-function BrowserPageLink({ activity }: { activity?: RecorderActivity }) {
+function BrowserPageLink({
+  activity,
+  label,
+}: {
+  activity?: RecorderActivity;
+  label: string;
+}) {
   const recording = useRecordingLabel(activity);
   return (
     <SidebarMenuButton
@@ -70,7 +85,7 @@ function BrowserPageLink({ activity }: { activity?: RecorderActivity }) {
       )}
       tooltip={recordingTooltip(recording)}
     >
-      <BrowserLabel>
+      <BrowserLabel label={label}>
         {recording ? <RecordingDot {...recording} /> : null}
       </BrowserLabel>
     </SidebarMenuButton>
@@ -78,13 +93,19 @@ function BrowserPageLink({ activity }: { activity?: RecorderActivity }) {
 }
 
 /** The icon and the name every item in this part of the sidebar has, and what goes at the end of the row. */
-function BrowserLabel({ children }: { children?: ReactNode }) {
+function BrowserLabel({
+  children,
+  label,
+}: {
+  children?: ReactNode;
+  label: string;
+}) {
   return (
     <>
       <div className="size-[28px] flex items-center justify-center">
         <IconChalkboardTeacher />
       </div>
-      <span className="text-sm">{TEACH_A_BOT}</span>
+      <span className="text-sm">{label}</span>
       {children}
     </>
   );

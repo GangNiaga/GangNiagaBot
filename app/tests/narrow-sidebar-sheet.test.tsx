@@ -263,3 +263,33 @@ test("searching the sheet keeps it open", async () => {
   ).toHaveProperty("value", "hacker");
   expect(app.router.state.location.pathname).toBe("/channel/models");
 });
+
+test("puts search first and keeps shortcuts in collapsible groups", async () => {
+  const app = renderNarrowApp();
+  const sheet = await app.openSheet();
+  const sidebar = within(sheet);
+  const search = sidebar.getByRole("textbox", { name: "Search conversations" });
+  const workspace = sidebar.getByRole("button", { name: "Workspace" });
+  const tools = sidebar.getByRole("button", { name: "Tools & Approvals" });
+
+  expect(
+    search.compareDocumentPosition(workspace) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(workspace.getAttribute("aria-expanded")).toBe("false");
+  expect(tools.getAttribute("aria-expanded")).toBe("false");
+  expect(sidebar.queryByRole("link", { name: "Studio" })).toBeNull();
+
+  await app.user.click(workspace);
+  expect(
+    sidebar.getByRole("link", { name: "Studio" }).getAttribute("href"),
+  ).toBe("/studio");
+  await app.user.click(tools);
+  expect(
+    sidebar
+      .getByRole("link", { name: "Agent Marketplace" })
+      .getAttribute("href"),
+  ).toBe("/bots?tab=marketplace");
+  expect(sheet.querySelectorAll('a[href="/browser"]')).toHaveLength(1);
+  expect(app.view.getByRole("dialog", { name: "Sidebar" })).toBeTruthy();
+});

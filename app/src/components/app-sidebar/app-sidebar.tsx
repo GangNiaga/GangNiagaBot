@@ -1,16 +1,16 @@
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { Link, type LinkOptions, useParams } from "@tanstack/react-router";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import type * as React from "react";
+import { useId, useRef, useState } from "react";
+import { BrandName } from "@/components/edition/brand-name";
+import { BrandLockup } from "@/components/edition/gangniaga-brand";
 import {
   IconChevronDown,
   IconLogout,
   IconPlus,
   IconSearch,
 } from "@/components/edition/niaga-icons";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { Link, type LinkOptions, useParams } from "@tanstack/react-router";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import type * as React from "react";
-import { useRef, useState } from "react";
-import { BrandName } from "@/components/edition/brand-name";
-import { BrandLockup } from "@/components/edition/gangniaga-brand";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -226,8 +226,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   // One socket for the app, opened where the roster is kept live.
   useChannelEvents();
   const [search, setSearch] = useState("");
-  const [workspaceOpen, setWorkspaceOpen] = useState(true);
-  const [operationsOpen, setOperationsOpen] = useState(true);
+  const { setOpenMobile, isMobile } = useSidebar();
+  const [workspacePreference, setWorkspaceOpen] = useState<boolean | null>(
+    null,
+  );
+  const [toolsPreference, setOperationsOpen] = useState<boolean | null>(null);
+  const workspaceOpen = workspacePreference ?? !isMobile;
+  const operationsOpen = toolsPreference ?? !isMobile;
+  const workspaceId = useId();
+  const toolsId = useId();
   const scrollRoot = useRef<HTMLDivElement>(null);
   const searching = search.trim().length > 0;
   const visibleChannels = pinnedFirst(matchingChannels(channels.data, search));
@@ -240,7 +247,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const animateOrder =
     !searching && (channels.data?.length ?? 0) <= MAX_ANIMATED_ROWS;
   const navigation = useNavigationItems();
-  const { setOpenMobile } = useSidebar();
 
   return (
     <Sidebar variant="inset" {...props}>
@@ -280,14 +286,31 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
       <SidebarContent ref={scrollRoot} className="scroll-fade-b">
         <SidebarMenu>
+          <SidebarGroup className="pb-1">
+            <SidebarMenuItem>
+              <InputGroup className="bg-background text-sm rounded-xs h-9 min-h-11 md:min-h-9">
+                <InputGroupInput
+                  aria-label="Search conversations"
+                  className="text-base md:text-sm"
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search…"
+                  value={search}
+                />
+                <InputGroupAddon>
+                  <IconSearch />
+                </InputGroupAddon>
+              </InputGroup>
+            </SidebarMenuItem>
+          </SidebarGroup>
           <SidebarGroup className="gap-px pb-1">
             <SidebarGroupLabel
+              className="min-h-11 md:min-h-8"
               render={
                 <button
                   type="button"
                   aria-expanded={workspaceOpen}
-                  aria-controls="workspace-nav-items"
-                  onClick={() => setWorkspaceOpen((v) => !v)}
+                  aria-controls={workspaceId}
+                  onClick={() => setWorkspaceOpen(!workspaceOpen)}
                 />
               }
             >
@@ -298,11 +321,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 }
               />
             </SidebarGroupLabel>
-            <div id="workspace-nav-items" hidden={!workspaceOpen}>
+            <div id={workspaceId} hidden={!workspaceOpen}>
               {WORKSPACE_NAV_ITEMS.map((item) => (
                 <SidebarMenuItem key={item.id}>
                   <SidebarMenuButton
-                    className="hover:bg-foreground/5 h-9"
+                    className="hover:bg-foreground/5 h-9 min-h-11 md:min-h-9"
                     render={(props) => (
                       <Link
                         {...props}
@@ -328,16 +351,17 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </SidebarGroup>
           <SidebarGroup className="gap-px pb-1">
             <SidebarGroupLabel
+              className="min-h-11 md:min-h-8"
               render={
                 <button
                   type="button"
                   aria-expanded={operationsOpen}
-                  aria-controls="operations-nav-items"
-                  onClick={() => setOperationsOpen((v) => !v)}
+                  aria-controls={toolsId}
+                  onClick={() => setOperationsOpen(!operationsOpen)}
                 />
               }
             >
-              Operations &amp; Governance{" "}
+              Tools &amp; Approvals{" "}
               <IconChevronDown
                 className={
                   operationsOpen
@@ -346,17 +370,21 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 }
               />
             </SidebarGroupLabel>
-            <div id="operations-nav-items" hidden={!operationsOpen}>
-              {OPERATIONS_NAV_ITEMS.filter(
-                (item) => !item.adminOnly || currentUser?.role === "admin",
-              ).map((item) => (
+            <div id={toolsId} hidden={!operationsOpen}>
+              {OPERATIONS_NAV_ITEMS.map((item) => (
                 <SidebarMenuItem key={item.id}>
                   <SidebarMenuButton
-                    className="hover:bg-foreground/5 h-9"
+                    className="hover:bg-foreground/5 h-9 min-h-11 md:min-h-9"
                     render={(props) => (
                       <Link
                         {...props}
                         to={item.to}
+                        {...(item.search ? { search: item.search } : {})}
+                        activeOptions={
+                          item.search
+                            ? { exact: true, includeSearch: true }
+                            : undefined
+                        }
                         activeProps={{ className: "bg-foreground/5" }}
                       />
                     )}
@@ -373,21 +401,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             </div>
           </SidebarGroup>
           <SidebarGroup className="gangniaga-sidebar-history gap-px">
-            <SidebarMenuItem>
-              <InputGroup className="bg-background text-sm rounded-xs h-9">
-                <InputGroupInput
-                  aria-label="Search conversations"
-                  className="text-[16px] md:text-sm"
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search…"
-                  value={search}
-                />
-                <InputGroupAddon>
-                  <IconSearch />
-                </InputGroupAddon>
-              </InputGroup>
-            </SidebarMenuItem>
-            <div className="w-full h-2" />
             {/*
              * TWO DIFFERENT NOTHINGS, AND SAYING THE WRONG ONE IS ALARMING. A roster nobody has
              * used yet needs telling how to start. A roster that simply does not match what is in
@@ -483,8 +496,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               </fieldset>
             );
           })}
-          {/* Your own browser, with the Recorder in it. Drawn only where OpenBot can run one for you. */}
-          <BrowserNavItem />
+          {/* The browser and saved recordings share one destination. */}
+          <BrowserNavItem includeSavedRecordings />
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger
