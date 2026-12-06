@@ -1,6 +1,6 @@
-import { IconShare } from "@/components/edition/niaga-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment } from "react";
+import { IconShare } from "@/components/edition/niaga-icons";
 import { PageRows, PageSection } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +19,7 @@ import {
   type SharedUseRequestReason,
   sharedUseRequestsQueryOptions,
 } from "@/lib/plugins/shared-use";
+import { useUiLanguage } from "@/lib/ui-language";
 
 const WHY: Record<SharedUseRequestReason, string> = {
   refused_call:
@@ -33,7 +34,18 @@ const WHY: Record<SharedUseRequestReason, string> = {
  * saying what is approved now against what is asked, with the decision beneath. Nothing is drawn
  * for anyone else, or when nothing is waiting.
  */
+const WHY_BM: Record<SharedUseRequestReason, string> = {
+  refused_call:
+    "Tindakan disekat. Bot ini boleh diakses lebih ramai pengguna daripada yang diluluskan.",
+  publish: "Pemilik meluaskan akses Bot ini.",
+  trigger:
+    "Pemilik menambah pencetus yang membolehkan mesej luar mengarahkan Bot.",
+  grant: "Bot diberi akses kepada tindakan aplikasi ini.",
+};
+
 export function SharedUseRequests() {
+  const language = useUiLanguage();
+  const bm = language === "bm";
   const queryClient = useQueryClient();
   const me = useQuery(currentUserQueryOptions()).data;
   const isAdmin = me?.role === "admin";
@@ -42,7 +54,9 @@ export function SharedUseRequests() {
   if (!isAdmin || !requests.data?.length) return null;
 
   return (
-    <PageSection title="Shared account requests">
+    <PageSection
+      title={bm ? "Permintaan akaun kongsi" : "Shared account requests"}
+    >
       {decide.error ? (
         <p className="mt-4 text-destructive text-sm" role="alert">
           {decide.error.message}
@@ -58,20 +72,26 @@ export function SharedUseRequests() {
               </ItemMedia>
               <ItemContent>
                 <ItemTitle className="line-clamp-none">
-                  {request.botName} wants the shared {request.title} account
+                  {bm
+                    ? `${request.botName} meminta akses kepada akaun kongsi ${request.title}`
+                    : `${request.botName} wants the shared ${request.title} account`}
                 </ItemTitle>
                 <ItemDescription className="line-clamp-none">
-                  {WHY[request.reason as SharedUseRequestReason] ??
-                    request.reason}
+                  {(bm ? WHY_BM : WHY)[
+                    request.reason as SharedUseRequestReason
+                  ] ?? request.reason}
                 </ItemDescription>
                 <p className="text-sm">
-                  Now:{" "}
+                  {bm ? "Akses semasa:" : "Now:"}{" "}
                   {request.current
-                    ? describeApproval(request.current)
-                    : "Not approved"}
+                    ? describeApproval(request.current, language)
+                    : bm
+                      ? "Belum diluluskan"
+                      : "Not approved"}
                 </p>
                 <p className="text-sm">
-                  Asked: {describeApproval(request.proposed)}
+                  {bm ? "Akses diminta:" : "Asked:"}{" "}
+                  {describeApproval(request.proposed, language)}
                 </p>
               </ItemContent>
               <ItemFooter className="justify-start">
@@ -82,7 +102,7 @@ export function SharedUseRequests() {
                   }
                   size="sm"
                 >
-                  Approve
+                  {bm ? "Luluskan" : "Approve"}
                 </Button>
                 <Button
                   disabled={decide.isPending}
@@ -92,7 +112,7 @@ export function SharedUseRequests() {
                   size="sm"
                   variant="outline"
                 >
-                  Decline
+                  {bm ? "Tolak" : "Decline"}
                 </Button>
               </ItemFooter>
             </Item>

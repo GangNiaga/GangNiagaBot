@@ -15,7 +15,13 @@ import {
   isRedirect,
   RouterProvider,
 } from "@tanstack/react-router";
-import { cleanup, render, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  within,
+} from "@testing-library/react";
 import { ComputersPage } from "@/components/manage/computers-page";
 import { PluginToolPage } from "@/components/manage/plugin-tool-page";
 import { SkillsPage } from "@/components/manage/skills-page";
@@ -31,6 +37,7 @@ import {
   deploymentKeys,
 } from "@/lib/deployment/queries";
 import type { PluginsPage } from "@/lib/plugins/queries";
+import { setUiLanguage } from "@/lib/ui-language";
 import { Route as PersonalSettingsRoute } from "@/routes/_authed/settings/_personal";
 import { Route as LearningRoute } from "@/routes/_authed/settings/learning";
 import { settleReactWork } from "./settle-react-work";
@@ -545,6 +552,35 @@ describe("the Computer page", () => {
     expect(text).not.toContain("Listing files from");
     expect(text).toContain("Approved by the desktop owner · Read-only");
     expect(text).not.toContain("OpenBot Desktop is asking you");
+  });
+
+  test("BM localizes the team computer list and reset warning without translating data", async () => {
+    const view = await renderPage("team");
+    try {
+      act(() => setUiLanguage("bm"));
+      expect(view.getByRole("heading", { name: "Komputer" })).toBeTruthy();
+      expect(
+        view.getByText("dev@openbot.local · Personal Assistant"),
+      ).toBeTruthy();
+      expect(view.container.textContent).toContain(
+        "Sambungan keluar melalui network policy filter",
+      );
+      fireEvent.click(view.getByRole("button", { name: "Tetapkan semula" }));
+      const dialog = within(await view.findByRole("dialog"));
+      expect(
+        dialog.getByRole("heading", {
+          name: "Tetapkan semula dev@openbot.local · Personal Assistant?",
+        }),
+      ).toBeTruthy();
+      expect(
+        dialog.getByText(/Tindakan ini tidak boleh dibatalkan/),
+      ).toBeTruthy();
+      fireEvent.click(dialog.getByRole("button", { name: "Batal" }));
+      act(() => setUiLanguage("en"));
+      expect(view.getByRole("heading", { name: "Computers" })).toBeTruthy();
+    } finally {
+      act(() => setUiLanguage("en"));
+    }
   });
 
   test("in the team edition still tells an admin how to give each person a computer", async () => {

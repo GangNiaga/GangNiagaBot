@@ -1,4 +1,3 @@
-import { IconDeviceDesktop, IconPlug } from "@/components/edition/niaga-icons";
 import type { ReactNode } from "react";
 import {
   type AuditEvent,
@@ -7,6 +6,7 @@ import {
   WhatCell,
   whenText,
 } from "@/components/audit/audit-cells";
+import { IconDeviceDesktop, IconPlug } from "@/components/edition/niaga-icons";
 import { PageRows } from "@/components/layout/page-shell";
 import {
   Item,
@@ -15,6 +15,7 @@ import {
   ItemMedia,
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
+import { useAdminCopy } from "@/lib/admin-copy";
 import { useBotNames } from "@/lib/agents/bot-names";
 import type { DryRunChange } from "@/lib/computers/queries";
 import { cn } from "@/lib/utils";
@@ -64,6 +65,7 @@ export function DryRunChanges({
   total: number;
   verdict: string;
 }) {
+  const t = useAdminCopy();
   if (changes.length === 0) return null;
   return (
     <ReplayRows
@@ -72,8 +74,11 @@ export function DryRunChanges({
         event: auditRowOf(change),
         media:
           change.kind === "app"
-            ? { icon: <IconPlug />, label: "App call" }
-            : { icon: <IconDeviceDesktop />, label: "Computer action" },
+            ? { icon: <IconPlug />, label: t("App call", "Panggilan aplikasi") }
+            : {
+                icon: <IconDeviceDesktop />,
+                label: t("Computer action", "Tindakan komputer"),
+              },
         verdict,
       }))}
       total={total}
@@ -107,6 +112,7 @@ export function ReplayRows({
   /** The count over everything scanned, said under the rows when the list is capped below it. */
   total: number;
 }) {
+  const t = useAdminCopy();
   const nameFor = useBotNames();
   return (
     <>
@@ -160,7 +166,10 @@ export function ReplayRows({
       </PageRows>
       {total > rows.length ? (
         <p className="mt-2 text-muted-foreground text-xs">
-          Showing the first {rows.length} of {total}.
+          {t(
+            `Showing the first ${rows.length} of ${total}.`,
+            `Memaparkan ${rows.length} daripada ${total} tindakan.`,
+          )}
         </p>
       ) : null}
     </>

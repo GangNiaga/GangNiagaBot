@@ -1,5 +1,6 @@
 import { IconAlertTriangle, IconCircleCheck } from "@tabler/icons-react";
 import type { WrittenRule } from "@/components/boundaries/describe-rule";
+import { useAdminCopy } from "@/lib/admin-copy";
 import { cn } from "@/lib/utils";
 
 /**
@@ -18,14 +19,14 @@ export function ReadingStatus({
   edited,
 }: {
   check: { ok: true } | { ok: false; error: string };
-  /** What a passing check means: "Compiles. OpenBot can check it on every action." */
+  /** What a passing check means: t("Compiles. OpenBot can check it on every action.", "Peraturan sah. Aplikasi boleh menyemaknya pada setiap tindakan.") */
   passed: string;
   /**
-   * What a failing check means, before its error: "Doesn't compile, so OpenBot won't save it." Empty
+   * What a failing check means, before its error: t("Doesn't compile, so OpenBot won't save it.", "Peraturan gagal disusun dan tidak akan disimpan.") Empty
    * where the error says it all.
    */
   failed: string;
-  /** Over the reading: "What this rule does". */
+  /** Over the reading: t("What this rule does", "Kesan peraturan ini"). */
   heading: string;
   /**
    * The reading as a list, under the heading and before the explanation: the network allowlist's
@@ -95,19 +96,29 @@ export function RuleReading({
   /** The rule in the field now. */
   rule: string;
 }) {
+  const t = useAdminCopy();
   const edited = rule.trim() !== written.rule.trim();
   return (
     <ReadingStatus
       check={written.compile}
       edited={
         edited
-          ? "You've changed the rule since it was written. The check and the reading above are for the written rule, not your edit."
+          ? t(
+              "You've changed the rule since it was written. The check and the reading above are for the written rule, not your edit.",
+              "Anda telah menyunting peraturan ini. Semakan dan penerangan di atas merujuk kepada versi asal yang ditulis, bukan suntingan anda.",
+            )
           : null
       }
       explanation={written.explanation}
-      failed="Doesn't compile, so OpenBot won't save it."
-      heading="What this rule does"
-      passed="Compiles. OpenBot can check it on every action."
+      failed={t(
+        "Doesn't compile, so OpenBot won't save it.",
+        "Peraturan gagal disusun dan tidak akan disimpan.",
+      )}
+      heading={t("What this rule does", "Kesan peraturan ini")}
+      passed={t(
+        "Compiles. OpenBot can check it on every action.",
+        "Peraturan sah. Aplikasi boleh menyemaknya pada setiap tindakan.",
+      )}
       warning={written.warning}
     />
   );

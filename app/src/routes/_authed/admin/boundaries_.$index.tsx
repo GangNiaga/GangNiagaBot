@@ -29,11 +29,9 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  ruleLabel,
-  withoutRule,
-  withRuleReplaced,
-} from "@/lib/boundaries/rules";
+import { useAdminCopy } from "@/lib/admin-copy";
+import { ruleDisplayLabel } from "@/lib/boundaries/copy";
+import { withoutRule, withRuleReplaced } from "@/lib/boundaries/rules";
 import { saveActionPolicyMutationOptions } from "@/lib/computers/mutations";
 import {
   type ActionPolicy,
@@ -60,6 +58,7 @@ const BACK = {
  * longer holds a rule, because it was removed elsewhere, says so rather than showing a neighbour.
  */
 function RulePage() {
+  const t = useAdminCopy();
   const { index } = Route.useParams();
   const stored = useQuery(actionPolicyQueryOptions());
   const policy = stored.data;
@@ -67,10 +66,13 @@ function RulePage() {
 
   if (!policy) {
     return (
-      <PageShell backButton={BACK} title="Rule">
+      <PageShell
+        backButton={{ ...BACK, label: t(BACK.label, "Had tindakan") }}
+        title={t("Rule", "Peraturan")}
+      >
         {stored.error ? (
           <p className="text-destructive text-sm" role="alert">
-            {stored.error.message}
+            {t(stored.error.message, "Dasar tindakan gagal dimuatkan.")}
           </p>
         ) : null}
       </PageShell>
@@ -78,9 +80,15 @@ function RulePage() {
   }
   if (rule === undefined) {
     return (
-      <PageShell backButton={BACK} title="Rule">
+      <PageShell
+        backButton={{ ...BACK, label: t(BACK.label, "Had tindakan") }}
+        title={t("Rule", "Peraturan")}
+      >
         <p className="text-muted-foreground text-sm">
-          This rule isn't in place anymore. It may have been removed.
+          {t(
+            "This rule isn't in place anymore. It may have been removed.",
+            "Peraturan ini tidak lagi tersedia. Ia mungkin sudah dibuang.",
+          )}
         </p>
       </PageShell>
     );
@@ -90,11 +98,12 @@ function RulePage() {
 }
 
 function RuleDetail({ policy, rule }: { policy: ActionPolicy; rule: string }) {
+  const t = useAdminCopy();
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
   const savePolicy = useMutation(saveActionPolicyMutationOptions(queryClient));
   const [removing, setRemoving] = useState(false);
-  const label = ruleLabel(policy, rule);
+  const label = ruleDisplayLabel(policy, rule, t);
 
   /*
    * What this rule has stopped, read as the difference it makes: the policy without it, replayed
@@ -110,76 +119,100 @@ function RuleDetail({ policy, rule }: { policy: ActionPolicy; rule: string }) {
 
   return (
     <PageShell
-      backButton={BACK}
+      backButton={{ ...BACK, label: t(BACK.label, "Had tindakan") }}
       description={label.description || undefined}
       title={label.name}
     >
       {policy.mode === "dry-run" ? (
         <p className="text-amber-600 text-sm dark:text-amber-500">
-          Trial mode is on, so this rule records matching actions without
-          stopping them.
+          {t(
+            "Trial mode is on, so this rule records matching actions without stopping them.",
+            "Mod percubaan aktif. Tindakan yang sepadan direkodkan tetapi tidak disekat.",
+          )}
         </p>
       ) : null}
 
       <PageSection
-        description="Written in CEL. It is checked before every action a Bot takes."
-        title="Rule"
+        description={t(
+          "Written in CEL. It is checked before every action a Bot takes.",
+          "Ditulis dalam CEL dan disemak sebelum setiap tindakan Bot.",
+        )}
+        title={t("Rule", "Peraturan")}
       >
         <RuleEditor policy={policy} rule={rule} />
       </PageSection>
 
-      <PageSection title="Recently stopped">
+      <PageSection title={t("Recently stopped", "Sekatan terkini")}>
         {reach.isPending ? null : reach.error ? (
           <p className="mt-4 text-muted-foreground text-sm">
-            {reach.error.message}
+            {t(reach.error.message, "Rekod sekatan gagal dimuatkan.")}
           </p>
         ) : reach.data.scanned === 0 ? (
           <p className="mt-4 text-muted-foreground text-sm">
-            No recorded actions yet. What this rule stops will show here once
-            Bots have acted.
+            {t(
+              "No recorded actions yet. What this rule stops will show here once Bots have acted.",
+              "Belum ada rekod tindakan. Tindakan yang disekat akan dipaparkan di sini selepas Bot bertindak.",
+            )}
           </p>
         ) : (
           <>
             <p className="mt-4 text-muted-foreground text-sm">
               {reach.data.wouldAllow === 0
-                ? `It stopped none of the last ${reach.data.scanned} recorded actions.`
-                : `It stopped ${reach.data.wouldAllow} of the last ${reach.data.scanned} recorded actions.`}
+                ? t(
+                    `It stopped none of the last ${reach.data.scanned} recorded actions.`,
+                    `Tiada daripada ${reach.data.scanned} tindakan terkini yang disekat.`,
+                  )
+                : t(
+                    `It stopped ${reach.data.wouldAllow} of the last ${reach.data.scanned} recorded actions.`,
+                    `${reach.data.wouldAllow} daripada ${reach.data.scanned} tindakan terkini disekat.`,
+                  )}
             </p>
             <DryRunChanges
               changes={reach.data.changes.filter(
                 (change) => change.would === "allowed",
               )}
               total={reach.data.wouldAllow}
-              verdict="Stopped"
+              verdict={t("Stopped", "Disekat")}
             />
           </>
         )}
       </PageSection>
 
       <PageSection
-        description="Bots can do this again from their next action."
-        title="Remove"
+        description={t(
+          "Bots can do this again from their next action.",
+          "Bot boleh mengambil tindakan ini semula mulai tindakan seterusnya.",
+        )}
+        title={t("Remove", "Buang")}
       >
         <Button
           className="mt-4"
           onClick={() => setRemoving(true)}
           variant="destructive"
         >
-          Remove rule
+          {t("Remove rule", "Buang peraturan")}
         </Button>
       </PageSection>
 
       <Dialog onOpenChange={setRemoving} open={removing}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Remove “{label.name}”?</DialogTitle>
+            <DialogTitle>
+              {t(`Remove “${label.name}”?`, `Buang “${label.name}”?`)}
+            </DialogTitle>
             <DialogDescription>
-              Every Bot can do this again from its next action.
+              {t(
+                "Every Bot can do this again from its next action.",
+                "Semua Bot boleh mengambil tindakan ini semula mulai tindakan seterusnya.",
+              )}
             </DialogDescription>
           </DialogHeader>
           {savePolicy.error ? (
             <p className="text-destructive text-sm" role="alert">
-              {savePolicy.error.message}
+              {t(
+                savePolicy.error.message,
+                "Peraturan gagal dibuang. Cuba lagi.",
+              )}
             </p>
           ) : null}
           <DialogFooter>
@@ -188,7 +221,7 @@ function RuleDetail({ policy, rule }: { policy: ActionPolicy; rule: string }) {
               size="sm"
               variant="ghost"
             >
-              Cancel
+              {t("Cancel", "Batal")}
             </Button>
             <Button
               disabled={savePolicy.isPending}
@@ -196,7 +229,9 @@ function RuleDetail({ policy, rule }: { policy: ActionPolicy; rule: string }) {
               size="sm"
               variant="destructive"
             >
-              {savePolicy.isPending ? "Removing…" : "Remove"}
+              {savePolicy.isPending
+                ? t("Removing…", "Sedang membuang…")
+                : t("Remove", "Buang")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -215,6 +250,7 @@ function RuleDetail({ policy, rule }: { policy: ActionPolicy; rule: string }) {
 function RuleEditor({ policy, rule }: { policy: ActionPolicy; rule: string }) {
   const queryClient = useQueryClient();
   const savePolicy = useMutation(saveActionPolicyMutationOptions(queryClient));
+  const t = useAdminCopy();
   const [draft, setDraft] = useState(rule);
   const [written, setWritten] = useState<WrittenRule | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -285,10 +321,12 @@ function RuleEditor({ policy, rule }: { policy: ActionPolicy; rule: string }) {
           changed ? (
             <>
               <Button onClick={reset} type="button" variant="outline">
-                Cancel
+                {t("Cancel", "Batal")}
               </Button>
               <Button disabled={!ready || savePolicy.isPending} type="submit">
-                {savePolicy.isPending ? "Saving…" : "Save rule"}
+                {savePolicy.isPending
+                  ? t("Saving…", "Sedang menyimpan…")
+                  : t("Save rule", "Simpan peraturan")}
               </Button>
             </>
           ) : undefined
@@ -297,7 +335,9 @@ function RuleEditor({ policy, rule }: { policy: ActionPolicy; rule: string }) {
         <FieldGroup>
           <DescribeRule onWritten={takeWritten} />
           <Field>
-            <FieldLabel htmlFor="rule-expression">Rule</FieldLabel>
+            <FieldLabel htmlFor="rule-expression">
+              {t("Rule", "Peraturan")}
+            </FieldLabel>
             <Textarea
               autoCapitalize="off"
               autoCorrect="off"
@@ -309,7 +349,10 @@ function RuleEditor({ policy, rule }: { policy: ActionPolicy; rule: string }) {
             />
             {duplicate ? (
               <p className="text-destructive text-sm">
-                This rule is already in place.
+                {t(
+                  "This rule is already in place.",
+                  "Peraturan ini sudah ada.",
+                )}
               </p>
             ) : null}
             {written ? <RuleReading rule={draft} written={written} /> : null}
@@ -322,7 +365,10 @@ function RuleEditor({ policy, rule }: { policy: ActionPolicy; rule: string }) {
         {/* A save refused for the reason the preview already gives says nothing twice. */}
         {problem && problem !== preview.error?.message ? (
           <p className="mt-5 text-destructive text-sm" role="alert">
-            {problem}
+            {t(
+              problem,
+              "Peraturan gagal disimpan. Semak syarat dan cuba lagi.",
+            )}
           </p>
         ) : null}
       </PageCard>

@@ -14,15 +14,25 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { NetworkSection } from "@/components/admin/controls/computer-sections";
+import {
+  InactiveComputersSection,
+  NetworkSection,
+} from "@/components/admin/controls/computer-sections";
 import type { NetworkAllowlistTranslation } from "@/lib/enterprise/network-allowlist";
 import type {
   NetworkCandidate,
   NetworkPolicy,
   NetworkReplayReport,
 } from "@/lib/enterprise/queries";
+import { setUiLanguage } from "@/lib/ui-language";
 import { queryClient } from "@/query-client";
 import recorded from "../../server/tests/fixtures/network-allowlist-recorded.json";
 import { settleReactWork } from "./settle-react-work";
@@ -191,6 +201,68 @@ async function openOrganization() {
   fireEvent.click(await view.findByRole("button", { name: /Organization/ }));
   return { view, dialog: await view.findByRole("dialog") };
 }
+
+test("BM keeps the network rule exact and localizes the read-only preview", async () => {
+  const { view, dialog } = await openOrganization();
+  try {
+    act(() => setUiLanguage("bm"));
+    expect(
+      view.getByRole("heading", { name: "Polisi rangkaian organisasi" }),
+    ).toBeTruthy();
+    expect(view.getByLabelText("Terangkan senarai dibenarkan")).toBeTruthy();
+    const field = view.getByLabelText(
+      "Senarai dibenarkan",
+    ) as HTMLTextAreaElement;
+    expect(field.value).toContain("intranet.acme.example 8443");
+    const user = userEvent.setup({ document: field.ownerDocument });
+    await user.clear(field);
+    await user.type(field, "intranet.acme.example 8443");
+    await view.findByText("Lawatan halaman terkini");
+    expect(view.getByText("Akan menyekat")).toBeTruthy();
+    expect(dialog.textContent).toContain("www.linkedin.com");
+    expect(replayed[0]?.rules).toEqual([
+      { type: "domain", value: "intranet.acme.example", ports: "8443" },
+    ]);
+    expect(saved).toEqual([]);
+    act(() => setUiLanguage("en"));
+    expect(
+      view.getByRole("heading", { name: "Organization network policy" }),
+    ).toBeTruthy();
+    expect(
+      (view.getByLabelText("Allowlist") as HTMLTextAreaElement).value,
+    ).toBe("intranet.acme.example 8443");
+  } finally {
+    act(() => setUiLanguage("en"));
+  }
+});
+
+test("BM idle-computer dialog reports the unmodified threshold without saving", async () => {
+  const view = render(
+    <QueryClientProvider client={queryClient}>
+      <InactiveComputersSection />
+    </QueryClientProvider>,
+  );
+  await view.findByText("Idle computers");
+  try {
+    act(() => setUiLanguage("bm"));
+    expect(view.getByText("Komputer terbiar")).toBeTruthy();
+    fireEvent.click(
+      view.getByRole("button", { name: /Hentikan komputer tidak aktif .*30/ }),
+    );
+    expect(
+      await view.findByRole("heading", {
+        name: "Hentikan komputer tidak aktif",
+      }),
+    ).toBeTruthy();
+    expect(
+      (view.getByLabelText("Hari tanpa penggunaan") as HTMLInputElement).value,
+    ).toBe("30");
+    fireEvent.click(view.getByRole("button", { name: "Batal" }));
+    await waitFor(() => expect(view.queryByRole("dialog")).toBeNull());
+  } finally {
+    act(() => setUiLanguage("en"));
+  }
+});
 
 test("a sentence becomes the list and its mode, read back independently, replayed over page visits, and saved with the sentence", async () => {
   const { view, dialog } = await openOrganization();

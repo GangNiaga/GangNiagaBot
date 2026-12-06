@@ -1,12 +1,12 @@
 import { ruleTitle } from "@openbot/shared/tool-name";
+import { type UseMutationResult, useQuery } from "@tanstack/react-query";
+import { useId, useState } from "react";
 import {
   IconChevronRight,
   IconLock,
   IconPlus,
   IconShieldCheck,
 } from "@/components/edition/niaga-icons";
-import { type UseMutationResult, useQuery } from "@tanstack/react-query";
-import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -46,6 +46,7 @@ import {
   type HostFolderGrant,
   hostAccessQueryOptions,
 } from "@/lib/computers/host-access";
+import { type UiLanguage, useUiLanguage } from "@/lib/ui-language";
 
 /**
  * The tool pattern the rule form shows as its example. It has to match real tool names, which start
@@ -59,6 +60,25 @@ export const HOST_LABELS: Record<HostCommandPolicy, string> = {
   allow: "Always allow",
   never: "Never",
 };
+
+const HOST_LABELS_BM: Record<HostCommandPolicy, string> = {
+  ask: "Minta kelulusan setiap kali",
+  allow: "Sentiasa benarkan",
+  never: "Jangan benarkan",
+};
+
+export const hostLabels = (language: UiLanguage) =>
+  language === "bm" ? HOST_LABELS_BM : HOST_LABELS;
+
+const BEHAVIOUR_LABELS_BM: Record<RuleBehaviour, string> = {
+  allow: "Bertindak tanpa meminta kelulusan",
+  pre_approved: "Bertindak jika sudah diluluskan",
+  ask: "Minta kelulusan sebelum bertindak",
+  hand_off: "Serahkan kepada pengguna",
+};
+
+export const behaviourLabels = (language: UiLanguage) =>
+  language === "bm" ? BEHAVIOUR_LABELS_BM : BEHAVIOUR_LABELS;
 
 /**
  * One value from a fixed set of labelled choices: a rule's behaviour, or how commands on a computer
@@ -103,14 +123,22 @@ export function LabelSelect<T extends string>({
 }
 
 /** The behaviours a team rule is offered under, each saying it is the team's. */
-const TEAM_BEHAVIOUR_LABELS = Object.fromEntries(
-  Object.entries(BEHAVIOUR_LABELS).map(([key, label]) => [
-    key,
-    `${label} (team rule)`,
-  ]),
-) as Record<RuleBehaviour, string>;
+const teamBehaviourLabels = (language: UiLanguage) =>
+  Object.fromEntries(
+    Object.entries(behaviourLabels(language)).map(([key, label]) => [
+      key,
+      `${label} (${language === "bm" ? "peraturan pasukan" : "team rule"})`,
+    ]),
+  ) as Record<RuleBehaviour, string>;
 
 /** What kind of action a rule covers, in words. Any other kind is left unsaid. */
+const EFFECT_WORDS_BM: Record<string, string> = {
+  read: "membaca",
+  write: "membuat perubahan",
+  destructive: "memadam",
+  delegate: "menyerahkan tugas",
+};
+
 const EFFECT_WORDS: Record<string, string> = {
   read: "reading",
   write: "changes",
@@ -119,9 +147,13 @@ const EFFECT_WORDS: Record<string, string> = {
 };
 
 /** "for Expenses"; nothing until the names arrive, so a Bot is never named by its id. */
-function forBot(name: string): string | null {
+function forBot(name: string, bm: boolean): string | null {
   if (!name) return null;
-  return name === GONE_BOT ? "for a Bot no longer here" : `for ${name}`;
+  return name === GONE_BOT
+    ? bm
+      ? "untuk Bot yang tiada lagi"
+      : "for a Bot no longer here"
+    : `${bm ? "untuk" : "for"} ${name}`;
 }
 
 /** A rule saved from a folder's card is on the id OpenBot gave that folder (`host-access/broker.ts`). */
@@ -134,12 +166,15 @@ const FOLDER_GRANT = "host-grant-";
 function folderWords(
   grantId: string,
   grants: readonly HostFolderGrant[] | undefined,
+  bm: boolean,
 ): string {
-  if (!grants) return "in a folder";
+  if (!grants) return bm ? "dalam folder" : "in a folder";
   const grant = grants.find((candidate) => candidate.id === grantId);
   return grant && !grant.revoked
-    ? `in ${grant.displayName}`
-    : "in a folder that's no longer shared";
+    ? `${bm ? "dalam" : "in"} ${grant.displayName}`
+    : bm
+      ? "dalam folder yang tidak lagi dikongsi"
+      : "in a folder that's no longer shared";
 }
 
 /**
@@ -162,11 +197,24 @@ export function RuleRow({
   onRevoke: () => void;
   onChange: (behaviour: RuleBehaviour) => void;
 }) {
-  const labels = team ? TEAM_BEHAVIOUR_LABELS : BEHAVIOUR_LABELS;
+  const language = useUiLanguage();
+  const bm = language === "bm";
+  const labels = team
+    ? teamBehaviourLabels(language)
+    : behaviourLabels(language);
   // The action in its approval card's words is the title ("Click", "Any action on Gmail"); the rest
   // of what the rule matches is the line beneath, never clamped, since two rules for one action
   // differ only there. The title already names an app's rule's place.
-  const { title, place } = ruleTitle(rule);
+  const { title: englishTitle, place } = ruleTitle(rule);
+  const title = bm
+    ? rule.toolRef === "*"
+      ? "Sebarang tindakan"
+      : rule.toolRef === "host/*"
+        ? "Sebarang tindakan dalam folder kau"
+        : englishTitle.startsWith("Any action on ")
+          ? `Sebarang tindakan pada ${englishTitle.slice("Any action on ".length)}`
+          : englishTitle
+    : englishTitle;
   const botName = useBotNames();
   const folderRule = rule.scope.startsWith(FOLDER_GRANT);
   const folders = useQuery({
@@ -175,19 +223,21 @@ export function RuleRow({
     enabled: folderRule,
   });
   const match = [
-    EFFECT_WORDS[rule.effect] ?? null,
+    (bm ? EFFECT_WORDS_BM : EFFECT_WORDS)[rule.effect] ?? null,
     rule.scope === "*" || place
       ? null
       : folderRule
-        ? folderWords(rule.scope, folders.data?.grants)
-        : `on ${rule.scope}`,
+        ? folderWords(rule.scope, folders.data?.grants, bm)
+        : `${bm ? "pada" : "on"} ${rule.scope}`,
     // A rule saved for one of several accounts at the app covers that account only.
-    rule.account ? `from ${rule.account}` : null,
+    rule.account ? `${bm ? "daripada" : "from"} ${rule.account}` : null,
     rule.botId === "*"
       ? null
       : rule.botId.includes("*")
-        ? `for Bots matching ${rule.botId}`
-        : forBot(botName(rule.botId)),
+        ? bm
+          ? `untuk Bot yang sepadan dengan ${rule.botId}`
+          : `for Bots matching ${rule.botId}`
+        : forBot(botName(rule.botId), bm),
   ]
     .filter(Boolean)
     .join(" ");
@@ -203,7 +253,9 @@ export function RuleRow({
             {match}
           </ItemDescription>
         ) : null}
-        {locked ? <ItemDescription>Locked</ItemDescription> : null}
+        {locked ? (
+          <ItemDescription>{bm ? "Dikunci" : "Locked"}</ItemDescription>
+        ) : null}
       </ItemContent>
       <ItemActions>
         {locked ? (
@@ -214,7 +266,7 @@ export function RuleRow({
           <>
             <LabelSelect
               disabled={disabled}
-              label={`Behaviour for ${title}`}
+              label={bm ? `Tindakan untuk ${title}` : `Behaviour for ${title}`}
               labels={labels}
               onChange={onChange}
               value={rule.behaviour}
@@ -225,7 +277,7 @@ export function RuleRow({
               size="sm"
               variant="outline"
             >
-              Remove
+              {bm ? "Buang" : "Remove"}
             </Button>
           </>
         )}
@@ -260,6 +312,8 @@ export function RuleForm({
   /** The Bot every rule from this form is for, already known from the page it is on. */
   forBot?: string;
 }) {
+  const language = useUiLanguage();
+  const bm = language === "bm";
   const blank = forBot ? { ...EMPTY_RULE, botId: forBot } : EMPTY_RULE;
   const [rule, setRule] = useState<ApprovalRuleInput>(blank);
   const [open, setOpen] = useState(false);
@@ -298,7 +352,9 @@ export function RuleForm({
         <ItemContent>
           <ItemTitle>{label}</ItemTitle>
           <ItemDescription>
-            A tool or app, and what a Bot does before using it.
+            {bm
+              ? "Pilih alat atau aplikasi dan tindakan Bot sebelum menggunakannya."
+              : "A tool or app, and what a Bot does before using it."}
           </ItemDescription>
         </ItemContent>
         <ItemActions>
@@ -310,9 +366,9 @@ export function RuleForm({
           <DialogHeader>
             <DialogTitle>{label}</DialogTitle>
             <DialogDescription>
-              Use * to match anything. An app's tools start with its name, so{" "}
-              {TOOL_PATTERN_EXAMPLE} means every Gmail tool. A target of
-              *.example.com means every page on that site.
+              {bm
+                ? `Gunakan * untuk memadankan apa-apa nilai. Nama alat bermula dengan nama aplikasi, jadi ${TOOL_PATTERN_EXAMPLE} memadankan semua alat Gmail. Sasaran *.example.com memadankan semua halaman pada laman tersebut.`
+                : `Use * to match anything. An app's tools start with its name, so ${TOOL_PATTERN_EXAMPLE} means every Gmail tool. A target of *.example.com means every page on that site.`}
             </DialogDescription>
           </DialogHeader>
           <DialogBody className="mt-4">
@@ -329,17 +385,35 @@ export function RuleForm({
               <FieldGroup>
                 {field(
                   "toolRef",
-                  "Tool or app",
+                  bm ? "Alat atau aplikasi" : "Tool or app",
                   `${TOOL_PATTERN_EXAMPLE}, computer_click, host/*`,
                 )}
-                {field("effect", "Kind of action", "* , write, read, delegate")}
-                {field("scope", "Target", "*, a site, a folder, a Bot name")}
-                {botField ? field("botId", "Bot", "* for every Bot") : null}
+                {field(
+                  "effect",
+                  bm ? "Jenis tindakan" : "Kind of action",
+                  "* , write, read, delegate",
+                )}
+                {field(
+                  "scope",
+                  bm ? "Sasaran" : "Target",
+                  bm
+                    ? "*, laman, folder, nama Bot"
+                    : "*, a site, a folder, a Bot name",
+                )}
+                {botField
+                  ? field(
+                      "botId",
+                      "Bot",
+                      bm ? "* untuk semua Bot" : "* for every Bot",
+                    )
+                  : null}
                 <Field>
-                  <FieldLabel htmlFor={`${id}-behaviour`}>Behaviour</FieldLabel>
+                  <FieldLabel htmlFor={`${id}-behaviour`}>
+                    {bm ? "Tindakan Bot" : "Behaviour"}
+                  </FieldLabel>
                   <LabelSelect
                     id={`${id}-behaviour`}
-                    labels={BEHAVIOUR_LABELS}
+                    labels={behaviourLabels(language)}
                     onChange={(behaviour) =>
                       setRule((prior) => ({ ...prior, behaviour }))
                     }
@@ -356,7 +430,7 @@ export function RuleForm({
           </DialogBody>
           <DialogFooter className="mt-4">
             <Button onClick={close} size="sm" variant="outline">
-              Cancel
+              {bm ? "Batal" : "Cancel"}
             </Button>
             <Button
               disabled={save.isPending || !rule.toolRef.trim()}
@@ -364,7 +438,7 @@ export function RuleForm({
               size="sm"
               type="submit"
             >
-              Save rule
+              {bm ? "Simpan peraturan" : "Save rule"}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -19,3 +19,9 @@
 - OpenDots, OpenMuse and OpenDuet keep their brand names and use the same display preference for their navigation, menus and accessible labels. User conversation titles and provider names remain unchanged.
 - Keep invalid-route and error recovery actions in the selected language. Actual diagnostic text remains available as technical detail.
 - The Bot operating language in Organization is independent of display language. Switching the app chrome between Bahasa Melayu and English must not rewrite a Bot's language, saved configuration, or server-provided names.
+
+## Administrative controls
+
+- **Komputer / Computers:** translate fleet status and the descriptions of computer and network controls. Leave machine identifiers, destinations, port lists and provider diagnostics as supplied. Viewing a translation never starts, stops, resets or grants access to a computer.
+- **Had tindakan / Boundaries:** translate rule editor controls, mode and recorded outcomes without changing the stored expression, rule order or action policy. A trial records a simulated outcome; it does not enforce the policy or authorize a live action.
+- **Kelulusan / Approvals:** distinguish approval decisions, advisory automatic review and shared account permissions. Language changes must not change policy values, approval outcomes, scope, or audit evidence.

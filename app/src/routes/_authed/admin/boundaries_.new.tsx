@@ -1,10 +1,4 @@
 import {
-  IconCheck,
-  IconCode,
-  IconShieldX,
-  IconSparkles,
-} from "@/components/edition/niaga-icons";
-import {
   keepPreviousData,
   useMutation,
   useQuery,
@@ -18,6 +12,12 @@ import {
 } from "@/components/boundaries/describe-rule";
 import { RulePreview } from "@/components/boundaries/rule-preview";
 import { RuleReading } from "@/components/boundaries/rule-reading";
+import {
+  IconCheck,
+  IconCode,
+  IconShieldX,
+  IconSparkles,
+} from "@/components/edition/niaga-icons";
 import {
   PageCard,
   PageRows,
@@ -42,6 +42,13 @@ import {
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { useAdminCopy } from "@/lib/admin-copy";
+import {
+  ruleAttributeMeaning,
+  ruleTemplateCost,
+  ruleTemplateDescription,
+  ruleTemplateName,
+} from "@/lib/boundaries/copy";
 import {
   RULE_ATTRIBUTES,
   RULE_TEMPLATES,
@@ -81,6 +88,7 @@ type Start = RuleTemplate | "describe" | "custom";
  * never press.
  */
 function NewRulePage() {
+  const t = useAdminCopy();
   const navigate = Route.useNavigate();
   const queryClient = useQueryClient();
   const stored = useQuery(actionPolicyQueryOptions());
@@ -96,6 +104,21 @@ function NewRulePage() {
    */
   const [filled, setFilled] = useState({ name: "", description: "" });
   const [problem, setProblem] = useState<string | null>(null);
+
+  // Render a preset's default metadata in the UI language without changing what the policy saves.
+  // An edited field always shows and saves exactly what the administrator wrote.
+  const chosenTemplate =
+    chosen !== null && chosen !== "describe" && chosen !== "custom"
+      ? chosen
+      : null;
+  const nameValue =
+    chosenTemplate && name === chosenTemplate.name
+      ? ruleTemplateName(chosenTemplate, t)
+      : name;
+  const descriptionValue =
+    chosenTemplate && description === chosenTemplate.description
+      ? ruleTemplateDescription(chosenTemplate, t)
+      : description;
 
   const policy = stored.data;
   const trimmed = rule.trim();
@@ -212,11 +235,14 @@ function NewRulePage() {
 
   return (
     <PageShell
-      backButton={BACK}
-      description="Define an action that no Bot may take. This boundary applies to every Bot’s next action."
-      title="Add rule"
+      backButton={{ ...BACK, label: t(BACK.label, "Had tindakan") }}
+      description={t(
+        "Define an action that no Bot may take. This boundary applies to every Bot’s next action.",
+        "Tetapkan tindakan yang dilarang. Had ini terpakai untuk tindakan seterusnya bagi semua Bot.",
+      )}
+      title={t("Add rule", "Tambah peraturan")}
     >
-      <PageSection title="Start from">
+      <PageSection title={t("Start from", "Mulakan dengan")}>
         <PageRows>
           {options.map((option, index) => {
             const custom = option.value === "custom";
@@ -247,19 +273,31 @@ function NewRulePage() {
                   <ItemContent>
                     <ItemTitle>
                       {template
-                        ? template.name
+                        ? ruleTemplateName(template, t)
                         : describe
-                          ? "Describe it in words"
-                          : "Write your own"}
+                          ? t(
+                              "Describe it in words",
+                              "Huraikan dengan kata-kata",
+                            )
+                          : t("Write your own", "Tulis sendiri")}
                     </ItemTitle>
                     <ItemDescription>
                       {template
                         ? taken
-                          ? "Already one of your rules."
-                          : template.description
+                          ? t(
+                              "Already one of your rules.",
+                              "Peraturan ini sudah ada.",
+                            )
+                          : ruleTemplateDescription(template, t)
                         : describe
-                          ? "Say what no Bot may do, and your model writes the rule."
-                          : "Describe the action yourself, in CEL."}
+                          ? t(
+                              "Say what no Bot may do, and your model writes the rule.",
+                              "Nyatakan tindakan yang dilarang dan model anda akan menulis peraturan.",
+                            )
+                          : t(
+                              "Describe the action yourself, in CEL.",
+                              "Huraikan sendiri tindakan tersebut dalam CEL.",
+                            )}
                     </ItemDescription>
                   </ItemContent>
                   {selected ? (
@@ -276,7 +314,7 @@ function NewRulePage() {
       </PageSection>
 
       {chosen ? (
-        <PageSection title="The rule">
+        <PageSection title={t("The rule", "Butiran peraturan")}>
           <form
             className="mt-4"
             noValidate
@@ -300,13 +338,15 @@ function NewRulePage() {
                     )}
                     variant="outline"
                   >
-                    Cancel
+                    {t("Cancel", "Batal")}
                   </Button>
                   <Button
                     disabled={!ready || savePolicy.isPending}
                     type="submit"
                   >
-                    {savePolicy.isPending ? "Adding…" : "Add rule"}
+                    {savePolicy.isPending
+                      ? t("Adding…", "Sedang menambah…")
+                      : t("Add rule", "Tambah peraturan")}
                   </Button>
                 </>
               }
@@ -316,34 +356,43 @@ function NewRulePage() {
                   <DescribeRule onWritten={takeWritten} />
                 ) : null}
                 <Field>
-                  <FieldLabel htmlFor="rule-name">Name</FieldLabel>
+                  <FieldLabel htmlFor="rule-name">
+                    {t("Name", "Nama")}
+                  </FieldLabel>
                   <Input
                     id="rule-name"
                     maxLength={80}
                     onChange={(event) => setName(event.target.value)}
-                    placeholder="Never delete files"
-                    value={name}
+                    placeholder={t("Never delete files", "Jangan padam fail")}
+                    value={nameValue}
                   />
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="rule-description">
-                    What it stops
+                    {t("What it stops", "Tindakan yang disekat")}
                   </FieldLabel>
                   <FieldDescription>
-                    One sentence, shown under the name in the list.
+                    {t(
+                      "One sentence, shown under the name in the list.",
+                      "Ringkasan satu ayat yang dipaparkan di bawah nama dalam senarai.",
+                    )}
                   </FieldDescription>
                   <Input
                     id="rule-description"
                     maxLength={300}
                     onChange={(event) => setDescription(event.target.value)}
-                    value={description}
+                    value={descriptionValue}
                   />
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor="rule-expression">Rule</FieldLabel>
+                  <FieldLabel htmlFor="rule-expression">
+                    {t("Rule", "Peraturan")}
+                  </FieldLabel>
                   <FieldDescription>
-                    Written in CEL. OpenBot checks the rule before it's added,
-                    so a typo can't stop every action.
+                    {t(
+                      "Written in CEL. OpenBot checks the rule before it's added, so a typo can't stop every action.",
+                      "Ditulis dalam CEL. Aplikasi menyemak peraturan sebelum ia ditambah supaya kesilapan taip tidak menyekat setiap tindakan.",
+                    )}
                   </FieldDescription>
                   <Textarea
                     autoCapitalize="off"
@@ -357,12 +406,15 @@ function NewRulePage() {
                   />
                   {duplicate ? (
                     <p className="text-destructive text-sm">
-                      This rule is already in place.
+                      {t(
+                        "This rule is already in place.",
+                        "Peraturan ini sudah ada.",
+                      )}
                     </p>
                   ) : null}
                   {chosen !== "custom" && chosen !== "describe" ? (
                     <p className="text-amber-600 text-sm dark:text-amber-500">
-                      {chosen.cost}
+                      {ruleTemplateCost(chosen, t)}
                     </p>
                   ) : null}
                   {written ? (
@@ -381,7 +433,10 @@ function NewRulePage() {
                */}
               {problem && problem !== preview.error?.message ? (
                 <p className="mt-5 text-destructive text-sm" role="alert">
-                  {problem}
+                  {t(
+                    problem,
+                    "Peraturan gagal ditambah. Semak syarat dan cuba lagi.",
+                  )}
                 </p>
               ) : null}
             </PageCard>
@@ -397,10 +452,14 @@ function NewRulePage() {
  * paragraph of attribute names read by everybody to find out what the screen was for.
  */
 function RuleReference() {
+  const t = useAdminCopy();
   return (
     <details className="text-sm">
       <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
-        What a rule can check
+        {t(
+          "What a rule can check",
+          "Perkara yang boleh disemak oleh peraturan",
+        )}
       </summary>
       <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
         {RULE_ATTRIBUTES.map((attribute) => (
@@ -408,14 +467,22 @@ function RuleReference() {
             <dt>
               <code className="font-mono text-xs">{attribute.name}</code>
             </dt>
-            <dd className="text-muted-foreground">{attribute.meaning}</dd>
+            <dd className="text-muted-foreground">
+              {ruleAttributeMeaning(attribute, t)}
+            </dd>
           </div>
         ))}
       </dl>
       <p className="mt-3 text-muted-foreground">
-        A rule that names something an action doesn't have, such as{" "}
-        <code className="font-mono text-xs">key</code> on a click, counts as a
-        match. Name the tool first so the rest is only checked where it applies:{" "}
+        {t(
+          "A rule that names something an action doesn't have, such as",
+          "Peraturan yang merujuk kepada atribut yang tiada, contohnya",
+        )}{" "}
+        <code className="font-mono text-xs">key</code>{" "}
+        {t(
+          "on a click, counts as a match. Name the tool first so the rest is only checked where it applies:",
+          "untuk tindakan klik, dikira sepadan. Nyatakan alat dahulu supaya syarat selebihnya diperiksa hanya apabila terpakai:",
+        )}{" "}
         <code className="font-mono text-xs">
           tool.name == "computer_key" && key == "Enter"
         </code>
