@@ -110,3 +110,61 @@ test("closing narrow details invokes the owner and unmounts detail work", async 
   view.rerender(<DetailPanel {...props} open={false} />);
   await waitFor(() => expect(view.queryByText("Browser preview")).toBeNull());
 });
+
+test("a Computer sheet follows the phone keyboard viewport without remounting the chat", async () => {
+  const property = Object.getOwnPropertyDescriptor(window, "visualViewport");
+  const viewport = Object.assign(new EventTarget(), {
+    height: 760,
+    offsetTop: 0,
+    scale: 1,
+  });
+  Object.defineProperty(window, "visualViewport", {
+    configurable: true,
+    value: viewport,
+  });
+  try {
+    const view = render(
+      <DetailPanel
+        fitComputerViewport
+        open
+        title="Computer"
+        onClose={() => {}}
+        detail={<p>Terminal preview</p>}
+      >
+        <textarea aria-label="Draft" defaultValue="Keep this draft" />
+      </DetailPanel>,
+    );
+    await resize(view.container, 375);
+    const dialog = await view.findByRole("dialog", { name: "Computer" });
+    const draft = view.getByDisplayValue("Keep this draft");
+    const close = view.getByRole("button", { name: "Close" });
+    expect(dialog.style.height).toBe("760px");
+    expect(close.className.length).toBeGreaterThan(0);
+
+    act(() => {
+      viewport.height = 374;
+      viewport.offsetTop = 12;
+      viewport.dispatchEvent(new Event("resize"));
+    });
+
+    expect(dialog.style.height).toBe("374px");
+    expect(dialog.style.top).toBe("12px");
+    expect(dialog.style.getPropertyValue("--detail-viewport-height")).toBe(
+      "374px",
+    );
+    expect(view.getByRole("button", { name: "Close" })).toBe(close);
+    expect(view.getByDisplayValue("Keep this draft")).toBe(draft);
+
+    // Preserve pinch-zoom instead of forcing the sheet to follow the zoomed box.
+    act(() => {
+      viewport.scale = 2;
+      viewport.dispatchEvent(new Event("resize"));
+    });
+    expect(dialog.style.getPropertyValue("--detail-viewport-height")).toBe(
+      "100dvh",
+    );
+  } finally {
+    if (property) Object.defineProperty(window, "visualViewport", property);
+    else Reflect.deleteProperty(window, "visualViewport");
+  }
+});

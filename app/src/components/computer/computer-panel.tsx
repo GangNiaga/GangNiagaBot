@@ -1,9 +1,10 @@
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   IconDeviceDesktop,
   IconTerminal2,
 } from "@/components/edition/niaga-icons";
-import { useEffect, useState, useSyncExternalStore } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useIsMobile } from "@/hooks/use-mobile";
 import {
   followedView,
   onComputerViewRequest,
@@ -27,7 +28,7 @@ import { ComputerView } from "./computer-view";
  * panel closes; opened again, it follows the Bot again.
  *
  * The Terminal tab mounts only while it is open, so a closed one holds no socket; the screen stays
- * mounted, and stops polling on its own while it cannot be seen.
+ * mounted on desktop, but unmounts behind the terminal on phones to release browser work.
  */
 export function ComputerViewPanel({
   agentId,
@@ -36,6 +37,7 @@ export function ComputerViewPanel({
   agentId: string;
   name?: string;
 }) {
+  const isMobile = useIsMobile();
   const following = useSyncExternalStore(
     subscribeToViews,
     () => followedView(agentId),
@@ -70,7 +72,7 @@ export function ComputerViewPanel({
     control?.holder === "human" && !control.transitioning && !someoneElse;
 
   return (
-    <section aria-label="Computer sidebar" className="p-4">
+    <section aria-label="Computer sidebar" className="min-w-0 px-3 py-3 sm:p-4">
       <Tabs
         onValueChange={(next) =>
           setPicked({ agentId, view: next as PanelView })
@@ -78,7 +80,10 @@ export function ComputerViewPanel({
         value={view}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <TabsList aria-label="Computer view">
+          <TabsList
+            aria-label="Computer view"
+            className="w-full group-data-horizontal/tabs:h-11 sm:w-fit sm:group-data-horizontal/tabs:h-8"
+          >
             <TabsTrigger value="screen">
               <IconDeviceDesktop data-icon="inline-start" />
               Screen
@@ -97,7 +102,7 @@ export function ComputerViewPanel({
             </span>
           ) : null}
         </div>
-        <TabsContent keepMounted value="screen">
+        <TabsContent keepMounted={!isMobile} value="screen">
           <ComputerView active computerId={agentId} name={name} minWidth={0} />
         </TabsContent>
         <TabsContent value="terminal">

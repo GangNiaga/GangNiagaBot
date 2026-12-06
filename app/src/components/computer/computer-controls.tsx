@@ -1,5 +1,5 @@
-import { IconDeviceDesktop } from "@/components/edition/niaga-icons";
 import { useEffect, useRef } from "react";
+import { IconDeviceDesktop } from "@/components/edition/niaga-icons";
 import { Button } from "@/components/ui/button";
 import { useComputerControl } from "@/lib/computers/use-control";
 
@@ -21,6 +21,7 @@ export function ComputerControlButton({
   return (
     <div className="flex flex-col items-start gap-1">
       <Button
+        className="min-h-11 sm:min-h-0"
         size="sm"
         variant={human || prominent ? "default" : "outline"}
         disabled={busy || !control || control.transitioning || someoneElse}
@@ -86,7 +87,11 @@ export function ComputerChatControls({
     <Button
       aria-expanded={open}
       aria-label={open ? "Close Computer" : "Open Computer"}
-      className={open ? "relative bg-foreground/5" : "relative"}
+      className={
+        open
+          ? "relative size-11 bg-foreground/5 sm:size-9"
+          : "relative size-11 sm:size-9"
+      }
       disabled={!computerId}
       onClick={() => onOpenChange(!open)}
       size="icon"
