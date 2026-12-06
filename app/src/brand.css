@@ -571,6 +571,7 @@
 :root[data-brand="gangniaga"] *,
 :root[data-brand="gangniaga"] *::before,
 :root[data-brand="gangniaga"] *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: The scoped brand font must override unlayered library styles. */
   font-family: "Departure Mono", ui-monospace, monospace !important;
 }
 :root[data-brand="gangniaga"] :where(h1, h2, h3) {
@@ -717,6 +718,7 @@
   background: var(--background);
   color: var(--foreground);
 }
+/* biome-ignore lint/style/noDescendingSpecificity: Scroll spacing is independent of the earlier universal font rule. */
 .niaga-landing * {
   scroll-margin-top: 1rem;
 }
