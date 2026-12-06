@@ -295,7 +295,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               <InputGroup className="bg-background text-sm rounded-xs h-9 min-h-11 md:min-h-9">
                 <InputGroupInput
                   aria-label={bm ? "Cari perbualan" : "Search conversations"}
-                  className="text-base md:text-sm"
+                  className="min-h-11 text-base md:min-h-0 md:text-sm"
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder={bm ? "Cari…" : "Search…"}
                   value={search}
@@ -497,7 +497,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 {groupItems.map((item) => (
                   <SidebarMenuItem key={item.id}>
                     <SidebarMenuButton
-                      className="hover:bg-foreground/5 h-10"
+                      className="hover:bg-foreground/5 h-10 min-h-11 md:min-h-10"
                       render={(props) => (
                         <Link
                           {...props}
@@ -521,12 +521,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             );
           })}
           {/* The browser and saved recordings share one destination. */}
-          <BrowserNavItem includeSavedRecordings />
+          <BrowserNavItem includeSavedRecordings mobileTouchTarget />
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger
                 render={
-                  <SidebarMenuButton className="hover:bg-foreground/5 h-10" />
+                  <SidebarMenuButton className="hover:bg-foreground/5 h-10 min-h-11 md:min-h-10" />
                 }
               >
                 <UserAvatar />
