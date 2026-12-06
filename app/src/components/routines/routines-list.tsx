@@ -1,3 +1,7 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { Fragment, useState } from "react";
+import { AbstractAvatar } from "@/components/agents/abstract-avatar";
 import {
   IconClock,
   IconHistory,
@@ -5,10 +9,6 @@ import {
   IconPlayerPlay,
   IconTrash,
 } from "@/components/edition/niaga-icons";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { Fragment, useState } from "react";
-import { AbstractAvatar } from "@/components/agents/abstract-avatar";
 import {
   PageEmpty,
   PageRows,
@@ -36,7 +36,12 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { agentListQueryOptions } from "@/lib/agents/queries";
-import { relativeTime } from "@/lib/relative-time";
+import {
+  type AutomationCopy,
+  automationRelativeTime,
+  automationRunLabel,
+  useAutomationCopy,
+} from "@/lib/automation-copy";
 import {
   deleteRoutineMutationOptions,
   runRoutineNowMutationOptions,
@@ -49,6 +54,7 @@ import {
   routineRunsQueryOptions,
   routinesQueryOptions,
 } from "@/lib/routines/queries";
+import { type UiLanguage, useUiLanguage } from "@/lib/ui-language";
 import { cn } from "@/lib/utils";
 import { queryClient } from "@/query-client";
 import { NewRoutineButton } from "./new-routine-button";
@@ -61,7 +67,11 @@ import { NewRoutineButton } from "./new-routine-button";
  * right now" — which is also what a run stuck open after repeated dispatch failures looks like from
  * here. Neither is a failure, so neither gets the destructive tone; only `status: "failed"` does.
  */
-function lastRunLabel(lastRun: RoutineRecord["lastRun"]): {
+function lastRunLabel(
+  lastRun: RoutineRecord["lastRun"],
+  t: AutomationCopy,
+  language: UiLanguage,
+): {
   text: string;
   className: string;
   /** The chip's dot, which carries the tone so the text can stay readable. */
@@ -69,36 +79,38 @@ function lastRunLabel(lastRun: RoutineRecord["lastRun"]): {
 } {
   if (lastRun === null) {
     return {
-      text: "Hasn't run yet",
+      text: t("Hasn't run yet", "Belum pernah dijalankan"),
       className: "text-muted-foreground",
       dot: "bg-muted-foreground/40",
     };
   }
   if (lastRun.status === null) {
     return {
-      text: "Running…",
+      text: t("Running…", "Sedang berjalan…"),
       className: "text-muted-foreground",
       dot: "animate-pulse bg-muted-foreground",
     };
   }
-  const when = lastRun.at ? relativeTime(lastRun.at) : "recently";
+  const when = lastRun.at
+    ? automationRelativeTime(lastRun.at, language)
+    : t("recently", "sebentar tadi");
   if (lastRun.status === "failed") {
     return {
-      text: `Failed ${when}`,
+      text: `${t("Failed", "Gagal")} ${when}`,
       className: "text-destructive",
       dot: "bg-destructive",
     };
   }
   if (lastRun.status === "skipped") {
     return {
-      text: `Skipped ${when}`,
+      text: `${t("Skipped", "Dilangkau")} ${when}`,
       className: "text-amber-600 dark:text-amber-500",
       dot: "bg-amber-500",
     };
   }
   if (lastRun.status === "succeeded") {
     return {
-      text: `Ran ${when}`,
+      text: `${t("Ran", "Dijalankan")} ${when}`,
       className: "text-muted-foreground",
       dot: "bg-emerald-500",
     };
@@ -107,7 +119,7 @@ function lastRunLabel(lastRun: RoutineRecord["lastRun"]): {
   // success — the contract typing (`RoutineRunOutcome | null`) makes a fourth outcome a build-time
   // error, but this is the runtime fallback if that ever slips through.
   return {
-    text: `Finished ${when}`,
+    text: `${t("Finished", "Selesai")} ${when}`,
     className: "text-muted-foreground",
     dot: "bg-muted-foreground/40",
   };
@@ -161,17 +173,23 @@ const RUN_STATUS: Record<
 
 /** Every firing of one routine, newest first, each linking to the thread it ran in. */
 function RoutineRuns({ routine }: { routine: RoutineRecord }) {
+  const t = useAutomationCopy();
+  const language = useUiLanguage();
   const runs = useQuery(routineRunsQueryOptions(routine.id));
-  // Pending renders nothing: "No runs yet." would otherwise flash for the fetch.
+  // Pending renders nothing: t("No runs yet.", "Belum ada pelaksanaan.") would otherwise flash for the fetch.
   if (runs.isPending) return null;
   if (runs.error)
     return (
       <p className="text-destructive text-xs" role="alert">
-        {runs.error.message}
+        {t(runs.error.message, "Sejarah rutin gagal dimuatkan.")}
       </p>
     );
   if (!runs.data?.length)
-    return <p className="text-muted-foreground text-xs">No runs yet.</p>;
+    return (
+      <p className="text-muted-foreground text-xs">
+        {t("No runs yet.", "Belum ada pelaksanaan.")}
+      </p>
+    );
   return (
     <ul className="flex w-full flex-col gap-1.5">
       {runs.data.map((run) => {
@@ -188,15 +206,15 @@ function RoutineRuns({ routine }: { routine: RoutineRecord }) {
               )}
             >
               <span className={cn("size-1.5 rounded-full", status.dot)} />
-              {status.text}
+              {automationRunLabel(run.status, t) ?? status.text}
             </span>
             <span className="text-muted-foreground">
               {run.source === "run_now"
-                ? "Run now"
+                ? t("Run now", "Jalankan sekarang")
                 : run.source === "trigger"
-                  ? "Triggered"
-                  : "Scheduled"}{" "}
-              · {relativeTime(run.startedAt)}
+                  ? t("Triggered", "Dicetuskan")
+                  : t("Scheduled", "Mengikut jadual")}{" "}
+              · {automationRelativeTime(run.startedAt, language)}
             </span>
             {routine.channel.gone ? null : (
               <Link
@@ -204,7 +222,7 @@ function RoutineRuns({ routine }: { routine: RoutineRecord }) {
                 params={{ channelId: routine.channel.id }}
                 to="/channel/$channelId"
               >
-                Open conversation
+                {t("Open conversation", "Buka perbualan")}
               </Link>
             )}
             {run.error ? (
@@ -235,6 +253,8 @@ export function RoutinesList({
   /** Where the page section's own top margin is somebody else's spacing. */
   embedded?: boolean;
 } = {}) {
+  const t = useAutomationCopy();
+  const language = useUiLanguage();
   const routines = useQuery(routinesQueryOptions());
   /* Names and faces for the Bot chip, hidden Bots included: a routine outlives hiding its Bot. */
   const shownBots = useQuery({
@@ -286,15 +306,15 @@ export function RoutinesList({
     <PageSection className={embedded ? "mt-0" : undefined}>
       {agentId === undefined && scopedRows.length > 0 ? (
         <section
-          aria-label="Filter routines"
+          aria-label={t("Filter routines", "Tapis rutin")}
           className="mt-4 flex flex-wrap items-center justify-between gap-2"
         >
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
-                { value: "all", label: "All statuses" },
-                { value: "enabled", label: "Enabled" },
-                { value: "paused", label: "Paused" },
+                { value: "all", label: t("All statuses", "Semua status") },
+                { value: "enabled", label: t("Enabled", "Aktif") },
+                { value: "paused", label: t("Paused", "Dijeda") },
               ] as const
             ).map((option) => (
               <Button
@@ -311,12 +331,15 @@ export function RoutinesList({
           </div>
           {botFilterOptions.length > 1 ? (
             <select
-              aria-label="Filter routines by Bot"
+              aria-label={t(
+                "Filter routines by Bot",
+                "Tapis rutin mengikut Bot",
+              )}
               className="h-8 min-w-0 rounded-md border border-border bg-background px-2.5 text-xs text-foreground outline-none focus:border-ring"
               onChange={(event) => setBotFilter(event.target.value)}
               value={botFilter}
             >
-              <option value="all">All Bots</option>
+              <option value="all">{t("All Bots", "Semua Bot")}</option>
               {botFilterOptions.map((id) => (
                 <option key={id} value={id}>
                   {bots.get(id)?.name ?? id}
@@ -329,7 +352,10 @@ export function RoutinesList({
 
       {setEnabled.error || runNow.error ? (
         <p className="mt-4 text-destructive text-sm" role="alert">
-          {setEnabled.error?.message ?? runNow.error?.message}
+          {t(
+            setEnabled.error?.message ?? runNow.error?.message ?? "",
+            "Tindakan rutin gagal. Cuba lagi.",
+          )}
         </p>
       ) : null}
 
@@ -337,28 +363,50 @@ export function RoutinesList({
       {noWorker ? (
         <p className="mt-4 text-muted-foreground text-sm" role="alert">
           <span className="font-medium text-amber-600 dark:text-amber-500">
-            Routines aren't running.
+            {t("Routines aren't running.", "Rutin tidak berjalan.")}
           </span>{" "}
           {sweep?.lastSweptAt
-            ? `OpenBot last checked them ${relativeTime(sweep.lastSweptAt)}. None will run until it starts again. Ask an admin if this keeps happening.`
-            : "OpenBot hasn't started running routines yet, so none of these will run. Ask an admin to set this up."}
+            ? t(
+                `OpenBot last checked them ${automationRelativeTime(sweep.lastSweptAt, language)}. None will run until it starts again. Ask an admin if this keeps happening.`,
+                `Semakan terakhir ${automationRelativeTime(sweep.lastSweptAt, language)}. Rutin tidak akan berjalan sehingga perkhidmatan disambung. Hubungi pentadbir jika masalah berterusan.`,
+              )
+            : t(
+                "OpenBot hasn't started running routines yet, so none of these will run. Ask an admin to set this up.",
+                "Aplikasi belum menjalankan rutin ini. Minta pentadbir menyediakannya.",
+              )}
         </p>
       ) : null}
 
       {/* Pending renders nothing: the empty-state sentence would otherwise flash for the fetch. */}
       {routines.isPending ? null : routines.error ? (
         <p className="mt-4 text-destructive text-sm" role="alert">
-          Couldn't load your routines. Reload the page.
+          {t(
+            "Couldn't load your routines. Reload the page.",
+            "Rutin gagal dimuatkan. Muat semula halaman.",
+          )}
         </p>
       ) : scopedRows.length === 0 ? (
         <PageEmpty
           action={<NewRoutineButton agentId={agentId} variant="outline" />}
           icon={IconClock}
-          title={agentId ? "No routines for this Bot yet" : "No routines yet"}
+          title={
+            agentId
+              ? t(
+                  "No routines for this Bot yet",
+                  "Bot ini belum mempunyai rutin",
+                )
+              : t("No routines yet", "Belum ada rutin")
+          }
         >
           {agentId
-            ? 'Set one up with New routine, or ask it something like "every weekday at 9, send me…".'
-            : 'Set one up with New routine, or ask a Bot something like "every weekday at 9, send me…".'}
+            ? t(
+                'Set one up with New routine, or ask it something like "every weekday at 9, send me…".',
+                "Pilih Rutin baharu atau beritahu Bot ini, contohnya “setiap hari bekerja pada pukul 9, hantar…”.",
+              )
+            : t(
+                'Set one up with New routine, or ask a Bot something like "every weekday at 9, send me…".',
+                "Pilih Rutin baharu atau beritahu Bot, contohnya “setiap hari bekerja pada pukul 9, hantar…”.",
+              )}
         </PageEmpty>
       ) : rows.length === 0 ? (
         <PageEmpty
@@ -372,18 +420,24 @@ export function RoutinesList({
               type="button"
               variant="outline"
             >
-              Clear filters
+              {t("Clear filters", "Kosongkan penapis")}
             </Button>
           }
           icon={IconClock}
-          title="No routines match these filters"
+          title={t(
+            "No routines match these filters",
+            "Tiada rutin sepadan dengan penapis ini",
+          )}
         >
-          Change or clear the Bot and status filters to see your routines.
+          {t(
+            "Change or clear the Bot and status filters to see your routines.",
+            "Ubah atau kosongkan penapis Bot dan status untuk melihat rutin anda.",
+          )}
         </PageEmpty>
       ) : (
         <PageRows>
           {rows.map((routine, index) => {
-            const lastRun = lastRunLabel(routine.lastRun);
+            const lastRun = lastRunLabel(routine.lastRun, t, language);
             const bot = bots.get(routine.agentId);
             return (
               <Fragment key={routine.id}>
@@ -423,7 +477,10 @@ export function RoutinesList({
                      * page uses for its per-Bot grant switches.
                      */}
                     <Switch
-                      aria-label={`Enable the routine scheduled ${routine.schedule}`}
+                      aria-label={t(
+                        `Enable the routine scheduled ${routine.schedule}`,
+                        `Aktifkan rutin berjadual ${routine.schedule}`,
+                      )}
                       checked={routine.enabled}
                       disabled={
                         setEnabled.isPending &&
@@ -459,13 +516,13 @@ export function RoutinesList({
                                 />
                               </span>
                             ) : null}
-                            {bot?.name ?? "A Bot"}
+                            {bot?.name ?? t("A Bot", "Bot")}
                           </Chip>
                         </Link>
                       ) : null}
                       {routine.channel.gone ? (
                         <Chip className="border-destructive/40 text-destructive">
-                          Conversation deleted
+                          {t("Conversation deleted", "Perbualan dipadam")}
                         </Chip>
                       ) : (
                         // Where it posts is a place, so the chip goes there.
@@ -474,7 +531,11 @@ export function RoutinesList({
                           to="/channel/$channelId"
                         >
                           <Chip className="text-muted-foreground transition-colors hover:text-foreground">
-                            {routine.channel.title ?? "Untitled conversation"}
+                            {routine.channel.title ??
+                              t(
+                                "Untitled conversation",
+                                "Perbualan tanpa tajuk",
+                              )}
                           </Chip>
                         </Link>
                       )}
@@ -491,7 +552,9 @@ export function RoutinesList({
                        * takes its place, so the switch's state has a word as well as a position.
                        */}
                       {!routine.enabled ? (
-                        <Chip className="text-muted-foreground">Paused</Chip>
+                        <Chip className="text-muted-foreground">
+                          {t("Paused", "Dijeda")}
+                        </Chip>
                       ) : new Date(routine.nextRunAt).getTime() <=
                         Date.now() ? (
                         /*
@@ -500,11 +563,12 @@ export function RoutinesList({
                          */
                         <Chip className="text-amber-600 dark:text-amber-500">
                           <span className="size-1.5 animate-pulse rounded-full bg-amber-500" />
-                          Due
+                          {t("Due", "Tiba masa")}
                         </Chip>
                       ) : (
                         <Chip className="text-muted-foreground">
-                          Next {relativeTime(routine.nextRunAt)}
+                          {t("Next", "Seterusnya")}{" "}
+                          {automationRelativeTime(routine.nextRunAt, language)}
                         </Chip>
                       )}
                     </div>
@@ -515,7 +579,10 @@ export function RoutinesList({
                        * on, because a paused routine never runs.
                        */}
                       <Button
-                        aria-label={`Run the routine scheduled ${routine.schedule} now`}
+                        aria-label={t(
+                          `Run the routine scheduled ${routine.schedule} now`,
+                          `Jalankan rutin berjadual ${routine.schedule} sekarang`,
+                        )}
                         disabled={
                           !routine.enabled ||
                           (runNow.isPending && runNow.variables === routine.id)
@@ -528,18 +595,27 @@ export function RoutinesList({
                         size="sm"
                         title={
                           routine.enabled
-                            ? "Runs it now, for real. The Bot does the work and posts in the conversation."
-                            : "This routine is paused. Turn it on first."
+                            ? t(
+                                "Runs it now, for real. The Bot does the work and posts in the conversation.",
+                                "Jalankan tugas sebenar sekarang. Bot akan melaksanakan tugas dan menghantar hasil dalam perbualan.",
+                              )
+                            : t(
+                                "This routine is paused. Turn it on first.",
+                                "Rutin ini dijeda. Aktifkan dahulu.",
+                              )
                         }
                         type="button"
                         variant="outline"
                       >
                         <IconPlayerPlay />
-                        Run now
+                        {t("Run now", "Jalankan sekarang")}
                       </Button>
                       <Button
                         aria-expanded={historyId === routine.id}
-                        aria-label={`Run history for the routine scheduled ${routine.schedule}`}
+                        aria-label={t(
+                          `Run history for the routine scheduled ${routine.schedule}`,
+                          `Sejarah pelaksanaan rutin berjadual ${routine.schedule}`,
+                        )}
                         onClick={() =>
                           setHistoryId(
                             historyId === routine.id ? null : routine.id,
@@ -550,10 +626,13 @@ export function RoutinesList({
                         variant="ghost"
                       >
                         <IconHistory />
-                        History
+                        {t("History", "Sejarah")}
                       </Button>
                       <Button
-                        aria-label={`Delete the routine scheduled ${routine.schedule}`}
+                        aria-label={t(
+                          `Delete the routine scheduled ${routine.schedule}`,
+                          `Padam rutin berjadual ${routine.schedule}`,
+                        )}
                         onClick={() => {
                           deleteRoutine.reset();
                           setConfirmingId(routine.id);
@@ -563,7 +642,7 @@ export function RoutinesList({
                         variant="ghost"
                       >
                         <IconTrash />
-                        Delete
+                        {t("Delete", "Padam")}
                       </Button>
                     </div>
                   </ItemFooter>
@@ -595,15 +674,23 @@ export function RoutinesList({
             UI would otherwise render a nested dialog with no backdrop at all. */}
         <DialogContent overlayClassName="bg-black/20 supports-backdrop-filter:backdrop-blur-sm">
           <DialogHeader>
-            <DialogTitle>Delete "{confirming?.schedule}"?</DialogTitle>
+            <DialogTitle>
+              {t("Delete", "Padam")} "{confirming?.schedule}"?
+            </DialogTitle>
             <DialogDescription>
-              This routine stops for good. You can't undo this.
+              {t(
+                "This routine stops for good. You can't undo this.",
+                "Rutin ini akan berhenti secara kekal. Tindakan ini tidak boleh dibuat asal.",
+              )}
             </DialogDescription>
           </DialogHeader>
           {deleteRoutine.error ? (
             <DialogBody className="mt-4">
               <p className="text-destructive text-sm" role="alert">
-                {deleteRoutine.error.message}
+                {t(
+                  deleteRoutine.error.message,
+                  "Rutin gagal dipadam. Cuba lagi.",
+                )}
               </p>
             </DialogBody>
           ) : null}
@@ -614,7 +701,7 @@ export function RoutinesList({
               type="button"
               variant="outline"
             >
-              Cancel
+              {t("Cancel", "Batal")}
             </Button>
             <Button
               disabled={deleteRoutine.isPending}
@@ -628,7 +715,9 @@ export function RoutinesList({
               type="button"
               variant="destructive"
             >
-              {deleteRoutine.isPending ? "Deleting…" : "Delete"}
+              {deleteRoutine.isPending
+                ? t("Deleting…", "Sedang memadam…")
+                : t("Delete", "Padam")}
             </Button>
           </DialogFooter>
         </DialogContent>

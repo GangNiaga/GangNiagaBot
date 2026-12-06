@@ -1,3 +1,7 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { Fragment, useId, useState } from "react";
+import { Streamdown } from "streamdown";
 import {
   IconChevronRight,
   IconCircleCheck,
@@ -10,10 +14,6 @@ import {
   IconTarget,
   IconWebhook,
 } from "@/components/edition/niaga-icons";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { Fragment, useId, useState } from "react";
-import { Streamdown } from "streamdown";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -38,6 +38,11 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  type AutomationCopy,
+  automationRunLabel,
+  useAutomationCopy,
+} from "@/lib/automation-copy";
 import { markdownComponents } from "@/lib/markdown";
 import {
   type ResponsibilityRecord,
@@ -48,7 +53,7 @@ import {
   updateResponsibilityMutationOptions,
 } from "@/lib/responsibilities";
 import { queryClient } from "@/query-client";
-import { KIND_LABEL, Triggers } from "./triggers";
+import { KIND_LABEL, Triggers, triggerKindLabel } from "./triggers";
 
 type Status = ResponsibilityRecord["status"];
 type Source = ResponsibilityRecord["subscriptions"][number]["source"];
@@ -62,6 +67,19 @@ export const STATUS: Record<
   paused: { label: "Paused", icon: IconPlayerPause },
   completed: { label: "Completed", icon: IconCircleCheck },
 };
+
+function sourceLabel(source: Source, t: AutomationCopy): string {
+  switch (source) {
+    case "schedule":
+      return t("Schedule", "Jadual");
+    case "connector":
+      return t("Connected app", "Aplikasi disambungkan");
+    case "email":
+      return t("Email", "E-mel");
+    default:
+      return SOURCE_LABEL[source];
+  }
+}
 
 const SOURCE_LABEL: Record<Source, string> = {
   manual: "Manual",
@@ -86,22 +104,36 @@ const SOURCE_LABEL: Record<Source, string> = {
 export function summaryFor(
   goal: ResponsibilityRecord,
   triggers: TriggerRecord[] | undefined,
+  t: AutomationCopy = (en) => en,
 ): string {
-  const status = STATUS[goal.status].label;
+  const status =
+    goal.status === "active"
+      ? t("Active", "Aktif")
+      : goal.status === "paused"
+        ? t("Paused", "Dijeda")
+        : t("Completed", "Selesai");
   if (goal.status === "completed") return status;
   if (goal.status === "paused")
-    return `${status} · Nothing starts it until you resume it`;
+    return `${status} · ${t("Nothing starts it until you resume it", "Tidak akan bermula sehingga disambung semula")}`;
   const starts = [
     ...goal.subscriptions.map(
       (subscription) =>
-        `${SOURCE_LABEL[subscription.source]} ${subscription.eventType}`,
+        `${sourceLabel(subscription.source, t)} ${subscription.eventType}`,
     ),
     ...(triggers ?? [])
       .filter((trigger) => trigger.enabled)
-      .map((trigger) => `${KIND_LABEL[trigger.kind]} trigger`),
+      .map((trigger) =>
+        t(
+          `${KIND_LABEL[trigger.kind]} trigger`,
+          `Pencetus ${triggerKindLabel(trigger.kind, t)}`,
+        ),
+      ),
   ];
-  if (starts.length) return `${status} · Starts on ${starts.join(", ")}`;
-  return triggers ? `${status} · Runs when asked` : status;
+  if (starts.length)
+    return `${status} · ${t("Starts on", "Bermula dengan")} ${starts.join(", ")}`;
+  return triggers
+    ? `${status} · ${t("Runs when asked", "Berjalan apabila diminta")}`
+    : status;
 }
 
 /**
@@ -116,6 +148,7 @@ export function ResponsibilityDialog({
   goal: ResponsibilityRecord;
   onClose: () => void;
 }) {
+  const t = useAutomationCopy();
   const formId = useId();
   const [showRuns, setShowRuns] = useState(false);
   const [title, setTitle] = useState(goal.title);
@@ -128,7 +161,7 @@ export function ResponsibilityDialog({
     goal.progress
       ? {
           key: "progress",
-          label: "Progress",
+          label: t("Progress", "Kemajuan"),
           icon: IconProgress,
           text: goal.progress,
         }
@@ -136,7 +169,7 @@ export function ResponsibilityDialog({
     goal.lastResult
       ? {
           key: "result",
-          label: "Last result",
+          label: t("Last result", "Hasil terakhir"),
           icon: IconFlag,
           text: goal.lastResult,
         }
@@ -149,7 +182,7 @@ export function ResponsibilityDialog({
         <DialogHeader>
           <DialogTitle>{goal.title}</DialogTitle>
           <DialogDescription>
-            {summaryFor(goal, triggers.data)}
+            {summaryFor(goal, triggers.data, t)}
           </DialogDescription>
         </DialogHeader>
         <DialogBody className="mt-4 overflow-y-auto">
@@ -161,16 +194,22 @@ export function ResponsibilityDialog({
                     <IconTarget />
                   </ItemMedia>
                   <ItemContent>
-                    <ItemTitle>Active</ItemTitle>
+                    <ItemTitle>{t("Active", "Aktif")}</ItemTitle>
                     <ItemDescription>
                       {goal.status === "active"
-                        ? "Its events and triggers start it."
-                        : "Paused. Its triggers won't start it."}
+                        ? t(
+                            "Its events and triggers start it.",
+                            "Peristiwa dan pencetusnya boleh memulakan tugas ini.",
+                          )
+                        : t(
+                            "Paused. Its triggers won't start it.",
+                            "Dijeda. Pencetusnya tidak akan memulakan tugas ini.",
+                          )}
                     </ItemDescription>
                   </ItemContent>
                   <ItemActions>
                     <Switch
-                      aria-label="Active"
+                      aria-label={t("Active", "Aktif")}
                       checked={goal.status === "active"}
                       disabled={action.isPending}
                       onCheckedChange={(active) =>
@@ -205,10 +244,12 @@ export function ResponsibilityDialog({
                     <IconPlayerPlay />
                   </ItemMedia>
                   <ItemContent>
-                    <ItemTitle>Run now</ItemTitle>
+                    <ItemTitle>{t("Run now", "Jalankan sekarang")}</ItemTitle>
                     <ItemDescription>
-                      Runs it now, for real. The Bot does the work and can post
-                      and take actions.
+                      {t(
+                        "Runs it now, for real. The Bot does the work and can post and take actions.",
+                        "Jalankan tugas sebenar sekarang. Bot akan melaksanakan tugas dan boleh menghantar hasil serta mengambil tindakan.",
+                      )}
                     </ItemDescription>
                   </ItemContent>
                 </Item>
@@ -234,9 +275,12 @@ export function ResponsibilityDialog({
                     <IconCircleCheck />
                   </ItemMedia>
                   <ItemContent>
-                    <ItemTitle>Complete</ItemTitle>
+                    <ItemTitle>{t("Complete", "Tandakan selesai")}</ItemTitle>
                     <ItemDescription>
-                      Mark it done. Nothing starts it after this.
+                      {t(
+                        "Mark it done. Nothing starts it after this.",
+                        "Tandakan sebagai selesai. Matlamat ini tidak akan dimulakan semula secara automatik.",
+                      )}
                     </ItemDescription>
                   </ItemContent>
                 </Item>
@@ -257,7 +301,9 @@ export function ResponsibilityDialog({
                 <IconMessage />
               </ItemMedia>
               <ItemContent>
-                <ItemTitle>Open conversation</ItemTitle>
+                <ItemTitle>
+                  {t("Open conversation", "Buka perbualan")}
+                </ItemTitle>
               </ItemContent>
               <ItemActions>
                 <IconChevronRight className="size-4 text-muted-foreground" />
@@ -266,7 +312,10 @@ export function ResponsibilityDialog({
           </div>
           {action.error || edit.error ? (
             <p role="alert" className="text-destructive text-sm">
-              {action.error?.message ?? edit.error?.message}
+              {t(
+                action.error?.message ?? edit.error?.message ?? "",
+                "Perubahan matlamat gagal. Cuba lagi.",
+              )}
             </p>
           ) : null}
 
@@ -287,7 +336,9 @@ export function ResponsibilityDialog({
           >
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor={`${formId}-title`}>Title</FieldLabel>
+                <FieldLabel htmlFor={`${formId}-title`}>
+                  {t("Title", "Tajuk")}
+                </FieldLabel>
                 <Input
                   id={`${formId}-title`}
                   value={title}
@@ -298,7 +349,7 @@ export function ResponsibilityDialog({
               </Field>
               <Field>
                 <FieldLabel htmlFor={`${formId}-instruction`}>
-                  Instruction
+                  {t("Instruction", "Arahan")}
                 </FieldLabel>
                 <Textarea
                   id={`${formId}-instruction`}
@@ -310,7 +361,7 @@ export function ResponsibilityDialog({
               </Field>
               <Field>
                 <FieldLabel htmlFor={`${formId}-criteria`}>
-                  Success criteria
+                  {t("Success criteria", "Kriteria kejayaan")}
                 </FieldLabel>
                 <Textarea
                   id={`${formId}-criteria`}
@@ -347,12 +398,12 @@ export function ResponsibilityDialog({
                       <IconWebhook />
                     </ItemMedia>
                     <ItemContent>
-                      <ItemTitle>Events</ItemTitle>
+                      <ItemTitle>{t("Events", "Peristiwa")}</ItemTitle>
                       <ItemDescription className="line-clamp-none">
                         {goal.subscriptions
                           .map(
                             (subscription) =>
-                              `${SOURCE_LABEL[subscription.source]} · ${subscription.eventType}`,
+                              `${sourceLabel(subscription.source, t)} · ${subscription.eventType}`,
                           )
                           .join(", ")}
                       </ItemDescription>
@@ -373,7 +424,7 @@ export function ResponsibilityDialog({
         </DialogBody>
         <DialogFooter className="mt-4">
           <Button onClick={onClose} size="sm" type="button" variant="outline">
-            Cancel
+            {t("Cancel", "Batal")}
           </Button>
           <Button
             disabled={edit.isPending}
@@ -381,7 +432,9 @@ export function ResponsibilityDialog({
             size="sm"
             type="submit"
           >
-            {edit.isPending ? "Saving…" : "Save"}
+            {edit.isPending
+              ? t("Saving…", "Sedang menyimpan…")
+              : t("Save", "Simpan")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -389,14 +442,6 @@ export function ResponsibilityDialog({
   );
 }
 
-const RUN_LABEL: Record<string, string> = {
-  queued: "Queued",
-  running: "Running",
-  waiting: "Waiting for you",
-  succeeded: "Succeeded",
-  failed: "Failed",
-  skipped: "Skipped",
-};
 function runStatusClass(status: string) {
   return status === "failed"
     ? "text-destructive"
@@ -420,6 +465,7 @@ function Runs({
   shown: boolean;
   onToggle: () => void;
 }) {
+  const t = useAutomationCopy();
   const runs = useQuery({
     ...responsibilityRunsQueryOptions(goalId),
     enabled: shown,
@@ -427,14 +473,16 @@ function Runs({
   return (
     <section className="grid gap-2">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-medium text-sm">Runs</h3>
+        <h3 className="font-medium text-sm">{t("Runs", "Pelaksanaan")}</h3>
         <Button onClick={onToggle} size="sm" type="button" variant="ghost">
-          {shown ? "Hide runs" : "View runs"}
+          {shown
+            ? t("Hide runs", "Sembunyikan rekod")
+            : t("View runs", "Lihat rekod")}
         </Button>
       </div>
       {!shown ? null : runs.isPending ? null : runs.error ? (
         <p role="alert" className="text-destructive text-sm">
-          {runs.error.message}
+          {t(runs.error.message, "Rekod pelaksanaan gagal dimuatkan.")}
         </p>
       ) : runs.data.length ? (
         <div className="overflow-hidden rounded-lg">
@@ -447,10 +495,10 @@ function Runs({
                 </ItemMedia>
                 <ItemContent>
                   <ItemTitle className={runStatusClass(run.status)}>
-                    {RUN_LABEL[run.status]}
+                    {automationRunLabel(run.status, t) ?? run.status}
                   </ItemTitle>
                   <ItemDescription>
-                    {new Date(run.createdAt).toLocaleString()}
+                    {new Date(run.createdAt).toLocaleString(t("en", "ms-MY"))}
                   </ItemDescription>
                 </ItemContent>
                 <ItemActions>
@@ -459,15 +507,17 @@ function Runs({
                     params={{ channelId }}
                     className="text-sm underline"
                   >
-                    Open conversation
+                    {t("Open conversation", "Buka perbualan")}
                   </Link>
                 </ItemActions>
                 {run.waiting || run.error || run.replyText ? (
                   <ItemFooter className="min-w-0 flex-col items-stretch">
                     {run.waiting && (
                       <p>
-                        Waiting for {run.waiting.kind}. Answer at the top of
-                        this Bot's page or in the conversation.
+                        {t(
+                          `Waiting for ${run.waiting.kind}. Answer at the top of this Bot's page or in the conversation.`,
+                          "Menunggu tindakan anda. Jawab di bahagian atas halaman Bot ini atau dalam perbualan.",
+                        )}
                       </p>
                     )}
                     {run.error && (
@@ -483,7 +533,9 @@ function Runs({
           ))}
         </div>
       ) : (
-        <p className="text-muted-foreground text-sm">No runs yet.</p>
+        <p className="text-muted-foreground text-sm">
+          {t("No runs yet.", "Belum ada pelaksanaan.")}
+        </p>
       )}
     </section>
   );

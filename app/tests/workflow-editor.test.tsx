@@ -9,10 +9,17 @@ import {
 } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, waitFor } from "@testing-library/react";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
+import { act, cleanup, render, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AutomationPage } from "@/components/automation/automation-page";
 import { WorkflowEditor } from "@/components/automation/workflow-editor";
+import { setUiLanguage } from "@/lib/ui-language";
 
 const originalFetch = globalThis.fetch;
 
@@ -61,6 +68,48 @@ describe("WorkflowEditor behavioral suite", () => {
             : null;
         requests.push({ url, method, body });
 
+        if (url.startsWith("/api/routines")) {
+          return url.endsWith("/runs")
+            ? Response.json({
+                runs: [
+                  {
+                    id: "run-1",
+                    status: "succeeded",
+                    source: "schedule",
+                    startedAt: "2026-01-02T00:00:00.000Z",
+                    finishedAt: "2026-01-02T00:01:00.000Z",
+                    error: null,
+                  },
+                ],
+              })
+            : Response.json({
+                routines: [
+                  {
+                    id: "routine-1",
+                    agentId: "a1",
+                    enabled: false,
+                    schedule: "0 9 * * 1-5",
+                    timezone: "Asia/Kuala_Lumpur",
+                    title: "Laporan RM500",
+                    instruction: "Original: prepare the report.",
+                    channel: {
+                      id: "ch-1",
+                      title: "Weekly reports",
+                      gone: true,
+                    },
+                    nextRunAt: "2026-01-03T00:00:00.000Z",
+                    lastRun: {
+                      status: "succeeded",
+                      at: "2026-01-02T00:00:00.000Z",
+                    },
+                  },
+                ],
+                sweep: { working: true, lastSweptAt: null },
+              });
+        }
+        if (url.startsWith("/api/responsibilities")) {
+          return Response.json({ responsibilities: [] });
+        }
         if (url === "/api/automation/workflows") {
           return Response.json({
             workflows: [
@@ -310,6 +359,44 @@ describe("WorkflowEditor behavioral suite", () => {
         ),
       ).toBe(true);
     });
+  });
+
+  test("nested routine, goal and history UI follows the shared language without changing user text", async () => {
+    const user = userEvent.setup({ document });
+    const router = createRouter({
+      routeTree: createRootRoute({ component: AutomationPage }),
+      history: createMemoryHistory({ initialEntries: ["/"] }),
+    });
+    const view = render(
+      <QueryClientProvider client={createClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+    await view.findByText("Invoice Approval");
+    await user.click(view.getByRole("tab", { name: "Scheduled Routines" }));
+    expect(await view.findByText("Original: prepare the report.")).toBeTruthy();
+    expect(view.getByRole("button", { name: "Paused" })).toBeTruthy();
+    act(() => setUiLanguage("bm"));
+    expect(
+      view.getByRole("tab", { name: "Rutin Berjadual", selected: true }),
+    ).toBeTruthy();
+    expect(view.getByRole("button", { name: "Dijeda" })).toBeTruthy();
+    expect(view.getByText(/0 9 \* \* 1-5/)).toBeTruthy();
+    expect(view.queryByRole("button", { name: "Paused" })).toBeNull();
+    await user.click(view.getByRole("tab", { name: "Sejarah Rutin" }));
+    expect(await view.findByText("Berjaya")).toBeTruthy();
+    await user.click(view.getByRole("button", { name: "Lihat log" }));
+    expect(await view.findByText(/Mengikut jadual/)).toBeTruthy();
+    await user.click(view.getByRole("tab", { name: "Matlamat Bot" }));
+    expect(await view.findByText("Belum ada matlamat")).toBeTruthy();
+    await user.click(
+      view.getAllByRole("button", { name: "Matlamat baharu" })[0],
+    );
+    expect(await view.findByRole("dialog")).toBeTruthy();
+    expect(view.getByText("Kriteria kejayaan")).toBeTruthy();
+    act(() => setUiLanguage("en"));
+    expect(view.getByText("Success criteria")).toBeTruthy();
+    expect(view.queryByText("Kriteria kejayaan")).toBeNull();
   });
 
   test("AutomationPage renders semantic section (no nested main), 3-tab Automation Hub, and shows HTTP 400 graph validation errors", async () => {

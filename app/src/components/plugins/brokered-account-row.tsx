@@ -43,6 +43,11 @@ import {
   type PluginsProvider,
 } from "@/lib/plugins/provider-vocabulary";
 import { brokeredAccountsQueryOptions } from "@/lib/plugins/queries";
+import {
+  type UiLanguage,
+  uiLanguageTag,
+  useUiLanguage,
+} from "@/lib/ui-language";
 
 /**
  * One person's own brokered account, on whichever screen is asking.
@@ -798,8 +803,8 @@ export function useBrokeredAccount(input: {
  * A day rather than "2 hours ago": the point of the sentence is that the check is a past tense that
  * keeps receding, and a relative phrase recomputed on every render reads as a fact about now.
  */
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString();
+function formatDate(iso: string, language?: UiLanguage): string {
+  return new Date(iso).toLocaleDateString(language && uiLanguageTag(language));
 }
 
 /**
@@ -828,6 +833,7 @@ function accountSentence(input: {
   reader: "admin" | "person";
   /** The one connected account's name, where the app reported one. */
   identity?: string | null;
+  language: UiLanguage;
 }): string {
   const {
     account,
@@ -836,12 +842,16 @@ function accountSentence(input: {
     disconnectedDescription,
     disconnectedReassurance,
     identity,
+    language,
     provider,
     reader,
     title,
   } = input;
 
+  const bm = language === "bm";
   if (!account.configured) {
+    if (bm && reader === "person")
+      return "Kunci penyambung belum disediakan. Minta pentadbir menyediakannya.";
     return brokeredKeyMissing(provider, edition, reader);
   }
 
@@ -850,13 +860,17 @@ function accountSentence(input: {
      * Neither screen's own sentence fits: both are about an account, and there is none to have.
      * Capitalised because this is the one position the name opens a sentence in.
      */
-    return `${title.charAt(0).toUpperCase()}${title.slice(1)} doesn't need an account. Bots that have it can use it as it is.`;
+    return bm
+      ? `${title} tidak memerlukan akaun. Bot yang mempunyai akses boleh terus menggunakannya.`
+      : `${title.charAt(0).toUpperCase()}${title.slice(1)} doesn't need an account. Bots that have it can use it as it is.`;
   }
 
   if (account.kind === "fields") {
     if (account.connected) {
       if (account.verified && account.verifiedAt) {
-        return `Connected with your key. Last checked ${formatDate(account.verifiedAt)}.`;
+        return bm
+          ? `Disambungkan menggunakan kunci. Semakan terakhir: ${formatDate(account.verifiedAt, language)}.`
+          : `Connected with your key. Last checked ${formatDate(account.verifiedAt)}.`;
       }
       /*
        * A CHECK WAS SPENT AND DID NOT COME BACK CLEAN, and the account it was spent in is still
@@ -882,7 +896,9 @@ function accountSentence(input: {
        * is worth a second press rather than a second connection.
        */
       if (account.probe && !account.verified) {
-        return `Your key didn't pass a check with ${title}. That may be the key, or ${title} itself. Your account is still connected. Press Re-check to try again, or disconnect and connect with a new key.`;
+        return bm
+          ? `Semakan kunci dengan ${title} tidak berjaya. Ia mungkin disebabkan oleh kunci atau aplikasi itu sendiri. Akaun masih disambungkan. Pilih Semak semula, atau putuskan sambungan dan sambung menggunakan kunci baharu.`
+          : `Your key didn't pass a check with ${title}. That may be the key, or ${title} itself. Your account is still connected. Press Re-check to try again, or disconnect and connect with a new key.`;
       }
       /*
        * NOTHING WAS SPENT ON IT, WHICH IS A FACT ABOUT THE CHECK AND ABOUT THE APP AT THE TIME. The
@@ -903,7 +919,9 @@ function accountSentence(input: {
        * today.
        */
       if (account.probe === null) {
-        return `Connected with your key. It hasn't been checked with ${title}. At the time, ${title} had no safe way to check a key. That's about the app, not your key.`;
+        return bm
+          ? `Disambungkan menggunakan kunci, tetapi belum disemak dengan ${title}. Pada masa itu, ${title} tidak menyediakan cara yang selamat untuk menyemak kunci. Ini bukan masalah pada kunci.`
+          : `Connected with your key. It hasn't been checked with ${title}. At the time, ${title} had no safe way to check a key. That's about the app, not your key.`;
       }
       /*
        * AND NOTHING HAS SAID WHICH, which is no longer the page load: the connections read carries
@@ -913,7 +931,9 @@ function accountSentence(input: {
        * two things a record can say; this is what stands where there is no record, and it must not
        * borrow either.
        */
-      return `Connected with your key. It hasn't been checked with ${title}.`;
+      return bm
+        ? `Disambungkan menggunakan kunci, tetapi belum disemak dengan ${title}.`
+        : `Connected with your key. It hasn't been checked with ${title}.`;
     }
     /*
      * WHAT DISCONNECTING DID NOT DO. The account ends at Composio and the key does not end
@@ -922,7 +942,9 @@ function accountSentence(input: {
      * have live, so the row names the step this deployment cannot take for them.
      */
     if (account.disconnected) {
-      return `Disconnected. Your key still works at ${title}. Change it there to stop all access.`;
+      return bm
+        ? `Sambungan diputuskan. Kunci masih berfungsi di ${title}. Tukar kunci di sana untuk menghentikan semua akses.`
+        : `Disconnected. Your key still works at ${title}. Change it there to stop all access.`;
     }
     /*
      * NOT THE SCREEN'S OWN SENTENCE, which is written for the kind that leaves: one of the two says
@@ -935,7 +957,9 @@ function accountSentence(input: {
      * way this app is connected, and a row that replaced the whole line took it away with the trip
      * it was right to drop.
      */
-    const asked = `Needs a key from ${title}. Connect shows where to get one.`;
+    const asked = bm
+      ? `Kunci daripada ${title} diperlukan. Pilih Sambung untuk mengetahui cara mendapatkannya.`
+      : `Needs a key from ${title}. Connect shows where to get one.`;
     return disconnectedReassurance
       ? `${asked} ${disconnectedReassurance}`
       : asked;
@@ -947,7 +971,9 @@ function accountSentence(input: {
    * mail is an argument, not a branch — see this file's opening comment.
    */
   return account.connected
-    ? `Signed in with ${title}${identity ? ` as ${identity}` : ""}. ${connectedDescription}`
+    ? bm
+      ? `Log masuk ke ${title}${identity ? ` sebagai ${identity}` : ""}. ${connectedDescription}`
+      : `Signed in with ${title}${identity ? ` as ${identity}` : ""}. ${connectedDescription}`
     : disconnectedDescription;
 }
 
@@ -993,12 +1019,13 @@ function KeyGuideNote({
  * its title alone. It is what the Bot says about the same app.
  */
 export function NotConnected() {
+  const bm = useUiLanguage() === "bm";
   return (
     <span
       className="text-muted-foreground text-xs"
       data-testid="account-not-connected"
     >
-      Not connected
+      {bm ? "Belum disambungkan" : "Not connected"}
     </span>
   );
 }
@@ -1092,6 +1119,8 @@ export function BrokeredAccountRow({
    * into the row. What goes in those fields is asked for when this opens and is held by the form
    * itself — see `connection-fields.tsx` — so closing this forgets it.
    */
+  const language = useUiLanguage();
+  const bm = language === "bm";
   const [asking, setAsking] = useState(false);
 
   /*
@@ -1165,8 +1194,10 @@ export function BrokeredAccountRow({
               read for both. */}
           <ItemTitle>
             {several && !heading
-              ? "Your accounts"
-              : (heading ?? "Your account")}
+              ? bm
+                ? "Akaun kau"
+                : "Your accounts"
+              : (heading ?? (bm ? "Akaun kau" : "Your account"))}
           </ItemTitle>
           {/* Unclamped where the key is missing: that sentence is the only place the setting is
               named, so it is the point rather than a hint. */}
@@ -1174,7 +1205,9 @@ export function BrokeredAccountRow({
             className={account.configured ? undefined : "line-clamp-none"}
           >
             {several
-              ? `You connected ${accounts.length} ${title} accounts. Bots use your default account unless you ask for another.`
+              ? bm
+                ? `${accounts.length} akaun ${title} disambungkan. Bot menggunakan akaun lalai melainkan akaun lain diminta.`
+                : `You connected ${accounts.length} ${title} accounts. Bots use your default account unless you ask for another.`
               : accountSentence({
                   account,
                   connectedDescription,
@@ -1182,6 +1215,7 @@ export function BrokeredAccountRow({
                   disconnectedDescription,
                   disconnectedReassurance,
                   identity: accounts[0]?.identity ?? null,
+                  language,
                   provider,
                   reader,
                   title,
@@ -1212,7 +1246,9 @@ export function BrokeredAccountRow({
                * at it twice. A button that cannot work is worse than no button — it invites the
                * second press that files a record of an act that did not happen.
                */
-              <span className="text-muted-foreground text-xs">Key missing</span>
+              <span className="text-muted-foreground text-xs">
+                {bm ? "Kunci belum disediakan" : "Key missing"}
+              </span>
             ) : account.connected ? (
               <>
                 {/* Decorative: the word beside it already says which. */}
@@ -1221,7 +1257,9 @@ export function BrokeredAccountRow({
                   className="size-1.5 rounded-full bg-emerald-500"
                 />
                 {/* The same word for both kinds. The line beneath says what it rests on. */}
-                <span className="text-muted-foreground text-xs">Connected</span>
+                <span className="text-muted-foreground text-xs">
+                  {bm ? "Disambungkan" : "Connected"}
+                </span>
                 {/*
                  * OFFERED ONLY ON A KEY APP, BECAUSE THAT IS THE ONLY KIND A RE-CHECK IS AN ACT ON.
                  * A consent connection is written verified by the confirm, with no probe behind it,
@@ -1256,7 +1294,13 @@ export function BrokeredAccountRow({
                     type="button"
                     variant="outline"
                   >
-                    {account.rechecking ? "Checking…" : "Re-check"}
+                    {account.rechecking
+                      ? bm
+                        ? "Menyemak…"
+                        : "Checking…"
+                      : bm
+                        ? "Semak semula"
+                        : "Re-check"}
                   </Button>
                 ) : null}
                 {/*
@@ -1273,7 +1317,7 @@ export function BrokeredAccountRow({
                     type="button"
                     variant="outline"
                   >
-                    Reconnect
+                    {bm ? "Sambung semula" : "Reconnect"}
                     <IconArrowUpRight />
                   </Button>
                 ) : null}
@@ -1291,7 +1335,7 @@ export function BrokeredAccountRow({
                     type="button"
                     variant="outline"
                   >
-                    Connect another account
+                    {bm ? "Sambung akaun lain" : "Connect another account"}
                     {account.kind === "consent" ? <IconArrowUpRight /> : null}
                   </Button>
                 ) : null}
@@ -1304,7 +1348,7 @@ export function BrokeredAccountRow({
                     type="button"
                     variant="outline"
                   >
-                    Disconnect
+                    {bm ? "Putuskan sambungan" : "Disconnect"}
                   </Button>
                 )}
               </>
@@ -1332,7 +1376,7 @@ export function BrokeredAccountRow({
                   type="button"
                   variant="outline"
                 >
-                  Connect
+                  {bm ? "Sambung" : "Connect"}
                   {/* A key app opens a form here and leaves for nowhere, so no arrow. */}
                   {account.kind === "fields" ? null : <IconArrowUpRight />}
                 </Button>
@@ -1365,7 +1409,9 @@ export function BrokeredAccountRow({
           <DialogHeader>
             {/* The title the row above cannot have: this exists only while the account is not
                 connected, so it is free to name the act rather than the subject. */}
-            <DialogTitle>Connect your account</DialogTitle>
+            <DialogTitle>
+              {bm ? "Sambungkan akaun" : "Connect your account"}
+            </DialogTitle>
           </DialogHeader>
           <DialogBody className="mt-4">
             {/*
@@ -1407,7 +1453,9 @@ export function BrokeredAccountRow({
               </>
             ) : account.requestingFields ? (
               <p className="text-muted-foreground text-sm">
-                Checking what the app needs…
+                {bm
+                  ? "Menyemak keperluan aplikasi…"
+                  : "Checking what the app needs…"}
               </p>
             ) : (
               /*
@@ -1419,7 +1467,9 @@ export function BrokeredAccountRow({
                * on a second open and not only on a first.
                */
               <p className="text-muted-foreground text-sm">
-                Couldn't find out what this app needs. Close this and try again.
+                {bm
+                  ? "Keperluan aplikasi tidak dapat dikenal pasti. Tutup dialog ini dan cuba lagi."
+                  : "Couldn't find out what this app needs. Close this and try again."}
               </p>
             )}
             {/*

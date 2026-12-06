@@ -14,9 +14,11 @@ import { NewBotSheet } from "@/components/agents/new-bot-sheet";
 import { PageShell } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { botDisplayName } from "@/lib/agents/bot-display-name";
 import { agentListQueryOptions } from "@/lib/agents/queries";
 import { currentUserQueryOptions } from "@/lib/auth/queries";
 import { useManagePaths } from "@/lib/manage-paths";
+import { useUiLanguage } from "@/lib/ui-language";
 
 const clients = [
   {
@@ -58,6 +60,20 @@ const clients = [
 ] as const;
 
 type Client = (typeof clients)[number];
+const groups = ["Autonomous agents", "Coding agents", "Tools"] as const;
+const groupBm = {
+  "Autonomous agents": "Ejen autonomi",
+  "Coding agents": "Ejen pengaturcaraan",
+  Tools: "Alat",
+} satisfies Record<Client["group"], string>;
+const descriptionBm = {
+  hermes: "Pelaksanaan autonomi",
+  openclaw: "Automasi ejen",
+  claude: "Kejuruteraan perisian",
+  codex: "Pengaturcaraan dan pembangunan",
+  gemini: "Penyelidikan dan kejuruteraan",
+  custom: "Integrasi peralatan luar",
+} satisfies Record<Client["id"], string>;
 const capabilitySchema = z.object({
   runtimeId: z.string(),
   protocolVersion: z.string().nullable(),
@@ -73,10 +89,11 @@ export function AgentConnectionCatalog({
   onRegister: (name: string) => void;
   mcpAction: React.ReactNode;
 }) {
+  const bm = useUiLanguage() === "bm";
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Client | null>(null);
   const matches = clients.filter((entry) =>
-    `${entry.name} ${entry.description} ${entry.group}`
+    `${entry.name} ${entry.description} ${entry.group} ${descriptionBm[entry.id]} ${groupBm[entry.group]}`
       .toLowerCase()
       .includes(query.trim().toLowerCase()),
   );
@@ -89,8 +106,8 @@ export function AgentConnectionCatalog({
         />
         <Input
           className="pl-9"
-          aria-label="Search agents"
-          placeholder="Search agents"
+          aria-label={bm ? "Cari ejen" : "Search agents"}
+          placeholder={bm ? "Cari ejen" : "Search agents"}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
@@ -98,7 +115,9 @@ export function AgentConnectionCatalog({
       {selected ? (
         <section
           className="rounded-xl border bg-card p-4 sm:p-6 space-y-4"
-          aria-label={`${selected.name} setup`}
+          aria-label={
+            bm ? `Persediaan ${selected.name}` : `${selected.name} setup`
+          }
         >
           <Button
             type="button"
@@ -106,7 +125,7 @@ export function AgentConnectionCatalog({
             size="sm"
             onClick={() => setSelected(null)}
           >
-            Back to all agents
+            {bm ? "Kembali ke senarai ejen" : "Back to all agents"}
           </Button>
           <div className="flex items-center gap-3">
             {selected.id === "custom" ? (
@@ -117,17 +136,19 @@ export function AgentConnectionCatalog({
             <div>
               <h2 className="font-semibold text-lg">{selected.name}</h2>
               <p className="text-sm text-muted-foreground">
-                {selected.description}
+                {bm ? descriptionBm[selected.id] : selected.description}
               </p>
             </div>
           </div>
           {selected.id === "custom" ? (
             <div className="space-y-3">
-              <h3 className="font-medium">MCP server</h3>
+              <h3 className="font-medium">
+                {bm ? "Pelayan MCP" : "MCP server"}
+              </h3>
               <p className="text-sm text-muted-foreground">
-                Connect tools through the existing Plugins and Connections
-                settings. This does not expose a public GangNiagaBot MCP
-                endpoint or grant an external agent access to your accounts.
+                {bm
+                  ? "Sambungkan alat melalui tetapan Pemalam dan Sambungan. Ini tidak mendedahkan titik akhir MCP GangNiagaBot kepada umum atau memberikan ejen luar akses kepada akaun."
+                  : "Connect tools through the existing Plugins and Connections settings. This does not expose a public GangNiagaBot MCP endpoint or grant an external agent access to your accounts."}
               </p>
               {mcpAction}
             </div>
@@ -135,32 +156,36 @@ export function AgentConnectionCatalog({
             <>
               <div className="rounded-lg border p-4 space-y-3">
                 <h3 className="flex items-center gap-2 font-medium">
-                  <IconCode className="size-4" /> AG-UI endpoint
+                  <IconCode className="size-4" />{" "}
+                  {bm ? "Titik akhir AG-UI" : "AG-UI endpoint"}
                 </h3>
                 <p className="text-sm text-muted-foreground">
-                  Run an authorized AG-UI adapter for this agent first. Register
-                  its endpoint using the existing New Bot flow, which tests the
-                  connection before saving it. A CLI installation alone is not
-                  an AG-UI endpoint.
+                  {bm
+                    ? "Jalankan penyesuai AG-UI yang dibenarkan dahulu. Daftarkan titik akhirnya melalui Bot baharu. Sambungan akan diuji sebelum disimpan. Pemasangan CLI sahaja bukan titik akhir AG-UI."
+                    : "Run an authorized AG-UI adapter for this agent first. Register its endpoint using the existing New Bot flow, which tests the connection before saving it. A CLI installation alone is not an AG-UI endpoint."}
                 </p>
                 <Button type="button" onClick={() => onRegister(selected.name)}>
-                  Register external Bot <IconArrowUpRight />
+                  {bm ? "Daftar Bot luar" : "Register external Bot"}{" "}
+                  <IconArrowUpRight />
                 </Button>
               </div>
               <div className="rounded-lg border p-4 space-y-3">
                 <h3 className="flex items-center gap-2 font-medium">
-                  <IconTerminal2 className="size-4" /> ACP runtime
+                  <IconTerminal2 className="size-4" />{" "}
+                  {bm ? "Persekitaran ACP" : "ACP runtime"}
                 </h3>
                 <p className="text-sm text-muted-foreground">
-                  An operator must install the adapter and configure its runtime
-                  ID in OPENBOT_ACP_RUNTIMES. Inspection checks the configured
-                  runtime; it does not install software or connect a Bot.
+                  {bm
+                    ? "Operator mesti memasang penyesuai dan menetapkan ID persekitaran dalam OPENBOT_ACP_RUNTIMES. Semakan hanya memeriksa persekitaran yang disediakan, tanpa memasang perisian atau menyambungkan Bot."
+                    : "An operator must install the adapter and configure its runtime ID in OPENBOT_ACP_RUNTIMES. Inspection checks the configured runtime; it does not install software or connect a Bot."}
                 </p>
                 {admin ? (
                   <RuntimeInspection key={selected.id} />
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    Ask an administrator to inspect the configured runtime.
+                    {bm
+                      ? "Minta pentadbir menyemak persekitaran yang disediakan."
+                      : "Ask an administrator to inspect the configured runtime."}
                   </p>
                 )}
               </div>
@@ -169,17 +194,17 @@ export function AgentConnectionCatalog({
         </section>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          {["Autonomous agents", "Coding agents", "Tools"].map((group) => {
+          {groups.map((group) => {
             const entries = matches.filter((entry) => entry.group === group);
             if (!entries.length) return null;
             return (
               <section
                 key={group}
                 className="overflow-hidden rounded-xl border bg-card"
-                aria-label={group}
+                aria-label={bm ? groupBm[group] : group}
               >
                 <h2 className="border-b px-4 py-3 text-sm font-semibold">
-                  {group}
+                  {bm ? groupBm[group] : group}
                 </h2>
                 {entries.map((entry) => (
                   <div
@@ -196,17 +221,19 @@ export function AgentConnectionCatalog({
                     <div className="min-w-0 flex-1">
                       <h3 className="font-medium text-sm">{entry.name}</h3>
                       <p className="text-xs text-muted-foreground">
-                        {entry.description}
+                        {bm ? descriptionBm[entry.id] : entry.description}
                       </p>
                     </div>
                     <Button
                       type="button"
                       size="sm"
                       variant="outline"
-                      aria-label={`Connect ${entry.name}`}
+                      aria-label={
+                        bm ? `Sambung ${entry.name}` : `Connect ${entry.name}`
+                      }
                       onClick={() => setSelected(entry)}
                     >
-                      Connect <IconArrowUpRight />
+                      {bm ? "Sambung" : "Connect"} <IconArrowUpRight />
                     </Button>
                   </div>
                 ))}
@@ -215,13 +242,19 @@ export function AgentConnectionCatalog({
           })}
           {matches.length === 0 ? (
             <p role="status" className="text-sm text-muted-foreground">
-              No agents match your search.
+              {bm
+                ? "Tiada ejen sepadan dengan carian ini."
+                : "No agents match your search."}
             </p>
           ) : null}
           <section className="rounded-xl border bg-card p-4 space-y-3">
-            <h2 className="font-semibold text-sm">Connection methods</h2>
+            <h2 className="font-semibold text-sm">
+              {bm ? "Kaedah sambungan" : "Connection methods"}
+            </h2>
             <p className="text-sm text-muted-foreground">
-              Choose the integration that your deployment actually supports.
+              {bm
+                ? "Pilih integrasi yang disokong oleh pemasangan ini."
+                : "Choose the integration that your deployment actually supports."}
             </p>
             <div className="flex flex-wrap gap-2">
               {["AG-UI", "ACP", "MCP"].map((method) => (
@@ -234,8 +267,9 @@ export function AgentConnectionCatalog({
               ))}
             </div>
             <p className="text-xs text-muted-foreground">
-              CLI and SDK setup happen on the authorized runtime host. No
-              external provider is installed automatically.
+              {bm
+                ? "CLI dan SDK disediakan pada hos yang dibenarkan. Tiada penyedia luar dipasang secara automatik."
+                : "CLI and SDK setup happen on the authorized runtime host. No external provider is installed automatically."}
             </p>
           </section>
         </div>
@@ -244,10 +278,30 @@ export function AgentConnectionCatalog({
   );
 }
 
+const inspectionErrors = {
+  admin: ["Administrator access is required.", "Akses pentadbir diperlukan."],
+  config: [
+    "Runtime or ACP endpoint is not configured.",
+    "Persekitaran atau titik akhir ACP belum disediakan.",
+  ],
+  failed: ["Runtime inspection failed.", "Semakan persekitaran gagal."],
+  response: [
+    "Unexpected runtime inspection response.",
+    "Respons semakan persekitaran tidak dijangka.",
+  ],
+  unavailable: [
+    "Could not reach the runtime inspection service.",
+    "Perkhidmatan semakan persekitaran tidak dapat dicapai.",
+  ],
+} as const;
+
 function RuntimeInspection() {
+  const bm = useUiLanguage() === "bm";
   const [runtimeId, setRuntimeId] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<keyof typeof inspectionErrors | null>(
+    null,
+  );
   const [result, setResult] = useState<z.infer<typeof capabilitySchema> | null>(
     null,
   );
@@ -255,7 +309,7 @@ function RuntimeInspection() {
     const requestedId = runtimeId.trim();
     if (!requestedId || requestedId.length > 120 || busy) return;
     setBusy(true);
-    setError("");
+    setError(null);
     setResult(null);
     try {
       const response = await fetch("/api/acp/inspect", {
@@ -268,21 +322,21 @@ function RuntimeInspection() {
       if (!response.ok) {
         setError(
           response.status === 403
-            ? "Administrator access is required."
+            ? "admin"
             : response.status === 404
-              ? "Runtime or ACP endpoint is not configured."
-              : "Runtime inspection failed.",
+              ? "config"
+              : "failed",
         );
         return;
       }
       const parsed = capabilitySchema.safeParse(body);
       if (!parsed.success || parsed.data.runtimeId !== requestedId) {
-        setError("Unexpected runtime inspection response.");
+        setError("response");
         return;
       }
       setResult(parsed.data);
     } catch {
-      setError("Could not reach the runtime inspection service.");
+      setError("unavailable");
     } finally {
       setBusy(false);
     }
@@ -290,15 +344,19 @@ function RuntimeInspection() {
   return (
     <div className="space-y-3">
       <Input
-        aria-label="Configured runtime ID"
-        placeholder="Configured runtime ID"
+        aria-label={
+          bm ? "ID persekitaran yang ditetapkan" : "Configured runtime ID"
+        }
+        placeholder={
+          bm ? "ID persekitaran yang ditetapkan" : "Configured runtime ID"
+        }
         maxLength={120}
         disabled={busy}
         value={runtimeId}
         onChange={(event) => {
           setRuntimeId(event.target.value);
           setResult(null);
-          setError("");
+          setError(null);
         }}
       />
       <Button
@@ -307,18 +365,35 @@ function RuntimeInspection() {
         disabled={busy || !runtimeId.trim()}
         onClick={() => void inspect()}
       >
-        {busy ? "Inspecting…" : "Inspect Runtime"}
+        {busy
+          ? bm
+            ? "Sedang menyemak…"
+            : "Inspecting…"
+          : bm
+            ? "Semak persekitaran"
+            : "Inspect Runtime"}
       </Button>
       {error ? (
         <p role="alert" className="text-sm text-destructive">
-          {error}
+          {inspectionErrors[error][bm ? 1 : 0]}
         </p>
       ) : null}
       {result ? (
         <div role="status" className="text-sm">
-          <p>Inspection succeeded: {result.runtimeId}</p>
-          <p>Protocol: {result.protocolVersion ?? "Not reported"}</p>
-          <p>Capabilities: {result.advertised.join(", ") || "Not reported"}</p>
+          <p>
+            {bm ? "Semakan berjaya:" : "Inspection succeeded:"}{" "}
+            {result.runtimeId}
+          </p>
+          <p>
+            {bm ? "Protokol:" : "Protocol:"}{" "}
+            {result.protocolVersion ??
+              (bm ? "Tidak dilaporkan" : "Not reported")}
+          </p>
+          <p>
+            {bm ? "Keupayaan:" : "Capabilities:"}{" "}
+            {result.advertised.join(", ") ||
+              (bm ? "Tidak dilaporkan" : "Not reported")}
+          </p>
         </div>
       ) : null}
     </div>
@@ -326,6 +401,7 @@ function RuntimeInspection() {
 }
 
 export function ConnectAgentsPage() {
+  const bm = useUiLanguage() === "bm";
   const user = useQuery(currentUserQueryOptions());
   const agents = useQuery(agentListQueryOptions());
   const manage = useManagePaths();
@@ -337,10 +413,14 @@ export function ConnectAgentsPage() {
   );
   return (
     <PageShell
-      title="Connect Agents"
-      description="Connect your AI workforce to GANGNIAGA."
+      title={bm ? "Sambungkan ejen" : "Connect Agents"}
+      description={
+        bm
+          ? "Sambungkan pasukan AI ke GANGNIAGA."
+          : "Connect your AI workforce to GANGNIAGA."
+      }
       backButton={{
-        label: "Connections",
+        label: bm ? "Sambungan" : "Connections",
         linkProps: { to: "/connections", search: {} },
       }}
     >
@@ -354,33 +434,37 @@ export function ConnectAgentsPage() {
                 <Link {...props} {...manage.plugins()} search={{}} />
               )}
             >
-              Manage MCP and plugins
+              {bm ? "Urus MCP dan pemalam" : "Manage MCP and plugins"}
             </Button>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Ask an administrator to configure an MCP server. Your existing
-              apps remain under Connections.
+              {bm
+                ? "Minta pentadbir menyediakan pelayan MCP. Aplikasi sedia ada kekal di bawah Sambungan."
+                : "Ask an administrator to configure an MCP server. Your existing apps remain under Connections."}
             </p>
           )
         }
       />
       <section className="mt-8 space-y-3">
-        <h2 className="font-semibold">Registered external Bots</h2>
+        <h2 className="font-semibold">
+          {bm ? "Bot luar berdaftar" : "Registered external Bots"}
+        </h2>
         <p className="text-sm text-muted-foreground">
-          Saved profiles visible to you; registration is not a live health
-          check.
+          {bm
+            ? "Ini profil tersimpan yang boleh dilihat. Pendaftaran bukan semakan sama ada Bot sedang berfungsi."
+            : "Saved profiles visible to you; registration is not a live health check."}
         </p>
         {agents.isPending ? (
           <p role="status" className="text-sm">
-            Loading Bots…
+            {bm ? "Memuatkan Bot…" : "Loading Bots…"}
           </p>
         ) : agents.isError ? (
           <p role="alert" className="text-sm text-destructive">
-            Couldn't load Bots.
+            {bm ? "Bot tidak dapat dimuatkan." : "Couldn't load Bots."}
           </p>
         ) : external.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No external Bots registered.
+            {bm ? "Tiada Bot luar berdaftar." : "No external Bots registered."}
           </p>
         ) : (
           <div className="rounded-xl border bg-card">
@@ -391,9 +475,13 @@ export function ConnectAgentsPage() {
               >
                 <IconRobot className="size-5" />
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium text-sm truncate">{agent.name}</p>
+                  <p className="font-medium text-sm truncate">
+                    {botDisplayName(agent)}
+                  </p>
                   <p className="text-xs text-muted-foreground">
-                    Registered · health not checked
+                    {bm
+                      ? "Berdaftar · belum disemak"
+                      : "Registered · health not checked"}
                   </p>
                 </div>
                 <Button
@@ -407,7 +495,7 @@ export function ConnectAgentsPage() {
                     />
                   )}
                 >
-                  View Bot
+                  {bm ? "Lihat Bot" : "View Bot"}
                 </Button>
               </div>
             ))}

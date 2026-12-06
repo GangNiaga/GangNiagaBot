@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/layout/page-shell";
 import { NewRoutineButton } from "@/components/routines/new-routine-button";
 import { RoutinesList } from "@/components/routines/routines-list";
+import { useAutomationCopy } from "@/lib/automation-copy";
 
 /**
  * Every routine the person has, across all their Bots: one place to find scheduled work and to set
@@ -20,11 +21,15 @@ export const Route = createFileRoute("/_authed/_app/routines")({
 });
 
 function RoutinesPage() {
+  const t = useAutomationCopy();
   return (
     <PageShell
       action={<NewRoutineButton />}
-      description="Bots do work for you on a schedule and post what they did. Set one up here, or ask a Bot something like “every weekday at 9, send me…”."
-      title="Routines"
+      description={t(
+        "Bots do work for you on a schedule and post what they did. Set one up here, or ask a Bot something like “every weekday at 9, send me…”.",
+        "Bot melaksanakan tugas mengikut jadual dan menghantar hasilnya. Sediakan rutin di sini, atau beritahu Bot, contohnya “setiap hari bekerja pada pukul 9, hantar…”.",
+      )}
+      title={t("Routines", "Rutin")}
     >
       <RoutinesList />
     </PageShell>

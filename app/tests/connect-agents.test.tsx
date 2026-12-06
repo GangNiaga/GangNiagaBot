@@ -1,13 +1,15 @@
 import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import { cleanup, render } from "@testing-library/react";
+import { act, cleanup, render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AgentConnectionCatalog } from "@/components/connections/connect-agents-page";
+import { setUiLanguage } from "@/lib/ui-language";
 
 const originalFetch = globalThis.fetch;
 beforeAll(() => GlobalRegistrator.register({ url: "http://localhost:3010/" }));
 afterEach(() => {
   cleanup();
+  setUiLanguage("en");
   globalThis.fetch = originalFetch;
 });
 afterAll(() => GlobalRegistrator.unregister());
@@ -115,4 +117,37 @@ test("missing runtime is not displayed as connected", async () => {
   await user.click(view.getByRole("button", { name: "Inspect Runtime" }));
   expect(await view.findByRole("alert")).toBeTruthy();
   expect(view.queryByText(/Inspection succeeded/)).toBeNull();
+});
+
+test("BM updates an already-open runtime inspection notice without sending another request", async () => {
+  const user = userEvent.setup({ document });
+  let requests = 0;
+  globalThis.fetch = Object.assign(
+    async () => {
+      requests += 1;
+      return Response.json({ error: "unconfigured" }, { status: 404 });
+    },
+    { preconnect: originalFetch.preconnect },
+  );
+  const view = render(
+    <AgentConnectionCatalog admin onRegister={() => {}} mcpAction={null} />,
+  );
+  await user.click(view.getByRole("button", { name: "Connect Claude Code" }));
+  await user.type(
+    view.getByRole("textbox", { name: "Configured runtime ID" }),
+    "unconfigured",
+  );
+  await user.click(view.getByRole("button", { name: "Inspect Runtime" }));
+  expect((await view.findByRole("alert")).textContent).toContain(
+    "Runtime or ACP endpoint is not configured.",
+  );
+  act(() => setUiLanguage("bm"));
+  expect(
+    await view.findByRole("region", { name: "Persediaan Claude Code" }),
+  ).toBeTruthy();
+  expect(view.getByRole("button", { name: "Semak persekitaran" })).toBeTruthy();
+  expect(view.getByRole("alert").textContent).toContain(
+    "Persekitaran atau titik akhir ACP belum disediakan.",
+  );
+  expect(requests).toBe(1);
 });

@@ -32,7 +32,11 @@ import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { useCreateWorkflow } from "@/lib/automation/mutations";
 import { useWorkflows } from "@/lib/automation/queries";
-import { relativeTime } from "@/lib/relative-time";
+import {
+  automationRelativeTime,
+  automationRunLabel,
+  useAutomationCopy,
+} from "@/lib/automation-copy";
 import {
   type RoutineRecord,
   routineRunsQueryOptions,
@@ -50,25 +54,26 @@ function RoutineRunDetailList({
   bm: boolean;
   routineId: string;
 }) {
+  const t = useAutomationCopy();
   const runs = useQuery(routineRunsQueryOptions(routineId));
   if (runs.isPending) {
     return (
       <p role="status" className="text-xs text-muted-foreground">
-        {bm ? "Memuatkan log larian…" : "Loading run log…"}
+        {bm ? "Memuatkan log pelaksanaan…" : "Loading run log…"}
       </p>
     );
   }
   if (runs.error) {
     return (
       <p role="alert" className="text-xs text-destructive">
-        {runs.error.message}
+        {t(runs.error.message, "Log pelaksanaan gagal dimuatkan.")}
       </p>
     );
   }
   if (!runs.data?.length) {
     return (
       <p className="text-xs text-muted-foreground">
-        {bm ? "Belum ada larian direkodkan." : "No recorded runs yet."}
+        {bm ? "Belum ada pelaksanaan direkodkan." : "No recorded runs yet."}
       </p>
     );
   }
@@ -79,9 +84,16 @@ function RoutineRunDetailList({
           key={run.id}
           className="flex flex-wrap items-center justify-between gap-2 rounded-xs border border-border/70 bg-background px-2.5 py-1.5"
         >
-          <span className="font-mono uppercase">{run.status}</span>
+          <span className="font-mono uppercase">
+            {automationRunLabel(run.status, t) ?? run.status}
+          </span>
           <span className="text-muted-foreground">
-            {run.source} · {relativeTime(run.startedAt)}
+            {run.source === "run_now"
+              ? t("Run now", "Jalankan sekarang")
+              : run.source === "trigger"
+                ? t("Triggered", "Dicetuskan")
+                : t("Scheduled", "Mengikut jadual")}{" "}
+            · {automationRelativeTime(run.startedAt, bm ? "bm" : "en")}
           </span>
           {run.error ? (
             <span className="basis-full text-destructive">{run.error}</span>
@@ -93,6 +105,7 @@ function RoutineRunDetailList({
 }
 
 function ExecutionHistoryPanel({ bm }: { bm: boolean }) {
+  const t = useAutomationCopy();
   const routines = useQuery(routinesQueryOptions());
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const rows: RoutineRecord[] = routines.data?.routines ?? [];
@@ -101,10 +114,10 @@ function ExecutionHistoryPanel({ bm }: { bm: boolean }) {
   return (
     <PageSection
       className="mt-0"
-      title={bm ? "Sejarah Larian Rutin" : "Routine Run History"}
+      title={bm ? "Sejarah Pelaksanaan Rutin" : "Routine Run History"}
       description={
         bm
-          ? "Semak status larian terkini bagi rutin berjadual aktif (sejarah aliran kerja belum disatukan di sini)."
+          ? "Semak status pelaksanaan terkini bagi rutin berjadual aktif (sejarah aliran kerja belum disatukan di sini)."
           : "Inspect recent run outcomes for active scheduled routines (workflow run history is not aggregated here)."
       }
       action={
@@ -126,7 +139,7 @@ function ExecutionHistoryPanel({ bm }: { bm: boolean }) {
       ) : routines.error ? (
         <div className="mt-4 space-y-2">
           <p role="alert" className="text-sm text-destructive">
-            {routines.error.message}
+            {t(routines.error.message, "Sejarah rutin gagal dimuatkan.")}
           </p>
           <Button
             type="button"
@@ -141,7 +154,9 @@ function ExecutionHistoryPanel({ bm }: { bm: boolean }) {
         <PageEmpty
           icon={IconHistory}
           title={
-            bm ? "Belum ada larian direkodkan" : "No executions recorded yet"
+            bm
+              ? "Belum ada pelaksanaan direkodkan"
+              : "No executions recorded yet"
           }
         >
           {bm
@@ -156,7 +171,10 @@ function ExecutionHistoryPanel({ bm }: { bm: boolean }) {
             return (
               <div key={routine.id}>
                 {index > 0 && <Separator />}
-                <Item size="sm" className="min-w-0">
+                <Item
+                  size="sm"
+                  className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] @min-[36rem]:flex"
+                >
                   <ItemMedia variant="icon">
                     <IconHistory />
                   </ItemMedia>
@@ -164,14 +182,14 @@ function ExecutionHistoryPanel({ bm }: { bm: boolean }) {
                     <ItemTitle className="break-words">
                       {routine.title || routine.schedule}
                     </ItemTitle>
-                    <ItemDescription className="break-words">
+                    <ItemDescription className="line-clamp-none break-words">
                       {routine.schedule} · {routine.timezone}
                       {routine.lastRun?.at
-                        ? ` · ${relativeTime(routine.lastRun.at)}`
+                        ? ` · ${automationRelativeTime(routine.lastRun.at, bm ? "bm" : "en")}`
                         : ""}
                     </ItemDescription>
                   </ItemContent>
-                  <ItemActions className="shrink-0">
+                  <ItemActions className="col-span-full shrink-0 justify-end">
                     <span
                       className={
                         status === "failed"
@@ -181,12 +199,13 @@ function ExecutionHistoryPanel({ bm }: { bm: boolean }) {
                             : "rounded-xs border border-border bg-muted px-1.5 py-0.5 font-mono text-xs uppercase text-muted-foreground"
                       }
                     >
-                      {status}
+                      {automationRunLabel(status, t) ?? status}
                     </span>
                     <Button
                       type="button"
                       size="sm"
                       variant="ghost"
+                      className="min-h-11"
                       aria-expanded={expanded}
                       onClick={() =>
                         setExpandedId(expanded ? null : routine.id)
@@ -268,7 +287,7 @@ export function AutomationPage() {
       title={bm ? "Automasi" : "Automation"}
       description={
         bm
-          ? "Urus aliran kerja, jadual, matlamat Bot dan sejarah larian rutin."
+          ? "Urus aliran kerja, jadual, matlamat Bot dan sejarah pelaksanaan rutin."
           : "Manage workflows, scheduled routines, ongoing Bot goals, and routine run history."
       }
       className="@container min-w-0"
@@ -281,8 +300,8 @@ export function AutomationPage() {
         {(
           [
             ["workflows", bm ? "Aliran kerja" : "Workflows"],
-            ["routines", bm ? "Jadual" : "Scheduled Routines"],
-            ["goals", bm ? "Matlamat" : "Bot Goals"],
+            ["routines", bm ? "Rutin Berjadual" : "Scheduled Routines"],
+            ["goals", bm ? "Matlamat Bot" : "Bot Goals"],
             ["history", bm ? "Sejarah Rutin" : "Routine History"],
           ] as const
         ).map(([key, label]) => (
@@ -400,7 +419,9 @@ export function AutomationPage() {
                   </label>
                   {create.error && (
                     <p role="alert" className="text-sm text-destructive">
-                      {create.error.message}
+                      {bm
+                        ? "Aliran kerja gagal dicipta. Cuba lagi."
+                        : create.error.message}
                     </p>
                   )}
                   <div className="flex flex-wrap justify-end gap-2">
@@ -437,7 +458,9 @@ export function AutomationPage() {
             ) : workflows.error ? (
               <div className="mt-4 space-y-2">
                 <p role="alert" className="text-sm text-destructive">
-                  {workflows.error.message}
+                  {bm
+                    ? "Aliran kerja gagal dimuatkan."
+                    : workflows.error.message}
                 </p>
                 <Button
                   variant="outline"

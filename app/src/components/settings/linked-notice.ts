@@ -1,23 +1,37 @@
+import type { UiLanguage } from "@/lib/ui-language";
 export type LinkedNotice = { tone: "success" | "error"; text: string };
 
 /**
  * What the connected accounts page says about the `?linked=` the GitHub callback redirected back
  * with. Only the three values the callback sends have a sentence; anything else says nothing.
  */
-export function linkedNotice(value: string | undefined): LinkedNotice | null {
+export function linkedNotice(
+  value: string | undefined,
+  language: UiLanguage = "en",
+): LinkedNotice | null {
+  const bm = language === "bm";
   if (value === "github") {
-    return { tone: "success", text: "Your GitHub account is linked." };
+    return {
+      tone: "success",
+      text: bm
+        ? "Akaun GitHub telah dipautkan."
+        : "Your GitHub account is linked.",
+    };
   }
   if (value === "failed") {
     return {
       tone: "error",
-      text: "Couldn't link your GitHub account. Try again.",
+      text: bm
+        ? "Akaun GitHub tidak dapat dipautkan. Cuba lagi."
+        : "Couldn't link your GitHub account. Try again.",
     };
   }
   if (value === "github-taken") {
     return {
       tone: "error",
-      text: "That GitHub account is linked to someone else in OpenBot. Sign in to GitHub with another account and try again, or ask an admin.",
+      text: bm
+        ? "Akaun GitHub ini sudah dipautkan kepada pengguna lain dalam OpenBot. Log masuk ke GitHub dengan akaun lain dan cuba lagi, atau hubungi pentadbir."
+        : "That GitHub account is linked to someone else in OpenBot. Sign in to GitHub with another account and try again, or ask an admin.",
     };
   }
   return null;

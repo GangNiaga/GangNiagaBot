@@ -134,3 +134,21 @@ test("every parameter on this screen is read as text, whatever it parsed into", 
   });
   expect(validate({})).toEqual({});
 });
+
+test("every known authorization notice and edition-specific variant translates safely", () => {
+  for (const code of AUTHORIZATION_NOTICES.keys()) {
+    expect(authorizationNoticeFor(code, "team", "bm")).toBeString();
+    expect(authorizationNoticeFor(code, "team", "bm")).not.toBe(
+      authorizationNoticeFor(code),
+    );
+  }
+  expect(authorizationNoticeFor("no-broker", "personal", "bm")).toContain(
+    "Tetapan",
+  );
+  expect(authorizationNoticeFor("no-broker", "team", "bm")).toContain(
+    "pentadbir",
+  );
+  for (const unknown of ["__proto__", "constructor", "unrecognised"]) {
+    expect(authorizationNoticeFor(unknown, "team", "bm")).toBeNull();
+  }
+});
