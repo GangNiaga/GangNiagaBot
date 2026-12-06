@@ -217,7 +217,7 @@ function SignScreen() {
             <BrandLockup />
           </div>
         )}
-        <div>
+        <div className={isGangniaga ? "w-full" : "contents"}>
           <motion.h1
             lang={isGangniaga ? "ms" : undefined}
             className={

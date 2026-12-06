@@ -741,8 +741,9 @@
   border-color: #747775;
 }
 .niaga-sign-form .niaga-sign-provider:hover {
-  background: var(--accent);
-  color: var(--accent-foreground);
+  background: #fff;
+  color: #1f1f1f;
+  border-color: var(--ring);
 }
 .niaga-sign-footer {
   margin-block-start: 1rem;
