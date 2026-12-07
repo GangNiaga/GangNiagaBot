@@ -12,11 +12,15 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { MessageListPreference } from "@/components/settings/message-list-preference";
 import { authKeys } from "@/lib/auth/queries";
+import { appConfig } from "@/lib/generated/application-config";
 import {
   saveUserPreferencesMutationOptions,
   userPreferencesQueryOptions,
 } from "@/lib/settings/message-list";
 
+// The preview example is branded only when built for the GANGNIAGA tenant.
+const previewBotName =
+  appConfig.brand.tenantId === "gangniaga" ? "THE BOSS" : "General Assistant";
 const originalFetch = globalThis.fetch;
 const clients: QueryClient[] = [];
 let response: () => Promise<Response>;
@@ -70,7 +74,7 @@ function setup() {
 
 test("loads preferences from the account and renders the saved emphasis", async () => {
   const { view } = setup();
-  const agent = await view.findByText("General Assistant");
+  const agent = await view.findByText(previewBotName);
   expect(agent.className).toContain("text-sm");
   expect(requests).toEqual([
     { path: "/api/settings/preferences", method: "GET", body: undefined },
@@ -82,7 +86,7 @@ test("shows loading and read errors without enabling a save", async () => {
   response = () => pending.promise;
   const { view } = setup();
   expect(view.getByRole("combobox")).toHaveProperty("disabled", true);
-  expect(view.queryByText("General Assistant")).toBeNull();
+  expect(view.queryByText(previewBotName)).toBeNull();
   pending.resolve(
     Response.json({ error: "Storage unavailable" }, { status: 503 }),
   );
@@ -94,7 +98,7 @@ test("shows loading and read errors without enabling a save", async () => {
 
 test("successful writes update only the current account cache; failures preserve saved values", async () => {
   const { client, view } = setup();
-  await view.findByText("General Assistant");
+  await view.findByText(previewBotName);
   const bobKey = userPreferencesQueryOptions("bob").queryKey;
   client.setQueryData(bobKey, {
     messageListEmphasis: "agent",

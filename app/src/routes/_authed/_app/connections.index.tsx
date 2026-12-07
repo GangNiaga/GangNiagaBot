@@ -704,7 +704,7 @@ function ConnectionsPage() {
                         </ItemTitle>
                         <ItemDescription className="line-clamp-1 text-xs">
                           {bm
-                            ? `Terokai aplikasi di ${provider === "arcade" ? "Arcade" : "Composio"}.`
+                            ? "Terokai lebih banyak aplikasi dalam direktori."
                             : browse.description}
                         </ItemDescription>
                       </ItemContent>
