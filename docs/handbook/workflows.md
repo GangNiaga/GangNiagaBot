@@ -14,8 +14,8 @@ Gunakan aliran ini untuk membezakan **arahan**, **kerja**, **hasil** dan **keput
 2. Jika bot menyerahkan kerja, buka **Room Projek** dan sahkan tugas itu berkaitan dengan arahan yang kau beri. Jangan hantar mandat kedua hanya kerana draf belum muncul.
 3. Buka **Boardroom** dan cari mandat serta draf. Apabila pilihan tersedia, pilih **Hantar laporan untuk semakan** (*Submit report for review*).
 4. Kira semula: RM120 + RM250 + RM130 = **RM500**. Hari tertinggi ialah **Rabu, RM250**. Jangan luluskan nilai yang tak sepadan.
-5. Pilih **Luluskan** (*Approve*) hanya untuk versi yang kau sudah baca. Buka semula mandat dan pastikan keputusan serta teks laporan yang sama masih dipaparkan.
-6. Jika versi sudah bertukar, baca versi semasa sebelum membuat keputusan. Kelulusan laporan bukan kebenaran menjalankan tindakan luar.
+5. Pilih **Terima laporan v1** hanya selepas membaca laporan itu. Antara muka bahasa Inggeris pada versi yang menyokongnya memaparkan **Accept report v1**. Butang **Luluskan** (*Approve*) ialah untuk cadangan lain, bukan untuk menerima laporan. Buka semula mandat dan pastikan keputusan serta teks laporan yang sama masih dipaparkan.
+6. Jika versi sudah bertukar, baca versi semasa sebelum membuat keputusan. Menerima laporan bukan kebenaran menjalankan tindakan luar.
 
 ### Apa yang sebenarnya disahkan
 
