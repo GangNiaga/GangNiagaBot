@@ -1,5 +1,7 @@
 # GangNiagaBot on Android
 
+> **Status pengesahan:** manifest dan tiga ikon disahkan pada domain produksi. Pemasangan dan pembukaan standalone pernah disahkan pada binaan preview melalui emulator Android 16, tanpa menguji log masuk. Jangan lapor ujian pemasangan pada domain live atau peranti pengguna sebagai lulus hanya kerana ujian preview lulus. [Panduan pengguna](../handbook/everyday-use.md) · [Status ciri](../handbook/status.md).
+
 GangNiagaBot's installable web app uses the existing site and workspace. No APK, Play Store, or Termux is required.
 
 1. Open the HTTPS GangNiagaBot site in Chrome on Android, not inside another app's embedded browser.

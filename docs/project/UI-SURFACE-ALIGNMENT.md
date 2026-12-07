@@ -1,6 +1,8 @@
 # NIAGA/PIXEL — UI surface acceptance matrix
 
-**Review-branch boundary:** approved product intent and historical local observations. This docs-only branch does not include the local runtime/brand implementation or original master bytes. Verify source and asset paths against the actual checkout; missing code is not accepted or permission to substitute. No new task is accepted by this draft.
+**Provenance of the 2 December acceptance snapshot:** approved product intent and historical local observations. This docs-only branch does not include the local runtime/brand implementation or original master bytes. Verify source and asset paths against the actual checkout; missing code is not accepted or permission to substitute. No new task is accepted by this draft.
+
+For measured mobile and language coverage, check [skop UI](../handbook/everyday-use.md) and [Status ciri](../handbook/status.md) on the target revision.
 
 Date: 2026-12-02. Checklist supplement, not second Kanban. Read [current concept](CURRENT-PRODUCT-CONCEPT.md), [ADR 0007](adr/0007-niaga-pixel-identity.md), [design contract](DESIGN-SYSTEM.md), [asset registry](BRAND-ASSET-REGISTRY.json) and actual source. Preserve components/services, skins, shared tokens, original converted mark/wordmark/pattern, pixel icons, display/body type, semantic colors, accessibility, EN/BM, responsive layout and reduced motion.
 

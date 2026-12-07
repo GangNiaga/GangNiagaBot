@@ -1,5 +1,7 @@
 # GANGNIAGA Brain - living company knowledge
 
+> **Pemisahan log dan produk:** Obsidian digunakan untuk catatan perubahan yang disahkan, termasuk semakan BO-ASUS. Itu tidak mengesahkan automasi sync, migrasi vault, salinan di BO-ASUS atau akses terus daripada Bot. Cadangan dalam dokumen ini kekal cadangan; ringkasan yang sesuai untuk pembaca berada di [Status ciri](../handbook/status.md).
+
 Status: proposed specification, 2026-11-29. [Owner alignment](OWNER-EXECUTION-ALIGNMENT.md), [CEO plan](CEO-ORCHESTRATION-PLAN.md), existing approval service remain authoritative. Owner-only pilot; no installed/live claim.
 
 ## Governance

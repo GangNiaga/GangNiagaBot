@@ -1,8 +1,9 @@
 # Documentation coverage and authority
 
-Date: 29 November 2026. Navigation register, not a new board, ADR or implementation receipt.
+Register dimulakan pada 29 November 2026. Lihat [audit penyelarasan 7 Disember](DOCUMENTATION-ALIGNMENT.md) untuk skop semasa; ini bukan board, ADR atau bukti implementasi.
 
 ## Entry points
+- Pembaca: [Dokumentasi GangNiagaBot](../handbook/README.md) dan [Status ciri](../handbook/status.md). Hanya handbook pembaca sesuai untuk keluaran dokumentasi awam; jangan sertakan semua docs/project/ atau projek saudara.
 - Workspace: [README](../../../README.md) and [workspace AGENTS](../../../AGENTS.md).
 - Bot: [START-HERE](START-HERE.md), [Owner crosswalk](OWNER-EXECUTION-ALIGNMENT.md), [change control](CHANGE-CONTROL.md).
 - OpenMuse: [README](../../../GangNiaga-OpenMuse/README.md), [roadmap](../../../GangNiaga-OpenMuse/ROADMAP.md).

@@ -1,6 +1,8 @@
 # GANGNIAGA — Current Product & NIAGA/PIXEL Concept
 
-**Review-branch boundary:** approved product intent and historical local observations. This docs-only branch does not include the local runtime/brand implementation or original master bytes. Verify source and asset paths against the actual checkout; missing code is not accepted or permission to substitute. No new task is accepted by this draft.
+**Provenance of the 2 December concept snapshot:** approved product intent and historical local observations. This docs-only branch does not include the local runtime/brand implementation or original master bytes. Verify source and asset paths against the actual checkout; missing code is not accepted or permission to substitute. No new task is accepted by this draft.
+
+For the current deployment/verification split, read [Status ciri](../handbook/status.md); the concept below specifies intent, not release status.
 
 Date: 2026-12-02 MYT. Owner-approved concept consolidation for continuing agents. Read before any UI, character, workflow, runtime or product implementation. This is a navigation and handover supplement to existing approved decisions, not a new constitution, ADR, task queue, privilege grant or release approval. Preserve locked requirements and independent review.
 
