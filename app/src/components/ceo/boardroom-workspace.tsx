@@ -112,7 +112,8 @@ function MandateBoardroomCard({
   }
 
   async function handleDecision(decision: BoardroomDecisionKind) {
-    if (!latestProposal || busy) return;
+    if (!latestProposal || busy || (reportProposal && decision === "amend"))
+      return;
     setBusy(true);
     setFeedback(null);
     try {
@@ -562,6 +563,14 @@ function MandateBoardroomCard({
                   disabled={busy}
                   onChange={(e) => setNote(e.target.value)}
                 />
+                {reportProposal && (
+                  <p className="text-xs text-muted-foreground">
+                    {t(
+                      "If the report needs correction, reject it and leave a reason in the decision note.",
+                      "Jika laporan perlu dibetulkan, tolak laporan dan nyatakan sebab dalam nota keputusan.",
+                    )}
+                  </p>
+                )}
                 <div className="flex flex-wrap gap-2">
                   <Button
                     type="button"
@@ -574,15 +583,17 @@ function MandateBoardroomCard({
                       : t("Approve", "Luluskan")}{" "}
                     v{latestProposal.version}
                   </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    disabled={busy}
-                    onClick={() => void handleDecision("amend")}
-                  >
-                    {t("Amend", "Minta pindaan")}
-                  </Button>
+                  {!reportProposal && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={busy}
+                      onClick={() => void handleDecision("amend")}
+                    >
+                      {t("Amend", "Minta pindaan")}
+                    </Button>
+                  )}
                   <Button
                     type="button"
                     size="sm"

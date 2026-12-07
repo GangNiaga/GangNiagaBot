@@ -57,6 +57,7 @@ import { fastLaneReceiptMessage, tryFastLane } from "@/lib/fast-lane";
 import { appConfig } from "@/lib/generated/application-config";
 import { newId } from "@/lib/new-id";
 import { useAnyBotSkillCommands } from "@/lib/plugins/skill-commands";
+import { useUiLanguage } from "@/lib/ui-language";
 import { voiceSupported } from "@/lib/voice/connection";
 
 /** How many Bots the home page shows before pointing to the rest. Two rows of two. */
@@ -77,6 +78,7 @@ export const Route = createFileRoute("/_authed/_app/")({
 });
 
 function RouteComponent() {
+  const bm = useUiLanguage() === "bm";
   const { data: user } = useQuery(currentUserQueryOptions());
   const channels = useInfiniteQuery(channelListQueryOptions());
   const {
@@ -231,7 +233,7 @@ function RouteComponent() {
             render={<Link to="/boardroom" />}
           >
             <span className="size-1.5 rounded-full bg-primary" />
-            <span>Boardroom</span>
+            <span>{bm ? "Bilik Lembaga" : "Boardroom"}</span>
           </Button>
           <Button
             size="sm"

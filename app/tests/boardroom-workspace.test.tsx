@@ -203,6 +203,8 @@ describe("BoardroomWorkspace (CEO-01 P1–P4 & LIVE-03)", () => {
       "Mandate Room Task: YouTube RM0",
     );
 
+    expect(rendered.getByRole("button", { name: "Amend" })).toBeTruthy();
+
     fireEvent.click(rendered.getByRole("button", { name: "Approve v1" }));
 
     await waitFor(() => {
@@ -220,119 +222,174 @@ describe("BoardroomWorkspace (CEO-01 P1–P4 & LIVE-03)", () => {
     expect(decisionBody.proposalDigest).toBe(viewData.proposals[0].digest);
   });
 
-  test("submits a saved draft as a report, then records acceptance without offering execution", async () => {
-    const initial = sampleMandateView();
-    const id = initial.mandate.mandateId;
-    const text = "Jumlah jualan RM500. Hari tertinggi Rabu, RM250.";
-    const report: CeoProposalRecord = {
-      kind: "ceo_proposal",
-      proposalType: "report",
-      mandateId: id,
-      proposalId: "report-1",
-      version: 1,
-      digest: "1".repeat(64),
-      summary: "Laporan daripada Bot",
-      recommendation: "Semak laporan.",
-      sources: [],
-      alternatives: [],
-      assumptions: [],
-      reportText: text,
-      draftBotId: "finance-specialist",
-      createdAt: "2026-12-02T10:09:00.000Z",
-    };
-    let view: CeoMandateView = {
-      ...initial,
-      proposals: [],
-      challenges: [],
-      specialistDraft: {
-        kind: "ceo_specialist_draft",
+  test.each(["approve", "reject"] as const)(
+    "records a report decision (%s) without offering amendment or execution",
+    async (choice) => {
+      const initial = sampleMandateView();
+      const id = initial.mandate.mandateId;
+      const text = "Jumlah jualan RM500. Hari tertinggi Rabu, RM250.";
+      const report: CeoProposalRecord = {
+        kind: "ceo_proposal",
+        proposalType: "report",
         mandateId: id,
-        botId: "finance-specialist",
-        text,
-        createdAt: "2026-12-02T10:08:00.000Z",
-      },
-    };
-    const posts: Array<{ url: string; body: unknown }> = [];
-    globalThis.fetch = Object.assign(
-      async (input: RequestInfo | URL, init?: RequestInit) => {
-        const url = typeof input === "string" ? input : input.toString();
-        const body = init?.body ? JSON.parse(String(init.body)) : undefined;
-        if (init?.method === "POST") posts.push({ url, body });
-        if (url === `/api/ceo/mandates/${id}/report-proposal`) {
-          view = { ...view, proposals: [report] };
-          return Response.json({ proposal: report }, { status: 201 });
-        }
-        if (url === `/api/ceo/mandates/${id}/decisions`) {
-          const decision = {
-            kind: "ceo_boardroom_decision" as const,
-            decisionId: "dec-report",
-            mandateId: id,
-            proposalVersion: body.proposalVersion,
-            proposalDigest: body.proposalDigest,
-            decision: "approve" as const,
-            decidedBy: "dev-local-user",
-            note: null,
-            expiresAt: null,
-            createdAt: "2026-12-02T10:10:00.000Z",
-          };
-          view = { ...view, decisions: [decision] };
-          return Response.json({ decision }, { status: 201 });
-        }
-        if (url === "/api/ceo/mandates")
-          return Response.json({ mandates: [view] });
-        if (url === "/api/projects") return Response.json({ projects: [] });
-        if (url === `/api/projects/${id}/tasks`)
-          return Response.json({ tasks: [] });
-        return Response.json({ agents: [], bots: [] });
-      },
-      { preconnect: originalFetch.preconnect },
-    );
+        proposalId: "report-1",
+        version: 1,
+        digest: "1".repeat(64),
+        summary: "Laporan daripada Bot",
+        recommendation: "Semak laporan.",
+        sources: [],
+        alternatives: [],
+        assumptions: [],
+        reportText: text,
+        draftBotId: "finance-specialist",
+        createdAt: "2026-12-02T10:09:00.000Z",
+      };
+      let view: CeoMandateView = {
+        ...initial,
+        proposals: [],
+        challenges: [],
+        specialistDraft: {
+          kind: "ceo_specialist_draft",
+          mandateId: id,
+          botId: "finance-specialist",
+          text,
+          createdAt: "2026-12-02T10:08:00.000Z",
+        },
+      };
+      const posts: Array<{ url: string; body: unknown }> = [];
+      globalThis.fetch = Object.assign(
+        async (input: RequestInfo | URL, init?: RequestInit) => {
+          const url = typeof input === "string" ? input : input.toString();
+          const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+          if (init?.method === "POST") posts.push({ url, body });
+          if (url === `/api/ceo/mandates/${id}/report-proposal`) {
+            view = { ...view, proposals: [report] };
+            return Response.json({ proposal: report }, { status: 201 });
+          }
+          if (url === `/api/ceo/mandates/${id}/decisions`) {
+            const decision = {
+              kind: "ceo_boardroom_decision" as const,
+              decisionId: "dec-report",
+              mandateId: id,
+              proposalVersion: body.proposalVersion,
+              proposalDigest: body.proposalDigest,
+              decision: choice,
+              decidedBy: "dev-local-user",
+              note: body.note ?? null,
+              expiresAt: null,
+              createdAt: "2026-12-02T10:10:00.000Z",
+            };
+            view = { ...view, decisions: [decision] };
+            return Response.json({ decision }, { status: 201 });
+          }
+          if (url === "/api/ceo/mandates")
+            return Response.json({ mandates: [view] });
+          if (url === "/api/projects") return Response.json({ projects: [] });
+          if (url === `/api/projects/${id}/tasks`)
+            return Response.json({ tasks: [] });
+          return Response.json({ agents: [], bots: [] });
+        },
+        { preconnect: originalFetch.preconnect },
+      );
 
-    const client = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-    const rendered = render(
-      <QueryClientProvider client={client}>
-        <BoardroomWorkspace />
-      </QueryClientProvider>,
-    );
-    fireEvent.click(
-      await rendered.findByRole("button", {
-        name: "Submit report for review",
-      }),
-    );
-    const shown = await rendered.findByRole("region", {
-      name: "Report for review",
-    });
-    expect(shown.textContent).toContain(text);
-    expect(rendered.queryByRole("table")).toBeNull();
-    expect(posts).toHaveLength(1);
-    fireEvent.click(rendered.getByRole("button", { name: "Accept report v1" }));
-    await waitFor(() => {
-      expect(rendered.container.textContent).toContain("Decision: approve");
-    });
-    act(() => setUiLanguage("bm"));
-    const reportBm = rendered.getByRole("region", {
-      name: "Laporan untuk semakan",
-    });
-    expect(reportBm.textContent).toContain(text);
-    expect(reportBm.textContent).toContain(
-      "tidak membenarkan pelaksanaan atau perbelanjaan",
-    );
-    expect(rendered.container.textContent).toContain("Keputusan: lulus");
-    expect(
-      rendered.queryByRole("region", { name: "Report for review" }),
-    ).toBeNull();
-    expect(posts).toHaveLength(2);
-    expect(posts[1]?.body).toMatchObject({
-      proposalVersion: 1,
-      proposalDigest: report.digest,
-      decision: "approve",
-    });
-    expect(
-      rendered.queryByRole("button", { name: "Unlock execution (once)" }),
-    ).toBeNull();
-  });
+      const client = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      });
+      const rendered = render(
+        <QueryClientProvider client={client}>
+          <BoardroomWorkspace />
+        </QueryClientProvider>,
+      );
+      fireEvent.click(
+        await rendered.findByRole("button", {
+          name: "Submit report for review",
+        }),
+      );
+      const shown = await rendered.findByRole("region", {
+        name: "Report for review",
+      });
+      expect(shown.textContent).toContain(text);
+      expect(rendered.queryByRole("table")).toBeNull();
+      expect(posts).toHaveLength(1);
+      expect(rendered.queryByRole("button", { name: "Amend" })).toBeNull();
+      expect(rendered.getByText(/reject it and leave a reason/)).toBeTruthy();
+      act(() => setUiLanguage("bm"));
+      expect(
+        rendered.getByRole("button", { name: "Terima laporan v1" }),
+      ).toBeTruthy();
+      expect(
+        rendered.queryByRole("button", { name: "Minta pindaan" }),
+      ).toBeNull();
+      expect(
+        rendered.getByText(/nyatakan sebab dalam nota keputusan/),
+      ).toBeTruthy();
+      act(() => setUiLanguage("en"));
+      const decisionNote = "Jumlah perlu disemak semula.";
+      if (choice === "reject") {
+        await userEvent
+          .setup({ document })
+          .type(
+            rendered.getByRole("textbox", { name: "Decision note for v1" }),
+            decisionNote,
+          );
+      }
+      fireEvent.click(
+        rendered.getByRole("button", {
+          name: choice === "approve" ? "Accept report v1" : "Reject",
+        }),
+      );
+      await waitFor(() => {
+        expect(rendered.container.textContent).toContain(`Decision: ${choice}`);
+      });
+      if (choice === "reject") {
+        rendered.unmount();
+        const reopened = render(
+          <QueryClientProvider
+            client={
+              new QueryClient({ defaultOptions: { queries: { retry: false } } })
+            }
+          >
+            <BoardroomWorkspace />
+          </QueryClientProvider>,
+        );
+        expect(await reopened.findByText(decisionNote)).toBeTruthy();
+        expect(reopened.container.textContent).toContain("Decision: reject");
+        expect(reopened.container.textContent).toContain(text);
+        expect(posts[1]?.body).toMatchObject({
+          proposalVersion: 1,
+          proposalDigest: report.digest,
+          decision: "reject",
+          note: decisionNote,
+        });
+        expect(reopened.queryByRole("button", { name: "Amend" })).toBeNull();
+        expect(
+          reopened.queryByRole("button", { name: "Unlock execution (once)" }),
+        ).toBeNull();
+        return;
+      }
+      act(() => setUiLanguage("bm"));
+      const reportBm = rendered.getByRole("region", {
+        name: "Laporan untuk semakan",
+      });
+      expect(reportBm.textContent).toContain(text);
+      expect(reportBm.textContent).toContain(
+        "tidak membenarkan pelaksanaan atau perbelanjaan",
+      );
+      expect(rendered.container.textContent).toContain("Keputusan: lulus");
+      expect(
+        rendered.queryByRole("region", { name: "Report for review" }),
+      ).toBeNull();
+      expect(posts).toHaveLength(2);
+      expect(posts[1]?.body).toMatchObject({
+        proposalVersion: 1,
+        proposalDigest: report.digest,
+        decision: "approve",
+      });
+      expect(
+        rendered.queryByRole("button", { name: "Unlock execution (once)" }),
+      ).toBeNull();
+    },
+  );
 
   test("fails closed on unauthorized/error responses without fabricating mandates or rooms", async () => {
     globalThis.fetch = Object.assign(
