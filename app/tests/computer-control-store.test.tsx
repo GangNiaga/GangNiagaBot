@@ -92,7 +92,7 @@ test("404 stops the 1s poll without showing a reconnecting problem", async () =>
   globalThis.fetch = (async () => {
     reads += 1;
     return new Response(null, { status: 404 });
-  }) as unknown as typeof fetch;
+  }) as typeof fetch;
   const seen: Array<string | null> = [];
   render(<Probe computerId="control-404" seen={seen} />);
   await Bun.sleep(1_500);

@@ -189,4 +189,102 @@ describe("LIVE-02: Native Desktop Pet Overlay", () => {
     expect(quickChatBtn.disabled).toBe(true);
     expect(sent).toHaveLength(0);
   });
+
+  test("keeps working phase on stage when reduced motion is switched On", async () => {
+    const fakeInvoke = async <T,>(
+      cmd: string,
+      args?: Record<string, unknown>,
+    ): Promise<T> => {
+      return undefined as T;
+    };
+
+    globalThis.fetch = Object.assign(
+      async (input: RequestInfo | URL) => {
+        const url = typeof input === "string" ? input : input.toString();
+        if (url === "/api/agents") {
+          return Response.json({
+            agents: [
+              {
+                id: "general-assistant",
+                name: "GangNiaga General Assistant",
+                avatarSeed: "general-assistant",
+                hidden: false,
+              },
+            ],
+          });
+        }
+        if (url === "/api/bots/attention") {
+          return Response.json({
+            bots: [
+              {
+                agentId: "general-assistant",
+                name: "GangNiaga General Assistant",
+                questions: 0,
+                approvals: 0,
+                handoffs: 0,
+                unread: 0,
+                paused: false,
+                notify: "all",
+                items: 0,
+                tasks: { running: 1, ready: 0, failed: 0, needsInput: 0 },
+              },
+            ],
+          });
+        }
+        if (url === "/api/bots/general-assistant/activity") {
+          return Response.json({
+            activity: {
+              inProgress: [
+                {
+                  id: "t1",
+                  title: "Audit",
+                  kind: "routine",
+                  status: "running",
+                  detail: null,
+                  at: new Date().toISOString(),
+                  channelId: null,
+                  needsYou: false,
+                  stoppable: false,
+                  cancellable: false,
+                },
+              ],
+              scheduled: [],
+              onDemand: [],
+              completed: [],
+            },
+          });
+        }
+        return new Response("Not found", { status: 404 });
+      },
+      { preconnect: originalFetch.preconnect },
+    );
+
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const rendered = render(
+      <QueryClientProvider client={client}>
+        <DesktopPetOverlay tauriInvokeOverride={fakeInvoke} />
+      </QueryClientProvider>,
+    );
+
+    await waitFor(() => {
+      expect(rendered.container.textContent).toContain("Tracked work active");
+    });
+
+    const stage = () =>
+      rendered.container.querySelector(
+        ".niaga-living-stage",
+      ) as HTMLElement | null;
+
+    expect(rendered.getByRole("button", { name: "Reduced motion: Off" })).toBeTruthy();
+    expect(stage()?.getAttribute("data-phase")).toBe("working");
+    expect(stage()?.getAttribute("data-reduced-motion")).toBeNull();
+
+    fireEvent.click(rendered.getByRole("button", { name: "Reduced motion: Off" }));
+
+    expect(rendered.getByRole("button", { name: "Reduced motion: On" })).toBeTruthy();
+    expect(stage()?.getAttribute("data-phase")).toBe("working");
+    expect(stage()?.getAttribute("data-reduced-motion")).toBe("true");
+  });
 });

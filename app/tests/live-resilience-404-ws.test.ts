@@ -26,7 +26,7 @@ afterAll(() => GlobalRegistrator.unregister());
 
 test("browserStateQueryOptions returns unavailable on 404 and disables poll", async () => {
   globalThis.fetch = (async () =>
-    new Response(null, { status: 404 })) as unknown as typeof fetch;
+    new Response(null, { status: 404 })) as typeof fetch;
   const opts = browserStateQueryOptions({ poll: true });
   const state = await opts.queryFn?.({} as never);
   expect(state?.available).toBe(false);
@@ -44,14 +44,14 @@ test("browserStateQueryOptions throws on 500", async () => {
     Response.json(
       { error: "Server down" },
       { status: 500 },
-    )) as unknown as typeof fetch;
+    )) as typeof fetch;
   const opts = browserStateQueryOptions();
   await expect(opts.queryFn?.({} as never)).rejects.toThrow("Server down");
 });
 
 test("computerStatusQueryOptions returns absent on 404 and throws on 500", async () => {
   globalThis.fetch = (async () =>
-    new Response(null, { status: 404 })) as unknown as typeof fetch;
+    new Response(null, { status: 404 })) as typeof fetch;
   const okOpts = computerStatusQueryOptions("general-assistant");
   expect(await okOpts.queryFn?.({} as never)).toEqual({
     botId: "general-assistant",
@@ -62,7 +62,7 @@ test("computerStatusQueryOptions returns absent on 404 and throws on 500", async
     Response.json(
       { error: "Status failed" },
       { status: 500 },
-    )) as unknown as typeof fetch;
+    )) as typeof fetch;
   await expect(okOpts.queryFn?.({} as never)).rejects.toThrow("Status failed");
 });
 

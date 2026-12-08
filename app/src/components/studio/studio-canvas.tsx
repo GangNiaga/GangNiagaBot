@@ -427,6 +427,14 @@ export function StudioCanvas({
               setLeftWidthPct((v) => Math.max(MIN_SPLIT_PCT, v - 2));
             if (e.key === "ArrowRight")
               setLeftWidthPct((v) => Math.min(MAX_SPLIT_PCT, v + 2));
+            if (e.key === "Home") {
+              e.preventDefault();
+              setLeftWidthPct(MIN_SPLIT_PCT);
+            }
+            if (e.key === "End") {
+              e.preventDefault();
+              setLeftWidthPct(MAX_SPLIT_PCT);
+            }
           }}
           className="hidden md:block w-1 shrink-0 cursor-col-resize bg-border/60 transition-colors hover:bg-primary/70 focus:bg-primary focus:outline-none"
         />

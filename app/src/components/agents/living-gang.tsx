@@ -117,9 +117,11 @@ function LivingSprite({
 export function LivingCharacter({
   character,
   status,
+  reducedMotion = false,
 }: {
   character: Character;
   status: LivingStatus;
+  reducedMotion?: boolean;
 }) {
   const row = petdexRowFor(status.phase);
   const atlas = asset(`${character.id}-atlas.png`);
@@ -136,6 +138,7 @@ export function LivingCharacter({
     <div
       className="niaga-living-stage"
       data-phase={status.phase}
+      data-reduced-motion={reducedMotion ? "true" : undefined}
       data-petdex-row={PETDEX_ROWS.indexOf(row)}
     >
       {sprite ? (

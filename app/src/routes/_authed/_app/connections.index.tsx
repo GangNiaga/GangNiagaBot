@@ -545,7 +545,7 @@ function ConnectionsPage() {
                   />
                 </InputGroup>
                 <p className="shrink-0 text-xs text-muted-foreground">
-                  {inUse} in use · {rows.length} in all
+                  {inUse} connected · {rows.length} total
                 </p>
               </div>
               {matching.length === 0 ? (

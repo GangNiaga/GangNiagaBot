@@ -150,6 +150,7 @@ function Files({
           {dir !== undefined && (
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <Button
+                type="button"
                 size="sm"
                 variant="outline"
                 onClick={() => setDir(parentFolderOf(dir))}
@@ -158,6 +159,7 @@ function Files({
                 Up
               </Button>
               <Button
+                type="button"
                 size="sm"
                 variant="ghost"
                 onClick={() => setDir(undefined)}

@@ -24,6 +24,7 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { formatHotkey, HOTKEYS } from "@/lib/hotkeys/hotkeys";
 import { SkinPicker } from "@/skins/skin-picker";
+import { appConfig } from "@/lib/generated/application-config";
 
 export const Route = createFileRoute("/_authed/settings/")({
   component: RouteComponent,
@@ -42,7 +43,7 @@ function RouteComponent() {
    */
   return (
     <PageShell
-      description="Set your name, how OpenBot looks, and the instructions every Bot follows."
+      description={`Set your name, how ${appConfig.brand.productName} looks, and the instructions every Bot follows.`}
       title="General"
     >
       {/*
@@ -69,7 +70,7 @@ function RouteComponent() {
             <ItemContent>
               <ItemTitle>Dark theme</ItemTitle>
               <ItemDescription>
-                Use the dark appearance across OpenBot.
+                {`Use the dark appearance across ${appConfig.brand.productName}.`}
               </ItemDescription>
             </ItemContent>
             <ItemActions>

@@ -10,7 +10,7 @@ function DesktopPetRoute() {
   return (
     <PageShell
       title="Desktop Pet Companion"
-      description="Opt-in native Desktop Pet companion bound to authorized Bot status, idle-only roaming, reduced motion, and explicit quick chat."
+      description="Opt-in Desktop Pet companion (native window in Tauri; browser preview in web) bound to authorized Bot status, idle-only roaming, reduced motion, and explicit quick chat."
     >
       <DesktopPetOverlay />
     </PageShell>

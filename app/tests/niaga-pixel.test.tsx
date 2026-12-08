@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import {
@@ -153,4 +155,14 @@ test("dashboard brand renders the six gang portraits with real sources", () => {
   expect(
     view.getByRole("link", { name: "About GANGNIAGA" }).getAttribute("href"),
   ).toBe("/welcome");
+});
+
+test("typography tokens preserve ADR 0007 hierarchy without wildcard pixel-font override", () => {
+  const brandCss = readFileSync(resolve(import.meta.dir, "../src/brand.css"), "utf8");
+  const themeCss = readFileSync(resolve(import.meta.dir, "../src/theme.css"), "utf8");
+  expect(brandCss).not.toContain('"Departure Mono", ui-monospace, monospace !important');
+  expect(brandCss).toContain('--font-heading: "Schibsted Grotesk"');
+  expect(brandCss).toContain('--font-sans: "Inter Variable"');
+  expect(themeCss).toContain('font-family: "Inter Variable"');
+  expect(themeCss).not.toMatch(/body\s*\{[^}]*Departure Mono/s);
 });

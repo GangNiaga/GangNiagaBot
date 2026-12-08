@@ -197,6 +197,92 @@ describe("BoardroomWorkspace (CEO-01 P1–P4 & LIVE-03)", () => {
     expect(decisionBody.proposalDigest).toBe(viewData.proposals[0].digest);
   });
 
+  test("shows loading state while project room tasks fetch is pending", async () => {
+    let resolveTasks: ((value: Response) => void) | null = null;
+    const tasksPromise = new Promise<Response>((resolve) => {
+      resolveTasks = resolve;
+    });
+
+    globalThis.fetch = Object.assign(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = typeof input === "string" ? input : input.toString();
+        const method = init?.method ?? "GET";
+
+        if (url === "/api/ceo/mandates" && method === "GET") {
+          return Response.json({ mandates: [sampleMandateView()] });
+        }
+        if (url === "/api/projects" && method === "GET") {
+          return Response.json({
+            projects: [
+              {
+                id: "m-yt-001",
+                ownerUserId: "dev-local-user",
+                title: "CEO Mandate: YouTube RM0",
+                description: null,
+                status: "open",
+                createdAt: "2026-12-02T10:00:00.000Z",
+                updatedAt: "2026-12-02T10:00:00.000Z",
+              },
+            ],
+          });
+        }
+        if (url === "/api/projects/m-yt-001/tasks" && method === "GET") {
+          return tasksPromise;
+        }
+        if (url === "/api/agents" || url === "/api/bots/attention") {
+          return Response.json(
+            url === "/api/agents" ? { agents: [] } : { bots: [] },
+          );
+        }
+        return new Response("Not found", { status: 404 });
+      },
+      { preconnect: originalFetch.preconnect },
+    );
+
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const rendered = render(
+      <QueryClientProvider client={client}>
+        <BoardroomWorkspace />
+      </QueryClientProvider>,
+    );
+
+    await waitFor(() => {
+      expect(rendered.container.textContent).toContain(
+        "RM5,000/month from YouTube ads with RM0 cash",
+      );
+    });
+
+    expect(rendered.container.textContent).toContain("Project Room Tasks (…)");
+    expect(rendered.container.textContent).toContain("Loading tasks…");
+    expect(rendered.container.textContent).not.toContain("Project Room Tasks (0)");
+
+    resolveTasks!(
+      Response.json({
+        tasks: [
+          {
+            id: "t-yt-001",
+            projectId: "m-yt-001",
+            ownerUserId: "dev-local-user",
+            title: "Mandate Room Task: YouTube RM0",
+            description: null,
+            status: "open",
+            createdAt: "2026-12-02T10:00:00.000Z",
+            updatedAt: "2026-12-02T10:00:00.000Z",
+          },
+        ],
+      }),
+    );
+
+    await waitFor(() => {
+      expect(rendered.container.textContent).toContain("Project Room Tasks (1)");
+    });
+    expect(rendered.container.textContent).toContain(
+      "Mandate Room Task: YouTube RM0",
+    );
+  });
+
   test("fails closed on unauthorized/error responses without fabricating mandates or rooms", async () => {
     globalThis.fetch = Object.assign(
       async (input: RequestInfo | URL) => {

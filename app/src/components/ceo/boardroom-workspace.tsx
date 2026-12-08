@@ -200,12 +200,21 @@ function MandateBoardroomCard({
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Project Room Tasks ({tasksQuery.data?.length ?? 0})
+            Project Room Tasks (
+            {tasksQuery.isPending ? "…" : (tasksQuery.data?.length ?? 0)})
           </h4>
         </div>
-        {tasksQuery.isError ? (
+        {tasksQuery.isPending ? (
+          <p role="status" className="text-xs text-muted-foreground">
+            Loading tasks…
+          </p>
+        ) : tasksQuery.isError ? (
           <p role="status" className="text-xs text-destructive">
             Couldn&apos;t load tasks for this room.
+          </p>
+        ) : (tasksQuery.data ?? []).length === 0 ? (
+          <p className="text-xs text-muted-foreground">
+            No tasks in this room yet.
           </p>
         ) : (
           <ul className="space-y-1 text-xs">

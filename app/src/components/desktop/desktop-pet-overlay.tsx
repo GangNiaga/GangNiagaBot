@@ -353,11 +353,8 @@ export function DesktopPetOverlay({
         </div>
         <LivingCharacter
           character={character}
-          status={
-            reducedMotion && status.phase === "working"
-              ? { ...status, phase: "quiet" }
-              : status
-          }
+          status={status}
+          reducedMotion={reducedMotion}
         />
         <p className="font-mono text-xs text-muted-foreground">
           Roaming: {roamingActive ? "idle-active" : "paused"} • Size:{" "}
