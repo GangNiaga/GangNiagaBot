@@ -167,7 +167,8 @@ type PolicyFromEnterpriseAllowlistInput = {
   environment?: Record<string, string | undefined>;
 };
 
-function isFixtureId(modelId: string): boolean {
+export function isFixtureModelId(modelId?: string): boolean {
+  if (!modelId) return false;
   const normalized = modelId.trim().toLowerCase();
   return normalized === "openai/fixture" || normalized.endsWith("/fixture");
 }
@@ -216,7 +217,7 @@ export function policyFromEnterpriseAllowlist(
   if (isProductionEnvironment(input.environment)) {
     const choices = modelChoices(
       (input.configuredModels ?? []).filter(
-        (model) => model.trim().length > 0 && !isFixtureId(model),
+        (model) => model.trim().length > 0 && !isFixtureModelId(model),
       ),
     );
     if (choices.length === 0) return DENY_ALL_MODEL_POLICY;

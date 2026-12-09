@@ -336,7 +336,7 @@ describe("SEC-01: account-bound key pool and paid-fallback budget isolation", ()
     expect(policy.maxRunCostMinor).toBe(0);
   });
 
-  test("Post-dispatch 4xx abort settles reservation with actualMinor null (status reserved)", async () => {
+  test("Post-dispatch 4xx error settles reservation with actualMinor 0 (status settled)", async () => {
     const { db, inserts, updates } = mockDatabase();
     const fetcher = (async () =>
       new Response("forbidden", { status: 403 })) as unknown as typeof fetch;
@@ -362,10 +362,10 @@ describe("SEC-01: account-bound key pool and paid-fallback budget isolation", ()
       }),
     ).rejects.toThrow();
     expect(inserts).toHaveLength(1);
-    expect(updates[0]).toEqual({ status: "reserved", actualMinor: null });
+    expect(updates[0]).toEqual({ status: "settled", actualMinor: 0 });
   });
 
-  test("Abort error path settles reservation with actualMinor null", async () => {
+  test("Abort error path settles reservation with actualMinor 0 (status settled)", async () => {
     const { db, inserts, updates } = mockDatabase();
     const controller = new AbortController();
     const fetcher = (async () => {
@@ -395,7 +395,7 @@ describe("SEC-01: account-bound key pool and paid-fallback budget isolation", ()
       }),
     ).rejects.toThrow();
     expect(inserts).toHaveLength(1);
-    expect(updates[0]).toEqual({ status: "reserved", actualMinor: null });
+    expect(updates[0]).toEqual({ status: "settled", actualMinor: 0 });
   });
 
   test("Invalid reserveRunBudget inputs reject before DB insert", async () => {

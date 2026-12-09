@@ -202,6 +202,11 @@ import type { TriggerStore } from "./responsibilities/triggers";
 import type { ResponsibilityStore } from "./responsibilities/types";
 import { createRoutineRoutes, type RoutineStore } from "./routines/routes";
 import type { RoutineRunner } from "./routines/runner";
+import {
+  createDrizzleStripeWebhookStore,
+  createStripeWebhookRoutes,
+  type StripeWebhookRouteDeps,
+} from "./routes/stripe-webhook";
 import type { IntentRouter } from "./routing/classify";
 import type { ModelCompleter } from "./routing/model";
 import { createRoutingRoutes } from "./routing/routes";
@@ -535,6 +540,8 @@ export function createApp(
       >;
       webhooks: Parameters<typeof createDeliveryWebhookRoutes>[0];
     };
+    /** Signed Stripe billing webhook ingress (`POST /api/stripe/webhook`). */
+    stripeWebhook?: StripeWebhookRouteDeps;
     memory?: { store: MemoryStore; ingestion: MemoryIngestion };
     proactive?: { store: ProactiveStore; engine: ProactiveEngine };
     /** Started items, each run as a task in a conversation of its own. See tasks/runner.ts. */
@@ -625,6 +632,16 @@ export function createApp(
   profileStore?: ProfileStore,
 ) {
   const app = new Hono<{ Variables: AppVariables }>();
+  // Signed Stripe webhook ingress authenticates via HMAC-SHA256 `Stripe-Signature`
+  // over the raw body rather than browser cookies, so mount it ahead of browser
+  // origin/CSRF guards while preserving rate limiting and safe error handling.
+  const stripeWebhookDeps: StripeWebhookRouteDeps = coworker?.stripeWebhook ?? {
+    ...(attachmentDatabase
+      ? { store: createDrizzleStripeWebhookStore(attachmentDatabase) }
+      : {}),
+  };
+  app.use("/api/stripe/webhook", createApiRateLimiter());
+  app.route("/api/stripe/webhook", createStripeWebhookRoutes(stripeWebhookDeps));
   // First, in every auth mode: a page from another website changes nothing here and opens no socket.
   // See request-trust.ts for what passes and why.
   app.use("/api/*", createOriginGuard(config));

@@ -838,6 +838,27 @@ const resolveDeploymentModelKey = () =>
     environment: process.env,
   });
 
+const resolveDeploymentModelPolicy = async (
+  includeFastModel = false,
+): Promise<AgentModelPolicy | null> => {
+  const controls = enterpriseControls();
+  const snapshot = controls?.snapshot();
+  const fast = includeFastModel
+    ? routingModelFor(runtimeModel, process.env)
+    : undefined;
+  return policyFromEnterpriseAllowlist({
+    controlsInstalled: Boolean(controls),
+    snapshotLoaded: Boolean(snapshot),
+    allowlist: snapshot?.settings.modelAllowlist,
+    configuredModels: [
+      `${runtimeModel.provider}/${runtimeModel.defaultModel}`,
+      ...(fast ? [`${runtimeModel.provider}/${fast}`] : []),
+    ],
+    singleUser: config.singleUser,
+    environment: process.env,
+  });
+};
+
 /**
  * Pass one of tool selection, on the model the built-in Bots run on: their key, or their plan's
  * harness. See `createSkillChooser`. Built once rather than per request, because it holds nothing
@@ -846,6 +867,9 @@ const resolveDeploymentModelKey = () =>
 const chooseSkills = createSkillChooser(
   runtimeModel,
   resolveDeploymentModelKey,
+  undefined,
+  undefined,
+  () => resolveDeploymentModelPolicy(false),
 );
 
 /**
@@ -856,6 +880,7 @@ const chooseSkills = createSkillChooser(
 const reviewActions = createModelCompleter({
   model: runtimeModel,
   resolveApiKey: resolveDeploymentModelKey,
+  resolveModelPolicy: () => resolveDeploymentModelPolicy(false),
 });
 
 /**
@@ -867,6 +892,7 @@ const reviewActions = createModelCompleter({
 const writeBoundaries = createModelCompleter({
   model: runtimeModel,
   resolveApiKey: resolveDeploymentModelKey,
+  resolveModelPolicy: () => resolveDeploymentModelPolicy(false),
   timeoutMs: 45_000,
   // Room for the thinking a current Claude model does before it answers, which counts against it.
   maxTokens: 16_000,
@@ -880,6 +906,7 @@ const writeBoundaries = createModelCompleter({
 const askTheAuditTrail = createModelCompleter({
   model: runtimeModel,
   resolveApiKey: resolveDeploymentModelKey,
+  resolveModelPolicy: () => resolveDeploymentModelPolicy(false),
   timeoutMs: 45_000,
   maxTokens: 16_000,
 });
@@ -888,6 +915,7 @@ const askTheAuditTrail = createModelCompleter({
 const readWhatIfQuestions = createModelCompleter({
   model: runtimeModel,
   resolveApiKey: resolveDeploymentModelKey,
+  resolveModelPolicy: () => resolveDeploymentModelPolicy(false),
   timeoutMs: 45_000,
   maxTokens: 16_000,
 });
@@ -1586,22 +1614,7 @@ const intentRouter = createIntentRouter({
      * form so the gate can compare it with the model the deployment asks for; `accountId` is a
      * placeholder here because this policy is a gate on the model, not a credential binding.
      */
-    resolveModelPolicy: async (): Promise<AgentModelPolicy | null> => {
-      const controls = enterpriseControls();
-      const snapshot = controls?.snapshot();
-      const fast = routingModelFor(runtimeModel, process.env);
-      return policyFromEnterpriseAllowlist({
-        controlsInstalled: Boolean(controls),
-        snapshotLoaded: Boolean(snapshot),
-        allowlist: snapshot?.settings.modelAllowlist,
-        configuredModels: [
-          `${runtimeModel.provider}/${runtimeModel.defaultModel}`,
-          ...(fast ? [`${runtimeModel.provider}/${fast}`] : []),
-        ],
-        singleUser: config.singleUser,
-        environment: process.env,
-      });
-    },
+    resolveModelPolicy: () => resolveDeploymentModelPolicy(true),
   }),
 });
 

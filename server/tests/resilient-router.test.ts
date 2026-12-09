@@ -1,10 +1,10 @@
 import { describe, expect, it } from "bun:test";
 import type { AgentModelPolicy } from "../src/routing/model-policy";
 import type { ModelSpec1M } from "../src/routing/resilient-router";
+import { isFixtureModelId } from "../src/routing/model-policy";
 import {
   CredentialKeyPool,
   isFailoverEligible,
-  isFixtureModelId,
   ResilientModelRouter,
 } from "../src/routing/resilient-router";
 
@@ -388,9 +388,55 @@ describe("Resilient 1M Model Router V2 & Anti-Model Sampah Quality Gate", () => 
         maxRunCostMinor: 0,
         currency: "USD",
       };
-      await expect(
-        router.complete({ prompt: "hello", policy }),
-      ).rejects.toThrow("All resilient model tiers exhausted");
+    await expect(
+      router.complete({ prompt: "hello", policy }),
+    ).rejects.toThrow("All resilient model tiers exhausted");
+  });
+
+  it("never routes to paid tier-4 when allowPaidFallback true but maxRunCostMinor is 0", async () => {
+    const pool = new CredentialKeyPool();
+    pool.hydrateFromEnvironment({ ANTHROPIC_API_KEY: "an-1" });
+    const attempted: string[] = [];
+    const fetcher = (async (_url: string | URL | Request, init?: RequestInit) => {
+      const body = init?.body ? JSON.parse(String(init.body)) : {};
+      attempted.push(String(body.model));
+      return new Response("down", { status: 503 });
+    }) as unknown as typeof fetch;
+    const router = new ResilientModelRouter(pool, {
+      fetcher,
+      enableDailyRefresh: false,
     });
+    const policy: AgentModelPolicy = {
+      primary: { accountId: "acc-001", modelId: "claude-3-5-sonnet-20241022" },
+      fallbacks: [],
+      allowPaidFallback: true,
+      maxRunCostMinor: 0,
+      currency: "USD",
+    };
+    await expect(
+      router.complete({ prompt: "hello", policy }),
+    ).rejects.toThrow("exhausted");
+    // No budget => paid tier 4 must never be attempted
+    expect(attempted).not.toContain("claude-3-5-sonnet-20241022");
+  });
+
+  it("allowedModelIds in provider/model format matches bare Tier 1 spec", async () => {
+    const pool = new CredentialKeyPool();
+    pool.hydrateFromEnvironment({ GEMINI_API_KEY: "gemini-1" });
+    const fetcher = (async () =>
+      Response.json({
+        choices: [{ message: { content: "ok" } }],
+      })) as unknown as typeof fetch;
+    const router = new ResilientModelRouter(pool, {
+      fetcher,
+      enableDailyRefresh: false,
+    });
+    const res = await router.complete({
+      prompt: "hello",
+      allowedModelIds: ["gemini/gemini-2.5-flash"],
+    });
+    expect(res.content).toBe("ok");
+    expect(res.modelUsed).toBe("gemini-2.5-flash");
+  });
   });
 });

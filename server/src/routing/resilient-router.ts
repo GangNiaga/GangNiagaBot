@@ -18,17 +18,22 @@ import {
 import {
   type AgentModelPolicy,
   availableModelChoices,
+  isFixtureModelId,
   isProductionEnvironment,
   type ModelChoice,
 } from "./model-policy";
 
 export type ModelPoolStrategy = "least_used" | "round_robin";
 
-export type ModelFallbackReason =
-  | "primary_unavailable"
-  | "fallback_used"
-  | "budget_exceeded"
-  | "unknown_error";
+export type ModelTokenUsage = {
+  inputTokens: number;
+  outputTokens: number;
+};
+
+export type ModelPricingMinorPerMillion = {
+  inputMinorPerMillion: number;
+  outputMinorPerMillion: number;
+};
 
 export type KeyPoolItem = {
   accountId?: string;
@@ -64,6 +69,7 @@ export type ModelSpec1M = {
   description: string;
   isSubagentEligible: boolean;
   quality: ModelQualityScore;
+  pricing?: ModelPricingMinorPerMillion;
   lastVerifiedAt: number;
   status: "active" | "degraded" | "deprecated";
 };
@@ -255,15 +261,63 @@ export const CANONICAL_FLAGSHIP_FREE_MODELS: ModelSpec1M[] = [
       supportsToolCalling: true,
       minContextWindow: 200_000,
     },
+    pricing: {
+      inputMinorPerMillion: 300,
+      outputMinorPerMillion: 1500,
+    },
     lastVerifiedAt: Date.now(),
     status: "active",
   },
 ];
 
-export function isFixtureModelId(modelId?: string): boolean {
-  if (!modelId) return false;
-  const normalized = modelId.trim().toLowerCase();
-  return normalized === "openai/fixture" || normalized.endsWith("/fixture");
+const DEFAULT_PAID_PRICING_MINOR_PER_MILLION: ModelPricingMinorPerMillion = {
+  inputMinorPerMillion: 300,
+  outputMinorPerMillion: 1500,
+};
+
+/**
+ * Compute run cost in minor currency units from model pricing and provider token usage.
+ * Free/local tiers deterministically settle at `0`. Paid tiers compute from token usage
+ * and return `null` only when usage is genuinely absent (leaving reservation open for reconciliation).
+ */
+export function computeRunCostMinor(
+  modelSpec: Pick<ModelSpec1M, "tier" | "provider" | "pricing">,
+  usage?: ModelTokenUsage | null,
+): number | null {
+  const pricing = modelSpec.pricing;
+  const isPaid =
+    modelSpec.tier === 4 ||
+    (pricing !== undefined &&
+      (pricing.inputMinorPerMillion > 0 || pricing.outputMinorPerMillion > 0));
+
+  if (!isPaid || modelSpec.provider === "ollama") {
+    return 0;
+  }
+
+  if (!usage) {
+    return null;
+  }
+
+  const inputTokens =
+    Number.isFinite(usage.inputTokens) && usage.inputTokens > 0
+      ? usage.inputTokens
+      : 0;
+  const outputTokens =
+    Number.isFinite(usage.outputTokens) && usage.outputTokens > 0
+      ? usage.outputTokens
+      : 0;
+
+  if (inputTokens === 0 && outputTokens === 0) {
+    return 0;
+  }
+
+  const rates = pricing ?? DEFAULT_PAID_PRICING_MINOR_PER_MILLION;
+  const rawMinor =
+    (inputTokens * rates.inputMinorPerMillion +
+      outputTokens * rates.outputMinorPerMillion) /
+    1_000_000;
+  const rounded = Math.ceil(rawMinor);
+  return Number.isSafeInteger(rounded) && rounded >= 0 ? rounded : null;
 }
 
 export class CredentialKeyPool {
@@ -690,11 +744,14 @@ export class ResilientModelRouter {
       );
     }
 
-    const paidAllowed =
-      allowPaidFallbackOption ??
-      (policy?.allowPaidFallback === true &&
-        Number.isSafeInteger(policy.maxRunCostMinor) &&
-        policy.maxRunCostMinor > 0);
+    const policyAllowsPaid =
+      policy?.allowPaidFallback === true &&
+      Number.isSafeInteger(policy.maxRunCostMinor) &&
+      policy.maxRunCostMinor > 0;
+    const paidAllowed = policy
+      ? (allowPaidFallbackOption ?? true) && policyAllowsPaid
+      : allowPaidFallbackOption === true &&
+        !isProductionEnvironment(this.environment);
 
     // SEC-01: reserve budget before any model call when a policy with a cost cap exists.
     // Fail-closed: if we cannot reserve, no model call happens.
@@ -716,6 +773,9 @@ export class ResilientModelRouter {
       budgetDatabase = database;
     }
 
+    const matchesModelId = (spec: ModelSpec1M, id: string): boolean =>
+      spec.id === id || `${spec.provider}/${spec.id}` === id;
+
     const eligible = this.getEligibleModels(
       paidAllowed ? [1, 2, 3, 4] : [1, 2, 3],
       forSubagent,
@@ -723,7 +783,7 @@ export class ResilientModelRouter {
     const candidates: { modelSpec: ModelSpec1M; accountId?: string }[] = [];
     if (policy) {
       for (const choice of availableModelChoices(policy, failedChoices)) {
-        const modelSpec = eligible.find((spec) => spec.id === choice.modelId);
+        const modelSpec = eligible.find((spec) => matchesModelId(spec, choice.modelId));
         if (modelSpec)
           candidates.push({ modelSpec, accountId: choice.accountId });
       }
@@ -740,141 +800,142 @@ export class ResilientModelRouter {
       const allowed = new Set(allowedModelIds);
       for (let index = candidates.length - 1; index >= 0; index -= 1) {
         const candidate = candidates[index];
-        if (candidate && !allowed.has(candidate.modelSpec.id)) {
+        if (
+          candidate &&
+          !allowed.has(candidate.modelSpec.id) &&
+          !allowed.has(`${candidate.modelSpec.provider}/${candidate.modelSpec.id}`)
+        ) {
           candidates.splice(index, 1);
         }
       }
     }
     let lastError: Error | null = null;
     let previousFailedModel: { id: string; reason: string } | null = null;
+    let budgetSettled = false;
+    let paidTierDispatched = false;
 
-    for (const { modelSpec, accountId } of candidates) {
-      signal?.throwIfAborted();
-
-      const maxKeyAttempts =
-        modelSpec.provider === "ollama" && !policy
-          ? 1
-          : Math.max(
-              1,
-              this.keyPool.getAvailableKeyCount(modelSpec.provider, accountId),
-            );
-
-      let modelAttempted = false;
-      let modelFailedReason: string | null = null;
-
-      for (let keyAttempt = 0; keyAttempt < maxKeyAttempts; keyAttempt++) {
+    try {
+      for (const { modelSpec, accountId } of candidates) {
         signal?.throwIfAborted();
-        const keyItem =
+
+        const maxKeyAttempts =
           modelSpec.provider === "ollama" && !policy
-            ? { key: "ollama" }
-            : this.keyPool.acquireKey(modelSpec.provider, accountId);
+            ? 1
+            : Math.max(
+                1,
+                this.keyPool.getAvailableKeyCount(
+                  modelSpec.provider,
+                  accountId,
+                ),
+              );
 
-        if (!keyItem) {
-          break;
-        }
+        let modelAttempted = false;
+        let modelFailedReason: string | null = null;
 
-        if (previousFailedModel && !modelAttempted) {
-          this.recordFailover(
-            previousFailedModel.id,
-            modelSpec.id,
-            previousFailedModel.reason,
-          );
-        }
-        modelAttempted = true;
+        for (let keyAttempt = 0; keyAttempt < maxKeyAttempts; keyAttempt++) {
+          signal?.throwIfAborted();
+          const keyItem =
+            modelSpec.provider === "ollama" && !policy
+              ? { key: "ollama" }
+              : this.keyPool.acquireKey(modelSpec.provider, accountId);
 
-        try {
-          const result = await this.callModel(
-            modelSpec,
-            keyItem?.key ?? "",
-            prompt,
-            systemPrompt,
-            timeoutMs,
-            signal,
-            schema,
-          );
-          if (keyItem && modelSpec.provider !== "ollama") {
-            this.keyPool.recordSuccess(keyItem as KeyPoolItem);
+          if (!keyItem) {
+            break;
           }
-          if (reservationId && budgetDatabase) {
-            await settleRunBudget(budgetDatabase, {
-              reservationId,
-              actualMinor: null,
-            });
+
+          if (previousFailedModel && !modelAttempted) {
+            this.recordFailover(
+              previousFailedModel.id,
+              modelSpec.id,
+              previousFailedModel.reason,
+            );
           }
-          return {
-            content: result,
-            modelUsed: modelSpec.id,
-            tierUsed: modelSpec.tier,
-            contextWindow: modelSpec.contextWindow,
-          };
-        } catch (err: unknown) {
-          if (signal?.aborted) {
+          modelAttempted = true;
+
+          try {
+            if (modelSpec.tier === 4) paidTierDispatched = true;
+            const result = await this.callModel(
+              modelSpec,
+              keyItem?.key ?? "",
+              prompt,
+              systemPrompt,
+              timeoutMs,
+              signal,
+              schema,
+            );
+            if (keyItem && modelSpec.provider !== "ollama") {
+              this.keyPool.recordSuccess(keyItem as KeyPoolItem);
+            }
             if (reservationId && budgetDatabase) {
+              budgetSettled = true;
+              const actualMinor = computeRunCostMinor(modelSpec, result.usage);
               await settleRunBudget(budgetDatabase, {
                 reservationId,
-                actualMinor: null,
-              }).catch(() => undefined);
+                actualMinor,
+              });
             }
-            throw err;
-          }
-          const errObj = err instanceof Error ? err : new Error(String(err));
-          lastError = errObj;
-          const rawStatus = Number((err as { status?: unknown })?.status);
-          const status =
-            Number.isFinite(rawStatus) && rawStatus > 0 ? rawStatus : 500;
-          const message = errObj.message;
-
-          const isRateLimited =
-            status === 429 || message.toLowerCase().includes("rate limit");
-          if (keyItem && modelSpec.provider !== "ollama" && isRateLimited) {
-            this.keyPool.recordRateLimit(keyItem as KeyPoolItem, 60_000);
-          }
-
-          if (!isFailoverEligible(status, message)) {
-            if (reservationId && budgetDatabase) {
-              await settleRunBudget(budgetDatabase, {
-                reservationId,
-                actualMinor: null,
-              }).catch(() => undefined);
+            return {
+              content: result.content,
+              modelUsed: modelSpec.id,
+              tierUsed: modelSpec.tier,
+              contextWindow: modelSpec.contextWindow,
+            };
+          } catch (err: unknown) {
+            if (signal?.aborted) {
+              throw err;
             }
-            throw errObj;
+            const errObj = err instanceof Error ? err : new Error(String(err));
+            lastError = errObj;
+            const rawStatus = Number((err as { status?: unknown })?.status);
+            const status =
+              Number.isFinite(rawStatus) && rawStatus > 0 ? rawStatus : 500;
+            const message = errObj.message;
+
+            const isRateLimited =
+              status === 429 || message.toLowerCase().includes("rate limit");
+            if (keyItem && modelSpec.provider !== "ollama" && isRateLimited) {
+              this.keyPool.recordRateLimit(keyItem as KeyPoolItem, 60_000);
+            }
+
+            if (!isFailoverEligible(status, message)) {
+              throw errObj;
+            }
+
+            modelFailedReason = isRateLimited
+              ? "rate_limit_429"
+              : `http_${status}`;
+
+            // Rotate to another available key for the same provider on 429 before failing over models
+            if (
+              isRateLimited &&
+              modelSpec.provider !== "ollama" &&
+              keyAttempt + 1 < maxKeyAttempts &&
+              this.keyPool.getAvailableKeyCount(modelSpec.provider, accountId) >
+                0
+            ) {
+              continue;
+            }
+
+            break;
           }
+        }
 
-          modelFailedReason = isRateLimited
-            ? "rate_limit_429"
-            : `http_${status}`;
-
-          // Rotate to another available key for the same provider on 429 before failing over models
-          if (
-            isRateLimited &&
-            modelSpec.provider !== "ollama" &&
-            keyAttempt + 1 < maxKeyAttempts &&
-            this.keyPool.getAvailableKeyCount(modelSpec.provider, accountId) > 0
-          ) {
-            continue;
-          }
-
-          break;
+        if (modelAttempted && modelFailedReason) {
+          previousFailedModel = { id: modelSpec.id, reason: modelFailedReason };
         }
       }
 
-      if (modelAttempted && modelFailedReason) {
-        previousFailedModel = { id: modelSpec.id, reason: modelFailedReason };
+      throw new Error(
+        `All resilient model tiers exhausted. Last error: ${lastError?.message || "No models available in pool"}`,
+      );
+    } finally {
+      if (reservationId && budgetDatabase && !budgetSettled && !paidTierDispatched) {
+        await settleRunBudget(budgetDatabase, {
+          reservationId,
+          actualMinor: 0,
+        }).catch(() => undefined);
       }
     }
-
-    // The run ended without a known cost. The reservation stays open for reconciliation rather
-    // than being written off: a reserved run that never reports a cost is not a free run.
-    if (reservationId && budgetDatabase) {
-      await settleRunBudget(budgetDatabase, {
-        reservationId,
-        actualMinor: null,
-      }).catch(() => undefined);
-    }
-
-    throw new Error(
-      `All resilient model tiers exhausted. Last error: ${lastError?.message || "No models available in pool"}`,
-    );
   }
 
   private recordFailover(
@@ -901,7 +962,7 @@ export class ResilientModelRouter {
     timeoutMs: number,
     signal?: AbortSignal,
     schema?: Record<string, unknown>,
-  ): Promise<string> {
+  ): Promise<{ content: string; usage?: ModelTokenUsage }> {
     const controller = new AbortController();
     let timedOut = false;
     const timer = setTimeout(() => {
@@ -980,6 +1041,12 @@ export class ResilientModelRouter {
       const data = (await response.json()) as {
         choices?: { message?: { content?: unknown } }[];
         content?: { type?: string; text?: unknown }[];
+        usage?: {
+          prompt_tokens?: unknown;
+          completion_tokens?: unknown;
+          input_tokens?: unknown;
+          output_tokens?: unknown;
+        };
       };
       const content = isAnthropic
         ? data.content
@@ -993,7 +1060,33 @@ export class ResilientModelRouter {
         );
       }
 
-      return content;
+      const rawInput = isAnthropic
+        ? data.usage?.input_tokens
+        : (data.usage?.prompt_tokens ?? data.usage?.input_tokens);
+      const rawOutput = isAnthropic
+        ? data.usage?.output_tokens
+        : (data.usage?.completion_tokens ?? data.usage?.output_tokens);
+      const inputTokens =
+        typeof rawInput === "number" &&
+        Number.isFinite(rawInput) &&
+        rawInput >= 0
+          ? rawInput
+          : null;
+      const outputTokens =
+        typeof rawOutput === "number" &&
+        Number.isFinite(rawOutput) &&
+        rawOutput >= 0
+          ? rawOutput
+          : null;
+      const usage: ModelTokenUsage | undefined =
+        inputTokens !== null || outputTokens !== null
+          ? {
+              inputTokens: inputTokens ?? 0,
+              outputTokens: outputTokens ?? 0,
+            }
+          : undefined;
+
+      return { content, usage };
     } catch (err) {
       if (timedOut && !signal?.aborted) {
         const timeoutErr = new Error(

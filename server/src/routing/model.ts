@@ -4,9 +4,13 @@ import {
   type AgentModelPolicy,
   availableModelChoices,
   isProductionEnvironment,
+  isFixtureModelId,
   type ModelChoice,
 } from "./model-policy";
-import { isFailoverEligible, isFixtureModelId } from "./resilient-router";
+import {
+  globalResilientRouter,
+  isFailoverEligible,
+} from "./resilient-router";
 
 /**
  * One model call on the deployment's own model, for the router, the approval reviewer and the tool
@@ -146,6 +150,24 @@ export function createModelCompleter(deps: {
     signal?.throwIfAborted();
     const key = await deps.resolveApiKey();
     signal?.throwIfAborted();
+    const completeWithFallback = () =>
+      globalResilientRouter.complete({
+        prompt,
+        signal,
+        schema: options?.schema?.schema,
+        timeoutMs,
+        ...(allowedModelIds ? { allowedModelIds } : {}),
+        ...(deps.failedChoices ? { failedChoices: deps.failedChoices } : {}),
+        ...(resolvedPolicy
+          ? {
+              policy: resolvedPolicy,
+              allowPaidFallback:
+                resolvedPolicy.allowPaidFallback === true &&
+                Number.isSafeInteger(resolvedPolicy.maxRunCostMinor) &&
+                resolvedPolicy.maxRunCostMinor > 0,
+            }
+          : {}),
+      });
     if (!key) {
       if (
         isFixtureModelId(deps.model.defaultModel) ||
@@ -155,18 +177,7 @@ export function createModelCompleter(deps: {
         throw new ModelNotConfiguredError();
       }
       try {
-        const { globalResilientRouter } = await import("./resilient-router");
-        const res = await globalResilientRouter.complete({
-          prompt,
-          signal,
-          schema: options?.schema?.schema,
-          timeoutMs,
-          ...(allowedModelIds ? { allowedModelIds } : {}),
-          ...(deps.failedChoices ? { failedChoices: deps.failedChoices } : {}),
-          ...(resolvedPolicy
-            ? { allowPaidFallback: resolvedPolicy.allowPaidFallback === true }
-            : {}),
-        });
+        const res = await completeWithFallback();
         return res.content;
       } catch {
         throw new ModelNotConfiguredError();
@@ -192,18 +203,7 @@ export function createModelCompleter(deps: {
         throw new Error(`router model answered ${response?.status}`);
       }
       try {
-        const { globalResilientRouter } = await import("./resilient-router");
-        const res = await globalResilientRouter.complete({
-          prompt,
-          signal,
-          schema: options?.schema?.schema,
-          timeoutMs,
-          ...(allowedModelIds ? { allowedModelIds } : {}),
-          ...(deps.failedChoices ? { failedChoices: deps.failedChoices } : {}),
-          ...(resolvedPolicy
-            ? { allowPaidFallback: resolvedPolicy.allowPaidFallback === true }
-            : {}),
-        });
+        const res = await completeWithFallback();
         return res.content;
       } catch {
         throw new Error(`router model answered ${response?.status}`);
@@ -307,12 +307,14 @@ export function createSkillChooser(
   resolveApiKey: () => Promise<string | null>,
   modelPolicy?: AgentModelPolicy,
   failedChoices?: ModelChoice[],
+  resolveModelPolicy?: () => Promise<AgentModelPolicy | null>,
 ): (prompt: string, signal?: AbortSignal) => Promise<string> {
   const complete = createModelCompleter({
     model,
     resolveApiKey,
     modelPolicy,
     failedChoices,
+    resolveModelPolicy,
   });
   /*
    * Why it could not choose, in the log, once for each reason. The run carries on with every tool

@@ -26,6 +26,7 @@ describe("the provider registry", () => {
     expect(MODEL_PROVIDERS.openai.keyVariable).toBe("OPENAI_API_KEY");
     expect(MODEL_PROVIDERS.anthropic.keyVariable).toBe("ANTHROPIC_API_KEY");
     expect(MODEL_PROVIDERS.google.keyVariable).toBe("GOOGLE_API_KEY");
+    expect(MODEL_PROVIDERS.nvidia.keyVariable).toBe("NVIDIA_API_KEY");
   });
 
   test("each provider names the variable its endpoint override arrives in", () => {
@@ -36,18 +37,23 @@ describe("the provider registry", () => {
     expect(MODEL_PROVIDERS.google.baseUrlVariable).toBe(
       "GOOGLE_GENERATIVE_AI_BASE_URL",
     );
+    expect(MODEL_PROVIDERS.nvidia.baseUrlVariable).toBe("NVIDIA_BASE_URL");
   });
 
   test("each provider has a model to run when none was configured", () => {
     expect(MODEL_PROVIDERS.openai.defaultModel).toBe("gpt-5.5");
     expect(MODEL_PROVIDERS.anthropic.defaultModel).toBe("claude-sonnet-5-5");
     expect(MODEL_PROVIDERS.google.defaultModel).toBe("gemini-2.5-flash");
+    expect(MODEL_PROVIDERS.nvidia.defaultModel).toBe(
+      "nemotron-3.5-lightning-30b-a3b",
+    );
   });
 
   test("each provider has a name to be refused by", () => {
     expect(MODEL_PROVIDERS.openai.label).toBe("OpenAI");
     expect(MODEL_PROVIDERS.anthropic.label).toBe("Anthropic");
     expect(MODEL_PROVIDERS.google.label).toBe("Google");
+    expect(MODEL_PROVIDERS.nvidia.label).toBe("NVIDIA");
   });
 });
 
