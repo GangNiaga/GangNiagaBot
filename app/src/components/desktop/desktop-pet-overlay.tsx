@@ -59,10 +59,13 @@ export function canRoamNow(input: {
 
 export function DesktopPetOverlay({
   onSendAuthorizedChat,
+  onActiveAgentChange,
   tauriInvokeOverride,
 }: {
   /** Called ONLY when the user explicitly clicks Send in the quick composer. */
   onSendAuthorizedChat?: (agentId: string, text: string) => Promise<void>;
+  /** Reports the id of the currently matched authorized Bot profile (or undefined). */
+  onActiveAgentChange?: (agentId: string | undefined) => void;
   /** Optional test hook for native Tauri IPC verification. */
   tauriInvokeOverride?: TauriInvoke | null;
 }) {
@@ -100,6 +103,10 @@ export function DesktopPetOverlay({
             !p.hidden,
         )
       : undefined;
+
+  useEffect(() => {
+    onActiveAgentChange?.(matchedProfile?.id);
+  }, [matchedProfile?.id, onActiveAgentChange]);
 
   const activity = useQuery({
     ...botActivityQueryOptions(matchedProfile?.id ?? ""),

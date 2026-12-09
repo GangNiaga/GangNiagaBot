@@ -10,7 +10,11 @@
       "destination": "https://api.gangniaga.my/api/:path*"
     },
     {
-      "source": "/((?!api(?:/|$)).*)",
+      "source": "/mcp/:path*",
+      "destination": "https://api.gangniaga.my/mcp/:path*"
+    },
+    {
+      "source": "/((?!api(?:/|$)|mcp(?:/|$)).*)",
       "destination": "/index.html"
     }
   ]

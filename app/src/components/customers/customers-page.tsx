@@ -1,17 +1,16 @@
-import { useState, useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useAccessContext } from "@/lib/use-access-context";
 import {
   mutateCreateCustomer,
   queryListCustomers,
 } from "@/lib/customers/queries";
 import {
-  findCustomersWithDuplicates,
-  proposeCustomerMerge,
   applyCustomerMerge,
-  linkCustomerToPayment,
+  findCustomersWithDuplicates,
   getCustomerMergeLineage,
+  linkCustomerToPayment,
+  proposeCustomerMerge,
 } from "@/lib/customers/service";
 import type {
   CustomerMergeLineage,
@@ -19,6 +18,7 @@ import type {
   DuplicateCheckResult,
   PaymentReference,
 } from "@/lib/customers/types";
+import { useAccessContext } from "@/lib/use-access-context";
 
 function getCustomerId(record: CustomerRecord): string {
   return record.customerId || record.id || "";
@@ -461,14 +461,11 @@ export function CustomersPage() {
                   ? mergeProposal.conflicts.join(", ")
                   : "None"}
               </p>
-              <Button
-                onClick={() => void handleApplyMerge()}
-                disabled={
-                  mergeProposal.conflicts.length > 0 ||
-                  isSubmitting ||
-                  mergeApplied
-                }
-              >
+              {/* Backend does not support applying a merge: merge proposal and
+                lineage storage is not implemented (server throws
+                CustomerFeatureUnavailableError). Keep the button honest by
+                leaving it disabled rather than pretending the action works. */}
+              <Button onClick={() => void handleApplyMerge()} disabled={true}>
                 Apply Merge (requires review)
               </Button>
               {mergeApplied ? (

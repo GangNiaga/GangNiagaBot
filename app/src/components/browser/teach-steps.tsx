@@ -1,17 +1,18 @@
 import type { BrowserApiState } from "@openbot/shared/openbot-browser";
+import { useMutation } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { type ReactNode, useEffect, useState } from "react";
 import {
   IconArrowLeft,
   IconPlayerRecordFilled,
 } from "@/components/edition/niaga-icons";
-import { useMutation } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { type ReactNode, useEffect, useState } from "react";
 import { PageRows } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Item, ItemContent, ItemMedia } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
 import { openBrowserMutationOptions } from "@/lib/browser/mutations";
+import { useUiLanguage } from "@/lib/ui-language";
 import { cn } from "@/lib/utils";
 import { queryClient } from "@/query-client";
 import {
@@ -63,6 +64,8 @@ export function TeachSteps({ state }: { state: BrowserApiState }) {
   const choice = useNarrationChoice();
   const recording = useRecording(state, choice, {}, { opens: true });
   const show = useMutation(openBrowserMutationOptions(queryClient));
+  const bm = useUiLanguage() === "bm";
+  const t = (en: string, ms: string) => (bm ? ms : en);
   const live = recording.phase !== "idle";
   const [step, setStep] = useState<Step>(() =>
     live || recording.stopped ? 3 : introduced() ? 2 : 1,
@@ -219,7 +222,7 @@ export function TeachSteps({ state }: { state: BrowserApiState }) {
   }
 
   return (
-    <section aria-label="Teach a Bot" className="mt-6">
+    <section aria-label={t("Teach a Bot", "Ajar Bot")} className="mt-6">
       <div className="teach-stage relative flex min-h-[26rem] flex-col overflow-hidden rounded-2xl">
         <StepDots step={shown} />
         {body}

@@ -145,7 +145,9 @@ export function SkillCatalogue({
               summary={e.summary}
               mark={<IconBook className="size-5" />}
               render={
-                e.slug && !saved ? (
+                saved ? (
+                  <div aria-disabled="true" />
+                ) : e.slug ? (
                   <button type="button" onClick={() => onSelect(e.slug)} />
                 ) : (
                   // biome-ignore lint/a11y/useAnchorContent: ConnectionTile injects accessible title and summary children via Base UI render prop
@@ -153,13 +155,19 @@ export function SkillCatalogue({
                 )
               }
               action={
-                <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">
-                  {saved
-                    ? t("Saved", "Disimpan")
-                    : e.slug
-                      ? t("Customize", "Sesuaikan")
-                      : t("Source", "Sumber")}
-                </span>
+                saved ? (
+                  <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+                    {t("Saved", "Disimpan")}
+                  </span>
+                ) : e.slug ? (
+                  <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">
+                    {t("Customize", "Sesuaikan")}
+                  </span>
+                ) : (
+                  <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">
+                    {t("Source", "Sumber")}
+                  </span>
+                )
               }
             />
           );
