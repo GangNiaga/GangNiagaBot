@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import type { AgentModelPolicy } from "../src/routing/model-policy";
-import type { ModelSpec1M } from "../src/routing/resilient-router";
 import { isFixtureModelId } from "../src/routing/model-policy";
+import type { ModelSpec1M } from "../src/routing/resilient-router";
 import {
   CredentialKeyPool,
   isFailoverEligible,

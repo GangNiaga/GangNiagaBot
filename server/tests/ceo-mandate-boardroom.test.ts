@@ -7,8 +7,6 @@ import {
 import { Hono, type MiddlewareHandler } from "hono";
 import type { AppVariables } from "../src/auth/guards";
 import { createCeoMandateRoutes } from "../src/tasks/projects/ceo-mandate";
-import { createProjectRoutes } from "../src/tasks/projects/routes";
-import { projectMessageEventId } from "../src/tasks/projects/store";
 import {
   type Attachment,
   type CreateAttachmentInput,
@@ -23,6 +21,8 @@ import {
   type UpdateProjectInput,
   type UpdateTaskInput,
 } from "../src/tasks/projects/contracts";
+import { createProjectRoutes } from "../src/tasks/projects/routes";
+import { projectMessageEventId } from "../src/tasks/projects/store";
 
 function createInMemoryProjectStore(): ProjectStore {
   const projects = new Map<string, Project & { idempotencyKey?: string }>();

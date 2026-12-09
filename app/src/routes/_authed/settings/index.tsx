@@ -23,10 +23,10 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { UiLanguageSelect } from "@/components/ui-language-select";
+import { appConfig } from "@/lib/generated/application-config";
 import { formatHotkey, HOTKEYS } from "@/lib/hotkeys/hotkeys";
 import { useUiLanguage } from "@/lib/ui-language";
 import { SkinPicker } from "@/skins/skin-picker";
-import { appConfig } from "@/lib/generated/application-config";
 
 export const Route = createFileRoute("/_authed/settings/")({
   component: RouteComponent,

@@ -1,4 +1,4 @@
-import { test, expect } from "bun:test";
+import { expect, test } from "bun:test";
 import { createRequire } from "node:module";
 import jsQR from "jsqr";
 import QR from "./qr-entry.js";

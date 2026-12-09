@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test";
 import type { Database } from "../src/db/client";
 import type { AgentModelPolicy } from "../src/routing/model-policy";
 import {
-  computeRunCostMinor,
   CredentialKeyPool,
+  computeRunCostMinor,
   ResilientModelRouter,
 } from "../src/routing/resilient-router";
 

@@ -3,8 +3,8 @@ import type { RuntimeModel } from "../copilot";
 import {
   type AgentModelPolicy,
   availableModelChoices,
-  isProductionEnvironment,
   isFixtureModelId,
+  isProductionEnvironment,
   type ModelChoice,
 } from "./model-policy";
 import { globalResilientRouter, isFailoverEligible } from "./resilient-router";

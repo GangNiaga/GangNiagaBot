@@ -2,6 +2,7 @@ import { Hono, type MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import type { AppVariables } from "../../auth/guards";
+import { hasCeoEnvelopePrefix } from "./ceo-mandate";
 import type {
   Attachment,
   AttachmentsResponse,
@@ -18,7 +19,6 @@ import {
   ProjectNotFoundError,
   ProjectValidationError,
 } from "./contracts";
-import { hasCeoEnvelopePrefix } from "./ceo-mandate";
 
 const createProjectBodySchema = z.object({
   title: z.string().trim().min(1).max(200),

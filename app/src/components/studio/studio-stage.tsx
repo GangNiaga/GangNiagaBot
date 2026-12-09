@@ -24,8 +24,10 @@ import { ComputerTerminal } from "@/components/computer/computer-terminal";
 import { computerStatusQueryOptions } from "@/lib/computers/queries";
 import { cn } from "@/lib/utils";
 import { queryClient as defaultQueryClient } from "@/query-client";
-import { StudioBrowserPane } from "./studio-browser-pane";
 import { BrowserDock } from "./browser-dock";
+import { GameTweakPanel } from "./game-tweak-panel";
+import { StudioAssets } from "./studio-assets";
+import { StudioBrowserPane } from "./studio-browser-pane";
 import { StudioFilesPane } from "./studio-files-pane";
 import {
   STUDIO_VIEWS,
@@ -33,8 +35,6 @@ import {
   type StudioTab,
 } from "./studio-launcher";
 import { StudioSideChat } from "./studio-side-chat";
-import { StudioAssets } from "./studio-assets";
-import { GameTweakPanel } from "./game-tweak-panel";
 
 export type { StudioTab } from "./studio-launcher";
 export type ViewportMode = "desktop" | "tablet" | "mobile";

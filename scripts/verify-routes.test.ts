@@ -3,12 +3,12 @@ import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import {
   CORE_ROUTES,
-  VERIFIED_WEB_ROUTE_MAPPINGS,
   classifyNoScreenFeatures,
   parseVerifyRoutesArgs,
   routeNavigationMismatch,
   selectRoutesToVerify,
   summarizeRouteResults,
+  VERIFIED_WEB_ROUTE_MAPPINGS,
 } from "./verify-routes";
 
 describe("parseVerifyRoutesArgs", () => {
