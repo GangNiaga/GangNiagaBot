@@ -81,23 +81,18 @@ import {
 } from "./audit";
 import { readAuditVocabulary } from "./audit-ask";
 import { startRetentionSweeps } from "./audit-retention";
-import { createAuth, sessionLifetimeMs } from "./auth";
 import { DEV_ACTOR, initializeDevActorUser } from "./auth/dev-actor";
-import { createEntra, withEntraBearer } from "./auth/entra";
-import type { AuthService } from "./auth/guards";
 import { createRoleRepository } from "./auth/guards";
-import { createIdentityProviderStore } from "./auth/identity-provider-store";
-import { createOrganizationAuth } from "./auth/organization";
-import { organizationUserStore } from "./auth/organization-store";
+import { sessionLifetimeMs } from "./auth/index";
+import { setupAuth } from "./auth-setup";
+import { createAutomationRuntime } from "./automation/runtime";
 import { openbotAddress } from "./browser/address";
 import { botBrowserNetwork } from "./browser/bot-browser";
 import { personBrowserEgressPolicy } from "./browser/egress";
 import {
-  botRecordRefusal,
   directBrowserComputers,
   gatewayBrowserComputers,
   personBrowserPlace,
-  withPersonBrowsers,
 } from "./browser/host";
 import { personBrowserId, personBrowserInstallId } from "./browser/person";
 import {
@@ -126,6 +121,7 @@ import { createChannelTitler } from "./channels/titler";
 import { headlessComponentCatalog } from "./components/headless";
 import { createSandboxedStore } from "./components/sandboxed";
 import { createComponentStore } from "./components/store";
+import { setupComputer } from "./computer";
 import {
   botOwnership,
   createComputerSeatResolver,
@@ -133,19 +129,8 @@ import {
 import { createComputerGateway } from "./computer/gateway";
 import { createHeadlessComputerTools } from "./computer/headless-tools";
 import { createPageFrameStore } from "./computer/page-frames";
-import { startPolicyListener } from "./computer/policy-listener";
-import {
-  pushEgressPolicy,
-  withPolicyPushOnWake,
-} from "./computer/policy-network";
-import {
-  createPolicyStore,
-  DEFAULT_ACTION_POLICY,
-} from "./computer/policy-store";
-import {
-  createComputerProvider,
-  describeComputerIsolation,
-} from "./computer/provider";
+import { pushEgressPolicy } from "./computer/policy-network";
+import { describeComputerIsolation } from "./computer/provider";
 import { createSnapshotStore } from "./computer/snapshot-store";
 import { loadConfig } from "./config";
 import {
@@ -192,6 +177,7 @@ import {
   observeIntelligenceAuthentication,
 } from "./intelligence-client";
 import { reportIntelligenceEntitlement } from "./intelligence-entitlement-check";
+import { setupLearning } from "./learning";
 import { createSkillApprovalStore } from "./learning/approvals";
 import { createAutoApprover } from "./learning/auto-approve";
 import {
@@ -366,6 +352,10 @@ import { repeatAfterEach } from "./work/loop";
 import { createWorkQueue, type WorkOfferedListener } from "./work/queue";
 
 const config = loadConfig();
+
+// Pre-declared to break circular dependency: peopleStore -> signOutRecorders -> recorderExtension -> personalLearningSpaces
+let recorderExtension: ReturnType<typeof createRecorderExtension>;
+
 // Before anything resolves a capability or reads an enterprise setting. See edition.ts.
 setEdition(config.edition);
 // One person on their own machine is shown every model their credential lists; nothing narrows it.
@@ -387,95 +377,6 @@ const prepareProductRunInput = productHeadlessBoundary(productTelemetry);
 const profileStore = createProfileStore(database);
 // Every dispatch point asks this database whether its person paused the Bot. See agents/lifecycle.ts.
 configureBotLifecycle({ database });
-// The environment's container, until the boot check finds this Intelligence has no such container
-// (learning/auto-assign.ts). A name left over from a setup against another Intelligence then gives
-// way to automatic assignment instead of failing every new thread.
-const configuredLearning = configuredLearningContainer(config.learning);
-const learningSettingsStore = createLearningSettingsStore(
-  database,
-  configuredLearning,
-);
-// Its own client, like the self-host banner's: the constructor opens nothing.
-const learningProbeIntelligence = createIntelligenceClient(
-  config.runtime.intelligence,
-);
-/*
- * Who can create a Learning container here. First the runtime key itself, on an Intelligence that
- * lets a project key create one in its own project, at the address the server already uses (a
- * Service in the cluster with the bundled Intelligence). On one that does not, a service token the
- * operator configured (local evaluation installs), or a CopilotKit CLI login on this machine, which
- * is what a laptop running `bun run start` has: those two only over HTTPS, or HTTP on loopback.
- * None of them, and the log and Admin say exactly what to run instead.
- */
-const learningApiUrl = config.runtime.intelligence.apiUrl.replace(/\/+$/, "");
-const learningApiOrigin = (() => {
-  try {
-    return intelligenceApiOrigin(learningApiUrl);
-  } catch {
-    return undefined;
-  }
-})();
-/** The credentials that can create a Learning container, for the `openbot` default and for each person's own space. */
-const learningCredentials = (): LearningContainerCredentials => ({
-  directory: process.cwd(),
-  apiUrl: learningApiOrigin ?? learningApiUrl,
-  nonInteractive: true,
-  key: keyIntelligence(
-    learningApiUrl,
-    config.runtime.intelligence.apiKey,
-    config.runtime.intelligence.gatewayWsUrl,
-  ),
-  cliLogin: learningApiOrigin !== undefined && cliLoginPresent(),
-  ...(config.learningSetup && learningApiOrigin
-    ? {
-        serviceToken: {
-          token: config.learningSetup.serviceToken,
-          projectId: config.learningSetup.projectId,
-        },
-      }
-    : {}),
-});
-const learningAutoAssign = createLearningAutoAssign({
-  enabled: config.learningAutoAssign,
-  configured: configuredLearning,
-  store: learningSettingsStore,
-  probe: (containerId) =>
-    probeLearningContainer(learningProbeIntelligence, containerId),
-  instructions: learningSetupInstructions(learningApiOrigin ?? learningApiUrl),
-  create: () => ensureLearningContainer(learningCredentials()),
-  audit: createAuditStore(database),
-});
-/*
- * Each person's own Learning space: every recording they make joins it, and every Bot they run uses its Skills. Made
- * with the same credential as the default container, on first need: when their browser connects, and again on a
- * capture pass if it is still missing. With no such credential a missing space cannot be made, and the Recorder says so.
- */
-const personalLearningSpaces = createPersonalLearningSpaces({
-  readSettings: () => learningSettingsStore.read(),
-  snapshots: learningProbeIntelligence,
-  store: createPersonSpaceStore(database),
-  create: (container) =>
-    createLearningContainer({ ...learningCredentials(), container }),
-  nameFor: async (userId) =>
-    (
-      await database
-        .select({ name: users.name })
-        .from(users)
-        .where(eq(users.id, userId))
-        .limit(1)
-    ).map((row) => row.name?.trim() || null)[0] ?? null,
-});
-const skillApprovalStore = createSkillApprovalStore(database);
-const learningSharingStore = createLearningSharingStore(database);
-/** What everyone opened to every Bot, in memory: runs read this, never each person's space or the table. */
-const openSkillIndex = createOpenSkillIndex({
-  read: () => learningSharingStore.openSources(),
-});
-const learningSettings = withLearningAutoAssign(
-  learningSettingsStore,
-  learningAutoAssign,
-);
-learningAutoAssign.start();
 await initializeDevActorUser(database, config.singleUser);
 // The vault, built before the agent store because a customer's agent may sit behind a key and that
 // key belongs here rather than on the agent row. See agents/auth-header.ts.
@@ -544,6 +445,10 @@ await synchronizeTenantPackage(database, tenantPackage);
  * holds it. It needs the administrator list too, so it can tell the screen which people the
  * deployment's configuration has already decided about.
  */
+
+const signOutRecorders = async (userId: string, ending: string) =>
+  await recorderExtension.signOut(userId, ending);
+
 const peopleStore = createPeopleStore(
   database,
   config.auth?.initialAdminEmails ?? [],
@@ -574,140 +479,45 @@ const peopleStore = createPeopleStore(
       recorders: () => signOutRecorders(userId, "person_removed"),
     }),
 );
-const identityProviderStore = createIdentityProviderStore(database);
-/*
- * Built before `auth` for the same reason the people store is: sign-in writes to the trail, and the
- * store that receives those rows has to exist before anything can sign in.
- */
-const signInAuditStore = createAuditStore(database);
-/*
- * A person's sign-in ending here ends their browsers' Recorders with it, however it ends: they sign out, their sessions
- * are ended (by them, an administrator, the directory, the identity provider), or they are removed. Retried, and when it
- * still fails the sign-in does not end either (recorder/sign-out.ts). Called only once something ends, which comes after
- * the Recorder's wiring below exists.
- */
-const signOutRecorders = (userId: string, ending: string) =>
-  recorderExtension.signOut(userId, ending);
-// Its own const so the Recorder can re-check a stored session through `verifySessionQuietly`.
-const organizationAuth = config.organizationAuthUrl
-  ? createOrganizationAuth({
-      authorityUrl: config.organizationAuthUrl,
-      materializeUser: organizationUserStore(database),
-      signOutRecorders,
-    })
-  : undefined;
-// Its own const so the Recorder's connections can last as long as one of its sessions does.
-const betterAuth =
-  !organizationAuth && config.auth
-    ? createAuth(
-        config,
-        database,
-        (email) => peopleStore.isRevoked(email),
-        signInAuditStore,
-        {
-          signOutRecorders,
-          // Read when somebody signs in, by which time `entra` below exists.
-          vouchesForMicrosoftToken: (token: string): boolean =>
-            entra?.vouches(token) ?? false,
-        },
-      )
-    : undefined;
-/*
- * Microsoft Entra on both sides: a person's app calling OpenBot with their Entra token, and a server
- * an admin marked as reached as the signed-in person called with a token Entra issues for them.
- * Built on Better Auth's sign-in, so only where Microsoft sign-in is what this deployment runs.
- */
-const entra: ReturnType<typeof createEntra> | undefined =
-  betterAuth && config.auth?.microsoft
-    ? createEntra({
-        microsoft: config.auth.microsoft,
-        authConfig: config.auth,
-        auth: betterAuth,
-        database,
-        isRevoked: (email) => peopleStore.isRevoked(email),
-      })
-    : undefined;
-const auth: AuthService | undefined =
-  organizationAuth ??
-  (betterAuth && entra ? withEntraBearer(betterAuth, entra) : betterAuth);
-const { resolveRequestActor, identifyUser, identifyActor } = createRequestActor(
-  {
-    singleUser: config.singleUser,
-    // Answered only on the capture pass. Called per request, after the Recorder's wiring below exists.
-    resolveRecorder: (request) => recorderExtension.resolve(request),
-    getSession: async (headers) =>
-      (await auth?.api.getSession({ headers })) ?? null,
-    rolesForUser: (id) => roleRepository.rolesForUser(id),
-  },
-);
+
 // Where a person's own OpenBot browser may go: not where Bots may, but where their browser on their own laptop would
 // (browser/egress.ts). On a host-side computer of people's browsers that is their own desktop, so everywhere.
-const personBrowserPolicy = personBrowserEgressPolicy({
-  native: config.browser !== undefined,
-  allowPrivateHosts: config.computer?.allowPrivateHosts ?? false,
-  openbotUrls: [config.publicUrl, config.appUrl],
-  gatewayUrl: config.runtime.intelligence.gatewayWsUrl,
-});
-// Each computer is pushed its network policy on the way to the action that woke it, because a
-// computer refuses every connection until one arrives (see `withPolicyPushOnWake`). A person's own
-// browser is found where it runs (OPENBOT_BROWSER_URL, else the same provider) and pushed theirs.
-const computerProvider = config.computer
-  ? withPolicyPushOnWake(
-      withPersonBrowsers(
-        createComputerProvider(config.computer),
-        config.browser?.url,
-        config.edition,
-      ),
-      {
-        policyForBot: (botId) =>
-          isPersonBrowserId(botId)
-            ? Promise.resolve(personBrowserPolicy)
-            : enterpriseControls()?.policyForBot(botId),
-        ...(config.computer.token ? { token: config.computer.token } : {}),
-        ...(config.webBotAuth ? { webBotAuth: config.webBotAuth } : {}),
-      },
-    )
-  : undefined;
-
-/** Why Record is refused in a Bot's browser here, or undefined where each Bot has a computer of its own, or the one
- * computer is the one person's (the personal edition). */
-const recordRefused =
-  botRecordRefusal(computerProvider, config.edition) ?? undefined;
-
-if (computerProvider?.warm) {
-  void computerProvider.warm();
-}
-// What Bots may do on their computers. Configuration supplies the deployment's default; an
-// administrator can change it while running, and a restart returns to the configured one.
-const policyStore = createPolicyStore(
-  config.computer?.policy ?? DEFAULT_ACTION_POLICY,
-  database,
-);
-// A boundary an administrator set is read back before the first action is decided, so a restart no
-// longer silently returns to the configured default.
-const policySource = await policyStore.load();
-/*
- * And kept current afterwards.
- *
- * A boundary an administrator changes arrives at one server. Without this, every other server keeps
- * enforcing what it read at boot, so a new deny rule stops roughly one action in N while the screen
- * and the audit row both report success. See policy-listener.ts.
- */
-const policyListener = await startPolicyListener(
-  config.databaseUrl,
+const {
+  personBrowserPolicy,
+  computerProvider,
+  recordRefused,
   policyStore,
-);
+  policySource,
+  bootAuditStore,
+  policyListener,
+} = await setupComputer(config, database);
 
 /*
  * Record which boundary this process started with.
- *
  * The trail records the boundary a process starts with, so later audit reads can distinguish the
  * configured default from any administrator-updated policy that was persisted before restart.
  *
  * Not awaited and never fatal. A deployment must not fail to start because its audit trail is
  * unavailable, and the row is a note for a reader rather than something the server depends on.
  */
-const bootAuditStore = createAuditStore(database);
+const {
+  identityProviderStore,
+  signInAuditStore,
+  organizationAuth,
+  betterAuth,
+  entra,
+  auth,
+  resolveRequestActor,
+  identifyUser,
+  identifyActor,
+} = setupAuth({
+  config,
+  database,
+  peopleStore,
+  roleRepository,
+  getRecorderExtension: () => recorderExtension,
+});
+
 // The gallery every headless turn offers its Bot, refusals written to the same trail.
 const componentCatalog = headlessComponentCatalog({
   store: componentStore,
@@ -808,15 +618,6 @@ const storedApprovals = createApprovalStore(database);
 // Before anything reads the model environment: blank base URLs removed, Anthropic given its `/v1`.
 normalizeModelBaseUrls();
 const runtimeModel = runtimeModelForEnvironment(tenantPackage.model);
-/**
- * Where local Intelligence's Learning thinks on the person's plan, with a record of what became of
- * each call so Settings can say why a run failed. Absent off a plan or without Desktop's secret.
- */
-const learningModelEndpoint = learningModelEndpointFor(
-  runtimeModel.plan,
-  process.env.OPENBOT_LEARNING_MODEL_TOKEN,
-  createLearningModelCalls(),
-);
 // And before any Bot's model is resolved: behind a gateway, the API that model takes tools on (chooseOpenAIApi).
 if (chooseOpenAIApi(runtimeModel) === "responses")
   console.info(
@@ -1659,31 +1460,7 @@ const resolveRuntimeModelApiKey = () =>
     environment: process.env,
   });
 
-/**
- * The models a person may pick for a Bot's run, and how hard each can think, asked of whatever
- * serves the model: the provider, the gateway in OPENAI_BASE_URL, or a signed-in plan's own listing.
- * One person on their own machine picks from all of them; in a team, people pick among the models an
- * admin allowed (Admin, Providers), and get the default until there are any. Read now and then every
- * few hours in the background, and early when a provider refuses a model; never per message.
- */
-const modelCatalogue = createModelCatalogue({
-  model: runtimeModel,
-  apiKey: resolveRuntimeModelApiKey,
-  ...(config.singleUser
-    ? {}
-    : {
-        allowlist: () =>
-          enterpriseControls()?.snapshot()?.settings.modelAllowlist,
-      }),
-});
-modelCatalogue.start();
-
 /** Each person's pick per conversation, saved through `/api/channels/:id/model` and read per run. */
-const modelChoices = createModelChoices({
-  database,
-  model: runtimeModel,
-  catalogue: modelCatalogue,
-});
 
 const hostAccessBroker = createHostAccessBroker(Date.now, {
   approvalGate: approvalService.gate,
@@ -1697,89 +1474,7 @@ const hostAccessBroker = createHostAccessBroker(Date.now, {
 // Memory lives in CopilotKit Intelligence when this deployment is entitled to it, and in OpenBot's own
 // tables when it is not; see memory/store.ts. Its own client, like the thread reader's: the
 // constructor opens nothing.
-const personalMemoryStore = createMemoryStore(database, {
-  intelligence: createIntelligenceMemory({
-    client: createIntelligenceClient(config.runtime.intelligence),
-  }),
-});
-const recorderExtension = createRecorderExtension({
-  config,
-  database,
-  organizationAuth,
-  roleRepository,
-  peopleStore,
-  personalSpaces: personalLearningSpaces,
-  auditStore: bootAuditStore,
-  ...(betterAuth
-    ? { sessionLifetimeMs: await sessionLifetimeMs(betterAuth) }
-    : {}),
-  // A connection is made or ended exactly when its row is written: both in one transaction.
-  auditFor: (executor) => createAuditStore(executor),
-});
-/*
- * Connections whose lifetime has run out already resolve to nobody; this ends them for good, with the sealed
- * organization session any of them still held, and writes their rows. Every replica runs it, and each row is ended once.
- */
-const recorderExpirySweep = repeatAfterEach(async () => {
-  try {
-    await recorderExtension.connections.expire();
-  } catch (error) {
-    console.error(
-      JSON.stringify({
-        type: "recorder-expiry-sweep-error",
-        error: error instanceof Error ? error.name : "UnknownError",
-        timestamp: new Date().toISOString(),
-      }),
-    );
-  }
-}, 60_000);
-/*
- * The personal edition has one reviewer, who is DEV_ACTOR (it requires single-user mode, which admits every request as
- * DEV_ACTOR), so what its Bots learn is approved for them while automatic approval is on: once shortly after boot, so
- * what waited while the app was closed doesn't wait another 15 minutes, then every 15 minutes.
- */
-const autoApprover = createAutoApprover({
-  manage: learningProbeIntelligence.experimental.learning,
-  enabled: async () =>
-    currentEdition() === "personal" &&
-    ((await learningSettings.read()).autoApprove ?? true),
-  sources: async () =>
-    learningScopes({
-      edition: "personal",
-      userId: DEV_ACTOR.id,
-      settings: await learningSettings.read(),
-    }),
-  approvals: skillApprovalStore,
-  userId: DEV_ACTOR.id,
-  audit: bootAuditStore,
-});
-const sweepAutoApprovals = () =>
-  void autoApprover.sweep().catch((error) =>
-    console.error(
-      JSON.stringify({
-        type: "learning-auto-approve-sweep-error",
-        error: error instanceof Error ? error.name : "UnknownError",
-        timestamp: new Date().toISOString(),
-      }),
-    ),
-  );
-const firstAutoApproveSweep =
-  currentEdition() === "personal"
-    ? setTimeout(sweepAutoApprovals, 10_000)
-    : undefined;
-firstAutoApproveSweep?.unref();
-const autoApproveTimer =
-  currentEdition() === "personal"
-    ? setInterval(sweepAutoApprovals, 15 * 60_000)
-    : undefined;
-autoApproveTimer?.unref();
-const memoryIngestion = createMemoryIngestion({
-  store: personalMemoryStore,
-  plugins: pluginStore,
-  canUseBot: async (owner, bot) =>
-    (await pluginStore.agentOwner(bot)) === owner ||
-    (await agentProfileStore.get(await actorFor(owner), bot)) !== null,
-});
+
 /** Team Bots: published Bots, their audiences, and teammates' consent to their own accounts. */
 const teamBots = createTeamBots({
   database,
@@ -1816,35 +1511,121 @@ const { scopeFor: deliveryScopeFor, authorise: authoriseDeliveryScope } =
     bots: agentProfileStore,
   });
 
-/*
- * Memory sources and background research, on by default for each person and Bot, and never switched
- * back on once the person turns one down. See memory/defaults.ts.
- */
-const memoryDefaults = createMemoryDefaults({
+const {
+  configuredLearning,
+  learningSettingsStore,
+  learningProbeIntelligence,
+  learningAutoAssign,
+  personalLearningSpaces,
+  skillApprovalStore,
+  learningSharingStore,
+  openSkillIndex,
+  learningSettings,
+  learningModelEndpoint,
+  modelCatalogue,
+  personalMemoryStore,
+  memoryIngestion,
+  memoryDefaults,
+  memoryRuntime,
+} = setupLearning({
+  config,
   database,
-  ingestion: memoryIngestion,
-  sources: config.memoryDefaults.sources,
-  research: config.memoryDefaults.research,
   edition: config.edition,
-  channelBots: async (ownerUserId, channelId) =>
-    (await channelStore.get(await actorFor(ownerUserId), channelId))
-      ?.agentIds ?? null,
-  // The same rule research delivery uses, read when a person speaks (long after it is defined).
-  canDeliver: async (ownerUserId, channelId, agentId) =>
-    (await deliveryScopeFor(ownerUserId, channelId, agentId)) !== null,
-  mintThreadId: () => threadIdentity.mint(),
-  // Read when a Bot turn starts, long after `teamBots` below is defined.
-  publishedByAnother: (ownerUserId, agentId) =>
-    teamBots.publishedByAnother(ownerUserId, agentId),
+  singleUser: config.singleUser,
+  resolveRuntimeModelApiKey,
+  getThreadIdentity: () => threadIdentity,
+  getChannelStore: () => channelStore,
+  getActorFor: () => actorFor,
+  getAgentProfileStore: () => agentProfileStore,
+  getRuntimeModel: () => runtimeModel,
+  getPluginStore: () => pluginStore,
+  getDeliveryScopeFor: () => deliveryScopeFor,
+  getTeamBots: () => teamBots,
 });
+
+recorderExtension = createRecorderExtension({
+  config,
+  database,
+  organizationAuth,
+  roleRepository,
+  peopleStore,
+  personalSpaces: personalLearningSpaces,
+  auditStore: bootAuditStore,
+  ...(betterAuth
+    ? { sessionLifetimeMs: await sessionLifetimeMs(betterAuth) }
+    : {}),
+  // A connection is made or ended exactly when its row is written: both in one transaction.
+  auditFor: (executor) => createAuditStore(executor),
+});
+
+/*
+ * Connections whose lifetime has run out already resolve to nobody; this ends them for good, with the sealed
+ * organization session any of them still held, and writes their rows. Every replica runs it, and each row is ended once.
+ */
+const recorderExpirySweep = repeatAfterEach(async () => {
+  try {
+    await recorderExtension.connections.expire();
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        type: "recorder-expiry-sweep-error",
+        error: error instanceof Error ? error.name : "UnknownError",
+        timestamp: new Date().toISOString(),
+      }),
+    );
+  }
+}, 60_000);
+
+const modelChoices = createModelChoices({
+  database,
+  model: runtimeModel,
+  catalogue: modelCatalogue,
+});
+
+const autoApprover = createAutoApprover({
+  manage: learningProbeIntelligence.experimental.learning,
+  enabled: async () =>
+    currentEdition() === "personal" &&
+    ((await learningSettings.read()).autoApprove ?? true),
+  sources: async () =>
+    learningScopes({
+      edition: "personal",
+      userId: DEV_ACTOR.id,
+      settings: await learningSettings.read(),
+    }),
+  approvals: skillApprovalStore,
+  userId: DEV_ACTOR.id,
+  audit: bootAuditStore,
+});
+
+/*
+ * The personal edition has one reviewer, who is DEV_ACTOR (it requires single-user mode, which admits every request as
+ * DEV_ACTOR), so what its Bots learn is approved for them while automatic approval is on: once shortly after boot, so
+ * what waited while the app was closed doesn't wait another 15 minutes, then every 15 minutes.
+ */
+const sweepAutoApprovals = () =>
+  void autoApprover.sweep().catch((error) =>
+    console.error(
+      JSON.stringify({
+        type: "learning-auto-approve-sweep-error",
+        error: error instanceof Error ? error.name : "UnknownError",
+        timestamp: new Date().toISOString(),
+      }),
+    ),
+  );
+const firstAutoApproveSweep =
+  currentEdition() === "personal"
+    ? setTimeout(sweepAutoApprovals, 10_000)
+    : undefined;
+firstAutoApproveSweep?.unref();
+const autoApproveTimer =
+  currentEdition() === "personal"
+    ? setInterval(sweepAutoApprovals, 15 * 60_000)
+    : undefined;
+autoApproveTimer?.unref();
+
 personSpoke = memoryDefaults.personSpoke;
 // Nothing of it in the personal edition: no memory in a turn, no sync. See memory/runtime.ts.
-const memoryRuntime = createMemoryRuntime({
-  edition: config.edition,
-  defaults: memoryDefaults,
-  ingestion: memoryIngestion,
-  store: personalMemoryStore,
-});
 const memorySweep = repeatAfterEach(memoryRuntime.sweep, 60_000);
 // Follow-ups a Bot schedules for itself, on the shared work queue. See agents/wake-up.ts.
 const wakeUpStore = createWakeUpStore(database, { auditStore: bootAuditStore });
@@ -2712,6 +2493,30 @@ const taskSweep = repeatAfterEach(async () => {
   }
 }, 60_000);
 
+// Queue-backed A02 workflow executor runtime (S10R): drains queued workflow steps across revisions.
+const automationRuntime = createAutomationRuntime({
+  database,
+  workQueue: createWorkQueue(database),
+});
+const automationSweep = repeatAfterEach(async () => {
+  try {
+    for (let i = 0; i < 10; i += 1) {
+      const outcome = await automationRuntime.processNextStep(
+        workOwner("automation"),
+      );
+      if (!outcome.processed) break;
+    }
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        type: "automation-sweep-error",
+        error: error instanceof Error ? error.name : "UnknownError",
+        timestamp: new Date().toISOString(),
+      }),
+    );
+  }
+}, 2_000);
+
 /*
  * Check-ins: a Bot reading its owner's apps quietly in the background, restricted to reads by its
  * initiator (see proactive/restriction.ts), through the same headless turn runner and work queue as
@@ -3395,6 +3200,7 @@ const app = createApp(
     proactive: { store: proactiveStore, engine: proactiveEngine },
     tasks: { store: taskStore, runner: taskRunner },
     projects: createProjectStore(database),
+    automationRuntime,
     responsibilities: {
       store: responsibilityStore,
       engine: responsibilityEngine,
@@ -3485,6 +3291,7 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
     memorySweep.stop();
     proactiveSweep.stop();
     taskSweep.stop();
+    automationSweep.stop();
     approvalSweep.stop();
     personResponseSweep.stop();
     groupSweep.stop();

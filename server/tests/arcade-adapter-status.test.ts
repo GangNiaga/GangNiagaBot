@@ -232,7 +232,7 @@ describe("an action that publishes no authorization needs none, on every screen"
  * THE LEAK TEST. `auth.status` answers with a LIVE provider access token and the person's full
  * profile; the narrowing is a type, not a rule somebody has to remember.
  */
-const TOKEN = "gho_16C7e42F292c6912E7710c838347Ae178B4a";
+const TOKEN = "synthetic-test-oauth-token-0000000000000000";
 const PROFILE = {
   email: "ada@example.com",
   name: "Ada Lovelace",
@@ -286,7 +286,7 @@ describe("authorizations.status narrows and drops the rest", () => {
 
     const serialized = JSON.stringify(await flow.status("auth_123"));
     expect(serialized).not.toContain(TOKEN);
-    expect(serialized).not.toContain("gho_");
+    expect(serialized).not.toContain("synthetic-test-oauth-");
     expect(serialized).not.toContain(PROFILE.email);
     expect(serialized).not.toContain(PROFILE.name);
     expect(serialized).not.toContain(PROFILE.login);

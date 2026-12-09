@@ -173,6 +173,8 @@ if (!API_KEY && keyIsRequired(PROVIDER, BASE_URL)) {
   process.exit(1);
 }
 
+const MODEL_TIMEOUT_MS = Number(process.env.BOT_MODEL_TIMEOUT_MS || 120000);
+
 /**
  * Every tool comes from the caller. This service publishes none of its own, on purpose.
  *
@@ -202,6 +204,7 @@ function buildModel() {
       model: MODEL,
       apiKey: apiKeyOrPlaceholder(API_KEY),
       streaming: true,
+      timeout: MODEL_TIMEOUT_MS,
       ...(BASE_URL ? { anthropicApiUrl: BASE_URL } : {}),
     });
   }
@@ -210,6 +213,7 @@ function buildModel() {
       model: MODEL,
       apiKey: apiKeyOrPlaceholder(API_KEY),
       streaming: true,
+      timeout: MODEL_TIMEOUT_MS,
       ...(BASE_URL ? { baseUrl: BASE_URL } : {}),
     });
   }
@@ -219,11 +223,8 @@ function buildModel() {
     streaming: true,
     ...(BASE_URL ? { configuration: { baseURL: BASE_URL } } : {}),
     ...(USE_RESPONSES_API ? { useResponsesApi: true } : {}),
-    /*
-     * `reasoning.effort`, not the `reasoningEffort` convenience field: the integration deprecated
-     * the latter in favour of merging it into this object, and one of them is the one that survives.
-     */
     ...(REASONING_EFFORT ? { reasoning: { effort: REASONING_EFFORT } } : {}),
+    timeout: MODEL_TIMEOUT_MS,
   });
 }
 

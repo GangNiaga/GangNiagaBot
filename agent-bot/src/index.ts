@@ -81,6 +81,8 @@ if (requiresResponsesApi(MODEL)) {
  */
 const BASE_URL = process.env.OPENAI_BASE_URL?.trim() || undefined;
 
+const MODEL_TIMEOUT_MS = Number(process.env.BOT_MODEL_TIMEOUT_MS || 120000);
+
 /**
  * The key that model is answered with, checked at startup rather than on the first conversation.
  *
@@ -142,12 +144,15 @@ async function runAgent(input: RunAgentInput): Promise<Response> {
       } as BaseEvent);
 
       try {
-        const completion = await openai.chat.completions.create({
-          model: MODEL,
-          messages: toProviderMessages(input),
-          tools: toProviderTools(input),
-          stream: true,
-        });
+        const completion = await openai.chat.completions.create(
+          {
+            model: MODEL,
+            messages: toProviderMessages(input),
+            tools: toProviderTools(input),
+            stream: true,
+          },
+          { signal: AbortSignal.timeout(MODEL_TIMEOUT_MS) },
+        );
 
         const messageId = `msg_${input.runId}`;
         let textOpen = false;

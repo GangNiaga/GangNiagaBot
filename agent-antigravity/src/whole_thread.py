@@ -15,22 +15,11 @@ newest line alone, and a Bot on Antigravity never received its role:
   the integration itself logs ("Conversation history from before the failure is likely lost");
 - on the very first run of a thread that already has history.
 
-So here a session never resumes anything. Every session is a new harness conversation, built with
-the server's two system messages as its instructions, and its first prompt is the thread as
-labelled history: all of it, or its newest messages that fit `SEED_BUDGET`. Every other system row
-(a skill's instructions from the browser, the server's personal-memory record) is part of that
-history, labelled with its role, and never an instruction. While the session lives, the harness
-holds the conversation, and only what it has not been sent is forwarded: the newest user message,
-as upstream does, behind any system row added since, so nothing is said twice or left out.
-
-A live session is only a cache of the thread, and it is used only while it holds exactly what the
-thread holds. Each session records what it was seeded with, the user messages it was sent and the
-messages it streamed back. A run whose thread has a turn the session never saw (another replica
-answered it, or answered a tool result this session is still parked on), or lacks one the session
-holds, closes the session and starts again from the thread; see `_divergence`. The standing role
-and the summary of granted tools are part of the session's identity too: when either changes, the
-session is rebuilt the same way, because the harness cannot change its instructions
-mid-conversation.
+This version also writes diagnostic session snapshots (`seed_prompt`, `seeded`, `seeded_users`,
+`rows`, `streamed`, `said`) to `~/.local/share/gangniaga/antigravity/sessions/<thread_id>.json`
+after completed runs. A newly built Go harness session always starts empty (`previous_conversation_id=None`),
+so it must never inherit `forwarded_prompts` or `_Held` from disk; instead it resets both and
+re-seeds the full thread history from `input.messages` (bounded by `SEED_BUDGET`).
 """
 
 import contextvars
@@ -38,7 +27,9 @@ import hashlib
 import json
 import logging
 import math
+import os
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, List, Optional
 
 from ag_ui_antigravity import AntigravityAgent
@@ -72,27 +63,6 @@ _ADDED_PREAMBLE = (
 )
 
 # How much of the thread a new session is seeded with.
-#
-# Before, the harness kept the conversation itself and a new session started with one message, so
-# nothing had to be bounded. A seed is one user message, and three limits apply to it:
-#
-# - The harness's own. `localharness` cuts the text of a user turn at 192,000 bytes, its
-#   `<USER_REQUEST>` wrapper included, and keeps the HEAD, replacing the rest with "<truncated N
-#   bytes>" (measured against google-antigravity 0.1.23: 191,985 bytes of message arrive whole, one
-#   more is cut). The newest question is at the end of a seed, so a thread over that was answered
-#   without it. This is the limit that binds first; the margin is for the separators between parts.
-# - Gemini's request size: "Inline image data limits your total request size (text prompts,
-#   system instructions, and inline bytes) to 20MB"
-#   (https://aistudio.google.com/docs/image-understanding). Most of that is for the thread's images,
-#   counted as the base64 the request carries; the rest is for Antigravity's own prompt and tools.
-# - The harness's token limit, which is tighter than Gemini's 1,048,576-token window
-#   (https://aistudio.google.com/docs/tokens). `localharness` refuses a step it estimates at over
-#   256,000 tokens ("exceeding cascade_config.checkpoint_config.max_token_limit (256000)"). It
-#   counts a token for every 3 bytes of text and 1,122 for an image (measured; Gemini 3 itself
-#   charges 1,120 an image by default, https://aistudio.google.com/docs/media-resolution). Half of
-#   it is for the thread, the other half for the Bot's role and granted tool schemas and the
-#   tool calls this turn makes. Text is well inside it at 190,000 bytes; it is images, a computer
-#   Bot's screenshots, that reach it.
 SEED_TEXT_BYTES = 190_000
 SEED_MEDIA_BYTES = 15_000_000
 SEED_TOKENS = 128_000
@@ -100,20 +70,68 @@ BYTES_PER_TOKEN = 3
 MEDIA_TOKENS = 1_122
 SEED_BUDGET = (SEED_TEXT_BYTES, SEED_MEDIA_BYTES, SEED_TOKENS)
 
-# This run's instructions, for the session manager: `AntigravityAgent.run` hands it only the
-# client's tool signature. A context variable rather than an attribute, so two threads' runs in
-# flight at once each see their own. Set and never reset: each request runs in its own context.
+# Disk persistence directory for session state.
+SESSION_STATE_DIR = Path(
+    os.environ.get("ANTIGRAVITY_SESSION_DIR", str(Path.home() / ".local/share/gangniaga/antigravity/sessions"))
+)
+
+
+def _ensure_session_dir() -> None:
+    """Create the session state directory if it does not exist."""
+    SESSION_STATE_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def _session_state_path(thread_id: str) -> Path:
+    """Path to the JSON file holding session state for a thread."""
+    safe = "".join(c if c.isalnum() or c in "-_" else "_" for c in thread_id)
+    return SESSION_STATE_DIR / f"{safe}.json"
+
+
+def _load_session_state(thread_id: str) -> Optional[dict]:
+    """Load persisted session state for a thread, or None if none exists."""
+    if not thread_id:
+        return None
+    path = _session_state_path(thread_id)
+    if not path.exists():
+        return None
+    try:
+        with path.open("r", encoding="utf-8") as f:
+            return json.load(f)
+    except (json.JSONDecodeError, OSError) as exc:
+        logger.warning("Failed to load session state for %s: %s", thread_id, exc)
+        return None
+
+
+def _save_session_state(thread_id: str, state: dict) -> None:
+    """Persist diagnostic session state for a thread to disk."""
+    if not thread_id:
+        return
+    _ensure_session_dir()
+    path = _session_state_path(thread_id)
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    try:
+        with tmp.open("w", encoding="utf-8") as f:
+            json.dump(state, f, indent=2)
+        tmp.replace(path)
+    except OSError as exc:
+        logger.warning("Failed to save session state for %s: %s", thread_id, exc)
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
 _run_instructions: contextvars.ContextVar[str] = contextvars.ContextVar(
     "openbot_antigravity_instructions", default=""
 )
-# This run's messages, for the same reason: what the session it is given must already hold.
 _run_messages: contextvars.ContextVar[tuple] = contextvars.ContextVar(
     "openbot_antigravity_messages", default=()
 )
-# The session this run is using, once the integration has handed it over, so the messages the run
-# streams can be recorded on it.
 _run_session: contextvars.ContextVar[Any] = contextvars.ContextVar(
     "openbot_antigravity_session", default=None
+)
+_run_thread_id: contextvars.ContextVar[str] = contextvars.ContextVar(
+    "openbot_antigravity_thread_id", default=""
 )
 
 
@@ -139,11 +157,7 @@ def is_server_instruction(message) -> bool:
 
 
 def system_instructions(messages) -> str:
-    """The server's own system messages, in order: the standing role, then the holdings.
-
-    No other system row is lifted into the instructions. One the browser inserted keeps the
-    treatment it had before this harness read the thread: it is not sent to the model.
-    """
+    """The server's own system messages, in order: the standing role, then the holdings."""
     return "\n\n".join(
         text
         for message in messages or []
@@ -204,10 +218,7 @@ def _entry_parts(message) -> list:
 
 
 def seed_cost(parts) -> tuple:
-    """What these parts spend of `SEED_BUDGET`: text bytes, media bytes as sent, estimated tokens.
-
-    Each text part is counted with two bytes for the separator the harness joins parts with.
-    """
+    """What these parts spend of `SEED_BUDGET`: text bytes, media bytes as sent, estimated tokens."""
     text = sum(len(part.encode()) + 2 for part in parts if isinstance(part, str))
     media = [part for part in parts if not isinstance(part, str)]
     media_bytes = sum(math.ceil(len(getattr(part, "data", b"")) * 4 / 3) for part in media)
@@ -224,15 +235,7 @@ def _over(total, budget) -> bool:
 
 
 def replay_start(messages, costs, budget=None) -> int:
-    """Where the seed starts: the oldest message the newest messages that fit `budget` reach.
-
-    `costs` and `budget` are tuples (see `seed_cost`); a message fits while every one of them does.
-    Everything from the latest user message on is always kept, whatever it costs: it is what this
-    run answers, and any tool calls and results this turn has made since are part of it. The start
-    never falls between a tool call and its result, or on a result, so no call is replayed without
-    its answer and no answer without its call. The same rule as the Claude Agent SDK harness's
-    replay (`agent-claude-sdk/src/replay.py`).
-    """
+    """Where the seed starts: the oldest message the newest messages that fit `budget` reach."""
     budget = SEED_BUDGET if budget is None else budget
     if not _over(_total(costs), budget):
         return 0
@@ -275,16 +278,7 @@ def _joined(parts: List[Any]) -> Any:
 
 
 def history_prompt(messages) -> Any:
-    """The conversation as one prompt, in the shape `conversation.send()` accepts.
-
-    The harness takes a user message, not an assistant history, so earlier turns are replayed as
-    labelled entries. Media attached earlier stays media; `_message_prompt` is the integration's
-    own mapping, so an attachment here is handled exactly as on the newest message. A thread that
-    is only its first question is sent as that question. A thread over `SEED_BUDGET` is sent from
-    its newest messages that fit, with a note that the oldest are left out. The system rows ahead
-    of the whole conversation (the server puts its personal-memory record there on every run) are
-    about all of it, so they are always kept.
-    """
+    """The conversation as one prompt, in the shape `conversation.send()` accepts."""
     history = _history(messages)
     if len(history) == 1 and getattr(history[0], "role", None) == "user":
         return _message_prompt(history[0].content)
@@ -295,8 +289,6 @@ def history_prompt(messages) -> Any:
     kept = [_entry_parts(message) for message in history[:leading]]
     turns = history[leading:]
     entries = [_entry_parts(message) for message in turns]
-    # The preamble, the note and the leading rows are part of the same message, so they come out
-    # of the budget too.
     overhead = _total(
         [seed_cost([_HISTORY_PREAMBLE, _left_out(len(turns))]), *map(seed_cost, kept)]
     )
@@ -322,26 +314,38 @@ def added_prompt(rows, message) -> Any:
 
 @dataclass
 class _Held:
-    """What one harness conversation holds, beyond the user messages upstream records it was sent.
-
-    `seed_prompt` is the user message whose send carried the thread. Until the integration records
-    that message as forwarded, which it does only once the send succeeded, the seed counts for
-    nothing and the next run sends the thread again.
-    """
+    """What one harness conversation holds, beyond the user messages upstream records it was sent."""
 
     seed_prompt: Optional[str] = None
-    #: Every conversation message and tool call id the thread held when it was sent as the seed,
-    #: including the oldest ones a bounded seed left out: the session was told they exist.
     seeded: set = field(default_factory=set)
     seeded_users: set = field(default_factory=set)
-    #: The system rows it has been sent, by `_row_key`, and those on their way with a user message
-    #: that is not yet recorded as forwarded.
     rows: set = field(default_factory=set)
     sending: Optional[tuple] = None
-    #: Assistant message and tool call ids this session's runs streamed.
     streamed: set = field(default_factory=set)
-    #: The text messages among them: what the person was shown as this Bot's words.
     said: set = field(default_factory=set)
+
+    def to_dict(self) -> dict:
+        """Serialise held state to a JSON-serialisable dict."""
+        return {
+            "seed_prompt": self.seed_prompt,
+            "seeded": sorted(self.seeded),
+            "seeded_users": sorted(self.seeded_users),
+            "rows": sorted(self.rows),
+            "streamed": sorted(self.streamed),
+            "said": sorted(self.said),
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "_Held":
+        """Restore held state from a JSON-serialisable dict."""
+        return cls(
+            seed_prompt=data.get("seed_prompt"),
+            seeded=set(data.get("seeded", [])),
+            seeded_users=set(data.get("seeded_users", [])),
+            rows=set(data.get("rows", [])),
+            streamed=set(data.get("streamed", [])),
+            said=set(data.get("said", [])),
+        )
 
 
 def _held(session) -> Optional[_Held]:
@@ -358,20 +362,7 @@ def _seeded(session) -> bool:
 
 
 def _divergence(session, messages) -> Optional[str]:
-    """Why a live session no longer holds the thread this run carries, or None while it does.
-
-    A session that has not been sent its seed holds nothing yet, and its first send will be the
-    thread, so it never diverges. After that, it must hold every turn of the thread except what
-    this run brings (the newest user message, and the results of calls it is parked on), and the
-    thread must still hold everything the session was sent or said:
-
-    - every user message before the newest: one it was never sent was answered somewhere else;
-    - every assistant message: one it neither streamed nor was seeded with came from another
-      replica, possibly the answer to a tool call this session is still parked on, which resuming
-      would answer a second time;
-    - every user message it was sent, and every text message it streamed: one the thread no longer
-      has means the session holds a conversation the person does not.
-    """
+    """Why a live session no longer holds the thread this run carries, or None while it does."""
     if not _seeded(session):
         return None
     held = _held(session)
@@ -403,19 +394,16 @@ def _record(event) -> None:
         held.streamed.add(event.message_id)
         held.said.add(event.message_id)
     elif kind == "TOOL_CALL_START":
-        # The browser files a call under its parent message, or under a message named after the
-        # call when it has none.
         held.streamed.add(event.tool_call_id)
         if event.parent_message_id:
             held.streamed.add(event.parent_message_id)
 
 
 class _FreshSessions(SessionManager):
-    """Sessions that start from the thread the server sent, never from what a harness kept.
+    """Sessions that start from the thread the server sent, never from stale harness state.
 
-    A new session is built with no conversation id to resume and no record of prompts already
-    forwarded, which is how `OpenBotAntigravityAgent._extract_prompt` knows to send the thread.
-    The instructions are folded into the signature the integration already rebuilds on.
+    Every newly built harness session is empty (`factory(bridge, None)`), so `forwarded_prompts`
+    and `openbot_held` always start clean to guarantee `_extract_prompt` re-seeds the whole thread.
     """
 
     async def get_or_create(self, thread_id, *, signature, factory, bridge_factory=UIBridge):
@@ -434,7 +422,9 @@ class _FreshSessions(SessionManager):
                 thread_id, signature=signature, factory=fresh, bridge_factory=bridge_factory
             )
             if built:
-                # No await since the session was made, so no run has used it yet.
+                # A newly built harness session holds no prior turns; never copy persisted
+                # `seeded_users` / `seed_prompt` into `forwarded_prompts` or `_Held`, or
+                # `_seeded(session)` will falsely return True and skip history replay.
                 session.forwarded_prompts = set()
                 session.openbot_held = _Held()
                 return session
@@ -442,8 +432,6 @@ class _FreshSessions(SessionManager):
             if reason is None:
                 return session
             if session.lock.locked():
-                # A run is streaming on it. Closing it underneath that run would end it with no
-                # terminal event, so wait for it, then look again: it may hold the turn by then.
                 async with session.lock:
                     pass
                 continue
@@ -455,7 +443,7 @@ class _FreshSessions(SessionManager):
             await self._retire(thread_id, session)
 
     async def _retire(self, thread_id, session) -> None:
-        """Closes `session`, unless it has already been replaced or a run has taken it since."""
+        """Closes a diverged `session` without persisting stale state."""
         async with self._lock:
             if self._sessions.get(thread_id) is session and not session.lock.locked():
                 await self._close_locked(thread_id)
@@ -474,15 +462,23 @@ class OpenBotAntigravityAgent(AntigravityAgent):
         super().__init__(**kwargs)
 
     async def run(self, input_data):
+        thread_id = input_data.thread_id or ""
+        _run_thread_id.set(thread_id)
         _run_instructions.set(system_instructions(input_data.messages))
         _run_messages.set(tuple(input_data.messages or ()))
         _run_session.set(None)
         async for event in super().run(input_data):
             _record(event)
             yield event
+        # Persist diagnostic session state after every completed run.
+        held = _held(_run_session.get())
+        if thread_id and held is not None:
+            try:
+                _save_session_state(thread_id, held.to_dict())
+            except Exception as exc:  # noqa: BLE001
+                logger.warning("Failed to persist session state for %s: %s", thread_id, exc)
 
     def _build_agent(self, bridge, input_data, previous_conversation_id: Optional[str]):
-        # Synchronous, so swapping the attribute for this one build cannot race another run.
         own = self._system_instructions
         instructions = "\n\n".join(
             text for text in (own, system_instructions(input_data.messages)) if text
@@ -505,8 +501,6 @@ class OpenBotAntigravityAgent(AntigravityAgent):
         if prompt is None:
             return prompt, prompt_id
         if not _seeded(session):
-            # The first prompt this harness conversation is sent: the thread. It counts as held
-            # once the integration records `prompt_id` as forwarded, after the send succeeds.
             history = _history(input_data.messages)
             held.seed_prompt = prompt_id
             held.seeded = {message.id for message in history} | {
@@ -515,8 +509,6 @@ class OpenBotAntigravityAgent(AntigravityAgent):
             held.seeded_users = {message.id for message in history if message.role == "user"}
             held.rows = {_row_key(row) for row in _rows(input_data.messages)}
             return history_prompt(input_data.messages), prompt_id
-        # A live session that already holds everything before `prompt`, except any system row
-        # added since: a skill's instructions for this message, or a rewritten memory record.
         added = [row for row in _rows(input_data.messages) if _row_key(row) not in held.rows]
         if not added:
             return prompt, prompt_id

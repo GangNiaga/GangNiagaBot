@@ -74,6 +74,10 @@ import { desktopAuthPage } from "./auth/native-browser";
 import type { OrganizationAuthorityVerification } from "./auth/organization";
 import { createAutomationRoutes } from "./automation/routes";
 import {
+  type AutomationRuntime,
+  createAutomationRuntime,
+} from "./automation/runtime";
+import {
   type BotBrowserRouteDeps,
   createBotBrowser,
 } from "./browser/bot-browser";
@@ -200,13 +204,13 @@ import { createGithubResponsibilityRoutes } from "./responsibilities/github";
 import { createResponsibilityRoutes } from "./responsibilities/routes";
 import type { TriggerStore } from "./responsibilities/triggers";
 import type { ResponsibilityStore } from "./responsibilities/types";
-import { createRoutineRoutes, type RoutineStore } from "./routines/routes";
-import type { RoutineRunner } from "./routines/runner";
 import {
   createDrizzleStripeWebhookStore,
   createStripeWebhookRoutes,
   type StripeWebhookRouteDeps,
 } from "./routes/stripe-webhook";
+import { createRoutineRoutes, type RoutineStore } from "./routines/routes";
+import type { RoutineRunner } from "./routines/runner";
 import type { IntentRouter } from "./routing/classify";
 import type { ModelCompleter } from "./routing/model";
 import { createRoutingRoutes } from "./routing/routes";
@@ -242,6 +246,7 @@ import {
 } from "./web-bot-auth";
 import { createWhatIfRoutes } from "./what-if";
 import type { GovernanceReaders } from "./what-if-check";
+import { createWorkQueue } from "./work/queue";
 
 /**
  * How much of a multipart body is boundary, headers and other fields rather than file.
@@ -548,6 +553,8 @@ export function createApp(
     tasks?: { store: TaskStore; runner: TaskRunner };
     /** Scoped Project Rooms, project tasks, and CEO mandate/boardroom records. */
     projects?: ProjectStore;
+    /** Queue-backed workflow executor runtime (S10R). Defaults to a PG-backed runtime when attachmentDatabase is present. */
+    automationRuntime?: AutomationRuntime;
     responsibilities?: {
       store: ResponsibilityStore;
       engine: ResponsibilityEngine;
@@ -641,7 +648,10 @@ export function createApp(
       : {}),
   };
   app.use("/api/stripe/webhook", createApiRateLimiter());
-  app.route("/api/stripe/webhook", createStripeWebhookRoutes(stripeWebhookDeps));
+  app.route(
+    "/api/stripe/webhook",
+    createStripeWebhookRoutes(stripeWebhookDeps),
+  );
   // First, in every auth mode: a page from another website changes nothing here and opens no socket.
   // See request-trust.ts for what passes and why.
   app.use("/api/*", createOriginGuard(config));
@@ -2294,7 +2304,16 @@ export function createApp(
     );
     app.route(
       "/api/automation",
-      createAutomationRoutes({ database: attachmentDatabase, requireUser }),
+      createAutomationRoutes({
+        database: attachmentDatabase,
+        requireUser,
+        runtime:
+          coworker?.automationRuntime ??
+          createAutomationRuntime({
+            database: attachmentDatabase,
+            workQueue: createWorkQueue(attachmentDatabase),
+          }),
+      }),
     );
     app.route(
       "/api/library",

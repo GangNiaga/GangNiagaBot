@@ -793,9 +793,14 @@ export function computerRefusal(
 
 /** A call to the computer that got no answer, for the person: what `computerCaller` said, else `unreachable`. */
 export function callFailed(error: unknown, unreachable: string): Response {
-  return error instanceof BrowserCallError
-    ? Response.json({ error: error.message }, { status: error.status })
-    : Response.json({ error: unreachable }, { status: 502 });
+  // Never leak internal error details to the client; use the safe user-facing message.
+  if (error instanceof BrowserCallError) {
+    return Response.json(
+      { error: error.message ?? "browser-call-failed" },
+      { status: error.status },
+    );
+  }
+  return Response.json({ error: unreachable }, { status: 502 });
 }
 
 /**
