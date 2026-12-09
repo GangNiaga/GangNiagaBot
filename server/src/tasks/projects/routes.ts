@@ -18,6 +18,7 @@ import {
   ProjectNotFoundError,
   ProjectValidationError,
 } from "./contracts";
+import { hasCeoEnvelopePrefix } from "./ceo-mandate";
 
 const createProjectBodySchema = z.object({
   title: z.string().trim().min(1).max(200),
@@ -233,6 +234,11 @@ export function createProjectRoutes(
         { error: "Invalid message payload.", details: parsed.error.issues },
         400,
       );
+    if (hasCeoEnvelopePrefix(parsed.data.content))
+      return context.json(
+        { error: "Reserved governance message prefix is not allowed." },
+        400,
+      );
     return context.json<MessageResponse>({
       message: await store.createMessage(
         context.var.actor.id,
@@ -261,6 +267,11 @@ export function createProjectRoutes(
     if (!parsed.success)
       return context.json(
         { error: "Invalid message payload.", details: parsed.error.issues },
+        400,
+      );
+    if (hasCeoEnvelopePrefix(parsed.data.content))
+      return context.json(
+        { error: "Reserved governance message prefix is not allowed." },
         400,
       );
     return context.json<MessageResponse>({

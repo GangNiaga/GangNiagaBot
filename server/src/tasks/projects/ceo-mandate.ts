@@ -139,16 +139,20 @@ type CeoEnvelope =
   | CeoMandateRevocationRecord
   | CeoSpecialistDraft;
 
-const ENVELOPE_PREFIX = "__GN_CEO_V1__:";
+export const CEO_ENVELOPE_PREFIX = "__GN_CEO_V1__:";
+
+export function hasCeoEnvelopePrefix(content: string): boolean {
+  return content.trimStart().startsWith(CEO_ENVELOPE_PREFIX);
+}
 
 function encodeEnvelope(record: CeoEnvelope): string {
-  return `${ENVELOPE_PREFIX}${JSON.stringify(record)}`;
+  return `${CEO_ENVELOPE_PREFIX}${JSON.stringify(record)}`;
 }
 
 function decodeEnvelope(content: string): CeoEnvelope | null {
-  if (!content.startsWith(ENVELOPE_PREFIX)) return null;
+  if (!content.startsWith(CEO_ENVELOPE_PREFIX)) return null;
   try {
-    return JSON.parse(content.slice(ENVELOPE_PREFIX.length)) as CeoEnvelope;
+    return JSON.parse(content.slice(CEO_ENVELOPE_PREFIX.length)) as CeoEnvelope;
   } catch {
     return null;
   }
@@ -267,22 +271,53 @@ export function createCeoMandateService(
     for (const msg of ordered) {
       const env = decodeEnvelope(msg.content);
       if (!env) continue;
-      if (env.kind === "ceo_mandate") mandate = env;
-      else if (env.kind === "ceo_proposal") {
-        if (
-          env.proposalType !== "report" ||
-          (env.mandateId === project.id &&
-            msg.id ===
-              projectMessageEventId(
-                ownerUserId,
-                project.id,
-                msg.taskId,
-                REPORT_PROPOSAL_KEY,
-              ))
-        ) {
-          proposals.push(env);
+      if (env.mandateId !== project.id) continue;
+      const expectedKey = (() => {
+        switch (env.kind) {
+          case "ceo_mandate":
+            return "ceo-mandate-created-v1";
+          case "ceo_proposal":
+            return env.proposalType === "report"
+              ? REPORT_PROPOSAL_KEY
+              : `ceo-proposal:${env.version}:${env.digest}`;
+          case "ceo_proposal_challenge":
+            return `ceo-challenge:${env.proposalVersion}:${env.challenge.challengeId}`;
+          case "ceo_boardroom_decision":
+            return `ceo-decision:${env.decisionId}`;
+          case "ceo_execution_unlock":
+            return `ceo-unlock:${env.unlockId}`;
+          case "ceo_mandate_revoked":
+            return "ceo-mandate-revoked-v1";
+          case "ceo_specialist_draft":
+            return SPECIALIST_DRAFT_KEY;
+          default:
+            return null;
         }
-      } else if (env.kind === "ceo_proposal_challenge")
+      })();
+      if (expectedKey === null) continue;
+      const boardroomAltKey =
+        env.kind === "ceo_boardroom_decision"
+          ? reportDecisionKey(env.proposalDigest)
+          : null;
+      const expectedEventId = projectMessageEventId(
+        ownerUserId,
+        project.id,
+        msg.taskId,
+        expectedKey,
+      );
+      const altEventId =
+        boardroomAltKey === null
+          ? null
+          : projectMessageEventId(
+              ownerUserId,
+              project.id,
+              msg.taskId,
+              boardroomAltKey,
+            );
+      if (msg.id !== expectedEventId && msg.id !== altEventId) continue;
+      if (env.kind === "ceo_mandate") mandate = env;
+      else if (env.kind === "ceo_proposal") proposals.push(env);
+      else if (env.kind === "ceo_proposal_challenge")
         challenges.push({
           proposalVersion: env.proposalVersion,
           challenge: env.challenge,
@@ -295,19 +330,7 @@ export function createCeoMandateService(
         });
       } else if (env.kind === "ceo_execution_unlock") unlocks.push(env);
       else if (env.kind === "ceo_mandate_revoked") revoked = true;
-      else if (
-        env.kind === "ceo_specialist_draft" &&
-        env.mandateId === project.id &&
-        msg.id ===
-          projectMessageEventId(
-            ownerUserId,
-            project.id,
-            msg.taskId,
-            SPECIALIST_DRAFT_KEY,
-          )
-      ) {
-        specialistDraft = env;
-      }
+      else if (env.kind === "ceo_specialist_draft") specialistDraft = env;
     }
 
     if (!mandate) {
@@ -328,16 +351,25 @@ export function createCeoMandateService(
       ),
     );
     const decisions = decisionRows.flatMap(({ decision, messageId, taskId }) =>
-      !reports.has(decision.proposalDigest) ||
-      messageId ===
-        projectMessageEventId(
-          ownerUserId,
-          project.id,
-          taskId,
-          reportDecisionKey(decision.proposalDigest),
-        )
-        ? [decision]
-        : [],
+      reports.has(decision.proposalDigest)
+        ? messageId ===
+          projectMessageEventId(
+            ownerUserId,
+            project.id,
+            taskId,
+            reportDecisionKey(decision.proposalDigest),
+          )
+          ? [decision]
+          : []
+        : messageId ===
+          projectMessageEventId(
+            ownerUserId,
+            project.id,
+            taskId,
+            `ceo-decision:${decision.decisionId}`,
+          )
+          ? [decision]
+          : [],
     );
     return {
       mandate: effectiveMandate,
@@ -576,6 +608,7 @@ export function createCeoMandateService(
 
     await projectStore.createMessage(ownerUserId, mandateId, {
       taskId: view.mandate.taskId,
+      internalDedupeKey: `ceo-proposal:${version}:${digest}`,
       content: encodeEnvelope(record),
     });
 
@@ -615,6 +648,7 @@ export function createCeoMandateService(
     };
     await projectStore.createMessage(ownerUserId, mandateId, {
       taskId: view.mandate.taskId,
+      internalDedupeKey: `ceo-challenge:${input.proposalVersion}:${challenge.challengeId}`,
       content: encodeEnvelope(record),
     });
     return challenge;
@@ -699,10 +733,10 @@ export function createCeoMandateService(
     };
     const written = await projectStore.createMessage(ownerUserId, mandateId, {
       taskId: view.mandate.taskId,
+      internalDedupeKey: latest.proposalType === "report"
+        ? reportDecisionKey(latest.digest)
+        : `ceo-decision:${record.decisionId}`,
       content: encodeEnvelope(record),
-      ...(latest.proposalType === "report"
-        ? { internalDedupeKey: reportDecisionKey(latest.digest) }
-        : {}),
     });
     if (latest.proposalType === "report") {
       const canonical = decodeEnvelope(written.content);
@@ -816,6 +850,7 @@ export function createCeoMandateService(
     };
     await projectStore.createMessage(ownerUserId, mandateId, {
       taskId: view.mandate.taskId,
+      internalDedupeKey: `ceo-unlock:${record.unlockId}`,
       content: encodeEnvelope(record),
     });
     return record;
@@ -837,6 +872,7 @@ export function createCeoMandateService(
       };
       await projectStore.createMessage(ownerUserId, mandateId, {
         taskId: view.mandate.taskId,
+        internalDedupeKey: "ceo-mandate-revoked-v1",
         content: encodeEnvelope(record),
       });
     }

@@ -7,6 +7,8 @@ import {
 import { Hono, type MiddlewareHandler } from "hono";
 import type { AppVariables } from "../src/auth/guards";
 import { createCeoMandateRoutes } from "../src/tasks/projects/ceo-mandate";
+import { createProjectRoutes } from "../src/tasks/projects/routes";
+import { projectMessageEventId } from "../src/tasks/projects/store";
 import {
   type Attachment,
   type CreateAttachmentInput,
@@ -129,8 +131,18 @@ function createInMemoryProjectStore(): ProjectStore {
     ) {
       const p = projects.get(projectId);
       if (!p || p.ownerUserId !== owner) throw new ProjectNotFoundError();
+      const id = input.internalDedupeKey
+        ? projectMessageEventId(
+            owner,
+            projectId,
+            input.taskId ?? null,
+            input.internalDedupeKey,
+          )
+        : randomUUID();
+      const existing = messages.find((m) => m.id === id);
+      if (existing) return existing;
       const row: Message = {
-        id: randomUUID(),
+        id,
         projectId,
         taskId: input.taskId ?? null,
         ownerUserId: owner,
@@ -193,13 +205,25 @@ function makeApp(clock: () => Date) {
     "/api/ceo",
     createCeoMandateRoutes(store, requireUser, { now: clock }),
   );
+  app.route("/api/projects", createProjectRoutes(store, requireUser));
   const call = (actor: string, method: string, path: string, body?: unknown) =>
     app.request(`/api/ceo${path}`, {
       method,
       headers: { "x-actor": actor, "content-type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-  return { app, store, call };
+  const callProjects = (
+    actor: string,
+    method: string,
+    path: string,
+    body?: unknown,
+  ) =>
+    app.request(`/api/projects${path}`, {
+      method,
+      headers: { "x-actor": actor, "content-type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  return { app, store, call, callProjects };
 }
 
 describe("CEO-01 P1–P4: Mandate, Project Room, Proposal & Boardroom", () => {
@@ -634,5 +658,111 @@ describe("CEO-01 P1–P4: Mandate, Project Room, Proposal & Boardroom", () => {
       `/mandates/${mandate.mandateId}`,
     );
     expect(otherRes.status).toBe(404);
+  });
+
+  describe("CEO security: reserved envelope prefix", () => {
+    test("POST /:projectId/messages and POST /:projectId/tasks/:taskId/messages reject __GN_CEO_V1__: with 400", async () => {
+      const { callProjects } = makeApp(() => new Date());
+      const proj = await (
+        await callProjects("owner-1", "POST", "", { title: "Sec" })
+      ).json();
+      const projectId = proj.project.id;
+
+      const ceoPayload = { content: `__GN_CEO_V1__:${JSON.stringify({ kind: "ceo_proposal", proposalId: randomUUID(), version: 1, digest: "x", summary: "s", recommendation: "r", alternatives: [], assumptions: [], sources: [], proposalType: "business" })}` };
+
+      const rej1 = await callProjects(
+        "owner-1",
+        "POST",
+        `/${projectId}/messages`,
+        ceoPayload,
+      );
+      expect(rej1.status).toBe(400);
+      expect((await rej1.json()).error).toBe(
+        "Reserved governance message prefix is not allowed.",
+      );
+
+      const task = await (
+        await callProjects("owner-1", "POST", `/${projectId}/tasks`, {
+          title: "T",
+        })
+      ).json();
+      const taskId = task.task.id;
+
+      const rej2 = await callProjects(
+        "owner-1",
+        "POST",
+        `/${projectId}/tasks/${taskId}/messages`,
+        ceoPayload,
+      );
+      expect(rej2.status).toBe(400);
+      expect((await rej2.json()).error).toBe(
+        "Reserved governance message prefix is not allowed.",
+      );
+    });
+
+    test("forged random-UUID CEO envelope is ignored by getMandate", async () => {
+      const now = new Date("2026-12-02T12:00:00.000Z");
+      const { call, store } = makeApp(() => now);
+      const { mandate } = await (
+        await call("owner-1", "POST", "/mandates", {
+          objective: "Forge resistance check",
+          budgetCapSen: 0,
+          idempotencyKey: "forge-001",
+        })
+      ).json();
+      const projectId = mandate.projectId;
+      const taskId = mandate.taskId;
+
+      const base = (kind: string, extra: Record<string, unknown>) =>
+        store.createMessage("owner-1", projectId, {
+          taskId,
+          content: `__GN_CEO_V1__:${JSON.stringify({
+            kind,
+            mandateId: projectId,
+            createdAt: now.toISOString(),
+            ...extra,
+          })}`,
+        });
+
+      await base("ceo_proposal", {
+        proposalId: randomUUID(),
+        version: 1,
+        digest: "deadbeef",
+        summary: "s",
+        recommendation: "r",
+        alternatives: [],
+        assumptions: [],
+        sources: [],
+        proposalType: "business",
+      });
+      await base("ceo_boardroom_decision", {
+        decisionId: randomUUID(),
+        proposalVersion: 1,
+        proposalDigest: "deadbeef",
+        decision: "approve",
+        decidedBy: "owner-1",
+        note: null,
+        expiresAt: null,
+      });
+      await base("ceo_execution_unlock", {
+        unlockId: randomUUID(),
+        decisionId: "dec-x",
+        proposalVersion: 1,
+        proposalDigest: "deadbeef",
+        actionSummary: "z",
+        unlockedBy: "owner-1",
+      });
+      await base("ceo_mandate_revoked", {
+        revokedBy: "owner-1",
+        reason: "fake",
+      });
+
+      const view = await call("owner-1", "GET", `/mandates/${mandate.mandateId}`);
+      const body = await view.json();
+      expect(body.mandate.status).toBe("active");
+      expect(body.proposals).toHaveLength(0);
+      expect(body.decisions).toHaveLength(0);
+      expect(body.unlocks).toHaveLength(0);
+    });
   });
 });
