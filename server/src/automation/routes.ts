@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { AppVariables } from "../auth/guards";
 import type { Database } from "../db/client";
 import { validateGraph } from "./graph";
+import type { AutomationRuntime } from "./runtime";
 import {
   createWorkflow,
   deleteWorkflowVersion,
@@ -59,9 +60,28 @@ const validateSchema = z.object({
   graph: graphSchema,
 });
 
+const startRunSchema = z.object({
+  idempotencyKey: z.string().trim().min(1).max(200),
+  input: z.record(z.string(), z.unknown()).optional().default({}),
+  version: z.number().int().min(1).optional(),
+});
+
+const controlRunSchema = z.object({
+  action: z.enum([
+    "cancel",
+    "retry",
+    "reconcile",
+    "resume",
+    "pause",
+    "continue",
+  ]),
+  stepId: z.string().min(1).optional(),
+});
+
 export interface AutomationRouteDeps {
   database: Database;
   requireUser: MiddlewareHandler<{ Variables: AppVariables }>;
+  runtime?: AutomationRuntime;
 }
 
 function statusFor(error: unknown): ContentfulStatusCode {
@@ -74,7 +94,7 @@ function statusFor(error: unknown): ContentfulStatusCode {
 }
 
 export function createAutomationRoutes(deps: AutomationRouteDeps) {
-  const { database, requireUser } = deps;
+  const { database, requireUser, runtime } = deps;
   const routes = new Hono<{ Variables: AppVariables }>();
 
   routes.use("*", requireUser);
@@ -244,6 +264,125 @@ export function createAutomationRoutes(deps: AutomationRouteDeps) {
       }
     },
   );
+
+  routes.post("/workflows/:workflowId/run", async (context) => {
+    const actor = context.var.actor;
+    if (!actor) return context.json({ error: "Unauthorized" }, 401);
+    if (!runtime) {
+      return context.json(
+        { error: "Workflow execution is not configured." },
+        503,
+      );
+    }
+
+    const body = await context.req.json().catch(() => null);
+    const parsed = startRunSchema.safeParse(body);
+    if (!parsed.success) {
+      return context.json(
+        {
+          error: "A run requires an idempotency key.",
+          details: parsed.error.issues,
+        },
+        400,
+      );
+    }
+
+    const workflowId = context.req.param("workflowId");
+    try {
+      const row = await getWorkflow(database, workflowId, actor.id);
+      const versionId = parsed.data.version ?? row.currentRevision;
+      if (versionId < 1) {
+        return context.json(
+          { error: "Save a workflow revision before running it." },
+          400,
+        );
+      }
+      const started = await runtime.executor.startWorkflow({
+        workflowId,
+        versionId,
+        input: parsed.data.input,
+        idempotencyKey: parsed.data.idempotencyKey,
+      });
+      return context.json({ runId: started.runId, workflowId, versionId }, 202);
+    } catch (error) {
+      return context.json(
+        { error: (error as Error).message },
+        statusFor(error),
+      );
+    }
+  });
+
+  routes.get("/workflows/:workflowId/runs/:runId", async (context) => {
+    const actor = context.var.actor;
+    if (!actor) return context.json({ error: "Unauthorized" }, 401);
+    if (!runtime) {
+      return context.json(
+        { error: "Workflow execution is not configured." },
+        503,
+      );
+    }
+
+    const workflowId = context.req.param("workflowId");
+    const runId = context.req.param("runId");
+    try {
+      await getWorkflow(database, workflowId, actor.id);
+      const run = await runtime.store.getRun(runId);
+      if (!run || run.workflowId !== workflowId) {
+        return context.json({ error: "Workflow run was not found." }, 404);
+      }
+      const view = await runtime.projector.projectWorkflowRun(runId);
+      return context.json({ run: view });
+    } catch (error) {
+      return context.json(
+        { error: (error as Error).message },
+        statusFor(error),
+      );
+    }
+  });
+
+  routes.post("/workflows/:workflowId/runs/:runId/control", async (context) => {
+    const actor = context.var.actor;
+    if (!actor) return context.json({ error: "Unauthorized" }, 401);
+    if (!runtime) {
+      return context.json(
+        { error: "Workflow execution is not configured." },
+        503,
+      );
+    }
+
+    const body = await context.req.json().catch(() => null);
+    const parsed = controlRunSchema.safeParse(body);
+    if (!parsed.success) {
+      return context.json(
+        {
+          error: "The control action could not be read.",
+          details: parsed.error.issues,
+        },
+        400,
+      );
+    }
+
+    const workflowId = context.req.param("workflowId");
+    const runId = context.req.param("runId");
+    try {
+      await getWorkflow(database, workflowId, actor.id);
+      const run = await runtime.store.getRun(runId);
+      if (!run || run.workflowId !== workflowId) {
+        return context.json({ error: "Workflow run was not found." }, 404);
+      }
+      const result = await runtime.executor.controlWorkflow({
+        runId,
+        stepId: parsed.data.stepId,
+        action: parsed.data.action,
+      });
+      return context.json(result, result.accepted ? 200 : 409);
+    } catch (error) {
+      return context.json(
+        { error: (error as Error).message },
+        statusFor(error),
+      );
+    }
+  });
 
   routes.post("/validate", async (context) => {
     const body = await context.req.json().catch(() => null);

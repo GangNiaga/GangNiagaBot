@@ -659,6 +659,13 @@
       "when": 1795941711515,
       "tag": "0093_projects",
       "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1796858459959,
+      "tag": "0094_automation_workflow_runs",
+      "breakpoints": true
     }
   ]
 }

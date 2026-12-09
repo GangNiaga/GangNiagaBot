@@ -71,6 +71,7 @@ export function createWorkflowProjector(deps: {
       versionId: run.versionId,
       status: derivedRunStatus(run.status, stepViews),
       steps: stepViews,
+      ...(run.output !== undefined ? { output: run.output } : {}),
       ...(run.startedAt ? { startedAt: run.startedAt } : {}),
       ...(run.finishedAt ? { finishedAt: run.finishedAt } : {}),
     };

@@ -89,3 +89,83 @@ export const workflow = pgTable(
   },
   (table) => [index("workflow_owner_idx").on(table.ownerUserId)],
 );
+
+export const workflowRun = pgTable(
+  "workflow_run",
+  {
+    id: text("id").primaryKey(),
+    workflowId: text("workflow_id").notNull(),
+    versionId: integer("version_id").notNull(),
+    status: text("status").notNull().default("pending"),
+    input: text("input").notNull(),
+    output: text("output"),
+    idempotencyKey: text("idempotency_key").notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("workflow_run_idempotency_idx").on(table.idempotencyKey),
+    index("workflow_run_workflow_idx").on(table.workflowId),
+  ],
+);
+
+export const workflowStep = pgTable(
+  "workflow_step",
+  {
+    id: text("id").primaryKey(),
+    runId: text("run_id").notNull(),
+    stepId: text("step_id").notNull(),
+    kind: text("kind").notNull(),
+    effect: text("effect").notNull(),
+    status: text("status").notNull().default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    providerId: text("provider_id"),
+    idempotencyKey: text("idempotency_key"),
+    lastError: text("last_error"),
+    output: text("output"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("workflow_step_run_step_idx").on(table.runId, table.stepId),
+  ],
+);
+
+export const workflowDispatchIntent = pgTable("workflow_dispatch_intent", {
+  id: text("id").primaryKey(),
+  runId: text("run_id").notNull(),
+  stepId: text("step_id").notNull(),
+  attempt: integer("attempt").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  effect: text("effect").notNull(),
+  providerId: text("provider_id"),
+  payload: text("payload"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export const workflowExternalReceipt = pgTable("workflow_external_receipt", {
+  id: text("id").primaryKey(),
+  runId: text("run_id").notNull(),
+  stepId: text("step_id").notNull(),
+  attempt: integer("attempt").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  providerId: text("provider_id"),
+  status: text("status").notNull(),
+  output: text("output"),
+  error: text("error"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});

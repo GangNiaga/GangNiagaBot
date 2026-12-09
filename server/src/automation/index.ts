@@ -10,35 +10,13 @@
  * against an event payload. `verifyWebhookDelivery` authenticates a signed webhook over raw bytes.
  */
 
-export {
-  createAutomationExecutor,
-  WorkflowNotFoundError,
-} from "./executor";
-export { createWorkflowProjector } from "./projector";
-export { createRunBudget, BudgetCapExceededError } from "./budget";
-export { classifyEffect, reconcileIntent, reconcileRun } from "./receipts";
-export {
-  compileWorkflow,
-  WorkflowCompileError,
-  type CompileWorkflowResult,
-  type WorkflowBuilder,
-  type WorkflowNodeKind,
-} from "./workflow-dsl";
+export { BudgetCapExceededError, createRunBudget } from "./budget";
 export {
   createEventRuleRoutes,
   createWebhookIngressRoutes,
 } from "./event-routes";
-export { createEventEngine } from "./event-rule";
-export { createPoller } from "./poller";
-export {
-  createScriptEngine,
-  type ScriptBudget,
-  type ScriptEngine,
-  type ScriptResult,
-  type ScriptScope,
-} from "./script-engine";
-export { verifyWebhookDelivery, parseEventPayload } from "./webhook";
 export type {
+  DeliveryResult,
   EventEngineDeps,
   EventRule,
   EventRuleStore,
@@ -47,10 +25,36 @@ export type {
   RuleGroup,
   RuleLeaf,
   RuleOperator,
-  DeliveryResult,
   WebhookDelivery,
 } from "./event-rule";
+export { createEventEngine } from "./event-rule";
+export {
+  createAutomationExecutor,
+  WorkflowNotFoundError,
+} from "./executor";
+export {
+  createPgAutomationStore,
+  createPgReceiptStore,
+  updateRunOutput,
+} from "./pg-store";
 export type { PollerDeps, PollResult } from "./poller";
+export { createPoller } from "./poller";
+export { createWorkflowProjector } from "./projector";
+export { classifyEffect, reconcileIntent, reconcileRun } from "./receipts";
+export {
+  AUTOMATION_WORK_KIND,
+  type AutomationRuntime,
+  type AutomationRuntimeDeps,
+  createAutomationRuntime,
+  type WorkflowStepRunner,
+} from "./runtime";
+export {
+  createScriptEngine,
+  type ScriptBudget,
+  type ScriptEngine,
+  type ScriptResult,
+  type ScriptScope,
+} from "./script-engine";
 export type {
   AutomationExecutorDeps,
   AutomationQueue,
@@ -62,9 +66,9 @@ export type {
   ControlWorkflowInput,
   ControlWorkflowResult,
   DispatchIntent,
-  ExternalReceipt,
   ExpansionApproval,
   ExpansionVerdict,
+  ExternalReceipt,
   ReceiptStore,
   ReconciliationVerdict,
   RunRecord,
@@ -76,3 +80,11 @@ export type {
   StepStatus,
   StepView,
 } from "./types";
+export { parseEventPayload, verifyWebhookDelivery } from "./webhook";
+export {
+  type CompileWorkflowResult,
+  compileWorkflow,
+  type WorkflowBuilder,
+  WorkflowCompileError,
+  type WorkflowNodeKind,
+} from "./workflow-dsl";
