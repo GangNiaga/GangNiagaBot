@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { chromium } from "playwright-core";
 
@@ -46,21 +46,92 @@ export type RegistryFeatureRecord = {
   title?: string;
   name?: string;
   status?: string;
-  evidence?: string;
-  anchors?: string[];
-  implementation?: string[];
+  classification?: string;
+  acceptance?: string;
+  evidence?: string | string[];
+  anchors?: string | string[];
+  implementation?: string | string[];
   category?: string;
 };
 
-export type NoScreenClassification = Record<
-  | "desktop"
-  | "mobile"
-  | "extension"
-  | "computer_runtime"
-  | "server_infra"
-  | "potential_web_gap",
-  Array<{ id: string; title: string }>
->;
+export type MappedWebFeature = {
+  id: string;
+  title: string;
+  route: string;
+  routeFile: string;
+};
+
+export type ExcludedFeature = {
+  id: string;
+  title: string;
+  reason: string;
+};
+
+export type NoScreenClassification = {
+  mapped_web: MappedWebFeature[];
+  excluded: ExcludedFeature[];
+  desktop: Array<{ id: string; title: string }>;
+  mobile: Array<{ id: string; title: string }>;
+  extension: Array<{ id: string; title: string }>;
+  computer_runtime: Array<{ id: string; title: string }>;
+  server_infra: Array<{ id: string; title: string }>;
+  potential_web_gap: Array<{ id: string; title: string }>;
+};
+
+export type VerifiedRouteMapping = {
+  route: string;
+  routeFile: string;
+};
+
+/**
+ * Evidence-backed mappings for registry features whose anchors point to prose/skills/catalogs
+ * rather than app/src modules, but whose web surface exists on disk under app/src/routes/.
+ * Each entry is checked against disk when `repoRoot` is supplied; missing route files fall back
+ * to `potential_web_gap` rather than claiming a fake route.
+ */
+export const VERIFIED_WEB_ROUTE_MAPPINGS: Readonly<
+  Record<string, VerifiedRouteMapping>
+> = {
+  F27: {
+    route: "/routines",
+    routeFile: "app/src/routes/_authed/_app/routines.tsx",
+  },
+  F39: {
+    route: "/connections",
+    routeFile: "app/src/routes/_authed/_app/connections.index.tsx",
+  },
+  F41: {
+    route: "/capabilities/skills",
+    routeFile: "app/src/routes/_authed/_app/capabilities.skills.tsx",
+  },
+  F42: {
+    route: "/capabilities/skills",
+    routeFile: "app/src/routes/_authed/_app/capabilities.skills.tsx",
+  },
+};
+
+/**
+ * Features intentionally excluded from the web/product surface (e.g. clean-room license exclusions).
+ */
+export const EXCLUDED_NO_SCREEN_FEATURES: Readonly<Record<string, string>> = {
+  F19: "Clean-room excluded (Sunshine/Moonlight GPL-3.0; 0 source matches)",
+};
+
+/**
+ * Features known to still lack a wired web UI despite having backend/library anchors.
+ * Kept explicitly in `potential_web_gap` so `server/` anchors do not hide missing web wiring.
+ */
+const UNWIRED_WEB_SURFACE_FAMILIES = new Set(["F29", "F36"]);
+
+function featureFamilyId(id: string): string {
+  const dot = id.indexOf(".");
+  return dot === -1 ? id : id.slice(0, dot);
+}
+
+function asStringList(value: string | string[] | undefined): string[] {
+  if (!value) return [];
+  return Array.isArray(value) ? value : [value];
+}
 
 export function parseVerifyRoutesArgs(argv: string[]): VerifyRoutesArgs {
   let baseUrl = "http://127.0.0.1:3010";
@@ -159,6 +230,7 @@ export function selectRoutesToVerify(
 export function classifyNoScreenFeatures(
   noScreenIds: string[],
   features: RegistryFeatureRecord[],
+  opts?: { repoRoot?: string },
 ): NoScreenClassification {
   const byId = new Map<string, RegistryFeatureRecord>();
   for (const f of features) {
@@ -166,6 +238,8 @@ export function classifyNoScreenFeatures(
   }
 
   const buckets: NoScreenClassification = {
+    mapped_web: [],
+    excluded: [],
     desktop: [],
     mobile: [],
     extension: [],
@@ -177,18 +251,44 @@ export function classifyNoScreenFeatures(
   for (const id of noScreenIds) {
     const rec = byId.get(id);
     const title = rec?.title ?? rec?.name ?? id;
+    const family = featureFamilyId(id);
+
+    const exclusionReason =
+      EXCLUDED_NO_SCREEN_FEATURES[id] ?? EXCLUDED_NO_SCREEN_FEATURES[family];
+    if (exclusionReason) {
+      buckets.excluded.push({ id, title, reason: exclusionReason });
+      continue;
+    }
+
+    const mapped =
+      VERIFIED_WEB_ROUTE_MAPPINGS[id] ?? VERIFIED_WEB_ROUTE_MAPPINGS[family];
+    if (
+      mapped &&
+      (!opts?.repoRoot || existsSync(join(opts.repoRoot, mapped.routeFile)))
+    ) {
+      buckets.mapped_web.push({
+        id,
+        title,
+        route: mapped.route,
+        routeFile: mapped.routeFile,
+      });
+      continue;
+    }
+
     const haystack = [
       id,
       title,
       rec?.category ?? "",
-      rec?.evidence ?? "",
-      ...(rec?.anchors ?? []),
-      ...(rec?.implementation ?? []),
+      ...asStringList(rec?.evidence),
+      ...asStringList(rec?.anchors),
+      ...asStringList(rec?.implementation),
     ]
       .join(" ")
       .toLowerCase();
 
-    if (
+    if (UNWIRED_WEB_SURFACE_FAMILIES.has(family)) {
+      buckets.potential_web_gap.push({ id, title });
+    } else if (
       /\b(desktop\/|tauri|updater|desktop pet|tray)\b/.test(haystack) ||
       id.startsWith("F60")
     ) {
@@ -198,13 +298,13 @@ export function classifyNoScreenFeatures(
     } else if (/\b(extension\/|chrome extension)\b/.test(haystack)) {
       buckets.extension.push({ id, title });
     } else if (
-      /\b(agent-computer\/|supervisor\/|computer|sandbox|shell|browser)\b/.test(
+      /\b(agent-computer\/|supervisor\/|computer|sandbox|shell|browser|cua-driver|remote-desktop)\b/.test(
         haystack,
       )
     ) {
       buckets.computer_runtime.push({ id, title });
     } else if (
-      /\b(server\/|worker\/|federation|webhook|migration|policy|audit|auth|mcp|acp|voice|messaging)\b/.test(
+      /\b(server\/|worker\/|federation|webhook|migration|policy|audit|auth|mcp|acp|voice|messaging|resources\/cli\/|openbot-cli|local scripts api|automation cli|openbot-data|shared agent database)\b/.test(
         haystack,
       )
     ) {
@@ -421,6 +521,7 @@ if (import.meta.main) {
     const grouped = classifyNoScreenFeatures(
       inventory.verifiedButUnreachableFeatureIds,
       parsedReg.features ?? [],
+      { repoRoot },
     );
     const counts = Object.fromEntries(
       Object.entries(grouped).map(([k, v]) => [k, v.length]),

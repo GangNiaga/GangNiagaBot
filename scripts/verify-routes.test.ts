@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import {
   CORE_ROUTES,
+  VERIFIED_WEB_ROUTE_MAPPINGS,
   classifyNoScreenFeatures,
   parseVerifyRoutesArgs,
   routeNavigationMismatch,
@@ -64,6 +65,108 @@ describe("classifyNoScreenFeatures", () => {
     expect(grouped.mobile.map((x) => x.id)).toEqual(["F48"]);
     expect(grouped.server_infra.map((x) => x.id)).toEqual(["F10"]);
     expect(grouped.potential_web_gap.map((x) => x.id)).toEqual(["F99X"]);
+  });
+
+  test("maps verified web routes on disk, marks clean-room exclusions, and keeps unwired UIs as gaps", () => {
+    const repoRoot = resolve(import.meta.dir, "..");
+    const grouped = classifyNoScreenFeatures(
+      [
+        "F17",
+        "F18",
+        "F19",
+        "F19.01",
+        "F20",
+        "F21",
+        "F27",
+        "F28",
+        "F29",
+        "F36",
+        "F39",
+        "F41",
+        "F42",
+        "F06",
+      ],
+      [
+        {
+          id: "F17",
+          title: "Native computer use",
+          anchors: "resources/cua-driver; server/src/computer/desktop-uia.ts",
+        },
+        {
+          id: "F18",
+          title: "Remote desktop",
+          anchors: "resources/remote-desktop-runtime",
+        },
+        { id: "F19", title: "Sunshine/Moonlight" },
+        { id: "F19.01", title: "Sunshine/Moonlight contract" },
+        {
+          id: "F20",
+          title: "Local scripts API",
+          anchors: "resources/cli/openbot-cli.mjs",
+        },
+        {
+          id: "F21",
+          title: "Automation CLI",
+          anchors: "resources/cli/openbot-cli.mjs",
+        },
+        { id: "F27", title: "Routine analytics" },
+        {
+          id: "F28",
+          title: "Shared agent database",
+          anchors: "resources/managed-skills/openbot-data/SKILL.md",
+        },
+        {
+          id: "F29",
+          title: "Global search",
+          anchors: "server/src/search; app/src/lib/search",
+        },
+        {
+          id: "F36",
+          title: "TOTP and CSV",
+          anchors: "server/src/passwords/import.ts; totp.ts",
+        },
+        { id: "F39", title: "254 plugin entries" },
+        { id: "F41", title: "Skill creator" },
+        { id: "F42", title: "Skill revision/installation" },
+        {
+          id: "F06",
+          title: "Hermes import",
+          anchors: "resources/agent-import/hermes-agent/SKILL.md",
+        },
+      ],
+      { repoRoot },
+    );
+
+    expect(grouped.mapped_web.map((x) => x.id)).toEqual([
+      "F27",
+      "F39",
+      "F41",
+      "F42",
+    ]);
+    expect(grouped.excluded.map((x) => x.id)).toEqual(["F19", "F19.01"]);
+    expect(grouped.computer_runtime.map((x) => x.id)).toEqual(["F17", "F18"]);
+    expect(grouped.server_infra.map((x) => x.id)).toEqual([
+      "F20",
+      "F21",
+      "F28",
+    ]);
+    expect(grouped.potential_web_gap.map((x) => x.id)).toEqual([
+      "F29",
+      "F36",
+      "F06",
+    ]);
+  });
+
+  test("refuses to map routes that do not exist on disk", () => {
+    const grouped = classifyNoScreenFeatures(
+      Object.keys(VERIFIED_WEB_ROUTE_MAPPINGS),
+      Object.keys(VERIFIED_WEB_ROUTE_MAPPINGS).map((id) => ({ id, title: id })),
+      { repoRoot: resolve(import.meta.dir, "__nonexistent_repo_root__") },
+    );
+    expect(grouped.mapped_web).toEqual([]);
+    expect(grouped.potential_web_gap.map((x) => x.id)).toEqual(
+      Object.keys(VERIFIED_WEB_ROUTE_MAPPINGS),
+    );
   });
 });
 
