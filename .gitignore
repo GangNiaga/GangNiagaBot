@@ -89,3 +89,11 @@ app/lib/generated/
 /server/*_output.txt
 /server/test_output2.txt
 /server/diff_service.txt
+
+# local-only artifacts (G6 disposition 2026-12-10)
+THE_BOSS_Working_Preview.gif
+THE_GANG_Living_Agent_Assets_v0.1.zip
+THE_GANG_Original_Master_Recovery.zip
+.claude/mcp.json
+landing/.backup/
+landing/*.backup-*
