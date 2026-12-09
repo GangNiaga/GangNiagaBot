@@ -1,0 +1,16 @@
+{
+  "name": "gangniaga-landing-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:css": "tailwindcss -c ../tailwind.config.cjs -i ./input.css -o ../assets/tailwind.css --minify",
+    "build:qr": "bun build ./qr-entry.js --outfile ../assets/qr.min.js --format iife --minify --target browser",
+    "build": "bun run build:css && bun run build:qr",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "jsqr": "1.4.0",
+    "qrcode": "1.5.4",
+    "tailwindcss": "3.4.17"
+  }
+}

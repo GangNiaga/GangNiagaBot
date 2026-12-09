@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="ms" class="dark scroll-smooth">
+<!-- ds-allow-hardcode:start -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GangNiagaBot: Next-Gen Autonomous AI Workforce OS (gangniaga.my)</title>
+  <meta name="description" content="Sistem Pengoperasian Rakan Sekerja AI Berautonomi Gred Perusahaan. Mengintegrasikan protokol AG-UI, kotak pasir Podman/Xvfb, lejar Supabase PG17, dan gerbang DuitNow & Stripe.">
+  <link rel="canonical" href="https://gangniaga.my">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23030712'/%3E%3Ctext x='16' y='22' font-family='JetBrains Mono, monospace' font-size='20' font-weight='800' fill='%2306b6d4' text-anchor='middle' dominant-baseline='middle'%3EGN%3C/text%3E%3C/svg%3E">
+
+  <!-- Curated Display & UI Fonts: Syne (Futuristic Display) + Plus Jakarta Sans + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Social share / SEO -->
+  <meta name="theme-color" content="#030712">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ms_MY">
+  <meta property="og:site_name" content="GangNiagaBot">
+  <meta property="og:url" content="https://gangniaga.my">
+  <meta property="og:title" content="GangNiagaBot: Rakan Sekerja AI Dengan Komputer Maya Terasing">
+  <meta property="og:description" content="Ejen AI berautonomi dengan kontena terpencil, pelayar Chromium sebenar dan lejar transaksi B2B. Cuba simulator interaktif.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="GangNiagaBot: Rakan Sekerja AI Dengan Komputer Maya Terasing">
+  <meta name="twitter:description" content="Ejen AI berautonomi dengan kontena terpencil, pelayar Chromium sebenar dan lejar transaksi B2B.">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"SoftwareApplication","name":"GangNiagaBot","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://gangniaga.my","offers":[{"@type":"Offer","price":"299.00","priceCurrency":"MYR","description":"Bulanan"},{"@type":"Offer","price":"2990.00","priceCurrency":"MYR","description":"Tahunan"}]}
+  </script>
+
+  <!-- Tailwind dibina statik (lihat tools/package.json → bun run build:css) -->
+  <link rel="stylesheet" href="assets/tailwind.css">
+
+  <style>
+    /* GEM: UI/UX PRO MAX SPECIFICATION: WCAG AA, TACTILE PHYSICS, CODE-XR GLASSMORPHISM */
+    :root {
+      --glass-bg: rgba(13, 19, 34, 0.72);
+      --glass-surface: rgba(19, 27, 46, 0.58);
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --glass-border-hover: rgba(6, 182, 212, 0.55);
+      --glass-inner-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.2);
+      --focus-ring: #06b6d4;
+      --spotlight-color: rgba(6, 182, 212, 0.15);
+    }
+
+    /* Staggered entrance motion (respects prefers-reduced-motion) */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .entrance {
+      animation: fadeUp 700ms ease-out both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .entrance { animation: none; opacity: 1; transform: none; }
+    }
+
+    body {
+      background-color: #030712;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      letter-spacing: -0.015em;
+    }
+
+    /* WCAG AA High-Contrast Glass Panels with Dynamic Spotlight */
+    .glass-panel {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.75), var(--glass-inner-shadow);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .glass-panel:hover {
+      border-color: var(--glass-border-hover);
+      box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.85), 0 0 35px rgba(6, 182, 212, 0.2), var(--glass-inner-shadow);
+    }
+
+    .glass-panel-active {
+      background: rgba(20, 32, 58, 0.85);
+      border: 1px solid rgba(6, 182, 212, 0.75);
+      box-shadow: 0 0 40px rgba(6, 182, 212, 0.35), var(--glass-inner-shadow);
+    }
+
+    .glass-card-subtle {
+      position: relative;
+      background: var(--glass-surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 12px 35px -6px rgba(0, 0, 0, 0.55), var(--glass-inner-shadow);
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-card-subtle:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(25, 36, 62, 0.72);
+      transform: translateY(-2px);
+    }
+
+    /* Code-XR Interactive Spotlight Mouse Glow */
+    .spotlight-card {
+      position: relative;
+      overflow: hidden;
+    }
+    .spotlight-card::before {
+      content: '';
+      position: absolute;
+      top: var(--mouse-y, -200px);
+      left: var(--mouse-x, -200px);
+      width: 350px;
+      height: 350px;
+      background: radial-gradient(circle, var(--spotlight-color) 0%, transparent 70%);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .spotlight-card:hover::before {
+      opacity: 1;
+    }
+
+    /* Accessible Interactive Buttons with Min 44px Touch Targets */
+    .glass-btn-primary {
+      min-height: 44px;
+      cursor: pointer;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.95) 0%, rgba(6, 182, 212, 0.95) 100%);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 25px rgba(37, 99, 235, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-btn-primary:hover {
+      box-shadow: 0 0 35px rgba(6, 182, 212, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transform: translateY(-1px) scale(1.015);
+    }
+    .glass-btn-primary:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .glass-btn-secondary {
+      min-height: 44px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.35);
+      transform: translateY(-1px);
+    }
+    .glass-btn-secondary:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* Accessibility Focus Rings */
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    /* Respect Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, ::before, ::after {
+        animation-duration: 0.01ms ;
+        animation-iteration-count: 1 ;
+        transition-duration: 0.01ms ;
+        scroll-behavior: auto ;
+      }
+    }
+
+    /* Custom Terminal Scrollbar */
+    .glass-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .glass-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .glass-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+    }
+    .glass-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(6, 182, 212, 0.7);
+    }
+
+    /* Print Stylesheet for Corporate Invoice */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #invoice-modal, #invoice-modal * {
+        visibility: visible;
+      }
+      #invoice-modal {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: auto;
+        background: white ;
+        color: black ;
+        padding: 0;
+      }
+      .glass-panel {
+        background: white ;
+        border: 1px solid #ccc ;
+        box-shadow: none ;
+        color: black ;
+      }
+      .no-print {
+        display: none ;
+      }
+    }
+  </style>
+</head>
+<body class="selection:bg-vibrant-cyan selection:text-deep-950 min-h-screen relative flex flex-col justify-between" style="background-color:#030712;color:#f8fafc">
+
+  <!-- GLOW: Ambient Glass Refraction Background Glows (Code-XR Style) -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+    <div class="absolute -top-40 -left-40 w-[700px] h-[700px] bg-blue-600/25 rounded-full blur-[150px] animate-orb-float-1"></div>
+    <div class="absolute top-1/3 -right-48 w-[750px] h-[750px] bg-cyan-500/22 rounded-full blur-[170px] animate-orb-float-2"></div>
+    <div class="absolute top-2/3 left-1/4 w-[650px] h-[650px] bg-indigo-600/22 rounded-full blur-[160px] animate-orb-float-3"></div>
+    <div class="absolute -bottom-48 right-1/4 w-[700px] h-[700px] bg-emerald-500/18 rounded-full blur-[170px] animate-orb-float-1"></div>
+    <!-- Fine SVG Grid Texture -->
+    <div class="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1px)] [background-size:28px_28px] opacity-45"></div>
+  </div>
+
+  <!-- Top Accessibility & Telemetry Bar -->
+  <aside aria-label="Status Sistem & Aksesibiliti" class="relative z-50 border-b border-white/[0.08] bg-deep-950/80 backdrop-blur-xl px-4 py-2 text-[11px] font-mono text-slate-300 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold uppercase tracking-wider">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> KEDAULATAN PRODUKSI
+      </span>
+      <span class="text-slate-600" aria-hidden="true">|</span>
+      <span>RUNTIME: <strong class="text-white">BUN 1.4+</strong> &bull; HONO PORT <span class="text-vibrant-cyan font-bold">3001</span></span>
+      <span class="text-slate-600" aria-hidden="true">|</span>
+      <span>SANDBOX: <strong class="text-vibrant-blueGlow">PODMAN &middot; XVFB :99 &middot; PORT 4100</strong></span>
+    </div>
+    <div class="flex items-center gap-4 text-slate-300">
+      <span class="hidden md:inline">LEJAR: <span class="text-slate-100 font-semibold">Supabase PG17 (90 Migrasi Drizzle)</span></span>
+      <button type="button" onclick="_toggleAudioFx()" id="audio-toggle-btn" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-slate-200 border border-white/10 flex items-center gap-2 cursor-pointer text-[10px] transition-all" aria-label="Togol Kesan Bunyi Haptik">
+        <svg id="audio-icon-svg" class="w-3.5 h-3.5 text-slate-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <span id="audio-status-text">Audio FX: MUTE</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Floating Frosted Glass Navbar -->
+  <nav class="sticky top-0 z-40 px-4 sm:px-6 py-3" aria-label="Navigasi Utama">
+    <div class="max-w-7xl mx-auto rounded-2xl glass-panel px-5 py-3 flex items-center justify-between">
+      
+      <!-- Brand Logo -->
+      <a href="/" class="flex items-center gap-3 group focus:outline-none" aria-label="Halaman Utama GangNiagaBot">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-cyan-500 to-emerald-400 p-[1px] shadow-lg shadow-blue-500/25 group-hover:scale-105 transition-transform">
+          <div class="w-full h-full bg-deep-950 rounded-[11px] flex items-center justify-center font-mono font-bold text-white text-sm">
+            GN
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-bold text-lg text-white tracking-tight">GangNiaga<span class="text-vibrant-cyan">Bot</span></span>
+            <span class="px-2 py-0.5 rounded-md text-[9px] font-mono bg-blue-950/80 border border-blue-500/30 text-blue-300 uppercase font-bold">PRODUKSI</span>
+          </div>
+          <span class="text-[10px] block font-mono text-slate-300 tracking-wider">SOVEREIGN AI WORKFORCE &bull; GANGNIAGA.MY</span>
+        </div>
+      </a>
+
+      <!-- Menu Items -->
+      <div class="hidden lg:flex items-center gap-8 text-xs font-semibold text-slate-200">
+        <a href="#console-demo" class="hover:text-vibrant-cyan transition-colors">Konsol Sandboxed</a>
+        <a href="#architecture-map" class="hover:text-vibrant-cyan transition-colors">Topologi Sistem</a>
+        <a href="#telemetry-trends" class="hover:text-vibrant-cyan transition-colors">Carta Prestasi</a>
+        <a href="#workforce" class="hover:text-vibrant-cyan transition-colors">Roster 4 Ejen</a>
+        <a href="#payments" class="hover:text-vibrant-cyan transition-colors">DuitNow & Stripe</a>
+        <a href="#pricing" class="hover:text-vibrant-cyan transition-colors">Harga Korporat</a>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="flex items-center gap-3">
+        <a href="https://github.com/GangNiaga/GangNiagaBot" target="_blank" rel="noreferrer" class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl glass-btn-secondary text-xs font-mono text-slate-200" aria-label="Buka Repositori GitHub GangNiagaBot">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a href="#console-demo" data-local-href="http://127.0.0.1:3001" data-local-label="Buka Workspace" class="px-4 py-2 rounded-xl glass-btn-primary text-xs font-bold text-white flex items-center gap-2" aria-label="Cuba simulator GangNiagaBot">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span data-cta-label>Cuba Demo</span>
+        </a>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- Hero Header -->
+  <header class="relative pt-16 pb-12 px-4 sm:px-6 max-w-7xl mx-auto z-10 w-full">
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 lg:gap-10 items-center">
+
+      <!-- Hero text -->
+      <div class="text-center lg:text-left space-y-5">
+
+        <div class="entrance inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full glass-card-subtle text-xs font-mono text-cyan-300 border-cyan-500/40" style="animation-delay:80ms">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping" aria-hidden="true"></span>
+          <span>SENI BINA KOMPUTER TERASING PER EJEN &middot; PROTOKOL AG-UI &middot; SUPABASE PG17</span>
+        </div>
+
+        <h1 class="entrance text-4xl sm:text-5xl lg:text-6xl font-display font-extrabold tracking-tight text-white leading-[1.1]" style="animation-delay:200ms">
+          Rakan Sekerja AI Berautonomi <br>
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-300 to-emerald-400">
+            Dengan Komputer Maya Terasing
+          </span>
+        </h1>
+
+        <p class="entrance text-base sm:text-lg text-slate-300 max-w-lg lg:max-w-none mx-auto lg:mx-0 font-normal leading-relaxed" style="animation-delay:320ms">
+          Bina dan skala ejen AI berautonomi yang boleh bertindak sendiri. Setiap rakan sekerja GangNiagaBot beroperasi dalam kontena terpencil, menjalankan tugas melalui pelayar sebenar, dan terima pembayaran B2B melalui DuitNow & Stripe, tanpa mengurus infrastructure yang rumit.
+        </p>
+
+        <!-- Call to Actions -->
+        <div class="entrance flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4" style="animation-delay:440ms">
+          <a href="#console-demo" class="w-full sm:w-auto px-7 py-3.5 rounded-xl glass-btn-primary font-bold text-sm text-white flex items-center justify-center gap-2 shadow-xl">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Cuba Simulator Konsol</span>
+          </a>
+          <button type="button" onclick="_openInvoiceModal()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl glass-btn-secondary text-slate-100 font-semibold text-sm flex items-center justify-center gap-2" aria-label="Buka Modal Invois Korporat">
+            <svg class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+            <span>Jana Invois Korporat Rasmi</span>
+          </button>
+          <a href="#architecture-map" class="w-full sm:w-auto px-6 py-3.5 rounded-xl glass-btn-secondary text-slate-300 font-mono text-xs flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></svg>
+            <span>Bedah Siasat Seni Bina</span>
+          </a>
+        </div>
+
+      </div>
+
+      <!-- Hero visual: glass agent-console preview -->
+      <div class="order-1 lg:order-2 flex justify-center lg:justify-end">
+        <div class="relative w-full lg:w-[460px] max-w-sm aspect-[4/5] group">
+          <div class="absolute inset-0 rounded-3xl bg-gradient-to-br from-blue-900/20 via-indigo-900/10 to-emerald-900/20 backdrop-blur-md border border-white/10 shadow-2xl"></div>
+          <div class="absolute inset-2 rounded-[28px] bg-white/5 border border-white/10 backdrop-blur overflow-hidden shadow-xl">
+            <div class="bg-white/3 border-b border-white/5 px-4 py-2 flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+              <span class="ml-auto text-[10px] text-slate-400 font-mono">agent-01.active</span>
+            </div>
+            <div class="p-6 text-[11px] font-mono text-slate-300 space-y-2">
+              <div class="flex items-center gap-1"><span class="text-emerald-400">▸</span> sandbox.init<span class="text-slate-500">/podman</span></div>
+              <div class="flex items-center gap-1"><span class="text-cyan-400">▸</span> browser.launch<span class="text-slate-500">/chromium</span></div>
+              <div class="flex items-center gap-1"><span class="text-blue-400">▸</span> duitnow.qr<span class="text-slate-500">generate</span></div>
+              <div class="flex items-center gap-1 mt-2"><span class="text-slate-500">●</span> <span class="text-emerald-300">rm0.infer</span> <span class="text-slate-500">@0.042s</span></div>
+            </div>
+            <div class="absolute bottom-4 right-4 w-24 h-8 opacity-20 group-hover:opacity-60 transition">
+              <svg class="w-full h-full" viewBox="0 0 100 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20 Q25 5 45 20 T85 20" stroke="cyan" stroke-opacity="0.5"/></svg>
+            </div>
+          </div>
+          <div class="absolute -top-6 -right-6 w-20 h-20 bg-cyan-500/30 rounded-full blur-xl"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CONSOLE: CODE-XR GLASSMORPHIC DASHBOARD CONSOLE MATRIX -->
+    <div id="console-demo" class="rounded-3xl glass-panel p-4 sm:p-6 text-left relative overflow-hidden shadow-2xl spotlight-card">
+      
+      <!-- Window Title Bar -->
+      <div class="flex flex-wrap items-center justify-between pb-4 mb-5 border-b border-white/[0.08] gap-4">
+        
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-1.5" aria-hidden="true">
+            <span class="w-3 h-3 rounded-full bg-rose-500/80 shadow-[0_0_8px_rgba(244,63,94,0.5)]"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-500/80 shadow-[0_0_8px_rgba(245,158,11,0.5)]"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-500/80 shadow-[0_0_8px_rgba(16,185,129,0.5)]"></span>
+          </div>
+          <span class="text-xs font-mono font-medium text-slate-200 ml-2">
+            sandbox://gangniaga-podman-container:4100 &bull; <span class="text-vibrant-cyan font-bold">ready</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-md border border-amber-500/50 bg-amber-950/60 text-amber-300 text-[10px] font-mono font-bold tracking-wider" title="Rendahan dijana di pelayar untuk tujuan demonstrasi; tiada ejen, bank atau pangkalan data sebenar dihubungi.">Demo Environment</span>
+        </div>
+
+        <!-- Agent Switcher Buttons -->
+        <div class="flex items-center bg-deep-950/80 p-1 rounded-xl border border-white/[0.08] font-mono text-xs" role="tablist" aria-label="Pemilih Ejen Simulator">
+          <button type="button" onclick="switchLiveAgent('general-assistant')" role="tab" aria-selected="true" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold transition-all shadow-md cursor-pointer" id="pill-general">
+            @general-assistant
+          </button>
+          <button type="button" onclick="switchLiveAgent('finance-specialist')" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all cursor-pointer" id="pill-finance">
+            @finance-specialist
+          </button>
+          <button type="button" onclick="switchLiveAgent('risk-analyst')" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all cursor-pointer" id="pill-risk">
+            @risk-analyst
+          </button>
+        </div>
+
+        <!-- Telemetry Indicators -->
+        <div class="flex items-center gap-3 text-xs font-mono text-slate-300">
+          <span class="px-2 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">14ms WS</span>
+          <span class="text-slate-600" aria-hidden="true">|</span>
+          <span class="text-slate-200">XVFB :99</span>
+          <span class="text-slate-600" aria-hidden="true">|</span>
+          <span class="text-vibrant-blueGlow font-semibold">GROQ LLAMA 70B (RM0)</span>
+        </div>
+
+      </div>
+
+      <!-- Main Interactive Viewport Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- Column 1: Task Triggers & Interactive Prompt Bar (3 cols) -->
+        <div class="lg:col-span-3 space-y-4">
+          
+          <!-- Custom Prompt Playground -->
+          <div class="glass-card-subtle p-4 rounded-2xl">
+            <h4 class="text-xs font-mono font-bold text-slate-200 uppercase tracking-wider mb-2 flex items-center justify-between">
+              <span>Hantar Arahan Ejen</span>
+              <span class="text-[10px] text-cyan-400 font-normal">Masa Nyata</span>
+            </h4>
+            <form onsubmit="_handleCustomPrompt(event)" class="space-y-2">
+              <input type="text" id="custom-prompt-input" placeholder="Cth: Jana invois B2B atau semak SSM..." class="w-full px-3 py-2 rounded-xl bg-deep-950/90 border border-white/15 text-xs text-white placeholder-slate-500 font-mono focus:border-cyan-400 focus:outline-none" aria-label="Arahan Ejen">
+              <button type="submit" class="w-full py-2 rounded-xl glass-btn-primary font-mono text-xs font-bold text-white flex items-center justify-center gap-1.5">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                <span>Hantar Arahan</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Quick Presets -->
+          <div class="glass-card-subtle p-4 rounded-2xl">
+            <h4 class="text-xs font-mono font-bold text-slate-300 uppercase tracking-wider mb-3">Tugasan Pantas Ejen</h4>
+            <fieldset class="space-y-2 font-mono text-xs" aria-label="Tugasan Interaktif">
+              
+              <button type="button" onclick="_runInteractiveDemo('duitnow')" class="w-full min-h-[44px] p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-vibrant-cyan/50 text-left transition-all flex items-center justify-between group cursor-pointer" aria-label="Cetuskan Jana DuitNow QR">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 group-hover:animate-ping" aria-hidden="true"></span>
+                  <span class="text-slate-100 group-hover:text-white font-medium">1. Jana DuitNow QR</span>
+                </div>
+                <svg class="w-4 h-4 text-vibrant-cyan group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+
+              <button type="button" onclick="_runInteractiveDemo('stripe')" class="w-full min-h-[44px] p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-vibrant-blue/50 text-left transition-all flex items-center justify-between group cursor-pointer" aria-label="Cetuskan Invois Stripe B2B">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-blue-400 group-hover:animate-ping" aria-hidden="true"></span>
+                  <span class="text-slate-100 group-hover:text-white font-medium">2. Invois Stripe B2B</span>
+                </div>
+                <svg class="w-4 h-4 text-vibrant-blueGlow group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+
+              <button type="button" onclick="_runInteractiveDemo('cel_block')" class="w-full min-h-[44px] p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-rose-500/50 text-left transition-all flex items-center justify-between group cursor-pointer" aria-label="Uji Sekatan Keselamatan CEL">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-400 group-hover:animate-ping" aria-hidden="true"></span>
+                  <span class="text-slate-100 group-hover:text-white font-medium">3. Uji Sekatan CEL</span>
+                </div>
+                <svg class="w-4 h-4 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+
+              <button type="button" onclick="_runInteractiveDemo('rag_search')" class="w-full min-h-[44px] p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 hover:border-emerald-500/50 text-left transition-all flex items-center justify-between group cursor-pointer" aria-label="Cetuskan Carian RAG SOP Dokumen">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 group-hover:animate-ping" aria-hidden="true"></span>
+                  <span class="text-slate-100 group-hover:text-white font-medium">4. Carian RAG SOP</span>
+                </div>
+                <svg class="w-4 h-4 text-emerald-400 group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+
+            </fieldset>
+          </div>
+
+          <!-- Gauges -->
+          <div class="glass-card-subtle p-4 rounded-2xl font-mono text-xs space-y-3">
+            <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider block">Telemetri Kontena (WS)</span>
+            
+            <div>
+              <div class="flex justify-between text-[11px] text-slate-200 mb-1">
+                <span>CPU Playwright Xvfb</span>
+                <span class="text-vibrant-cyan font-bold" id="gauge-cpu">18.4%</span>
+              </div>
+              <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden" role="progressbar" aria-valuenow="18" aria-valuemin="0" aria-valuemax="100">
+                <div class="h-full bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full w-[24%] transition-all" id="gauge-cpu-bar"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] text-slate-200 mb-1">
+                <span>Memori Terasing</span>
+                <span class="text-emerald-400 font-bold" id="gauge-ram">342 MB / 2048 MB</span>
+              </div>
+              <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden" role="progressbar" aria-valuenow="17" aria-valuemin="0" aria-valuemax="100">
+                <div class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full w-[17%] transition-all" id="gauge-ram-bar"></div>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-white/10 text-[10px] text-slate-400 flex justify-between items-center">
+              <span>Dasar CEL Firewall:</span>
+              <span class="text-emerald-400 font-bold flex items-center gap-1">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                P01 STRICT
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 2: Simulated Live Browser Viewport (6 cols) -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="glass-card-subtle p-5 rounded-2xl flex flex-col justify-between min-h-[440px] relative overflow-hidden border-blue-500/20">
+            
+            <!-- Address bar -->
+            <div class="flex items-center gap-2 pb-3 mb-4 border-b border-white/[0.08] text-xs font-mono">
+              <div class="flex items-center gap-1 text-slate-400" aria-hidden="true">
+                <button type="button" class="p-1 rounded hover:bg-white/10 cursor-pointer" aria-label="Kembali"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                <button type="button" class="p-1 rounded hover:bg-white/10 cursor-pointer" aria-label="Maju"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+                <button type="button" class="p-1 rounded hover:bg-white/10 cursor-pointer" aria-label="Muat Semula"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg></button>
+              </div>
+              <div class="flex-1 bg-deep-950/90 px-3 py-1.5 rounded-lg border border-white/[0.08] text-slate-200 flex items-center justify-between text-[11px]">
+                <div class="flex items-center gap-2 overflow-hidden">
+                  <svg class="w-3 h-3 text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                  <span id="browser-url-bar" class="truncate">https://bank.paynet.my/emvco/duitnow/gateway</span>
+                </div>
+                <span class="text-emerald-400 text-[10px] font-semibold flex items-center gap-1 flex-shrink-0">&bull; TLS 1.3</span>
+              </div>
+            </div>
+
+            <!-- Stage Box -->
+            <div id="dynamic-viewport-box" class="my-auto rounded-xl bg-deep-950/95 border border-white/10 p-6 shadow-inner text-center flex flex-col items-center justify-center relative">
+              <div class="absolute inset-0 bg-blue-500/5 rounded-xl pointer-events-none" aria-hidden="true"></div>
+
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600/30 to-cyan-500/30 border border-blue-400/30 flex items-center justify-center text-vibrant-cyan mb-4 shadow-lg shadow-blue-500/10" id="viewport-icon">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+              </div>
+
+              <span class="text-xs font-mono uppercase tracking-widest text-vibrant-cyan font-bold block mb-1" id="viewport-badge">PELAYAR AKTIF : PORT 4100</span>
+              <h3 class="text-xl font-display font-bold text-white mb-2" id="viewport-title">Ejen Sedia Melaksanakan Tugasan</h3>
+              <p class="text-xs text-slate-300 max-w-md mx-auto leading-relaxed mb-4" id="viewport-desc">
+                Persekitaran Chromium Playwright Core berjalan dalam mod terasing dengan sokongan penstriman bingkai masa nyata 60 FPS.
+              </p>
+
+              <!-- Dynamic Interactive Result Card -->
+              <div id="viewport-inner-card" class="w-full max-w-sm rounded-xl bg-white/[0.05] border border-white/15 p-4 text-left font-mono text-xs space-y-1.5 shadow-md">
+                <div class="flex justify-between text-[11px] text-slate-300">
+                  <span>Ejen Bertugas:</span>
+                  <strong class="text-white" id="vp-agent-name">GangNiaga General Assistant</strong>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-300">
+                  <span>Protokol Rangkaian:</span>
+                  <strong class="text-emerald-400">AG-UI Event Bus</strong>
+                </div>
+                  <div class="text-[11px] text-slate-300 pt-2 border-t border-white/10" id="vp-extra-details">
+                   Klik mana-mana butang tugasan di sebelah kiri untuk melihat reaksi pelayar dan manipulasi lejar masa nyata.
+                 </div>
+           </div>
+       </div>
+            <!-- HITL Controls -->
+            <div class="pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs font-mono">
+              <span class="text-slate-300 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                Kawalan Manusia (HITL): <strong class="text-white">Sedia Berpasangan</strong>
+              </span>
+              <button type="button" onclick="_triggerHitlTakeover()" class="min-h-[44px] px-3.5 py-1.5 rounded-xl glass-btn-secondary text-[11px] text-white hover:border-vibrant-cyan transition-all flex items-center gap-2 cursor-pointer" aria-label="Ambil Alih Kawalan Input Secara Manual">
+                <svg class="w-3.5 h-3.5 text-vibrant-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+                <span>Ambil Alih Input Papan Kekunci / Tetikus</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 3: Event Stream (3 cols) -->
+        <div class="lg:col-span-3 space-y-4">
+          <div class="glass-card-subtle p-4 rounded-2xl h-full flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/[0.08]">
+                <span class="font-mono text-xs font-bold text-slate-200 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" aria-hidden="true"></span>
+                  AG-UI STREAM
+                </span>
+                <span class="font-mono text-[10px] text-slate-400">LIVE WS</span>
+              </div>
+
+              <!-- Stream Messages -->
+              <div id="live-stream-feed" class="font-mono text-[11px] space-y-2.5 text-slate-200 glass-scroll max-h-[320px] overflow-y-auto pr-1" aria-live="polite">
+                <p><span class="text-slate-500">[16:10:01]</span> <span class="text-vibrant-cyan font-semibold">RUN_START</span> &rarr; run_891e4a</p>
+                <p><span class="text-slate-500">[16:10:02]</span> &bull; Memuatkan Podman container ID <strong class="text-white">c_88f912</strong></p>
+                <p><span class="text-slate-500">[16:10:03]</span> &bull; Membuka Chromium profil berasingan</p>
+                <p class="text-emerald-400 flex items-center gap-1.5"><span class="text-slate-500">[16:10:04]</span> <svg class="w-3 h-3 text-emerald-400 inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg> Pakej penyewa "gangniaga" sah</p>
+                <p class="text-slate-400"><span class="text-slate-500">[16:10:05]</span> &bull; Menunggu arahan pengendali...</p>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-white/[0.08] mt-3 font-mono text-[10px] text-slate-400 flex items-center justify-between">
+              <span>Lejar Idempotency:</span>
+              <span class="text-emerald-400 font-bold flex items-center gap-1">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                SIFAR KEBOCORAN
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </header>
+
+  <!-- ARCHITECTURE: INTERACTIVE 4-TIER ARCHITECTURE TOPOLOGY MAP -->
+  <section id="architecture-map" class="py-16 px-4 sm:px-6 max-w-7xl mx-auto w-full" aria-label="Topologi Seni Bina Sistem">
+    <div class="glass-panel p-8 sm:p-10 rounded-3xl relative overflow-hidden">
+      
+      <div class="max-w-3xl mb-10">
+        <span class="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider mb-2 inline-block bg-blue-950/80 border border-blue-500/40 text-blue-300">
+          SENI BINA KEDAULATAN 4 LAPISAN
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-display font-extrabold text-white tracking-tight mb-3">
+          Topologi Sistem Terasing Gred Korporat
+        </h2>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Setiap lapisan beroperasi secara berautonomi dengan pengasingan memori, kawalan sandboxed, lejar kriptografi, dan lejar inferens tanpa tambahan kos plataform.
+        </p>
+      </div>
+
+      <!-- Grid of 4 Architecture Nodes -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative">
+        
+        <!-- Node 1: Web Client & AG-UI -->
+        <button type="button" class="glass-card-subtle p-6 rounded-2xl flex flex-col justify-between hover:border-cyan-400/50 transition-all cursor-pointer group" onclick="_inspectNode('client')" onkeydown="(e) => { if (e.key === 'Enter') _inspectNode('client'); }">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-400/30 flex items-center justify-center text-cyan-400 mb-4 group-hover:scale-110 transition-transform">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+            </div>
+            <span class="text-[10px] font-mono text-cyan-400 font-bold uppercase tracking-wider block mb-1">LAPISAN 01</span>
+            <h3 class="text-lg font-display font-bold text-white mb-2">Web Client & AG-UI</h3>
+            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+              React 19 + TanStack Router dengan protokol AG-UI WebSocket dua hala. Tiada masa henti rendering.
+            </p>
+          </div>
+          <div class="pt-3 border-t border-white/10 font-mono text-[10px] text-slate-400 flex justify-between">
+            <span>Latensi UI:</span>
+            <strong class="text-cyan-400">&lt; 16ms 60FPS</strong>
+          </div>
+        </button>
+
+        <!-- Node 2: Gateway & CEL Security -->
+        <button type="button" class="glass-card-subtle p-6 rounded-2xl flex flex-col justify-between hover:border-blue-400/50 transition-all cursor-pointer group" onclick="_inspectNode('gateway')" onkeydown="(e) => { if (e.key === 'Enter') _inspectNode('gateway'); }">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-blue-600/10 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-4 group-hover:scale-110 transition-transform">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            </div>
+            <span class="text-[10px] font-mono text-blue-400 font-bold uppercase tracking-wider block mb-1">LAPISAN 02</span>
+            <h3 class="text-lg font-display font-bold text-white mb-2">Hono API & CEL Policy</h3>
+            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+              Enjin Bun + Hono melayani port 3001. Menapis setiap arahan shell menggunakan Common Expression Language (CEL).
+            </p>
+          </div>
+          <div class="pt-3 border-t border-white/10 font-mono text-[10px] text-slate-400 flex justify-between">
+            <span>Dasar CEL:</span>
+            <strong class="text-blue-400">P01 Strict Immutability</strong>
+          </div>
+        </button>
+
+        <!-- Node 3: Sandboxed Podman Computer -->
+        <button type="button" class="glass-card-subtle p-6 rounded-2xl flex flex-col justify-between hover:border-emerald-400/50 transition-all cursor-pointer group" onclick="_inspectNode('sandbox')" onkeydown="(e) => { if (e.key === 'Enter') _inspectNode('sandbox'); }">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-400/30 flex items-center justify-center text-emerald-400 mb-4 group-hover:scale-110 transition-transform">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            </div>
+            <span class="text-[10px] font-mono text-emerald-400 font-bold uppercase tracking-wider block mb-1">LAPISAN 03</span>
+            <h3 class="text-lg font-display font-bold text-white mb-2">Kotak Pasir Podman & Xvfb</h3>
+            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+              Kontena terpencil dengan paparan maya Xvfb :99, pelayar Chromium Playwright, dan port 4100 terhad.
+            </p>
+          </div>
+          <div class="pt-3 border-t border-white/10 font-mono text-[10px] text-slate-400 flex justify-between">
+            <span>Pengasingan:</span>
+            <strong class="text-emerald-400">Rootless Cgroups v2</strong>
+          </div>
+        </button>
+
+        <!-- Node 4: Supabase PG17 Ledger & RM0 Model -->
+        <button type="button" class="glass-card-subtle p-6 rounded-2xl flex flex-col justify-between hover:border-purple-400/50 transition-all cursor-pointer group" onclick="_inspectNode('ledger')" onkeydown="(e) => { if (e.key === 'Enter') _inspectNode('ledger'); }">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-400/30 flex items-center justify-center text-purple-400 mb-4 group-hover:scale-110 transition-transform">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+            </div>
+            <span class="text-[10px] font-mono text-purple-400 font-bold uppercase tracking-wider block mb-1">LAPISAN 04</span>
+            <h3 class="text-lg font-display font-bold text-white mb-2">Supabase PG17 & Inferens Model</h3>
+            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+              90 migrasi Drizzle dengan Row-Level Security (RLS) serta inferens model Groq Llama 3.3 70B. Kos API ditanggung pembeli; tiada tambahan kos plataform.
+            </p>
+          </div>
+          <div class="pt-3 border-t border-white/10 font-mono text-[10px] text-slate-400 flex justify-between">
+            <span>Tambahan Kos Plataform:</span>
+            <strong class="text-emerald-400">RM 0</strong>
+          </div>
+        </button>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- TRENDS: REAL-TIME TREND CHART SECTION (UI/UX Pro Max Dynamic SVG Area Spline) -->
+  <section id="telemetry-trends" class="py-16 px-4 sm:px-6 max-w-7xl mx-auto w-full" aria-label="Carta Telemetri Transaksi">
+    <div class="glass-panel p-6 sm:p-8 rounded-3xl relative overflow-hidden spotlight-card">
+      
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-6 mb-6 border-b border-white/[0.08] gap-4">
+        <div>
+          <span class="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider mb-1 inline-block bg-cyan-950/80 border border-cyan-500/40 text-cyan-300">
+            TELEMETRI PRESTASI KONTENA (24 JAM)
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-display font-bold text-white tracking-tight">Kadar Kejayaan & Latensi Ejen</h2>
+        </div>
+        <div class="flex items-center gap-4 font-mono text-xs">
+          <span class="flex items-center gap-1.5 text-slate-300"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400" aria-hidden="true"></span> Transaksi Berjaya (99.8%)</span>
+          <span class="flex items-center gap-1.5 text-slate-400"><span class="w-2.5 h-2.5 rounded-full bg-blue-500" aria-hidden="true"></span> Latensi (Purata 14ms)</span>
+        </div>
+      </div>
+
+      <!-- Interactive SVG Spline Area Chart -->
+      <div class="relative w-full h-56 sm:h-64 my-4">
+        <svg class="w-full h-full overflow-visible" viewBox="0 0 900 240" preserveAspectRatio="none" aria-label="Grafik Kadar Kejayaan & Latensi Ejen">
+          <defs>
+            <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.0" />
+            </linearGradient>
+            <linearGradient id="lineGradient" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#3b82f6" />
+              <stop offset="50%" stop-color="#06b6d4" />
+              <stop offset="100%" stop-color="#10b981" />
+            </linearGradient>
+          </defs>
+
+          <!-- Grid Lines -->
+          <line x1="0" y1="60" x2="900" y2="60" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4" />
+          <line x1="0" y1="120" x2="900" y2="120" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4" />
+          <line x1="0" y1="180" x2="900" y2="180" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4" />
+
+          <!-- Filled Area Under Spline Curve -->
+          <path d="M 0,180 Q 150,110 300,130 T 600,70 T 900,40 L 900,240 L 0,240 Z" fill="url(#chartGradient)" />
+
+          <!-- Main Glowing Spline Curve -->
+          <path d="M 0,180 Q 150,110 300,130 T 600,70 T 900,40" fill="none" stroke="url(#lineGradient)" stroke-width="3" stroke-linecap="round" />
+
+          <!-- Interactive Hover Markers -->
+          <circle cx="300" cy="130" r="5" fill="#06b6d4" stroke="#ffffff" stroke-width="2" class="cursor-pointer hover:scale-150 transition-transform">
+            <title>Pukul 08:00 - 12,400 Transaksi (Latensi: 13.8ms)</title>
+          </circle>
+          <circle cx="600" cy="70" r="5" fill="#10b981" stroke="#ffffff" stroke-width="2" class="cursor-pointer hover:scale-150 transition-transform">
+            <title>Pukul 14:00 - 31,850 Transaksi (Latensi: 14.1ms)</title>
+          </circle>
+          <circle cx="900" cy="40" r="6" fill="#10b981" stroke="#ffffff" stroke-width="2" class="cursor-pointer hover:scale-150 transition-transform">
+            <title>Sekarang - 48,920 Transaksi (Latensi: 14.2ms - Peak Throughput)</title>
+          </circle>
+        </svg>
+      </div>
+
+      <!-- Chart Timestamps -->
+      <div class="flex justify-between font-mono text-xs text-slate-400 pt-3 border-t border-white/[0.06]">
+        <span>00:00 (Mula)</span>
+        <span>06:00 (Pagi)</span>
+        <span>12:00 (Tengah Hari)</span>
+        <span>18:00 (Petang)</span>
+        <span class="text-emerald-400 font-bold flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          Sekarang (LIVE)
+        </span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Workforce Roster Section -->
+  <section id="workforce" class="py-20 px-4 sm:px-6 max-w-7xl mx-auto w-full" aria-label="Roster Ejen Korporat">
+    <div class="flex flex-col lg:flex-row items-start justify-between gap-10">
+      
+      <!-- Left: Navigation -->
+      <div class="lg:w-5/12 w-full">
+        <span class="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider mb-3 inline-block bg-blue-950/70 border border-blue-500/40 text-blue-300">
+          ROSTER KORPORAT GANGNIAGA
+        </span>
+        <h2 class="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-tight mb-4">
+          Pasukan Rakan Sekerja Pintar
+        </h2>
+        <p class="text-sm text-slate-300 leading-relaxed mb-8">
+          Dikonfigurasi berasaskan pakej penyewa deklaratif <code class="text-cyan-300 bg-white/5 px-2 py-0.5 rounded border border-white/10 font-mono">examples/gangniaga/agents.yaml</code>.
+        </p>
+
+        <!-- Selector List -->
+        <div class="space-y-3 font-mono text-xs" role="tablist" aria-label="Senarai Ejen">
+          
+          <button type="button" onclick="_renderAgentDetails('general-assistant')" role="tab" aria-selected="true" class="w-full min-h-[44px] p-4 rounded-2xl text-left transition-all glass-panel glass-panel-active flex items-center justify-between cursor-pointer" id="tab-general">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-cyan-400" aria-hidden="true"></span>
+                <span class="font-bold text-white text-sm">General Assistant</span>
+              </div>
+              <span class="text-xs text-slate-300 font-sans block mt-1">Operasi Harian Perniagaan & Koordinasi Aliran Kerja</span>
+            </div>
+            <svg class="w-4 h-4 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+
+          <button type="button" onclick="_renderAgentDetails('finance-specialist')" role="tab" aria-selected="false" class="w-full min-h-[44px] p-4 rounded-2xl text-left transition-all glass-card-subtle flex items-center justify-between cursor-pointer" id="tab-finance">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-500" aria-hidden="true"></span>
+                <span class="font-bold text-slate-200 text-sm">Pegawai Kewangan & Invois</span>
+              </div>
+              <span class="text-xs text-slate-300 font-sans block mt-1">Invois B2B, Stripe Billing & DuitNow QR EMVCo</span>
+            </div>
+            <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+
+          <button type="button" onclick="_renderAgentDetails('knowledge')" role="tab" aria-selected="false" class="w-full min-h-[44px] p-4 rounded-2xl text-left transition-all glass-card-subtle flex items-center justify-between cursor-pointer" id="tab-knowledge">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-500" aria-hidden="true"></span>
+                <span class="font-bold text-slate-200 text-sm">Pusat Ilmu Syarikat (RAG)</span>
+              </div>
+              <span class="text-xs text-slate-300 font-sans block mt-1">Enjin Carian Dokumen Sahih Tanpa Halusinasi</span>
+            </div>
+            <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+
+          <button type="button" onclick="_renderAgentDetails('risk-analyst')" role="tab" aria-selected="false" class="w-full min-h-[44px] p-4 rounded-2xl text-left transition-all glass-card-subtle flex items-center justify-between cursor-pointer" id="tab-risk">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-500" aria-hidden="true"></span>
+                <span class="font-bold text-slate-200 text-sm">Penganalisis Risiko & Pematuhan</span>
+              </div>
+              <span class="text-xs text-slate-300 font-sans block mt-1">Pematuhan SSM, LHDN & Governans Lejar RLS</span>
+            </div>
+            <svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+
+        </div>
+      </div>
+
+      <!-- Right: Detailed Frosted Glass Agent Dossier -->
+      <div class="lg:w-7/12 w-full">
+        <div class="glass-panel p-6 sm:p-8 rounded-3xl border border-white/15 relative overflow-hidden spotlight-card" id="agent-dossier-card">
+          
+          <div class="flex items-center justify-between pb-6 border-b border-white/[0.08] mb-6">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-cyan-400 p-[1px] shadow-lg shadow-blue-500/20">
+                <div class="w-full h-full bg-deep-900 rounded-[15px] flex items-center justify-center font-display font-extrabold text-2xl text-white" id="wf-avatar">
+                  GA
+                </div>
+              </div>
+              <div>
+                <h3 class="text-2xl font-display font-bold text-white tracking-tight" id="wf-name">GangNiaga General Assistant</h3>
+                <span class="text-xs font-mono text-cyan-300 font-medium" id="wf-id">ID: general-assistant &bull; TYPE: built-in</span>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-950/70 border border-emerald-500/40 text-emerald-300">AKTIF DALAM WORKSPACE</span>
+          </div>
+
+          <!-- Standing Instructions -->
+          <div class="mb-6">
+            <span class="text-xs font-mono text-slate-300 block mb-2 font-semibold">ARAHAN SISTEM (STANDING INSTRUCTIONS):</span>
+            <div class="p-4 rounded-2xl bg-deep-950/95 border border-white/10 font-mono text-xs text-slate-200 leading-relaxed shadow-inner" id="wf-prompt">
+              "Anda adalah pembantu utama operasi perniagaan GangNiaga. Bantu dalam urusan operasi harian: menjawab pertanyaan, mendraf surat atau invois, meringkaskan dokumen, dan melaksanakan tugasan menggunakan alatan yang diberikan."
+            </div>
+          </div>
+
+          <!-- Skills & Tools -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            <div class="p-4 rounded-2xl glass-card-subtle">
+              <span class="text-[11px] font-mono text-slate-300 block mb-2 font-semibold">KEMAHIRAN TERIKAT (SKILLS):</span>
+              <div class="flex flex-wrap gap-1.5" id="wf-skills">
+                <span class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-100 font-mono text-[11px]">bot-creator</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-100 font-mono text-[11px]">skill-creator</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-100 font-mono text-[11px]">research-public-web</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-100 font-mono text-[11px]">business-sop-lookup</span>
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl glass-card-subtle">
+              <span class="text-[11px] font-mono text-slate-300 block mb-2 font-semibold">SALURAN KOMUNIKASI (CHANNELS):</span>
+              <div class="flex flex-wrap gap-1.5" id="wf-channels">
+                <span class="px-2.5 py-1 rounded-lg bg-blue-950/80 border border-blue-500/40 text-blue-300 font-mono text-[11px]">#general</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 font-mono text-[11px]">#company-knowledge</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between font-mono text-xs text-slate-300 gap-2">
+            <span>Dasar CEL: <strong class="text-white">Strict Isolation</strong></span>
+            <span>Memori Lejar: <strong class="text-emerald-400">Drizzle pgvector RLS</strong></span>
+            <span>Model Teras: <strong class="text-cyan-300">Groq Llama 3.3 70B (RM0)</strong></span>
+          </div>
+
+          </div>
+        </div>
+
+      </div>
+  </section>
+
+  <!-- Interactive Payments Section -->
+  <section id="payments" class="py-20 px-4 sm:px-6 max-w-7xl mx-auto w-full" aria-label="Lejar Transaksi & Pembayaran">
+    <div class="glass-panel rounded-3xl p-6 sm:p-12 relative overflow-hidden spotlight-card">
+      
+      <div class="max-w-3xl mb-12">
+        <span class="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider mb-3 inline-block bg-emerald-950/70 border border-emerald-500/40 text-emerald-300">
+          LEJAR KEWANGAN B2B MALAYSIA
+        </span>
+        <h2 class="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-tight mb-4">
+          DuitNow QR & Stripe Bersepadu
+        </h2>
+        <p class="text-sm text-slate-200 leading-relaxed font-normal">
+          Dilindungi oleh pangkalan data Supabase PostgreSQL 17 dengan 90 migrasi Drizzle. Lejar <code class="text-cyan-300">payment_transactions</code> dan <code class="text-cyan-300">payment_events</code> dikunci dengan Row-Level Security (RLS) serta semakan status ketat.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        
+        <!-- Interactive QR Box -->
+        <div class="lg:col-span-5 glass-card-subtle p-6 rounded-2xl">
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/[0.08] text-xs font-mono">
+            <span class="text-white font-bold flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-pink-500" aria-hidden="true"></span>
+              JANA DUITNOW QR (FORMAT EMVCo)
+            </span>
+            <span id="qr-mode-badge" class="px-2 py-0.5 rounded-md border border-amber-500/50 bg-amber-950/60 text-amber-300 text-[10px] font-bold">MOD DEMO</span>
+          </div>
+
+          <div class="space-y-4 font-mono text-xs">
+            <div>
+              <span class="block text-slate-300 mb-1.5 text-[11px] font-semibold">Pilih Amaun Langganan:</span>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="updateDuitNowQr('299.00')" class="min-h-[44px] px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold transition-all shadow-md cursor-pointer" id="btn-qr-299" aria-label="Pilih Amaun RM299 Bulanan">
+                  RM 299 (Bulanan)
+                </button>
+                <button type="button" onclick="updateDuitNowQr('2990.00')" class="min-h-[44px] px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-bold transition-all cursor-pointer" id="btn-qr-2990" aria-label="Pilih Amaun RM2,990 Tahunan">
+                  RM 2,990 (Tahunan)
+                </button>
+              </div>
+            </div>
+
+            <!-- QR sebenar dijana daripada payload di bawah (assets/qr.min.js) -->
+            <div class="p-6 bg-white rounded-2xl text-center flex flex-col items-center justify-center shadow-xl">
+              <div class="relative">
+                <svg id="qr-main" class="w-44 h-44" viewBox="0 0 41 41" role="img" aria-label="Kod QR contoh untuk amaun dipilih"></svg>
+                <span id="qr-demo-stamp" class="absolute inset-0 flex items-center justify-center pointer-events-none" aria-hidden="true">
+                  <span class="px-2 py-0.5 rotate-[-18deg] border-2 border-rose-600 text-rose-600 bg-white/85 font-mono font-extrabold text-xs tracking-widest">CONTOH</span>
+                </span>
+              </div>
+              <span class="text-xs font-mono text-slate-900 font-bold mt-2" id="qr-caption">Contoh sahaja &middot; tidak boleh dibayar</span>
+              <span class="text-[11px] font-mono text-slate-700 font-bold" id="qr-price-tag">Amaun: RM 299.00</span>
+            </div>
+
+            <div>
+              <span class="text-[10px] text-slate-300 block mb-1 font-semibold">Payload EMVCo (dikira di pelayar) &middot; CRC16: <strong class="text-emerald-300" id="qr-crc">----</strong></span>
+              <div class="p-2.5 rounded-xl bg-deep-950 border border-white/10 font-mono text-[10px] text-emerald-300 break-all select-all shadow-inner" id="qr-payload-text"></div>
+              <p class="mt-2 text-[10px] text-slate-400 leading-relaxed">QR DuitNow yang boleh dibayar mesti berasaskan QR statik yang dikeluarkan oleh bank/acquirer anda. Masukkan payload itu dalam <code class="text-cyan-300">DUITNOW_STATIC_PAYLOAD</code> untuk menjana QR dinamik dengan amaun.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Schema Proof -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="glass-card-subtle p-6 rounded-2xl font-mono text-xs">
+            <div class="flex justify-between items-center pb-3 mb-3 border-b border-white/10 text-slate-300 text-[11px]">
+              <span class="text-white font-bold">DRIZZLE SCHEMA: payment_transactions</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 flex items-center gap-1">
+                <svg class="w-3 h-3 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                RLS ENFORCED
+              </span>
+            </div>
+            <div class="space-y-2 text-slate-200 text-[11px]">
+              <p><span class="text-cyan-400">gateway_txn_id:</span> text unique not null <span class="text-slate-400">(Sifar penduaan)</span></p>
+              <p><span class="text-cyan-400">amount_cents:</span> integer not null <span class="text-slate-400">(Kekangan CHECK &gt; 0)</span></p>
+              <p><span class="text-cyan-400">status:</span> 'PENDING' | 'SUCCEEDED' | 'FAILED'</p>
+              <p><span class="text-cyan-400">payment_method:</span> 'duitnow_qr' | 'stripe' | 'fpx'</p>
+              <p><span class="text-cyan-400">relrowsecurity:</span> <strong class="text-emerald-400">TRUE (Penyewa Diasingkan)</strong></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
+            <div class="glass-card-subtle p-4 rounded-xl">
+              <span class="text-[10px] text-slate-400 block mb-1">STRIPE BILLING</span>
+              <span class="text-sm font-bold text-white">RM 299 / Bulan</span>
+              <span class="block text-[10px] text-slate-300 mt-1">Invois Automatik & Portal Pelanggan</span>
+            </div>
+            <div class="glass-card-subtle p-4 rounded-xl">
+              <span class="text-[10px] text-slate-400 block mb-1">ENTERPRISE TAHUNAN</span>
+              <span class="text-sm font-bold text-white">RM 2,990 / Tahun</span>
+              <span class="block text-[10px] text-emerald-400 font-bold mt-1">Jimat RM 598 Setahun</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section id="pricing" class="py-20 px-4 sm:px-6 max-w-7xl mx-auto w-full" aria-label="Pelan Langganan">
+    <div class="text-center max-w-3xl mx-auto mb-16">
+      <span class="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider mb-3 inline-block bg-blue-950/70 border border-blue-500/40 text-blue-300">
+        PELAN LANGGANAN & PENYELESAIAN
+      </span>
+      <h2 class="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-tight mb-4">
+        Ketelusan Harga Tanpa Kos Tersembunyi
+      </h2>
+      <p class="text-sm text-slate-300">Pilih antara pasang sendiri atau gunakan infrastruktur awan berautonomi penuh.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      
+
+      <!-- Tier 2: Pro Cloud (Highlighted) -->
+      <div class="glass-panel p-8 rounded-3xl border-blue-500/60 bg-gradient-to-b from-blue-950/40 via-deep-900 to-deep-950 flex flex-col justify-between relative shadow-[0_0_50px_rgba(59,130,246,0.25)] spotlight-card">
+        <div class="absolute -top-3.5 right-8 bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-[10px] font-mono font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-md">
+          PILIHAN PKS & SYARIKAT
+        </div>
+        <div>
+          <span class="text-xs font-mono text-cyan-300 block mb-1 font-semibold">PKS & SYARIKAT BERKEMBANG</span>
+          <h3 class="text-2xl font-display font-bold text-white mb-2">Professional Cloud</h3>
+          <div class="my-6">
+            <span class="text-4xl font-display font-extrabold text-white">RM 299</span>
+            <span class="text-xs text-slate-300 font-mono">/ bulan</span>
+          </div>
+          <ul class="text-xs text-slate-100 space-y-3.5 mb-8">
+            <li class="flex items-center gap-2.5"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Semua keupayaan Self-Host</li>
+            <li class="flex items-center gap-2.5"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Pangkalan Data Supabase PG17 Terurus</li>
+            <li class="flex items-center gap-2.5"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Integrasi DuitNow QR & Invois Stripe</li>
+            <li class="flex items-center gap-2.5"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Cloudflare Tunnel SSL Automatik</li>
+            <li class="flex items-center gap-2.5"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Sokongan Khusus WhatsApp & Email</li>
+          </ul>
+        </div>
+        <div class="mt-6 pt-6 border-t border-white/10 grid grid-cols-3 gap-4 text-center">
+          <div><span class="text-xs text-slate-400 block">Ejen Aktif</span><span class="text-sm font-bold text-white">10</span></div>
+          <div><span class="text-xs text-slate-400 block">Transaksi/Bulan</span><span class="text-sm font-bold text-white">5,000</span></div>
+          <div><span class="text-xs text-slate-400 block">Simpanan/Tahun</span><span class="text-sm font-bold text-white">RM 598</span></div>
+        </div>
+        <button type="button" onclick="_openInvoiceModal()" class="w-full py-3.5 rounded-xl glass-btn-primary font-bold text-xs text-white text-center shadow-lg cursor-pointer flex items-center justify-center">
+          Langgan Pelan B2B &middot; Mula Sekarang
+        </button>
+      </div>
+
+      <!-- Tier 3: Enterprise Annual -->
+      <div class="glass-panel p-8 rounded-3xl flex flex-col justify-between spotlight-card">
+        <div>
+          <span class="text-xs font-mono text-purple-300 block mb-1 font-semibold">KORPORAT & INSTITUSI</span>
+          <h3 class="text-2xl font-display font-bold text-white mb-2">Enterprise Annual</h3>
+          <div class="my-6">
+            <span class="text-4xl font-display font-extrabold text-white">RM 2,990</span>
+            <span class="text-xs text-slate-300 font-mono">/ tahun (Jimat RM598)</span>
+          </div>
+          <ul class="text-xs text-slate-200 space-y-3.5 mb-8">
+            <li class="flex items-center gap-2.5"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Kluster Kontena Podman Dedikasi</li>
+            <li class="flex items-center gap-2.5"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Integrasi Microsoft Entra ID / Okta SAML</li>
+            <li class="flex items-center gap-2.5"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Audit Pematuhan SSM & LHDN Khas</li>
+            <li class="flex items-center gap-2.5"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> SLA 99.9% dengan Jurutera Terpilih</li>
+          </ul>
+        </div>
+        <div class="mt-6 pt-6 border-t border-white/10 grid grid-cols-3 gap-4 text-center">
+          <div><span class="text-xs text-slate-400 block">Ejen Aktif</span><span class="text-sm font-bold text-white">Tak Terbatas</span></div>
+          <div><span class="text-xs text-slate-400 block">Transaksi/Bulan</span><span class="text-sm font-bold text-white">Tak Terbatas</span></div>
+          <div><span class="text-xs text-slate-400 block">SLA</span><span class="text-sm font-bold text-white">99.9%</span></div>
+        </div>
+        <a href="mailto:support@gangniaga.my" class="w-full py-3 rounded-xl glass-btn-secondary text-center text-xs font-mono text-white flex items-center justify-center">
+          Hubungi Perunding Korporat
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Self-Host / Open Source (outside paid comparison) -->
+  <section class="py-16 px-4 sm:px-6 max-w-7xl mx-auto w-full border-t border-white/[0.08]" aria-label="Pilihan Pasang Sendiri">
+    <div class="text-center max-w-3xl mx-auto mb-12">
+      <h2 class="text-3xl sm:text-4xl font-display font-extrabold text-white tracking-tight mb-4">Suka Pasang Sendiri?</h2>
+      <p class="text-sm text-slate-300">Undangkan sumber terbuka MIT, pasang di infrastructure anda sendiri, dan bawa kunci API anda sendiri. Zero lesen fee, anda bayar kos infrastruktur sahaja.</p>
+    </div>
+    <div class="glass-panel p-8 rounded-3xl flex flex-col items-center text-center">
+      <div class="my-6">
+        <span class="text-4xl font-display font-extrabold text-white">RM 0</span>
+        <span class="text-xs text-slate-400 font-mono">/ seumur hidup · lesen MIT</span>
+      </div>
+      <ul class="text-xs text-slate-200 space-y-3 max-w-xl mx-auto text-left mb-8">
+        <li class="flex items-center gap-2.5"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Lesen Penuh Sumber Terbuka (MIT)</li>
+        <li class="flex items-center gap-2.5"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Pasang di Laptop / Podman Tempatan</li>
+        <li class="flex items-center gap-2.5"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Bawa Kunci API Sendiri (BYO Key)</li>
+        <li class="flex items-center gap-2.5"><svg class="w-4 h-4 text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Pakej Penyewa Asas YAML</li>
+      </ul>
+      <a href="https://github.com/GangNiaga/GangNiagaBot" target="_blank" rel="noreferrer" class="w-auto py-3 px-6 rounded-xl glass-btn-secondary text-center text-xs font-mono text-white flex items-center justify-center">
+        Klon Repositori di GitHub
+      </a>
+    </div>
+  </section>
+
+  <!-- Testimoni Rakan Perniagaan -->
+  <section class="py-20 px-4 sm:px-6 max-w-7xl mx-auto w-full" aria-label="Testimoni Pelanggan">
+    <div class="text-center max-w-3xl mx-auto mb-16">
+      <span class="px-3 py-1 rounded-full text-xs font-mono font-bold uppercase tracking-wider mb-3 inline-block bg-blue-950/70 border border-blue-500/40 text-blue-300">
+        BUKTI SOSIAL
+      </span>
+      <h2 class="text-3xl sm:text-5xl font-display font-extrabold text-white tracking-tight mb-4">
+        Apa Kata Rakan Perniagaan Kami
+      </h2>
+      <p class="text-sm text-slate-300">Ejen AI GangNiagaBot membantu syarikat mengekalkan operasi berterusan tanpa menambah kos infrastruktur berlebihan.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="glass-panel p-8 rounded-3xl flex flex-col entrance" style="animation-delay:100ms">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-full bg-blue-900/30 border border-blue-500/30 flex items-center justify-center text-blue-300 font-mono font-bold text-sm">AN</div>
+          <div>
+            <div class="text-sm font-bold text-white">Aina Nadia</div>
+            <div class="text-xs text-slate-400">Pemilik, Kedai Runcit Mekar</div>
+          </div>
+        </div>
+        <p class="text-sm text-slate-200 leading-relaxed mb-6 italic">"Simulasi invois B2B kami sekarang dijalankan sepenuhnya dalam pelayar tanpa menunggu pembekal perantara. Masa siap turang dari hari-hari kepada minit."</p>
+        <div class="flex items-center gap-2 text-xs text-emerald-400 font-mono">
+          <span class="w-1 h-1 rounded-full bg-emerald-400"></span>
+          <span>RM0 simpanan infrastruktur</span>
+        </div>
+      </div>
+
+      <div class="glass-panel p-8 rounded-3xl flex flex-col entrance" style="animation-delay:220ms">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-full bg-emerald-900/30 border border-emerald-500/30 flex items-center justify-center text-emerald-300 font-mono font-bold text-sm">FZ</div>
+          <div>
+            <div class="text-sm font-bold text-white">Farid Zul</div>
+            <div class="text-xs text-slate-400">Founder, Logistik Jati</div>
+          </div>
+        </div>
+        <p class="text-sm text-slate-200 leading-relaxed mb-6 italic">"Kontena Podman terasing bermakna data transaksi kami tidak pernah keluar dari sandbox kami. Penting untuk patuhan SSM."</p>
+        <div class="flex items-center gap-2 text-xs text-emerald-400 font-mono">
+          <span class="w-1 h-1 rounded-full bg-emerald-400"></span>
+          <span>Kontena terasing</span>
+        </div>
+      </div>
+
+      <div class="glass-panel p-8 rounded-3xl flex flex-col entrance" style="animation-delay:340ms">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-full bg-purple-900/30 border border-purple-500/30 flex items-center justify-center text-purple-300 font-mono font-bold text-sm">SC</div>
+          <div>
+            <div class="text-sm font-bold text-white">Siti Clara</div>
+            <div class="text-xs text-slate-400">Pengurus Operasi, Perniagaan Cerita</div>
+          </div>
+        </div>
+        <p class="text-sm text-slate-200 leading-relaxed mb-6 italic">"Pelan RM 299/bulan sudah termasuk semua keupayaan cloud. Kami tidak perlukan jurutera penuh waktu untuk mengekalkan sistem."</p>
+        <div class="flex items-center gap-2 text-xs text-emerald-400 font-mono">
+          <span class="w-1 h-1 rounded-full bg-emerald-400"></span>
+          <span>Tiada jurutera penuh waktu</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRINSIP REKA BENTUK (bukan pensijilan; tiada dakwaan kelulusan pihak berkuasa) -->
+  <section class="py-12 px-4 sm:px-6 max-w-7xl mx-auto w-full border-t border-white/[0.08]" aria-label="Prinsip Reka Bentuk Keselamatan">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+      
+      <div class="glass-card-subtle p-4 rounded-2xl flex flex-col items-center">
+        <svg class="w-6 h-6 text-cyan-400 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        <span class="text-xs font-bold text-white">PENGASINGAN PENYEWA</span>
+        <span class="text-[10px] font-mono text-slate-400 mt-0.5">Row-Level Security per penyewa</span>
+      </div>
+
+      <div class="glass-card-subtle p-4 rounded-2xl flex flex-col items-center">
+        <svg class="w-6 h-6 text-pink-400 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><rect x="7" y="7" width="3" height="3"></rect><rect x="14" y="7" width="3" height="3"></rect><rect x="7" y="14" width="3" height="3"></rect></svg>
+        <span class="text-xs font-bold text-white">FORMAT QR EMVCo</span>
+        <span class="text-[10px] font-mono text-slate-400 mt-0.5">TLV + CRC16 disemak automatik</span>
+      </div>
+
+      <div class="glass-card-subtle p-4 rounded-2xl flex flex-col items-center">
+        <svg class="w-6 h-6 text-emerald-400 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+        <span class="text-xs font-bold text-white">DATA MINIMUM</span>
+        <span class="text-[10px] font-mono text-slate-400 mt-0.5">Berpandukan prinsip PDPA 2010</span>
+      </div>
+
+      <div class="glass-card-subtle p-4 rounded-2xl flex flex-col items-center">
+        <svg class="w-6 h-6 text-purple-400 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+        <span class="text-xs font-bold text-white">KOTAK PASIR KONTENA</span>
+        <span class="text-[10px] font-mono text-slate-400 mt-0.5">Shell ejen disekat dasar CEL</span>
+      </div>
+
+    </div>
+    <p class="mt-4 text-center text-[10px] font-mono text-slate-500">Prinsip reka bentuk, bukan pensijilan atau kelulusan oleh mana-mana pihak berkuasa.</p>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/[0.08] bg-deep-950/80 backdrop-blur-xl py-12 px-4 sm:px-6 text-xs text-slate-400">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-7 h-7 rounded-lg bg-deep-900 border border-white/10 flex items-center justify-center font-mono font-bold text-cyan-400 text-xs">
+          GN
+        </div>
+        <div>
+          <span class="font-bold text-white">GangNiagaBot</span>
+          <span class="text-slate-400 ml-2">&copy; 2026 GangNiaga (gangniaga.my). Hak cipta terpelihara.</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-6 font-mono text-slate-300 text-xs">
+        <a href="https://github.com/GangNiaga/GangNiagaBot" class="hover:text-vibrant-cyan transition-colors">GitHub Repository</a>
+        <a href="http://127.0.0.1:3001" data-local-only hidden class="hover:text-vibrant-cyan transition-colors">Konsol Tempatan (3001)</a>
+        <a href="https://open.bot" target="_blank" rel="noreferrer" class="hover:text-vibrant-cyan transition-colors">Rujukan Asal OpenBot</a>
+        <a href="#console-demo" class="hover:text-vibrant-cyan transition-colors">Simulator Sandbox</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- INVOICE: MODAL INVOIS B2B KORPORAT INTERAKTIF (DENGAN CETAKAN RASMI) -->
+  <div id="invoice-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-invoice-title">
+    <button type="button" class="glass-panel p-6 sm:p-8 rounded-3xl max-w-xl w-full border border-white/20 shadow-2xl relative text-left" onclick="event.stopPropagation()" onkeydown="(e) => { if (e.key === 'Enter') event.stopPropagation(); }" aria-label="Tutup dialog invois dengan tekan Enter">
+      
+      <!-- Close button -->
+      <button type="button" onclick="closeInvoiceModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white p-2 rounded-lg bg-white/5 hover:bg-white/10 cursor-pointer no-print" aria-label="Tutup Dialog Invois">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+
+      <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
+        <div>
+          <span class="text-xs font-mono text-amber-300 font-bold block mb-0.5">CONTOH INVOIS &middot; BUKAN DOKUMEN CUKAI / BAYARAN</span>
+          <h3 class="text-xl font-display font-bold text-white" id="modal-invoice-title">GangNiaga</h3>
+          <span class="text-[11px] font-mono text-slate-400">Butiran syarikat berdaftar dipaparkan pada invois rasmi pelanggan</span>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-tr from-blue-600 to-cyan-400 p-[1px]">
+          <div class="w-full h-full bg-deep-950 rounded-[11px] flex items-center justify-center font-mono font-bold text-white text-xs">
+            INV
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4 font-mono text-xs">
+        <div class="flex justify-between text-slate-300 pb-2 border-b border-white/5">
+          <span>No. Invois: <strong class="text-white">INV-CONTOH-0001</strong></span>
+          <span>Tarikh: <strong class="text-white" id="invoice-date">-</strong></span>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 space-y-2">
+          <div class="flex justify-between font-bold text-slate-200">
+            <span>Keterangan Pelan</span>
+            <span>Jumlah</span>
+          </div>
+          <div class="flex justify-between text-slate-300 text-[11px]">
+            <span>GangNiaga Professional Cloud (Bulanan)</span>
+            <span class="text-white font-semibold">RM 299.00</span>
+          </div>
+          <div class="flex justify-between text-slate-400 text-[10px] pl-2">
+            <span>&bull; Podman Container Port 4100 (Dedicated Xvfb)</span>
+            <span>Termasuk</span>
+          </div>
+          <div class="flex justify-between text-slate-400 text-[10px] pl-2">
+            <span>&bull; Supabase PostgreSQL 17 (90 Drizzle Migrations)</span>
+            <span>Termasuk</span>
+          </div>
+          <div class="flex justify-between text-slate-400 text-[10px] pl-2">
+            <span>&bull; Groq Llama 3.3 70B Versatile (RM0 Policy)</span>
+            <span>Termasuk</span>
+          </div>
+          <div class="flex justify-between font-bold text-emerald-400 pt-2 border-t border-white/10 text-sm">
+            <span>Jumlah Perlu Dibayar:</span>
+            <span>RM 299.00</span>
+          </div>
+        </div>
+
+        <!-- DuitNow Payment Action Box -->
+        <div class="p-4 rounded-xl bg-white/[0.05] border border-cyan-500/30 flex items-center justify-between gap-4">
+          <div>
+            <span class="text-[11px] text-cyan-300 font-bold block mb-1">Contoh Kod DuitNow QR</span>
+            <span class="text-[10px] text-slate-300">QR ini hanya contoh format. Pelanggan sebenar menerima QR yang dijana daripada akaun pedagang bank.</span>
+          </div>
+          <div class="w-16 h-16 bg-white p-1 rounded-lg flex-shrink-0">
+            <svg id="qr-invoice" class="w-full h-full" viewBox="0 0 41 41" role="img" aria-label="Kod QR contoh invois"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex items-center justify-end gap-3 font-mono text-xs no-print">
+        <button type="button" onclick="closeInvoiceModal()" class="px-4 py-2.5 rounded-xl glass-btn-secondary text-slate-300 cursor-pointer">
+          Tutup
+        </button>
+        <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl glass-btn-primary text-white font-bold cursor-pointer flex items-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+          <span>Cetak / Simpan PDF</span>
+        </button>
+      </div>
+
+    </button>
+  </div>
+
+  <!-- Penjana payload EMVCo + pengekod QR (dibina tempatan, tiada CDN) -->
+  <script src="assets/emvco.js"></script>
+  <script src="assets/qr.min.js"></script>
+
+  <!-- LIGHTNING: LIGHTNING JAVASCRIPT STATE MACHINE & AUDIO SYNTHESIZER -->
+  <script>
+    // Payload QR STATIK sebenar daripada bank/acquirer DuitNow anda.
+    // Biarkan null → halaman kekal dalam MOD DEMO (QR sengaja tidak boleh dibayar).
+    const DUITNOW_STATIC_PAYLOAD = null;
+    let lastQrCrc = '----';
+
+    // 0. Pautan ke konsol tempatan hanya aktif bila halaman dibuka di localhost.
+    (function initLocalLinks() {
+      const isLocal = ['localhost', '127.0.0.1', '::1', ''].includes(location.hostname);
+      document.querySelectorAll('[data-local-only]').forEach(el => { el.hidden = !isLocal; });
+      if (!isLocal) return;
+      document.querySelectorAll('[data-local-href]').forEach(el => {
+        el.href = el.dataset.localHref;
+        const label = el.querySelector('[data-cta-label]');
+        if (label && el.dataset.localLabel) label.textContent = el.dataset.localLabel;
+      });
+    })();
+    // 1. Web Audio API Acoustic Sound Synthesizer
+    let audioFxEnabled = false;
+    let audioCtx = null;
+
+    function __toggleAudioFx() {
+      audioFxEnabled = !audioFxEnabled;
+      const btnText = document.getElementById('audio-status-text');
+      const btnSvg = document.getElementById('audio-icon-svg');
+      if (audioFxEnabled) {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        btnText.textContent = 'Audio FX: ON';
+        btnSvg.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>';
+        btnSvg.classList.add('text-cyan-400');
+        playChime();
+      } else {
+        btnText.textContent = 'Audio FX: MUTE';
+        btnSvg.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
+        btnSvg.classList.remove('text-cyan-400');
+      }
+    }
+
+    function playTone(freq, duration, type = 'sine', gainVal = 0.03) {
+      if (!audioFxEnabled || !audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function _playTick() {
+      playTone(550, 0.025, 'triangle', 0.015);
+    }
+
+    function playClickSound() {
+      playTone(950, 0.035, 'sine', 0.04);
+    }
+
+    function playChime() {
+      if (!audioFxEnabled || !audioCtx) return;
+      playTone(523.25, 0.12, 'sine', 0.03); // C5
+      setTimeout(() => playTone(659.25, 0.15, 'sine', 0.03), 80); // E5
+      setTimeout(() => playTone(783.99, 0.25, 'sine', 0.04), 160); // G5
+    }
+
+    // Attach click sound to interactive elements
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('button, a')) {
+        playClickSound();
+      }
+    });
+
+    // 2. Code-XR Dynamic Mouse Spotlight Tracker (rAF-throttled; off for touch & reduced motion)
+    const spotlightEnabled = matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (spotlightEnabled) document.querySelectorAll('.spotlight-card').forEach(card => {
+      let frame = 0, px = 0, py = 0;
+      card.addEventListener('pointermove', e => {
+        px = e.clientX; py = e.clientY;
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mouse-x', `${px - rect.left}px`);
+          card.style.setProperty('--mouse-y', `${py - rect.top}px`);
+        });
+      });
+    });
+
+    // 3. Invoice Modal Handlers (focus moves into dialog and returns on close)
+    let invoiceReturnFocus = null;
+    function __openInvoiceModal() {
+      const modal = document.getElementById('invoice-modal');
+      invoiceReturnFocus = document.activeElement;
+      document.getElementById('invoice-date').textContent = new Date().toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' });
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      modal.querySelector('button')?.focus();
+      appendFeedLog('INVOICE_PREVIEW: Contoh invois dibuka (simulasi).', 'cyan');
+      playChime();
+    }
+
+    function closeInvoiceModal() {
+      const modal = document.getElementById('invoice-modal');
+      if (modal.classList.contains('hidden')) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      invoiceReturnFocus?.focus?.();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeInvoiceModal();
+    });
+
+    // 4. Agent Dossier State
+    const DOSSIERS = {
+      'general-assistant': {
+        avatar: 'GA',
+        name: 'GangNiaga General Assistant',
+        id: 'ID: general-assistant • TYPE: built-in',
+        prompt: '"Anda adalah pembantu utama operasi perniagaan GangNiaga. Bantu dalam urusan operasi harian: menjawab pertanyaan, mendraf surat atau invois, meringkaskan dokumen, dan melaksanakan tugasan menggunakan alatan yang diberikan."',
+        skills: ['bot-creator', 'skill-creator', 'research-public-web', 'business-sop-lookup'],
+        channels: ['#general', '#company-knowledge']
+      },
+      'finance-specialist': {
+        avatar: 'FS',
+        name: 'Pegawai Kewangan & Invois',
+        id: 'ID: finance-specialist • TYPE: built-in',
+        prompt: '"Anda adalah pegawai kewangan digital GangNiaga. Tanggungjawab utama anda merangkumi pengurusan invois B2B (RM299/bulan dan RM2,990/tahun), penjanaan rentetan kod DuitNow QR EMVCo, semakan lejar transaksi pangkalan data payment_transactions & payment_events."',
+        skills: ['duitnow-qr-generator', 'stripe-invoice-manager', 'b2b-transaction-audit'],
+        channels: ['#finance-and-billing', '#general']
+      },
+      'knowledge': {
+        avatar: 'KN',
+        name: 'Pusat Ilmu Syarikat (RAG)',
+        id: 'ID: knowledge • TYPE: built-in',
+        prompt: '"Anda menjawab pertanyaan mengenai GangNiaga berpandukan dokumen rasmi syarikat, fail polisi, dan SOP yang tersimpan. Cari dokumen berkaitan terlebih dahulu, baca kandungannya secara menyeluruh, dan nyatakan petikan rujukan dokumen sumber."',
+        skills: ['find-a-document', 'find-a-notion-page', 'check-a-claim', 'whats-changed', 'who-owns-this', 'business-sop-lookup'],
+        channels: ['#company-knowledge', '#general']
+      },
+      'risk-analyst': {
+        avatar: 'RA',
+        name: 'Penganalisis Risiko & Pematuhan',
+        id: 'ID: risk-analyst • TYPE: built-in',
+        prompt: '"Anda bertindak sebagai pegawai kawalan risiko dan pematuhan GangNiaga. Pantau transaksi kewangan yang mencurigakan, pastikan pematuhan undang-undang syarikat (SSM dan LHDN), serta semak pematuhan polisi keselamatan data dan lejar Row-Level Security (RLS)."',
+        skills: ['check-a-claim', 'b2b-transaction-audit', 'business-sop-lookup'],
+        channels: ['#risk-and-compliance', '#general']
+      }
+    };
+
+    function __renderAgentDetails(agentId) {
+      const data = DOSSIERS[agentId];
+      if (!data) return;
+
+      document.getElementById('wf-avatar').textContent = data.avatar;
+      document.getElementById('wf-name').textContent = data.name;
+      document.getElementById('wf-id').textContent = data.id;
+      document.getElementById('wf-prompt').textContent = data.prompt;
+
+      const skillsBox = document.getElementById('wf-skills');
+      skillsBox.innerHTML = '';
+      data.skills.forEach(s => {
+        const span = document.createElement('span');
+        span.className = 'px-2.5 py-1 rounded-lg bg-white/10 text-slate-100 font-mono text-[11px]';
+        span.textContent = s;
+        skillsBox.appendChild(span);
+      });
+
+      const chBox = document.getElementById('wf-channels');
+      chBox.innerHTML = '';
+      data.channels.forEach(c => {
+        const span = document.createElement('span');
+        span.className = c.includes('finance') || c.includes('general') ? 'px-2.5 py-1 rounded-lg bg-blue-950/80 border border-blue-500/40 text-blue-300 font-mono text-[11px]' : 'px-2.5 py-1 rounded-lg bg-white/10 text-slate-200 font-mono text-[11px]';
+        span.textContent = c;
+        chBox.appendChild(span);
+      });
+
+      // Update Tab Selection States
+      ['general', 'finance', 'knowledge', 'risk'].forEach(slug => {
+        const tab = document.getElementById(`tab-${slug}`);
+        const dot = tab.querySelector('span.rounded-full');
+        const text = tab.querySelector('span.text-sm');
+        const arrow = tab.querySelector('svg');
+
+        const map = { general: 'general-assistant', finance: 'finance-specialist', knowledge: 'knowledge', risk: 'risk-analyst' };
+        if (map[slug] === agentId) {
+          tab.className = 'w-full min-h-[44px] p-4 rounded-2xl text-left transition-all glass-panel glass-panel-active flex items-center justify-between cursor-pointer';
+          tab.setAttribute('aria-selected', 'true');
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400';
+          text.className = 'font-bold text-white text-sm';
+          if (arrow) arrow.className = 'w-4 h-4 text-cyan-400';
+        } else {
+          tab.className = 'w-full min-h-[44px] p-4 rounded-2xl text-left transition-all glass-card-subtle flex items-center justify-between cursor-pointer';
+          tab.setAttribute('aria-selected', 'false');
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
+          text.className = 'font-bold text-slate-200 text-sm';
+          if (arrow) arrow.className = 'w-4 h-4 text-slate-400';
+        }
+      });
+    }
+
+    // 5. Interactive Simulator
+    function switchLiveAgent(agentId) {
+      ['general', 'finance', 'risk'].forEach(k => {
+        const pill = document.getElementById(`pill-${k}`);
+        pill.className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition-all cursor-pointer';
+        pill.setAttribute('aria-selected', 'false');
+      });
+
+      let activePill = document.getElementById('pill-general');
+      let name = 'GangNiaga General Assistant';
+      if (agentId === 'finance-specialist') {
+        activePill = document.getElementById('pill-finance');
+        name = 'Pegawai Kewangan & Invois';
+      } else if (agentId === 'risk-analyst') {
+        activePill = document.getElementById('pill-risk');
+        name = 'Penganalisis Risiko & Pematuhan';
+      }
+      activePill.className = 'px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold transition-all shadow-md cursor-pointer';
+      activePill.setAttribute('aria-selected', 'true');
+      document.getElementById('vp-agent-name').textContent = name;
+      appendFeedLog(`AGENT_SWITCH -> Konteks aktif: @${agentId}`, 'cyan');
+    }
+
+    function appendFeedLog(text, color) {
+      const feed = document.getElementById('live-stream-feed');
+      const time = new Date().toTimeString().split(' ')[0];
+      const p = document.createElement('p');
+      const cClass = color === 'cyan' ? 'text-vibrant-cyan' : color === 'emerald' ? 'text-emerald-400' : color === 'rose' ? 'text-rose-400' : 'text-slate-200';
+      const ts = document.createElement('span');
+      ts.className = 'text-slate-500';
+      ts.textContent = `[${time}] `;
+      const msg = document.createElement('span');
+      msg.className = cClass;
+      msg.textContent = text; // textContent: input pengguna tidak boleh menyuntik HTML
+      p.append(ts, msg);
+      feed.appendChild(p);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function __runInteractiveDemo(type) {
+      const title = document.getElementById('viewport-title');
+      const desc = document.getElementById('viewport-desc');
+      const badge = document.getElementById('viewport-badge');
+      const details = document.getElementById('vp-extra-details');
+      const urlBar = document.getElementById('browser-url-bar');
+
+      const cpu = Math.floor(Math.random() * 15) + 18;
+      document.getElementById('gauge-cpu').textContent = `${cpu}.4%`;
+      document.getElementById('gauge-cpu-bar').style.width = `${cpu}%`;
+
+      if (type === 'duitnow') {
+        urlBar.textContent = 'sandbox://duitnow-qr-generator (simulasi)';
+        appendFeedLog('TOOL_CALL: @finance-specialist/duitnow-qr-generator (RM 299)', 'cyan');
+        setTimeout(() => {
+          updateDuitNowQr('299.00', true);
+          appendFeedLog(`EMVCo CRC16=${lastQrCrc} dikira semula • Status: PENDING (simulasi)`, 'emerald');
+          badge.textContent = 'TRANSAKSI DUITNOW (Demo Environment)';
+          title.textContent = 'Contoh Kod DuitNow QR RM299 Dihasilkan';
+          desc.textContent = 'Dalam sistem sebenar, transaksi direkodkan dengan status PENDING_CONFIRMATION.';
+          details.innerHTML = 'Gateway Ref: <strong class="text-white">DEMO-REF-0001</strong><br>Lejar: <strong class="text-emerald-400">payment_transactions (contoh)</strong>';
+          playChime();
+        }, 350);
+      } else if (type === 'stripe') {
+        urlBar.textContent = 'sandbox://stripe-checkout (simulasi)';
+        appendFeedLog('TOOL_CALL: @finance-specialist/stripe-invoice-manager (b2b_monthly)', 'cyan');
+        setTimeout(() => {
+          appendFeedLog('Stripe Webhook: invoice.created • Idempotency hash dipadankan (simulasi)', 'emerald');
+          badge.textContent = 'STRIPE BILLING (Demo Environment)';
+          title.textContent = 'Contoh Invois B2B RM299/Bulan';
+          desc.textContent = 'Pelanggan korporat disambungkan terus ke portal langganan Stripe.';
+          details.innerHTML = 'Invois ID: <strong class="text-white">in_DEMO0001</strong><br>Pelan: <strong class="text-cyan-300">GangNiaga Professional Cloud</strong>';
+          playChime();
+        }, 350);
+      } else if (type === 'cel_block') {
+        urlBar.textContent = 'sandbox://bash-shell/restricted';
+        appendFeedLog('EXEC_ATTEMPT: rm -rf /etc/systemd', 'rose');
+        setTimeout(() => {
+          appendFeedLog('CEL_SECURITY_GATE: Sekatan diaktifkan! Peraturan P01_IMMUTABILITY', 'rose');
+          badge.textContent = 'SEKATAN KESELAMATAN CEL AKTIF';
+          title.textContent = 'Percubaan Akses Terlarang Dihalang';
+          desc.textContent = 'Dasar CEL (Common Expression Language) berjaya melindungi persekitaran kontena.';
+          details.innerHTML = '<span class="text-rose-400 font-bold">AKSES DIHALANG OLEH DASAR CEL</span><br>Tindakan shell luar folder kerja ditolak dengan serta-merta tanpa mengubah sistem.';
+        }, 350);
+      } else if (type === 'rag_search') {
+        urlBar.textContent = 'drive://gangniaga.my/corporate-policies/financial-sop';
+        appendFeedLog('TOOL_CALL: @knowledge/check-a-claim ("Polisi Bayaran Balik B2B")', 'cyan');
+        setTimeout(() => {
+          appendFeedLog('RAG_SEARCH: 3 dokumen disahkan dengan petikan sumber rasmi', 'emerald');
+          badge.textContent = 'PUSAT ILMU SYARIKAT (RAG)';
+          title.textContent = 'Jawapan Sahih Berserta Petikan Rujukan';
+          desc.textContent = 'Pangkalan pengetahuan menjawab hanya berpandukan dokumen rasmi tanpa fabrikasi.';
+          details.innerHTML = 'Sumber: <strong class="text-white">SOP-KEWANGAN-2026-v2.pdf (Halaman 14)</strong><br>Status: <strong>Petikan sumber dilampirkan (contoh)</strong>';
+          playChime();
+        }, 350);
+      }
+    }
+
+    // 6. Custom Prompt Execution Playground
+    function __handleCustomPrompt(e) {
+      e.preventDefault();
+      const input = document.getElementById('custom-prompt-input');
+      const val = input.value.trim();
+      if (!val) return;
+
+      appendFeedLog(`USER_PROMPT: "${val}"`, 'cyan');
+      input.value = '';
+
+      const title = document.getElementById('viewport-title');
+      const desc = document.getElementById('viewport-desc');
+      const badge = document.getElementById('viewport-badge');
+      const details = document.getElementById('vp-extra-details');
+      const urlBar = document.getElementById('browser-url-bar');
+
+      badge.textContent = 'MEMPROSES ARAHAN PENGGUNA';
+      title.textContent = 'Menjalankan Sintesis & Penghalaan...';
+      desc.textContent = `Menganalisis teks arahan untuk dipadankan dengan kemahiran ejen yang sah.`;
+
+      setTimeout(() => {
+        if (val.toLowerCase().includes('invois') || val.toLowerCase().includes('duitnow') || val.toLowerCase().includes('bayar')) {
+          switchLiveAgent('finance-specialist');
+          urlBar.textContent = 'sandbox://duitnow-qr-generator (simulasi)';
+          appendFeedLog('ROUTED -> @finance-specialist (duitnow-qr-generator)', 'emerald');
+          badge.textContent = 'TRANSAKSI KEWANGAN (Demo Environment)';
+          title.textContent = 'Tugasan Invois & DuitNow Dihasilkan';
+          desc.textContent = `Arahan "${val}" dipadankan dengan kemahiran kewangan.`;
+          details.innerHTML = 'Status: <strong class="text-emerald-400">Contoh output - tiada lejar sebenar dikemas kini</strong>';
+        } else if (val.toLowerCase().includes('ssm') || val.toLowerCase().includes('risiko') || val.toLowerCase().includes('audit')) {
+          switchLiveAgent('risk-analyst');
+          urlBar.textContent = 'sandbox://risk-audit (simulasi)';
+          appendFeedLog('ROUTED -> @risk-analyst (b2b-transaction-audit)', 'emerald');
+          badge.textContent = 'AUDIT PEMATUHAN (Demo Environment)';
+          title.textContent = 'Senarai Semak Audit Dijana';
+          desc.textContent = `Ejen menyediakan senarai semak untuk disemak oleh pegawai pematuhan manusia.`;
+          details.innerHTML = 'Hasil: <strong class="text-emerald-400">Contoh output - perlu pengesahan manusia</strong>';
+        } else {
+          switchLiveAgent('general-assistant');
+          urlBar.textContent = 'sandbox://agent-workspace/task-output';
+          appendFeedLog('ROUTED -> @general-assistant (business-sop-lookup)', 'emerald');
+          badge.textContent = 'TUGASAN UMUM SELESAI';
+          title.textContent = 'Arahan Berjaya Dilaksanakan';
+          desc.textContent = `Ejen selesai memproses arahan: "${val}".`;
+          details.innerHTML = 'Hasil: <strong class="text-white">Fail laporan dijana di /workspace/reports/</strong>';
+        }
+        playChime();
+      }, 500);
+    }
+
+    function __triggerHitlTakeover() {
+      appendFeedLog('HITL_TAKEOVER: Pengendali manusia kini memegang kawalan input.', 'cyan');
+      document.getElementById('vp-extra-details').innerHTML = '<span class="text-vibrant-cyan font-bold">KAWALAN INPUT MANUAL AKTIF</span><br>Ejen AI diletakkan dalam status sedia menunggu arahan manusia seterusnya.';
+      playClickSound();
+    }
+
+    function updateDuitNowQr(amount, silent = false) {
+      const b299 = document.getElementById('btn-qr-299');
+      const b2990 = document.getElementById('btn-qr-2990');
+      const on = 'min-h-[44px] px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold transition-all shadow-md cursor-pointer';
+      const off = 'min-h-[44px] px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-bold transition-all cursor-pointer';
+      b299.className = amount === '299.00' ? on : off;
+      b2990.className = amount === '299.00' ? off : on;
+      b299.setAttribute('aria-pressed', String(amount === '299.00'));
+      b2990.setAttribute('aria-pressed', String(amount !== '299.00'));
+
+      let result;
+      try {
+        result = GNEmvco.buildDynamic(DUITNOW_STATIC_PAYLOAD, amount);
+      } catch (err) {
+        appendFeedLog(`DUITNOW_ERROR -> ${err.message}`, 'rose');
+        return;
+      }
+      const isDemo = result.mode === 'demo';
+      lastQrCrc = result.payload.slice(-4);
+      document.getElementById('qr-price-tag').textContent = `Amaun: RM ${Number(amount).toLocaleString('en-MY', { minimumFractionDigits: 2 })}`;
+      document.getElementById('qr-payload-text').textContent = result.payload;
+      document.getElementById('qr-crc').textContent = lastQrCrc;
+      document.getElementById('qr-demo-stamp').classList.toggle('hidden', !isDemo);
+      document.getElementById('qr-caption').textContent = isDemo ? 'Contoh sahaja · tidak boleh dibayar' : 'DuitNow QR dinamik';
+      const modeBadge = document.getElementById('qr-mode-badge');
+      modeBadge.textContent = isDemo ? 'MOD DEMO' : 'MOD SEBENAR';
+      modeBadge.className = isDemo
+        ? 'px-2 py-0.5 rounded-md border border-amber-500/50 bg-amber-950/60 text-amber-300 text-[10px] font-bold'
+        : 'px-2 py-0.5 rounded-md border border-emerald-500/50 bg-emerald-950/60 text-emerald-300 text-[10px] font-bold';
+      if (window.GNQR) {
+        GNQR.renderInto(document.getElementById('qr-main'), result.payload);
+        GNQR.renderInto(document.getElementById('qr-invoice'), result.payload);
+      }
+      if (!silent) appendFeedLog(`DUITNOW_UPDATE -> QR dijana semula untuk RM ${amount} • CRC16=${lastQrCrc}`, 'cyan');
+    }
+    updateDuitNowQr('299.00', true);
+
+    function __inspectNode(nodeKey) {
+      const msgs = {
+        client: 'LAPISAN 01: Client SPA dibina atas React 19, TanStack Router, Tailwind CSS v4, dan WebSocket AG-UI.',
+        gateway: 'LAPISAN 02: Hono API Gateway atas runtime Bun menguatkuasakan kawalan akses Common Expression Language (CEL).',
+        sandbox: 'LAPISAN 03: Kotak Pasir Podman Rootless Cgroups v2 menjalankan Playwright Core + Xvfb :99 dengan keselamatan terpencil.',
+        ledger: 'LAPISAN 04: Supabase PostgreSQL 17 dengan 90 migrasi Drizzle, Row-Level Security (RLS) dan inferens model Groq RM0.'
+      };
+      appendFeedLog(msgs[nodeKey], 'cyan');
+      playTone(700, 0.05);
+    }
+  </script>
+<!-- ds-allow-hardcode:end -->
+</body>
+</html>
