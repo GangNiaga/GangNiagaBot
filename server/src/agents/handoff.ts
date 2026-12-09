@@ -140,6 +140,8 @@ export type HandoffDesk = {
     /** The Bot being addressed, as the model named it. */
     target: string;
     envelope: HandoffEnvelope;
+    /** Internal link from the authorized CEO planning tool, never a public run assertion. */
+    ceoMandateId?: string;
   }) => Promise<HandoffOutcome>;
   /**
    * What the tool answers when the Bot it names is the one asking, or null for any other Bot.
@@ -289,7 +291,7 @@ export function createHandoffDesk(options: {
         return null;
       }
     },
-    async send({ from, target, envelope }) {
+    async send({ from, target, envelope, ceoMandateId }) {
       const task = envelope.task?.trim() ?? "";
       if (!task) {
         return refuse(
@@ -448,12 +450,16 @@ export function createHandoffDesk(options: {
         .slice(0, 32)}:`;
       const key = `${runPrefix}${createHash("sha256")
         .update(
-          JSON.stringify([
-            found.id,
-            task,
-            envelope.constraints ?? "",
-            envelope.expecting ?? "",
-          ]),
+          JSON.stringify(
+            ceoMandateId
+              ? ["ceo-first-planning", ceoMandateId]
+              : [
+                  found.id,
+                  task,
+                  envelope.constraints ?? "",
+                  envelope.expecting ?? "",
+                ],
+          ),
         )
         .digest("hex")
         .slice(0, 32)}`;
@@ -473,6 +479,7 @@ export function createHandoffDesk(options: {
           actorId: from.actorId,
           threadId: from.threadId,
           runId: from.runId,
+          ...(ceoMandateId ? { ceoMandateId } : {}),
           /*
            * One deeper than the run that asked. The receiving Bot's own assertion is minted from
            * this, so the cap keeps counting across every pod the chain touches.
@@ -556,6 +563,7 @@ export function createHandoffDesk(options: {
           // What was asked, so the trail says what one Bot sent another rather than merely that it
           // did. The task is the Bot's own words about the work, not a person's private content.
           task: task.slice(0, 500),
+          ...(ceoMandateId ? { ceoMandateId } : {}),
         },
       });
 

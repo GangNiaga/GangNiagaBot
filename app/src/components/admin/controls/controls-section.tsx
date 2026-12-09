@@ -11,6 +11,7 @@ import {
   type EnterpriseSettings,
   enterpriseOverviewQueryOptions,
 } from "@/lib/enterprise/queries";
+import { useUiLanguage } from "@/lib/ui-language";
 import { queryClient } from "@/query-client";
 
 /** What a section of the admin's controls reads and changes. */
@@ -44,6 +45,7 @@ export function ControlsSection({
   description?: ReactNode | ((data: EnterpriseOverview) => ReactNode);
   children: (controls: Controls) => ReactNode;
 }) {
+  const bm = useUiLanguage() === "bm";
   const overview = useQuery(enterpriseOverviewQueryOptions());
   const setCapability = useMutation(setCapabilityMutationOptions(queryClient));
   const setSetting = useMutation(
@@ -59,7 +61,9 @@ export function ControlsSection({
     return (
       <PageSection title={title}>
         <p className="mt-4 text-destructive text-sm" role="alert">
-          Couldn't load these settings. Reload the page.
+          {bm
+            ? "Tetapan tidak dapat dimuatkan. Muat semula halaman."
+            : "Couldn't load these settings. Reload the page."}
         </p>
       </PageSection>
     );

@@ -195,3 +195,23 @@ test("the whole-app group holds the same set the count does, and draws no-auth a
       ?.grants.map((grant) => grant.action),
   ).toEqual(["Tk.Free"]);
 });
+
+test("BM permission copy preserves the exact consent breadth and separate Bot grant", () => {
+  const bm = consentCopy("Gmail.ListEmails", gmail, "bm");
+  const en = consentCopy("Gmail.ListEmails", gmail);
+  expect(bm.scopes).toEqual(en.scopes);
+  expect(bm.alsoEnables).toEqual(en.alsoEnables);
+  expect(bm.sentence).toContain("gmail.readonly");
+  expect(bm.sentence).toContain("Gmail.GetThread, Gmail.ListThreads");
+  expect(bm.sentence).not.toContain("Gmail.SendEmail");
+  expect(bm.sentence).toContain("ditetapkan secara berasingan");
+  const whole = consentCopy(
+    "Github.X",
+    [
+      { name: "Github.X", scopes: [] },
+      { name: "Github.Y", scopes: [] },
+    ],
+    "bm",
+  );
+  expect(whole.sentence).toContain("kesemua 2 tindakan");
+});

@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { agentListQueryOptions } from "@/lib/agents/queries";
+import { type AutomationCopy, useAutomationCopy } from "@/lib/automation-copy";
 import { untitledLine } from "@/lib/channels/label";
 import {
   type ChannelSummary,
@@ -55,19 +56,63 @@ function conversationsWith(
   );
 }
 
-function conversationName(channel: ChannelSummary): string {
+function conversationName(channel: ChannelSummary, t: AutomationCopy): string {
   const title = (channel.summary || untitledLine(channel) || "").trim();
   // What the sidebar calls one nobody has named or written in yet.
-  return title ? openingOf(title, 60) : "New conversation";
+  return title
+    ? openingOf(title, 60)
+    : t("New conversation", "Perbualan baharu");
 }
 
 const MONTH_DAY_LABEL = Object.fromEntries(
   MONTH_DAYS.map((day) => [day, day]),
 ) as Record<string, string>;
 
-const WEEKDAY_ITEMS = Object.fromEntries(
-  WEEKDAY_LABEL.map((label, index) => [String(index), label]),
-) as Record<string, string>;
+const DAY_BM = ["Ahad", "Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu"];
+const REPEAT_BM: Record<Repeat, string> = {
+  daily: "Setiap hari",
+  weekdays: "Setiap hari bekerja",
+  weekly: "Setiap minggu",
+  monthly: "Setiap bulan",
+  hourly: "Setiap jam",
+};
+
+function routineScheduleSentence(
+  values: RoutineFormValues,
+  t: AutomationCopy,
+): string {
+  const day = DAY_BM[Number(values.weekday)] ?? "Isnin";
+  const scheduleBm =
+    values.repeat === "hourly"
+      ? "Setiap jam tepat"
+      : values.repeat === "weekly"
+        ? `Setiap ${day} pada pukul ${values.time}`
+        : values.repeat === "monthly"
+          ? `Pada ${values.monthDay} hari bulan, pukul ${values.time}`
+          : `${REPEAT_BM[values.repeat]} pada pukul ${values.time}`;
+  return t(scheduleSentence(values), scheduleBm);
+}
+
+function routineFieldErrors(
+  errors: Array<{ message?: string } | undefined>,
+  t: AutomationCopy,
+) {
+  const malay: Record<string, string> = {
+    "Choose a Bot.": "Pilih Bot.",
+    "Say what the Bot should do.": "Nyatakan tugasan Bot.",
+    "Keep the name under 100 characters.":
+      "Pastikan nama tidak melebihi 100 aksara.",
+    "Choose a time.": "Pilih masa.",
+    "Choose where it posts.": "Pilih tempat hasil akan dihantar.",
+  };
+  return errors.map((error) =>
+    error?.message
+      ? {
+          message: t(error.message, malay[error.message] ?? "Semak nilai ini."),
+        }
+      : error,
+  );
+}
 
 /**
  * New routine, on a screen of its own: a Bot, what it does, when, and where it posts.
@@ -84,6 +129,19 @@ export function NewRoutinePage({
   agentId?: string;
   channelId?: string;
 }) {
+  const t = useAutomationCopy();
+  const weekdayLabels = WEEKDAY_LABEL.map((label, index) =>
+    t(label, DAY_BM[index] ?? label),
+  );
+  const weekdayItems = Object.fromEntries(
+    weekdayLabels.map((label, index) => [String(index), label]),
+  );
+  const repeatLabels = Object.fromEntries(
+    REPEATS.map((repeat) => [
+      repeat,
+      t(REPEAT_LABEL[repeat], REPEAT_BM[repeat]),
+    ]),
+  );
   const navigate = useNavigate();
   const agents = useQuery(agentListQueryOptions());
   const channels = useInfiniteQuery(channelListQueryOptions());
@@ -124,9 +182,15 @@ export function NewRoutinePage({
 
   return (
     <PageShell
-      backButton={{ label: "Routines", linkProps: { to: "/routines" } }}
-      description="Pick a Bot, say what it should do, and choose when. It posts what it did in a conversation with you."
-      title="New routine"
+      backButton={{
+        label: t("Routines", "Rutin"),
+        linkProps: { to: "/routines" },
+      }}
+      description={t(
+        "Pick a Bot, say what it should do, and choose when. It posts what it did in a conversation with you.",
+        "Pilih Bot, nyatakan tugasan dan tetapkan masa. Bot akan menghantar hasil dalam perbualan anda.",
+      )}
+      title={t("New routine", "Rutin baharu")}
     >
       <form
         noValidate
@@ -142,7 +206,7 @@ export function NewRoutinePage({
                 render={(props) => <Link {...props} to="/routines" />}
                 variant="outline"
               >
-                Cancel
+                {t("Cancel", "Batal")}
               </Button>
               <form.Subscribe
                 selector={(state) => [state.canSubmit, state.isSubmitting]}
@@ -155,8 +219,8 @@ export function NewRoutinePage({
                     type="submit"
                   >
                     {isSubmitting || createRoutine.isPending
-                      ? "Creating…"
-                      : "Create routine"}
+                      ? t("Creating…", "Sedang mencipta…")
+                      : t("Create routine", "Cipta rutin")}
                   </Button>
                 )}
               </form.Subscribe>
@@ -193,7 +257,9 @@ export function NewRoutinePage({
                         className="w-full"
                         id={field.name}
                       >
-                        <SelectValue placeholder="Choose a Bot" />
+                        <SelectValue
+                          placeholder={t("Choose a Bot", "Pilih Bot")}
+                        />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectGroup>
@@ -214,7 +280,9 @@ export function NewRoutinePage({
                       </SelectContent>
                     </Select>
                     {isInvalid ? (
-                      <FieldError errors={field.state.meta.errors} />
+                      <FieldError
+                        errors={routineFieldErrors(field.state.meta.errors, t)}
+                      />
                     ) : null}
                   </Field>
                 );
@@ -227,9 +295,14 @@ export function NewRoutinePage({
                   field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field data-invalid={isInvalid}>
-                    <FieldLabel htmlFor={field.name}>What to do</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>
+                      {t("What to do", "Tugasan")}
+                    </FieldLabel>
                     <FieldDescription>
-                      Write it as one run of the work. Leave the schedule out.
+                      {t(
+                        "Write it as one run of the work. Leave the schedule out.",
+                        "Tulis arahan untuk satu pelaksanaan sahaja. Tetapkan jadual di bawah.",
+                      )}
                     </FieldDescription>
                     <Textarea
                       aria-invalid={isInvalid}
@@ -239,12 +312,17 @@ export function NewRoutinePage({
                       onChange={(event) =>
                         field.handleChange(event.target.value)
                       }
-                      placeholder="Send me a summary of yesterday's new leads"
+                      placeholder={t(
+                        "Send me a summary of yesterday's new leads",
+                        "Hantar ringkasan prospek baharu semalam",
+                      )}
                       rows={3}
                       value={field.state.value}
                     />
                     {isInvalid ? (
-                      <FieldError errors={field.state.meta.errors} />
+                      <FieldError
+                        errors={routineFieldErrors(field.state.meta.errors, t)}
+                      />
                     ) : null}
                   </Field>
                 );
@@ -252,12 +330,12 @@ export function NewRoutinePage({
             </form.Field>
 
             <Field>
-              <FieldLabel htmlFor="repeat">When</FieldLabel>
+              <FieldLabel htmlFor="repeat">{t("When", "Bila")}</FieldLabel>
               <div className="flex flex-wrap gap-3">
                 <form.Field name="repeat">
                   {(field) => (
                     <Select
-                      items={REPEAT_LABEL}
+                      items={repeatLabels}
                       onValueChange={(value) =>
                         field.handleChange(value as Repeat)
                       }
@@ -270,7 +348,7 @@ export function NewRoutinePage({
                         <SelectGroup>
                           {REPEATS.map((repeat) => (
                             <SelectItem key={repeat} value={repeat}>
-                              {REPEAT_LABEL[repeat]}
+                              {repeatLabels[repeat]}
                             </SelectItem>
                           ))}
                         </SelectGroup>
@@ -285,21 +363,24 @@ export function NewRoutinePage({
                         <form.Field name="weekday">
                           {(field) => (
                             <Select
-                              items={WEEKDAY_ITEMS}
+                              items={weekdayItems}
                               onValueChange={(value) =>
                                 field.handleChange(String(value))
                               }
                               value={field.state.value}
                             >
                               <SelectTrigger
-                                aria-label="Day of the week"
+                                aria-label={t(
+                                  "Day of the week",
+                                  "Hari dalam minggu",
+                                )}
                                 className="min-w-36 flex-1"
                               >
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
                                 <SelectGroup>
-                                  {WEEKDAY_LABEL.map((label, index) => (
+                                  {weekdayLabels.map((label, index) => (
                                     <SelectItem
                                       key={label}
                                       value={String(index)}
@@ -324,7 +405,10 @@ export function NewRoutinePage({
                               value={field.state.value}
                             >
                               <SelectTrigger
-                                aria-label="Day of the month"
+                                aria-label={t(
+                                  "Day of the month",
+                                  "Hari dalam bulan",
+                                )}
                                 className="min-w-24"
                               >
                                 <SelectValue />
@@ -346,7 +430,7 @@ export function NewRoutinePage({
                         <form.Field name="time">
                           {(field) => (
                             <Input
-                              aria-label="Time"
+                              aria-label={t("Time", "Masa")}
                               className="w-32"
                               onChange={(event) =>
                                 field.handleChange(event.target.value)
@@ -366,10 +450,12 @@ export function NewRoutinePage({
                 {(values) => (
                   <FieldDescription>
                     <span className="font-medium text-foreground">
-                      {scheduleSentence(values)}
+                      {routineScheduleSentence(values, t)}
                     </span>
-                    , your time ({timeZone}). For anything else, like every
-                    other Tuesday, ask the Bot in a conversation.
+                    {t(
+                      `, your time (${timeZone}). For anything else, like every other Tuesday, ask the Bot in a conversation.`,
+                      `, waktu anda (${timeZone}). Untuk jadual lain seperti selang minggu, minta Bot dalam perbualan.`,
+                    )}
                   </FieldDescription>
                 )}
               </form.Subscribe>
@@ -383,15 +469,23 @@ export function NewRoutinePage({
                 // still checks the Bot is in it.
                 const here =
                   presetChannelId && agentId === presetAgentId
-                    ? { [presetChannelId]: "This conversation" }
+                    ? {
+                        [presetChannelId]: t(
+                          "This conversation",
+                          "Perbualan ini",
+                        ),
+                      }
                     : {};
                 const items: Record<string, string> = {
-                  [NEW_CONVERSATION]: "A new conversation",
+                  [NEW_CONVERSATION]: t(
+                    "A new conversation",
+                    "Perbualan baharu",
+                  ),
                   ...here,
                   ...Object.fromEntries(
                     shared.map((channel) => [
                       channel.id,
-                      conversationName(channel),
+                      conversationName(channel, t),
                     ]),
                   ),
                   ...here,
@@ -401,11 +495,19 @@ export function NewRoutinePage({
                   <form.Field name="channelId">
                     {(field) => (
                       <Field>
-                        <FieldLabel htmlFor={field.name}>Posts in</FieldLabel>
+                        <FieldLabel htmlFor={field.name}>
+                          {t("Posts in", "Hantar hasil ke")}
+                        </FieldLabel>
                         <FieldDescription>
                           {field.state.value === NEW_CONVERSATION
-                            ? "OpenBot starts a conversation for this routine, named after it."
-                            : "Each run posts in this conversation."}
+                            ? t(
+                                "OpenBot starts a conversation for this routine, named after it.",
+                                "Aplikasi akan memulakan perbualan dengan nama rutin ini.",
+                              )
+                            : t(
+                                "Each run posts in this conversation.",
+                                "Setiap pelaksanaan menghantar hasil dalam perbualan ini.",
+                              )}
                         </FieldDescription>
                         <Select
                           disabled={!agentId}
@@ -445,9 +547,14 @@ export function NewRoutinePage({
                   field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field data-invalid={isInvalid}>
-                    <FieldLabel htmlFor={field.name}>Name</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>
+                      {t("Name", "Nama")}
+                    </FieldLabel>
                     <FieldDescription>
-                      Optional. The Routines page shows it by this name.
+                      {t(
+                        "Optional. The Routines page shows it by this name.",
+                        "Pilihan. Nama ini dipaparkan pada halaman Rutin.",
+                      )}
                     </FieldDescription>
                     <Input
                       aria-invalid={isInvalid}
@@ -457,11 +564,13 @@ export function NewRoutinePage({
                       onChange={(event) =>
                         field.handleChange(event.target.value)
                       }
-                      placeholder="Morning leads"
+                      placeholder={t("Morning leads", "Prospek pagi")}
                       value={field.state.value}
                     />
                     {isInvalid ? (
-                      <FieldError errors={field.state.meta.errors} />
+                      <FieldError
+                        errors={routineFieldErrors(field.state.meta.errors, t)}
+                      />
                     ) : null}
                   </Field>
                 );
@@ -470,7 +579,10 @@ export function NewRoutinePage({
           </FieldGroup>
           {createRoutine.error ? (
             <p className="mt-5 text-destructive text-sm" role="alert">
-              {createRoutine.error.message}
+              {t(
+                createRoutine.error.message,
+                "Rutin gagal dicipta. Semak butiran dan cuba lagi.",
+              )}
             </p>
           ) : null}
         </PageCard>

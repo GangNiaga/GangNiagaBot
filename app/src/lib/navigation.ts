@@ -4,7 +4,6 @@ import {
   IconBook,
   IconBox,
   IconBuildingStore,
-  IconChalkboardTeacher,
   IconCheckbox,
   IconClock,
   IconHierarchy2,
@@ -16,10 +15,41 @@ import {
   IconUsers,
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { OpenBotLogo } from "@/components/edition/openbot-logo";
 import { createNiagaIcon } from "@/components/edition/niaga-icons";
+import { OpenBotLogo } from "@/components/edition/openbot-logo";
 import { currentUserQueryOptions } from "@/lib/auth/queries";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
+
+import { type UiLanguage, useUiLanguage } from "@/lib/ui-language";
+
+const malayLabels = {
+  studio: "Studio",
+  library: "Pustaka",
+  automation: "Aliran Kerja",
+  customers: "Pelanggan",
+  "components-gallery": "Komponen",
+  marketplace: "Pasaran Ejen",
+  "skills-catalog": "Kemahiran & SOP",
+  "approvals-hub": "Peraturan Kelulusan",
+  "admin-console": "Pentadbir",
+  bots: "Bot",
+  routines: "Rutin",
+  capabilities: "Keupayaan",
+  connections: "Sambungan",
+  admin: "Pentadbir",
+  settings: "Tetapan",
+  "team-features": "OpenBot untuk Perniagaan",
+} satisfies Record<
+  NavigationItem["id"] | WorkspaceNavigationItem["id"],
+  string
+>;
+
+export function navigationLabel(
+  item: { id: keyof typeof malayLabels; label: string },
+  language: UiLanguage,
+): string {
+  return language === "bm" ? malayLabels[item.id] : item.label;
+}
 
 export type NavigationGroup = "work" | "capabilities" | "account";
 
@@ -101,7 +131,6 @@ export type WorkspaceNavigationItem = {
     | "components-gallery"
     | "customers"
     | "marketplace"
-    | "browser-teach"
     | "skills-catalog"
     | "approvals-hub"
     | "admin-console";
@@ -113,7 +142,6 @@ export type WorkspaceNavigationItem = {
     | "/settings/components-gallery"
     | "/customers"
     | "/bots"
-    | "/browser"
     | "/capabilities/skills"
     | "/settings/approvals"
     | "/admin";
@@ -140,17 +168,20 @@ export const WORKSPACE_NAV_ITEMS: readonly WorkspaceNavigationItem[] = [
     group: "work",
   },
   {
-    id: "components-gallery",
-    label: "Components",
-    to: "/settings/components-gallery",
-    icon: createNiagaIcon("dashboard", IconBox),
-    group: "work",
-  },
-  {
     id: "customers",
     label: "Customers",
     to: "/customers",
     icon: createNiagaIcon("customers", IconUsers),
+    group: "work",
+  },
+];
+
+export const OPERATIONS_NAV_ITEMS: readonly WorkspaceNavigationItem[] = [
+  {
+    id: "components-gallery",
+    label: "Components",
+    to: "/settings/components-gallery",
+    icon: createNiagaIcon("dashboard", IconBox),
     group: "work",
   },
   {
@@ -159,16 +190,6 @@ export const WORKSPACE_NAV_ITEMS: readonly WorkspaceNavigationItem[] = [
     to: "/bots",
     search: { tab: "marketplace" },
     icon: createNiagaIcon("marketplace", IconBuildingStore),
-    group: "work",
-  },
-];
-
-export const OPERATIONS_NAV_ITEMS: readonly WorkspaceNavigationItem[] = [
-  {
-    id: "browser-teach",
-    label: "Browser & Recorder",
-    to: "/browser",
-    icon: createNiagaIcon("browser", IconChalkboardTeacher),
     group: "work",
   },
   {
@@ -184,14 +205,6 @@ export const OPERATIONS_NAV_ITEMS: readonly WorkspaceNavigationItem[] = [
     to: "/settings/approvals",
     icon: createNiagaIcon("approval", IconCheckbox),
     group: "work",
-  },
-  {
-    id: "admin-console",
-    label: "Admin & Audit",
-    to: "/admin",
-    icon: createNiagaIcon("admin", IconShieldLock),
-    group: "work",
-    adminOnly: true,
   },
 ];
 
@@ -308,5 +321,11 @@ export function groupedNavigationFor(
 export function useNavigationItems(): readonly NavigationItem[] {
   const { data: user } = useQuery(currentUserQueryOptions());
   const { data: capabilities } = useQuery(deploymentCapabilitiesQueryOptions());
-  return navigationFor(user?.role, capabilities?.edition ?? "team");
+  const language = useUiLanguage();
+  return navigationFor(user?.role, capabilities?.edition ?? "team").map(
+    (item) => ({
+      ...item,
+      label: navigationLabel(item, language),
+    }),
+  );
 }

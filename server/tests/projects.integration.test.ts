@@ -6,6 +6,7 @@ import { Hono } from "hono";
 import type { AppVariables } from "../src/auth/guards";
 import { createDatabase } from "../src/db/client";
 import { users } from "../src/db/schema/core";
+import { createCeoMandateService } from "../src/tasks/projects/ceo-mandate";
 import { createProjectRoutes } from "../src/tasks/projects/routes";
 import { createProjectStore } from "../src/tasks/projects/store";
 import { TEST_POOL, testDatabaseUrl } from "./support/database";
@@ -176,6 +177,53 @@ describe("projects", () => {
     ).toBe(id);
 
     expect(await countProjects(owner)).toBe(1);
+  });
+
+  test("concurrent CEO retries persist one durable mandate receipt", async () => {
+    const owner = await seedPerson();
+    const store = createProjectStore(database);
+    const { promise: bothRead, resolve: release } =
+      Promise.withResolvers<void>();
+    let reads = 0;
+    // Force both callers to observe the empty message list before either write.
+    const storeWithReadBarrier = {
+      ...store,
+      async listMessages(
+        ...args: Parameters<typeof store.listMessages>
+      ): ReturnType<typeof store.listMessages> {
+        const rows = await store.listMessages(...args);
+        reads++;
+        if (reads <= 2) {
+          if (reads === 2) release();
+          await bothRead;
+        }
+        return rows;
+      },
+    };
+    const first = createCeoMandateService(storeWithReadBarrier);
+    const second = createCeoMandateService(storeWithReadBarrier);
+    const draft = {
+      objective: "Prepare the weekly RM0 sales report",
+      budgetCapSen: 0,
+      scope: "plan",
+      idempotencyKey: "weekly-sales-concurrent",
+    } as const;
+    const receipts = await Promise.all([
+      first.createMandate(owner, draft),
+      second.createMandate(owner, draft),
+    ]);
+    const mandate = receipts[0].mandate;
+    expect(receipts[1].mandate.mandateId).toBe(mandate.mandateId);
+    expect(receipts[1].mandate.taskId).toBe(mandate.taskId);
+    expect(await store.listProjects(owner)).toHaveLength(1);
+    expect(await store.listTasks(owner, mandate.projectId)).toHaveLength(1);
+    expect(await store.listMessages(owner, mandate.projectId)).toHaveLength(1);
+
+    const reopened = await createCeoMandateService(store).getMandate(
+      owner,
+      mandate.mandateId,
+    );
+    expect(reopened.mandate).toEqual(mandate);
   });
 
   test("validation errors are refused with 400", async () => {

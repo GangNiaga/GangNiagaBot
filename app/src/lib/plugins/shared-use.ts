@@ -4,6 +4,7 @@ import {
   queryOptions,
 } from "@tanstack/react-query";
 import { client } from "@/lib/client";
+import type { UiLanguage } from "@/lib/ui-language";
 
 export type SharedAudience = "owner" | "people" | "team";
 export type ApprovalMember = { kind: "user" | "group"; value: string };
@@ -109,7 +110,28 @@ export function requestSharedUseMutationOptions(queryClient: QueryClient) {
   });
 }
 
-export function describeApproval(approval: SharedUseApproval): string {
+export function describeApproval(
+  approval: SharedUseApproval,
+  language: UiLanguage = "en",
+): string {
+  if (language === "bm") {
+    const outside = approval.outsideInput ? ", termasuk input luar" : "";
+    if (approval.audience === "owner") return `Pemilik sahaja${outside}`;
+    if (approval.audience === "team") return `Semua pengguna${outside}`;
+    const groups = approval.members
+      .filter((member) => member.kind === "group")
+      .map((member) => member.value);
+    const people = approval.members.filter(
+      (member) => member.kind === "user",
+    ).length;
+    const visible = [
+      groups.length ? `Kumpulan ${groups.join(", ")}` : "",
+      people ? `${people} orang` : "",
+    ]
+      .filter(Boolean)
+      .join(" dan ");
+    return `${visible || "Tiada pengguna disenaraikan"}${outside}`;
+  }
   const outside = approval.outsideInput ? ", and outside input" : "";
   if (approval.audience === "owner") return `Only its owner${outside}`;
   if (approval.audience === "team") return `Everyone${outside}`;

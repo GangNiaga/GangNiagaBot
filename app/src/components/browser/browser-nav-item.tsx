@@ -7,6 +7,7 @@ import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { toast } from "@/components/ui/toast";
 import { browserStateQueryOptions } from "@/lib/browser/queries";
 import type { RecorderStore } from "@/lib/recorder/bridge";
+import { useUiLanguage } from "@/lib/ui-language";
 import { elapsed, RecordingMark, useSecondsSince } from "./recording";
 
 const BUTTON_CLASS = "hover:bg-foreground/5 h-10";
@@ -21,14 +22,35 @@ export const TEACH_A_BOT = "Teach a Bot";
  * link carries a red dot, named for the recording.
  *
  * Drawn only once the server has said OpenBot can run a browser for this person (`available`). While that is asked, and
- * when the server cannot be asked, there is no link, rather than one to a page saying there is nothing there.
+ * when the server cannot be asked, the default is to hide the link. A sidebar can opt in
+ * to keep access to saved recordings without implying browser availability.
  */
-export function BrowserNavItem() {
+export function BrowserNavItem({
+  includeSavedRecordings = false,
+  mobileTouchTarget = false,
+}: {
+  includeSavedRecordings?: boolean;
+  mobileTouchTarget?: boolean;
+} = {}) {
   const state = useQuery(browserStateQueryOptions());
-  if (state.isPending || !state.data?.available) return null;
+  const bm = useUiLanguage() === "bm";
+  const available = state.data?.available === true;
+  if (!available && !includeSavedRecordings) return null;
   return (
     <SidebarMenuItem>
-      <BrowserPageLink activity={state.data.activity} />
+      <BrowserPageLink
+        activity={state.data?.activity}
+        label={
+          available
+            ? bm
+              ? "Ajar Bot"
+              : TEACH_A_BOT
+            : bm
+              ? "Pelayar & Perakam"
+              : "Browser & Recorder"
+        }
+        mobileTouchTarget={mobileTouchTarget}
+      />
     </SidebarMenuItem>
   );
 }
@@ -56,11 +78,23 @@ export function noteStoreTabOpened(store: RecorderStore): void {
 }
 
 /** A link to the Teach a Bot page. */
-function BrowserPageLink({ activity }: { activity?: RecorderActivity }) {
+function BrowserPageLink({
+  activity,
+  label,
+  mobileTouchTarget,
+}: {
+  activity?: RecorderActivity;
+  label: string;
+  mobileTouchTarget: boolean;
+}) {
   const recording = useRecordingLabel(activity);
   return (
     <SidebarMenuButton
-      className={BUTTON_CLASS}
+      className={
+        mobileTouchTarget
+          ? `${BUTTON_CLASS} min-h-11 md:min-h-10`
+          : BUTTON_CLASS
+      }
       render={(props) => (
         <Link
           {...props}
@@ -68,9 +102,9 @@ function BrowserPageLink({ activity }: { activity?: RecorderActivity }) {
           activeProps={{ className: "bg-foreground/5" }}
         />
       )}
-      tooltip={recordingTooltip(recording)}
+      tooltip={recordingTooltip(recording, label)}
     >
-      <BrowserLabel>
+      <BrowserLabel label={label}>
         {recording ? <RecordingDot {...recording} /> : null}
       </BrowserLabel>
     </SidebarMenuButton>
@@ -78,13 +112,19 @@ function BrowserPageLink({ activity }: { activity?: RecorderActivity }) {
 }
 
 /** The icon and the name every item in this part of the sidebar has, and what goes at the end of the row. */
-function BrowserLabel({ children }: { children?: ReactNode }) {
+function BrowserLabel({
+  children,
+  label,
+}: {
+  children?: ReactNode;
+  label: string;
+}) {
   return (
     <>
       <div className="size-[28px] flex items-center justify-center">
         <IconChalkboardTeacher />
       </div>
-      <span className="text-sm">{TEACH_A_BOT}</span>
+      <span className="text-sm">{label}</span>
       {children}
     </>
   );
@@ -100,17 +140,23 @@ type RecordingLabel = { label: string; live: boolean };
 function useRecordingLabel(
   activity: RecorderActivity | undefined,
 ): RecordingLabel | null {
+  const bm = useUiLanguage() === "bm";
   const phase = activity?.phase ?? "idle";
   const seconds = useSecondsSince(
     phase === "recording" ? activity?.startedAt : undefined,
   );
   if (!activity || phase === "idle") return null;
-  const named = activity.title ? `Recording: ${activity.title}` : "Recording";
+  const prefix = bm ? "Rakaman" : "Recording";
+  const named = activity.title ? `${prefix}: ${activity.title}` : prefix;
   const progress =
     phase === "starting"
-      ? "starting"
+      ? bm
+        ? "bermula"
+        : "starting"
       : phase === "stopping"
-        ? "stopping"
+        ? bm
+          ? "berhenti"
+          : "stopping"
         : activity.startedAt === undefined
           ? null
           : elapsed(seconds);
@@ -125,9 +171,9 @@ function useRecordingLabel(
  * hidden while nothing records, so the link is never remounted (and never loses the keyboard's focus) as a recording
  * starts and stops.
  */
-function recordingTooltip(recording: RecordingLabel | null) {
+function recordingTooltip(recording: RecordingLabel | null, label: string) {
   return {
-    children: recording?.label ?? TEACH_A_BOT,
+    children: recording?.label ?? label,
     hidden: recording === null,
   };
 }

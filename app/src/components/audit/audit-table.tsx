@@ -391,7 +391,7 @@ function auditColumns(
         const sorted = column.getIsSorted();
         return (
           <button
-            className="-mx-1 inline-flex items-center gap-1 rounded px-1 hover:text-foreground"
+            className="-mx-1 inline-flex min-h-7 items-center gap-1 rounded px-1 hover:text-foreground"
             onClick={column.getToggleSortingHandler()}
             type="button"
           >

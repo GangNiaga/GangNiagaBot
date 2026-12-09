@@ -6,6 +6,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useMemo } from "react";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
+import { appConfig } from "@/lib/generated/application-config";
 import { generativeUiProviderOptions } from "./a2ui";
 import { ActiveBotProvider } from "./active-bot";
 import { BotOffers } from "./bot-offer";
@@ -15,7 +16,7 @@ import { CodingTools } from "./coding-tools";
 import { ComputerTools } from "./computer-tools";
 import { EscalationTool } from "./escalation-tool";
 import { GalleryTools } from "./gallery-tools";
-import { GENERATIVE_UI_DESIGN_SKILL } from "./generative-ui";
+import { generativeUiDesignSkillFor } from "./generative-ui";
 import { HandoffTool } from "./handoff-tool";
 import { SandboxedTools } from "./sandboxed-tools";
 import { SignInTool } from "./sign-in-tool";
@@ -61,7 +62,11 @@ export function CopilotProvider({ children }: { children: ReactNode }) {
        * already turned on; it replaces the SDK's shadcn-flavoured house style with OpenBot's.
        */
       {...(capabilities?.generativeUi
-        ? { openGenerativeUI: { designSkill: GENERATIVE_UI_DESIGN_SKILL } }
+        ? {
+            openGenerativeUI: {
+              designSkill: generativeUiDesignSkillFor(appConfig.brand.tenantId),
+            },
+          }
         : {})}
     >
       {/* Computer tools act on the Bot that made the call, which is usually the one on screen. */}

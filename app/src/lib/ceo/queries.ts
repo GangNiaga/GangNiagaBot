@@ -58,7 +58,7 @@ export type ForecastScenarioResult = {
   ownerMinutes: number;
 };
 
-export type CeoProposalRecord = {
+type CeoProposalBase = {
   kind: "ceo_proposal";
   proposalId: string;
   mandateId: string;
@@ -69,15 +69,27 @@ export type CeoProposalRecord = {
   alternatives: string[];
   assumptions: string[];
   sources: Array<{ label: string; ref: string; verifiedAt?: string }>;
-  cashForecast: CashForecastInput;
-  forecastComputed: {
-    low: ForecastScenarioResult;
-    base: ForecastScenarioResult;
-    high: ForecastScenarioResult;
-    mandateBudgetBreached: boolean;
-  };
   createdAt: string;
 };
+
+export type CeoProposalRecord = CeoProposalBase &
+  (
+    | {
+        proposalType?: "business";
+        cashForecast: CashForecastInput;
+        forecastComputed: {
+          low: ForecastScenarioResult;
+          base: ForecastScenarioResult;
+          high: ForecastScenarioResult;
+          mandateBudgetBreached: boolean;
+        };
+      }
+    | {
+        proposalType: "report";
+        reportText: string;
+        draftBotId: string;
+      }
+  );
 
 export type ProposalChallenge = {
   challengeId: string;
@@ -117,6 +129,13 @@ export type CeoExecutionUnlockRecord = {
 export type CeoMandateView = {
   mandate: CeoMandateRecord;
   proposals: CeoProposalRecord[];
+  specialistDraft?: {
+    kind: "ceo_specialist_draft";
+    mandateId: string;
+    botId: string;
+    text: string;
+    createdAt: string;
+  };
   challenges: Array<{ proposalVersion: number; challenge: ProposalChallenge }>;
   decisions: BoardroomDecisionRecord[];
   unlocks: CeoExecutionUnlockRecord[];
@@ -193,6 +212,14 @@ export async function createCeoMandate(input: {
     fallback: "Couldn't create CEO mandate.",
   });
   return (await res.json()) as CeoMandateView;
+}
+
+export async function submitCeoReportProposal(mandateId: string) {
+  return client<CeoProposalRecord>(
+    `/api/ceo/mandates/${encodeURIComponent(mandateId)}/report-proposal`,
+    "proposal",
+    { method: "POST", fallback: "Tak dapat hantar laporan untuk semakan." },
+  );
 }
 
 export async function createProjectRoomTask(

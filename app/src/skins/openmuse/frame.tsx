@@ -26,6 +26,7 @@ import {
 } from "@/lib/channels/queries";
 import { useChannelEvents } from "@/lib/channels/use-channel-events";
 import { appConfig } from "@/lib/generated/application-config";
+import { useUiLanguage } from "@/lib/ui-language";
 import { cn } from "@/lib/utils";
 import { BotsSheet } from "./bots-sheet";
 import { chooseBot, useChosenBotId } from "./chosen-bot";
@@ -54,12 +55,21 @@ const TABS: { id: MuseTab; label: string; icon: MuseIcon }[] = [
   { id: "apps", label: "Apps", icon: IconTriangleSquareCircle },
 ];
 
+const MUSE_TAB_BM: Record<MuseTab, string> = {
+  chat: "Sembang",
+  activity: "Aktiviti",
+  ideas: "Idea",
+  goals: "Matlamat",
+  apps: "Aplikasi",
+};
+
 /**
  * OpenMuse's shell around every OpenBot page: one centred column, the agent at the top, a bell for
  * what waits on you, and a floating pill of five tabs. The page itself is OpenBot's, untouched —
  * conversations are OpenBot's own chat routes, rendered as `children`.
  */
 export function OpenMuseFrame({ children }: { children: ReactNode }) {
+  const bm = useUiLanguage() === "bm";
   // The roster's socket. OpenBot opens it in its sidebar, which this frame replaces.
   useChannelEvents();
   const pathname = useRouterState({
@@ -129,6 +139,7 @@ export function OpenMuseFrame({ children }: { children: ReactNode }) {
     attention: attention.data?.find((entry) => entry.agentId === bot?.id),
     channels: channels.data,
     agentId: bot?.id,
+    bm,
   });
 
   return (
@@ -144,7 +155,9 @@ export function OpenMuseFrame({ children }: { children: ReactNode }) {
             <div className="absolute top-4 left-0">
               <RoundButton
                 icon={IconMenu2}
-                label="Open conversations and menu"
+                label={
+                  bm ? "Buka perbualan dan menu" : "Open conversations and menu"
+                }
                 onClick={() => setSheet("menu")}
               >
                 {/* OpenBot's own "a Bot needs you" mark, worn as OpenMuse's dot. */}
@@ -156,7 +169,11 @@ export function OpenMuseFrame({ children }: { children: ReactNode }) {
             <div className="pointer-events-none flex flex-col items-center">
               <button
                 aria-label={
-                  bot ? `${bot.name}, ${status}. Switch Bot` : "Choose a Bot"
+                  bot
+                    ? `${bot.name}, ${status}. ${bm ? "Tukar Bot" : "Switch Bot"}`
+                    : bm
+                      ? "Pilih Bot"
+                      : "Choose a Bot"
                 }
                 className="group pointer-events-auto flex max-w-[70%] flex-col items-center gap-px rounded-2xl outline-none transition-opacity active:opacity-65 focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none"
                 onClick={() => setSheet("bots")}
@@ -189,14 +206,24 @@ export function OpenMuseFrame({ children }: { children: ReactNode }) {
                   className="mb-1.5 max-w-full truncate text-[11px] text-muted-foreground"
                   data-testid="openmuse-status"
                 >
-                  {bot ? status : agents.isPending ? "" : "No Bots yet"}
+                  {bot
+                    ? status
+                    : agents.isPending
+                      ? ""
+                      : bm
+                        ? "Belum ada Bot"
+                        : "No Bots yet"}
                 </span>
               </button>
             </div>
             <div className="absolute top-4 right-0">
               <RoundButton
                 icon={IconBell}
-                label={`Needs you, ${waiting} waiting`}
+                label={
+                  bm
+                    ? `Perlu tindakan anda, ${waiting} menunggu`
+                    : `Needs you, ${waiting} waiting`
+                }
                 onClick={() => setSheet("notifications")}
               >
                 {waiting > 0 ? (
@@ -230,6 +257,7 @@ export function OpenMuseFrame({ children }: { children: ReactNode }) {
             <div className="flex w-full max-w-[370px] rounded-[40px] border border-[var(--openmuse-pill-border)] bg-[var(--openmuse-pill)] p-[5px] shadow-[0_2px_18px_0_var(--openmuse-pill-shadow)]">
               {TABS.map((item) => {
                 const active = item.id === tab;
+                const label = bm ? MUSE_TAB_BM[item.id] : item.label;
                 const className = cn(
                   "flex h-[47px] flex-1 items-center justify-center rounded-[28px] text-foreground outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none",
                   active
@@ -240,7 +268,7 @@ export function OpenMuseFrame({ children }: { children: ReactNode }) {
                   <MainChatLink
                     agentId={bot?.id}
                     aria-current={active ? "page" : undefined}
-                    aria-label={item.label}
+                    aria-label={label}
                     className={className}
                     key={item.id}
                   >
@@ -251,7 +279,7 @@ export function OpenMuseFrame({ children }: { children: ReactNode }) {
                     active={active}
                     className={className}
                     key={item.id}
-                    label={item.label}
+                    label={label}
                     tab={item.id}
                   >
                     <item.icon className="size-[23px]" stroke={1.8} />

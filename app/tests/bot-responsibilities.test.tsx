@@ -7,9 +7,17 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { BotResponsibilities } from "@/components/responsibilities/responsibilities";
+import { setUiLanguage } from "@/lib/ui-language";
 import { settleReactWork } from "./settle-react-work";
 
 /** A Bot's Goals page: its own goals, and a new one that needs no Bot picked. */
@@ -24,6 +32,7 @@ afterAll(async () => {
 const originalFetch = global.fetch;
 afterEach(() => {
   global.fetch = originalFetch;
+  setUiLanguage("en");
 });
 
 const goal = (id: string, agentId: string, title: string) => ({
@@ -166,4 +175,29 @@ test("the section, its buttons, its empty state and its dialog all call it a goa
   expect(view.getByRole("button", { name: "Create goal" })).toBeTruthy();
   // One word for one thing: the route and the API say responsibilities, the person never does.
   expect(document.body.textContent).not.toMatch(/responsibilit/i);
+});
+
+test("trigger controls translate without submitting changes or altering the goal title", async () => {
+  serving();
+  setUiLanguage("bm");
+  const user = userEvent.setup({ document });
+  const view = draw();
+  await user.click(await view.findByText("Reconcile receipts"));
+  const goalDialog = await view.findByRole("dialog");
+  expect(
+    within(goalDialog).getByRole("heading", { name: "Reconcile receipts" }),
+  ).toBeTruthy();
+  expect(await within(goalDialog).findByText(/Tiada pencetus/)).toBeTruthy();
+  await user.click(
+    within(goalDialog).getByRole("button", { name: "Tambah pencetus" }),
+  );
+  const dialog = await view.findByRole("dialog", { name: "Tambah pencetus" });
+  expect(within(dialog).getByText("Jenis peristiwa")).toBeTruthy();
+  expect(
+    within(dialog).getByRole("button", { name: "Tambah pencetus Webhook" }),
+  ).toBeTruthy();
+  act(() => setUiLanguage("en"));
+  expect(within(dialog).getByText("Event types")).toBeTruthy();
+  expect(within(dialog).queryByText("Jenis peristiwa")).toBeNull();
+  expect(writes).toHaveLength(0);
 });

@@ -1,11 +1,11 @@
+import { useMutation } from "@tanstack/react-query";
+import { useId, useState } from "react";
 import {
   IconChevronRight,
   IconDeviceDesktop,
   IconNetwork,
   IconWorld,
 } from "@/components/edition/niaga-icons";
-import { useMutation } from "@tanstack/react-query";
-import { useId, useState } from "react";
 import { PageRows } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import {
@@ -54,6 +54,7 @@ import type {
   NetworkMode,
   NetworkPolicy,
 } from "@/lib/enterprise/queries";
+import { useUiLanguage } from "@/lib/ui-language";
 import { queryClient } from "@/query-client";
 import { ControlsSection } from "./controls-section";
 import {
@@ -62,6 +63,12 @@ import {
   DescribeAllowlist,
   type WrittenAllowlist,
 } from "./network-describe";
+
+const BM_MODE_NAMES: Record<NetworkMode, string> = {
+  allow_all: "Benarkan semua akses rangkaian",
+  defaults_plus_allowlist: "Tetapan lalai dan senarai dibenarkan pasukan",
+  allowlist_only: "Senarai dibenarkan pasukan sahaja",
+};
 
 const MODE_NAMES: Record<NetworkMode, string> = {
   allow_all: "Allow all network access",
@@ -98,20 +105,32 @@ function rulesToText(rules: EgressRule[]): string {
     .join("\n");
 }
 
-function summarizePolicy(policy: NetworkPolicy | undefined): string {
+function summarizePolicy(
+  policy: NetworkPolicy | undefined,
+  bm: boolean,
+): string {
   if (!policy)
-    return "No policy. Bot computers can reach anything the cluster allows";
+    return bm
+      ? "Tiada polisi. Komputer Bot boleh mengakses apa sahaja yang dibenarkan oleh kluster."
+      : "No policy. Bot computers can reach anything the cluster allows";
   const count = policy.rules.length;
+  if (bm)
+    return `${BM_MODE_NAMES[policy.mode]} · ${count} peraturan${policy.locked ? " · dikunci" : ""}`;
   return `${MODE_NAMES[policy.mode]} · ${count} ${count === 1 ? "rule" : "rules"}${policy.locked ? " · locked" : ""}`;
 }
 
 /** Admin, Computers: when an idle computer is stopped, and stopping them now. */
 export function InactiveComputersSection() {
+  const bm = useUiLanguage() === "bm";
   const [daysOpen, setDaysOpen] = useState(false);
   return (
     <ControlsSection
-      description="Stopping a computer ends its running Bots and keeps its disk. The Bot gets a fresh computer next session. To stop one person's computers, go to People."
-      title="Idle computers"
+      description={
+        bm
+          ? "Menghentikan komputer akan menghentikan Bot yang sedang berjalan tanpa memadam cakera. Bot mendapat komputer baharu pada sesi seterusnya. Untuk menghentikan komputer seseorang, pergi ke Pengguna."
+          : "Stopping a computer ends its running Bots and keeps its disk. The Bot gets a fresh computer next session. To stop one person's computers, go to People."
+      }
+      title={bm ? "Komputer terbiar" : "Idle computers"}
     >
       {({ data, setSetting }) => (
         <>
@@ -126,11 +145,19 @@ export function InactiveComputersSection() {
                 <IconDeviceDesktop />
               </ItemMedia>
               <ItemContent>
-                <ItemTitle>Stop inactive computers</ItemTitle>
+                <ItemTitle>
+                  {bm
+                    ? "Hentikan komputer tidak aktif"
+                    : "Stop inactive computers"}
+                </ItemTitle>
                 <ItemDescription>
                   {data.settings.inactiveComputerDays === 0
-                    ? "Off"
-                    : `After ${data.settings.inactiveComputerDays} days without use`}
+                    ? bm
+                      ? "Dimatikan"
+                      : "Off"
+                    : bm
+                      ? `Selepas ${data.settings.inactiveComputerDays} hari tanpa penggunaan`
+                      : `After ${data.settings.inactiveComputerDays} days without use`}
                 </ItemDescription>
               </ItemContent>
               <ItemActions>
@@ -153,13 +180,18 @@ export function InactiveComputersSection() {
 
 /** Admin, Computers: where Bot computers may connect, for the organization and per group. */
 export function NetworkSection() {
+  const bm = useUiLanguage() === "bm";
   const [networkScope, setNetworkScope] = useState<
     { scopeKind: "organization" | "group"; scopeId: string } | undefined
   >();
   return (
     <ControlsSection
-      description="Control where Bot computers can connect. Changes apply within seconds without a restart. Group policies override the organization’s policy unless it is locked."
-      title="Network"
+      description={
+        bm
+          ? "Kawal destinasi sambungan komputer Bot. Perubahan berkuat kuasa dalam beberapa saat tanpa mula semula. Polisi kumpulan mengatasi polisi organisasi melainkan polisi organisasi dikunci."
+          : "Control where Bot computers can connect. Changes apply within seconds without a restart. Group policies override the organization’s policy unless it is locked."
+      }
+      title={bm ? "Rangkaian" : "Network"}
     >
       {({ data }) => {
         const organizationPolicy = data.network.find(
@@ -189,9 +221,9 @@ export function NetworkSection() {
                   <IconWorld />
                 </ItemMedia>
                 <ItemContent>
-                  <ItemTitle>Organization</ItemTitle>
+                  <ItemTitle>{bm ? "Organisasi" : "Organization"}</ItemTitle>
                   <ItemDescription>
-                    {summarizePolicy(organizationPolicy)}
+                    {summarizePolicy(organizationPolicy, bm)}
                   </ItemDescription>
                 </ItemContent>
                 <ItemActions>
@@ -219,9 +251,11 @@ export function NetworkSection() {
                       <IconNetwork />
                     </ItemMedia>
                     <ItemContent>
-                      <ItemTitle>Group: {policy.scopeId}</ItemTitle>
+                      <ItemTitle>
+                        {bm ? "Kumpulan:" : "Group:"} {policy.scopeId}
+                      </ItemTitle>
                       <ItemDescription>
-                        {summarizePolicy(policy)}
+                        {summarizePolicy(policy, bm)}
                       </ItemDescription>
                     </ItemContent>
                     <ItemActions>
@@ -240,7 +274,7 @@ export function NetworkSection() {
                 size="sm"
                 variant="outline"
               >
-                Add a group policy
+                {bm ? "Tambah polisi kumpulan" : "Add a group policy"}
               </Button>
             ) : null}
             {networkScope ? (
@@ -258,6 +292,7 @@ export function NetworkSection() {
 }
 
 function SweepNow() {
+  const bm = useUiLanguage() === "bm";
   const sweep = useMutation(terminateInactiveComputersMutationOptions());
   return (
     <div className="mt-4 flex items-center gap-3">
@@ -267,11 +302,19 @@ function SweepNow() {
         size="sm"
         variant="outline"
       >
-        {sweep.isPending ? "Stopping…" : "Stop inactive computers now"}
+        {sweep.isPending
+          ? bm
+            ? "Sedang menghentikan…"
+            : "Stopping…"
+          : bm
+            ? "Hentikan komputer tidak aktif sekarang"
+            : "Stop inactive computers now"}
       </Button>
       {sweep.data ? (
         <span className="text-muted-foreground text-sm">
-          Stopped {sweep.data.stopped.length}.
+          {bm
+            ? `${sweep.data.stopped.length} komputer dihentikan.`
+            : `Stopped ${sweep.data.stopped.length}.`}
         </span>
       ) : null}
       {sweep.error ? (
@@ -292,6 +335,7 @@ function NetworkDialog({
   initial: { scopeKind: "organization" | "group"; scopeId: string };
   onClose: () => void;
 }) {
+  const bm = useUiLanguage() === "bm";
   const existing = data.network.find(
     (row) =>
       row.scopeKind === initial.scopeKind && row.scopeId === initial.scopeId,
@@ -308,6 +352,15 @@ function NetworkDialog({
   const scopeId = initial.scopeKind === "group" ? group : "";
   const formId = useId();
 
+  const exampleHosts = data.defaultDestinations.slice(0, 4).join(", ");
+  const remainingHosts = Math.max(0, data.defaultDestinations.length - 4);
+  const defaultHostsLabel = exampleHosts
+    ? bm
+      ? `Hos lalai: ${exampleHosts}${remainingHosts ? ` dan ${remainingHosts} hos lain` : ""}.`
+      : `Default hosts: ${exampleHosts}${remainingHosts ? ` and ${remainingHosts} more` : ""}.`
+    : bm
+      ? "Tiada hos lalai dilaporkan."
+      : "No default hosts reported.";
   const entries = rulesFromText(rules);
   const edited =
     written !== null &&
@@ -344,8 +397,12 @@ function NetworkDialog({
         <DialogHeader>
           <DialogTitle>
             {initial.scopeKind === "organization"
-              ? "Organization network policy"
-              : "Group network policy"}
+              ? bm
+                ? "Polisi rangkaian organisasi"
+                : "Organization network policy"
+              : bm
+                ? "Polisi rangkaian kumpulan"
+                : "Group network policy"}
           </DialogTitle>
         </DialogHeader>
         <DialogBody className="mt-4 space-y-4 overflow-y-auto">
@@ -379,12 +436,12 @@ function NetworkDialog({
             <FieldGroup>
               {initial.scopeKind === "group" && !initial.scopeId ? (
                 <Field>
-                  <FieldLabel>Group</FieldLabel>
+                  <FieldLabel>{bm ? "Kumpulan" : "Group"}</FieldLabel>
                   <Select
                     onValueChange={(value) => setGroup(String(value))}
                     value={group}
                   >
-                    <SelectTrigger aria-label="Group">
+                    <SelectTrigger aria-label={bm ? "Kumpulan" : "Group"}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -401,20 +458,22 @@ function NetworkDialog({
               ) : null}
               <DescribeAllowlist onWritten={takeWritten} />
               <Field>
-                <FieldLabel>Mode</FieldLabel>
+                <FieldLabel>{bm ? "Mod" : "Mode"}</FieldLabel>
                 <Select
                   onValueChange={(value) => setMode(value as NetworkMode)}
                   value={mode}
                 >
-                  <SelectTrigger aria-label="Mode">
-                    <SelectValue>{MODE_NAMES[mode]}</SelectValue>
+                  <SelectTrigger aria-label={bm ? "Mod" : "Mode"}>
+                    <SelectValue>
+                      {(bm ? BM_MODE_NAMES : MODE_NAMES)[mode]}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
                       {(Object.keys(MODE_NAMES) as NetworkMode[]).map(
                         (option) => (
                           <SelectItem key={option} value={option}>
-                            {MODE_NAMES[option]}
+                            {(bm ? BM_MODE_NAMES : MODE_NAMES)[option]}
                           </SelectItem>
                         ),
                       )}
@@ -423,13 +482,14 @@ function NetworkDialog({
                 </Select>
               </Field>
               <Field>
-                <FieldLabel htmlFor="network-rules">Allowlist</FieldLabel>
+                <FieldLabel htmlFor="network-rules">
+                  {bm ? "Senarai dibenarkan" : "Allowlist"}
+                </FieldLabel>
                 <FieldDescription>
-                  One per line. A domain covers its subdomains. *.name covers
-                  only subdomains. Either can list ports. Defaults are{" "}
-                  {data.defaultDestinations.slice(0, 4).join(", ")} and{" "}
-                  {data.defaultDestinations.length - 4} more package and source
-                  hosts.
+                  {bm
+                    ? "Satu entri setiap baris. Domain meliputi subdomainnya. *.name hanya meliputi subdomain. Kedua-duanya boleh menyenaraikan port."
+                    : "One per line. A domain covers its subdomains. *.name covers only subdomains. Either can list ports."}{" "}
+                  {defaultHostsLabel}
                 </FieldDescription>
                 <Textarea
                   className="font-mono text-xs"
@@ -449,7 +509,9 @@ function NetworkDialog({
               {initial.scopeKind === "organization" ? (
                 <div className="flex items-center justify-between gap-4">
                   <Label htmlFor="network-locked">
-                    Lock so groups can't replace this policy
+                    {bm
+                      ? "Kunci supaya kumpulan tidak boleh menggantikan polisi ini"
+                      : "Lock so groups can't replace this policy"}
                   </Label>
                   <Switch
                     checked={locked}
@@ -480,11 +542,11 @@ function NetworkDialog({
               type="button"
               variant="destructive"
             >
-              Remove policy
+              {bm ? "Buang polisi" : "Remove policy"}
             </Button>
           ) : null}
           <Button onClick={onClose} size="sm" type="button" variant="outline">
-            Cancel
+            {bm ? "Batal" : "Cancel"}
           </Button>
           <Button
             disabled={
@@ -496,7 +558,13 @@ function NetworkDialog({
             size="sm"
             type="submit"
           >
-            {save.isPending ? "Saving…" : "Save"}
+            {save.isPending
+              ? bm
+                ? "Sedang menyimpan…"
+                : "Saving…"
+              : bm
+                ? "Simpan"
+                : "Save"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -515,6 +583,7 @@ function DaysDialog({
   onSave: (days: number) => void;
   onClose: () => void;
 }) {
+  const bm = useUiLanguage() === "bm";
   const [days, setDays] = useState(String(initial));
   const parsed = Number(days);
   const valid = Number.isInteger(parsed) && parsed >= 0 && parsed <= 3650;
@@ -525,10 +594,14 @@ function DaysDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Stop inactive computers</DialogTitle>
+          <DialogTitle>
+            {bm ? "Hentikan komputer tidak aktif" : "Stop inactive computers"}
+          </DialogTitle>
         </DialogHeader>
         <DialogBody className="mt-4 space-y-2">
-          <Label htmlFor="inactive-days">Days without use</Label>
+          <Label htmlFor="inactive-days">
+            {bm ? "Hari tanpa penggunaan" : "Days without use"}
+          </Label>
           <Input
             id="inactive-days"
             inputMode="numeric"
@@ -536,12 +609,14 @@ function DaysDialog({
             value={days}
           />
           <p className="text-muted-foreground text-xs">
-            0 turns it off. Checked hourly.
+            {bm
+              ? "0 menyahaktifkan tetapan ini. Semakan dibuat setiap jam."
+              : "0 turns it off. Checked hourly."}
           </p>
         </DialogBody>
         <DialogFooter className="mt-4">
           <Button onClick={onClose} size="sm" type="button" variant="outline">
-            Cancel
+            {bm ? "Batal" : "Cancel"}
           </Button>
           <Button
             disabled={!valid}
@@ -552,7 +627,7 @@ function DaysDialog({
             size="sm"
             type="button"
           >
-            Save
+            {bm ? "Simpan" : "Save"}
           </Button>
         </DialogFooter>
       </DialogContent>

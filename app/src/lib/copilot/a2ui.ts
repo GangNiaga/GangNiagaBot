@@ -69,11 +69,12 @@ const radius = (scale: number) => `calc(var(--radius) * ${scale})`;
  * schemes, and set at the top level they outrank the SDK's built-in dark values. Status tints,
  * highlights and shadows have no OpenBot token and keep the SDK's light and dark values.
  *
- * The font is spelled out rather than `var(--font-sans)`: that one lives in `@theme inline`, which
- * Tailwind inlines into utilities instead of emitting as a variable.
+ * Use the real tenant-scoped variable with the OpenBot font as fallback; the
+ * Tailwind `@theme inline` utility token is not a reliable runtime variable.
  */
 export const OPENBOT_UI_THEME: GenerativeUITheme = {
-  "--a2ui-font-family": '"Departure Mono", ui-monospace, monospace',
+  "--a2ui-font-family":
+    'var(--niaga-a2ui-font, "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif)',
   "--a2ui-color-text-default": "var(--foreground)",
   "--a2ui-color-text-prose": "var(--foreground)",
   "--a2ui-color-text-primary": "var(--foreground)",

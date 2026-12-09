@@ -1,3 +1,4 @@
+import type { UiLanguage } from "@/lib/ui-language";
 import type { ComposioApp } from "./queries";
 
 /**
@@ -168,11 +169,14 @@ export type ConsentCopy = {
 export function consentCopy(
   requested: string,
   actions: readonly ConsentAction[],
+  language: UiLanguage = "en",
 ): ConsentCopy {
+  const bm = language === "bm";
   const asked = actions.find((action) => action.name === requested);
   const scopes = asked ? [...new Set(asked.scopes)].sort() : [];
-  const grants =
-    "Which Bots may call an action is still set separately, and approving does not change it.";
+  const grants = bm
+    ? "Akses Bot kepada tindakan ditetapkan secara berasingan dan tidak berubah dengan persetujuan ini."
+    : "Which Bots may call an action is still set separately, and approving does not change it.";
   if (!actions.some((action) => action.scopes.length > 0)) {
     const all = actions.length;
     return {
@@ -180,15 +184,21 @@ export function consentCopy(
       alsoEnables: [],
       sentence:
         all === 1
-          ? `This app cannot separate permissions; approving this approves its single action. ${grants}`
-          : `This app cannot separate permissions; approving this approves all ${all}. ${grants}`,
+          ? bm
+            ? `Aplikasi ini tidak boleh mengasingkan kebenaran. Persetujuan ini membenarkan satu-satunya tindakan aplikasi. ${grants}`
+            : `This app cannot separate permissions; approving this approves its single action. ${grants}`
+          : bm
+            ? `Aplikasi ini tidak boleh mengasingkan kebenaran. Persetujuan ini membenarkan kesemua ${all} tindakan. ${grants}`
+            : `This app cannot separate permissions; approving this approves all ${all}. ${grants}`,
     };
   }
   if (scopes.length === 0) {
     return {
       scopes,
       alsoEnables: [],
-      sentence: `${requested} requests no permission of its own; approving connects the account. ${grants}`,
+      sentence: bm
+        ? `${requested} tidak meminta kebenaran tersendiri. Persetujuan ini menyambungkan akaun. ${grants}`
+        : `${requested} requests no permission of its own; approving connects the account. ${grants}`,
     };
   }
   const alsoEnables = actions
@@ -202,11 +212,17 @@ export function consentCopy(
   const permission = `${scopes.length === 1 ? "the permission" : "the permissions"} ${scopes.join(", ")}`;
   const tail =
     alsoEnables.length === 0
-      ? "No other action requires it."
-      : `It also enables ${alsoEnables.length === 1 ? "this other action" : `these ${alsoEnables.length} other actions`} requiring it: ${alsoEnables.join(", ")}.`;
+      ? bm
+        ? "Tiada tindakan lain memerlukan kebenaran ini."
+        : "No other action requires it."
+      : bm
+        ? `Ini juga membolehkan ${alsoEnables.length} tindakan lain yang memerlukan kebenaran itu: ${alsoEnables.join(", ")}.`
+        : `It also enables ${alsoEnables.length === 1 ? "this other action" : `these ${alsoEnables.length} other actions`} requiring it: ${alsoEnables.join(", ")}.`;
   return {
     scopes,
     alsoEnables,
-    sentence: `Approving ${requested} asks the provider for ${permission}. ${tail} ${grants}`,
+    sentence: bm
+      ? `Meluluskan ${requested} meminta kebenaran ${scopes.join(", ")} daripada penyedia. ${tail} ${grants}`
+      : `Approving ${requested} asks the provider for ${permission}. ${tail} ${grants}`,
   };
 }

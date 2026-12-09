@@ -1,11 +1,11 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   IconChevronRight,
   IconListSearch,
   IconPlus,
   IconShieldX,
 } from "@/components/edition/niaga-icons";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   PageEmpty,
   PageRows,
@@ -24,7 +24,8 @@ import {
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
-import { ruleLabel } from "@/lib/boundaries/rules";
+import { useAdminCopy } from "@/lib/admin-copy";
+import { ruleDisplayLabel } from "@/lib/boundaries/copy";
 import { saveActionPolicyMutationOptions } from "@/lib/computers/mutations";
 import { actionPolicyQueryOptions } from "@/lib/computers/queries";
 
@@ -44,6 +45,7 @@ const DESCRIPTION =
  * (`boundaries_.new.tsx`) and a rule opens to what it has stopped (`boundaries_.$index.tsx`).
  */
 function BoundariesPage() {
+  const t = useAdminCopy();
   const queryClient = useQueryClient();
   const stored = useQuery(actionPolicyQueryOptions());
   const savePolicy = useMutation(saveActionPolicyMutationOptions(queryClient));
@@ -57,17 +59,26 @@ function BoundariesPage() {
       variant="ghost"
     >
       <IconPlus />
-      Add rule
+      {t("Add rule", "Tambah peraturan")}
     </Button>
   );
 
   if (!policy) {
     return (
-      <PageShell description={DESCRIPTION} title="Boundaries">
+      <PageShell
+        description={t(
+          DESCRIPTION,
+          "Tetapkan tindakan yang dilarang kepada Bot. Aplikasi menyemak peraturan ini sebelum Bot bertindak di komputer atau aplikasi yang disambungkan.",
+        )}
+        title={t("Boundaries", "Had tindakan")}
+      >
         {/* Nothing until the policy is known: a rule list that guesses is worse than a blank. */}
         {stored.error ? (
           <p className="text-destructive text-sm" role="alert">
-            {stored.error.message}
+            {t(
+              stored.error.message,
+              "Dasar tindakan gagal dimuatkan. Muat semula halaman.",
+            )}
           </p>
         ) : null}
       </PageShell>
@@ -79,8 +90,17 @@ function BoundariesPage() {
     policy.allow.length === 1 && policy.allow[0] === "true";
 
   return (
-    <PageShell action={addRule} description={DESCRIPTION} title="Boundaries">
-      <PageSection title="Bots may never">
+    <PageShell
+      action={addRule}
+      description={t(
+        DESCRIPTION,
+        "Tetapkan tindakan yang dilarang kepada Bot. Aplikasi menyemak peraturan ini sebelum Bot bertindak di komputer atau aplikasi yang disambungkan.",
+      )}
+      title={t("Boundaries", "Had tindakan")}
+    >
+      <PageSection
+        title={t("Bots may never", "Tindakan yang dilarang kepada Bot")}
+      >
         {policy.deny.length === 0 ? (
           <PageEmpty
             action={
@@ -92,18 +112,21 @@ function BoundariesPage() {
                 variant="outline"
               >
                 <IconPlus />
-                Add rule
+                {t("Add rule", "Tambah peraturan")}
               </Button>
             }
             icon={IconShieldX}
-            title="No rules yet"
+            title={t("No rules yet", "Belum ada peraturan")}
           >
-            Bots can do anything their own permissions allow.
+            {t(
+              "Bots can do anything their own permissions allow.",
+              "Bot boleh mengambil tindakan yang dibenarkan oleh kebenarannya sendiri.",
+            )}
           </PageEmpty>
         ) : (
           <PageRows>
             {policy.deny.map((rule, index) => {
-              const label = ruleLabel(policy, rule);
+              const label = ruleDisplayLabel(policy, rule, t);
               return (
                 <StaggerItem index={index} key={rule}>
                   <Item
@@ -140,20 +163,26 @@ function BoundariesPage() {
         )}
       </PageSection>
 
-      <PageSection title="How rules apply">
+      <PageSection title={t("How rules apply", "Cara peraturan digunakan")}>
         <PageRows>
           <Item size="sm">
-            <ItemContent>
-              <ItemTitle>Trial mode</ItemTitle>
-              <ItemDescription>
+            <ItemContent className="min-w-0">
+              <ItemTitle>{t("Trial mode", "Mod percubaan")}</ItemTitle>
+              <ItemDescription className="line-clamp-none break-words">
                 {trial
-                  ? "On. A matching action goes ahead and is recorded in Audit, so you can see what a rule catches before it stops anything."
-                  : "Off. A matching action is stopped, and the Bot is told which rule stopped it."}
+                  ? t(
+                      "On. A matching action goes ahead and is recorded in Audit, so you can see what a rule catches before it stops anything.",
+                      "Aktif. Tindakan yang sepadan tetap diteruskan dan direkodkan dalam Audit, supaya anda boleh menyemak kesan peraturan sebelum ia menyekat tindakan.",
+                    )
+                  : t(
+                      "Off. A matching action is stopped, and the Bot is told which rule stopped it.",
+                      "Tidak aktif. Tindakan yang sepadan disekat dan Bot diberitahu peraturan yang menyekatnya.",
+                    )}
               </ItemDescription>
             </ItemContent>
             <ItemActions>
               <Switch
-                aria-label="Trial mode"
+                aria-label={t("Trial mode", "Mod percubaan")}
                 checked={trial}
                 disabled={savePolicy.isPending}
                 onCheckedChange={(checked) =>
@@ -173,11 +202,15 @@ function BoundariesPage() {
             <ItemMedia variant="icon">
               <IconListSearch />
             </ItemMedia>
-            <ItemContent>
-              <ItemTitle>Stopped actions</ItemTitle>
-              <ItemDescription>
-                In Audit, choose Blocked to see every action a rule stopped and
-                which rule it was.
+            <ItemContent className="min-w-0">
+              <ItemTitle>
+                {t("Stopped actions", "Tindakan yang disekat")}
+              </ItemTitle>
+              <ItemDescription className="line-clamp-none break-words">
+                {t(
+                  "In Audit, choose Blocked to see every action a rule stopped and which rule it was.",
+                  "Dalam Audit, tapis tindakan yang disekat untuk melihat tindakan dan peraturan yang menyekatnya.",
+                )}
               </ItemDescription>
             </ItemContent>
             <IconChevronRight className="size-4 shrink-0 text-muted-foreground" />
@@ -190,22 +223,38 @@ function BoundariesPage() {
            */}
           <Item size="sm">
             <ItemContent className="min-w-0">
-              <ItemTitle>Everything else</ItemTitle>
+              <ItemTitle>{t("Everything else", "Tindakan lain")}</ItemTitle>
               <ItemDescription
-                className={allowsEverythingElse ? undefined : "font-mono"}
+                className={
+                  allowsEverythingElse
+                    ? "line-clamp-none break-words"
+                    : "line-clamp-none break-words font-mono"
+                }
               >
                 {allowsEverythingElse
-                  ? "Allowed. A Bot can do anything no rule above stops, within its own permissions."
+                  ? t(
+                      "Allowed. A Bot can do anything no rule above stops, within its own permissions.",
+                      "Dibenarkan. Bot boleh mengambil tindakan yang tidak disekat di atas, dalam lingkungan kebenarannya.",
+                    )
                   : policy.allow.length === 0
-                    ? "Nothing else is allowed. Every action is refused."
-                    : `Only what these allow: ${policy.allow.join(" · ")}`}
+                    ? t(
+                        "Nothing else is allowed. Every action is refused.",
+                        "Tiada tindakan lain dibenarkan. Semua tindakan lain ditolak.",
+                      )
+                    : t(
+                        `Only what these allow: ${policy.allow.join(" · ")}`,
+                        `Hanya tindakan yang dibenarkan oleh: ${policy.allow.join(" · ")}`,
+                      )}
               </ItemDescription>
             </ItemContent>
           </Item>
         </PageRows>
         {savePolicy.error ? (
           <p className="mt-3 text-destructive text-sm" role="alert">
-            {savePolicy.error.message}
+            {t(
+              savePolicy.error.message,
+              "Mod percubaan gagal dikemas kini. Cuba lagi.",
+            )}
           </p>
         ) : null}
       </PageSection>

@@ -14,6 +14,7 @@ import {
   setAccountModeMutationOptions,
 } from "@/lib/plugins/mutations";
 import { describeApproval } from "@/lib/plugins/shared-use";
+import { useUiLanguage } from "@/lib/ui-language";
 
 /**
  * The one moment an administrator decides between people's own accounts and one shared account.
@@ -37,6 +38,8 @@ export function AccountModeDialog({
   onOpenChange: (open: boolean) => void;
   names?: Record<string, string>;
 }) {
+  const language = useUiLanguage();
+  const bm = language === "bm";
   const queryClient = useQueryClient();
   /**
    * Kept out of the `["plugins", …]` family on purpose. `invalidatePlugins` — which every plugin
@@ -58,11 +61,23 @@ export function AccountModeDialog({
   const goes =
     preview.data?.wouldRevoke.holder === "deployment"
       ? count > 0
-        ? "The shared account will be disconnected."
-        : "No shared account is connected."
-      : `${count} personal ${count === 1 ? "account" : "accounts"} will be disconnected.`;
+        ? bm
+          ? "Sambungan akaun kongsi akan diputuskan."
+          : "The shared account will be disconnected."
+        : bm
+          ? "Tiada akaun kongsi disambungkan."
+          : "No shared account is connected."
+      : bm
+        ? `Sambungan ${count} akaun peribadi akan diputuskan.`
+        : `${count} personal ${count === 1 ? "account" : "accounts"} will be disconnected.`;
   const action =
-    target === "shared" ? `Make ${title} shared` : `Make ${title} personal`;
+    target === "shared"
+      ? bm
+        ? `Jadikan ${title} akaun kongsi`
+        : `Make ${title} shared`
+      : bm
+        ? `Jadikan ${title} akaun peribadi`
+        : `Make ${title} personal`;
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
@@ -70,17 +85,27 @@ export function AccountModeDialog({
         <DialogHeader>
           <DialogTitle>
             {target === "shared"
-              ? `Share one ${title} account?`
-              : `Give everyone their own ${title} account?`}
+              ? bm
+                ? `Kongsi satu akaun ${title}?`
+                : `Share one ${title} account?`
+              : bm
+                ? `Berikan setiap pengguna akaun ${title} sendiri?`
+                : `Give everyone their own ${title} account?`}
           </DialogTitle>
           <DialogDescription>
-            {preview.data ? goes : "Checking what this would change…"}
+            {preview.data
+              ? goes
+              : bm
+                ? "Menyemak perkara yang akan berubah…"
+                : "Checking what this would change…"}
           </DialogDescription>
         </DialogHeader>
         {target === "shared" ? (
           <div className="mt-4 space-y-3 text-sm">
             <p>
-              Everyone using a Bot with this app will act as this one account.
+              {bm
+                ? "Semua pengguna yang menggunakan aplikasi ini melalui Bot akan menggunakan satu akaun ini."
+                : "Everyone using a Bot with this app will act as this one account."}
             </p>
             {preview.data?.bots.length ? (
               <ul className="space-y-1">
@@ -89,7 +114,7 @@ export function AccountModeDialog({
                     <span className="font-medium">
                       {names[bot.botId] ?? bot.botId}
                     </span>
-                    : {describeApproval(bot.exposure)}
+                    : {describeApproval(bot.exposure, language)}
                   </li>
                 ))}
               </ul>
@@ -107,7 +132,7 @@ export function AccountModeDialog({
             size="sm"
             variant="outline"
           >
-            Cancel
+            {bm ? "Batal" : "Cancel"}
           </Button>
           <Button
             disabled={!preview.data || change.isPending}

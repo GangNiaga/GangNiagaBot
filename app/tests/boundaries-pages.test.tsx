@@ -16,10 +16,17 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RULE_TEMPLATES } from "@/lib/boundaries/rules";
 import type { ActionPolicy } from "@/lib/computers/queries";
+import { setUiLanguage } from "@/lib/ui-language";
 import { Route as BoundariesRoute } from "@/routes/_authed/admin/boundaries";
 import { Route as RuleRoute } from "@/routes/_authed/admin/boundaries_.$index";
 import { Route as NewRuleRoute } from "@/routes/_authed/admin/boundaries_.new";
@@ -60,6 +67,7 @@ beforeEach(() => {
 const originalFetch = global.fetch;
 afterEach(() => {
   global.fetch = originalFetch;
+  setUiLanguage("en");
 });
 
 const custom = 'tool.name == "computer_run" && contains(command, "rm")';
@@ -349,4 +357,45 @@ test("a rule's page lists the app calls it stopped", async () => {
   expect(replayed).toEqual([
     { mode: "enforce", deny: [], allow: ["true"], labels: {} },
   ]);
+});
+
+test("the language choice changes boundary controls without writing or translating custom data", async () => {
+  setUiLanguage("bm");
+  serving({
+    mode: "dry-run",
+    deny: [custom],
+    allow: ["true"],
+    labels: {
+      [custom]: { name: "Production DB Lock", description: "User-owned text." },
+    },
+  });
+  const { view, router } = open("/admin/boundaries");
+  expect(
+    await view.findByRole("heading", { name: "Had tindakan" }),
+  ).toBeTruthy();
+  expect(
+    view
+      .getByRole("switch", { name: "Mod percubaan" })
+      .getAttribute("aria-checked"),
+  ).toBe("true");
+  expect(view.getByText("Production DB Lock")).toBeTruthy();
+  expect(view.getByText("User-owned text.")).toBeTruthy();
+  await act(async () => {
+    await router.navigate({ to: "/admin/boundaries/new" });
+  });
+  fireEvent.click(await view.findByText("Jangan taip dalam medan kata laluan"));
+  expect((view.getByLabelText("Nama") as HTMLInputElement).value).toBe(
+    "Jangan taip dalam medan kata laluan",
+  );
+  expect((view.getByLabelText("Peraturan") as HTMLTextAreaElement).value).toBe(
+    template.rule,
+  );
+  act(() => setUiLanguage("en"));
+  expect((view.getByLabelText("Name") as HTMLInputElement).value).toBe(
+    template.name,
+  );
+  expect((view.getByLabelText("Rule") as HTMLTextAreaElement).value).toBe(
+    template.rule,
+  );
+  expect(saved).toHaveLength(0);
 });

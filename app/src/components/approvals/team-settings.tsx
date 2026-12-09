@@ -1,3 +1,6 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { Fragment } from "react";
 import {
   IconChecklist,
   IconChevronRight,
@@ -14,9 +17,6 @@ import {
   IconTrash,
   IconUserCog,
 } from "@/components/edition/niaga-icons";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { Fragment } from "react";
 import {
   PageEmpty,
   PageRows,
@@ -42,8 +42,9 @@ import {
   updateTeamApprovalRuleMutationOptions,
 } from "@/lib/approvals";
 import { reviewerGuidanceQueryOptions } from "@/lib/reviewer-guidance/queries";
+import { useUiLanguage } from "@/lib/ui-language";
 import { queryClient } from "@/query-client";
-import { HOST_LABELS, LabelSelect, RuleForm, RuleRow } from "./rules";
+import { hostLabels, LabelSelect, RuleForm, RuleRow } from "./rules";
 import { SharedUseRequests } from "./shared-use-requests";
 
 /** The kinds of action Bots ask about by name, in the order members meet them. */
@@ -74,6 +75,22 @@ const ACTION_KIND_ROWS: {
 ];
 
 /** What members can do about one kind of action. Open unless the admin closes it. */
+const ACTION_KIND_TITLE_BM: Record<ActionKind, string> = {
+  sending: "Menghantar kepada orang lain",
+  deleting: "Memadam",
+  sharing: "Berkongsi",
+  publishing: "Menyiarkan dan menerbitkan",
+  payments: "Membayar dan membeli",
+  security_settings: "Tetapan keselamatan dan akses",
+  credentials: "Kata laluan dan butiran log masuk",
+};
+
+const ACTION_KIND_LABELS_BM: Record<ActionKindPolicy, string> = {
+  open: "Ahli boleh memilih",
+  ask: "Minta kelulusan setiap kali",
+  hand_off: "Ahli lakukan sendiri",
+};
+
 const ACTION_KIND_LABELS: Record<ActionKindPolicy, string> = {
   open: "Members choose",
   ask: "Ask every time",
@@ -86,6 +103,11 @@ const ACTION_KIND_LABELS: Record<ActionKindPolicy, string> = {
  * Settings → Approvals.
  */
 export function TeamApprovalSettings() {
+  const language = useUiLanguage();
+  const bm = language === "bm";
+  const commandLabel = bm
+    ? "Had kebenaran arahan pada komputer ahli"
+    : "Commands on members' computers, at most";
   const inbox = useQuery(approvalInboxOptions());
   const guidance = useQuery(reviewerGuidanceQueryOptions());
   const team = useMutation(teamApprovalSettingsMutationOptions(queryClient));
@@ -112,7 +134,7 @@ export function TeamApprovalSettings() {
         </p>
       ) : null}
       {settings ? (
-        <PageSection title="Team settings">
+        <PageSection title={bm ? "Tetapan pasukan" : "Team settings"}>
           <PageRows>
             <Item size="sm">
               <ItemMedia variant="icon">
@@ -120,7 +142,9 @@ export function TeamApprovalSettings() {
               </ItemMedia>
               <ItemContent>
                 <ItemTitle id="enforce-auto-review-title">
-                  Require auto-review for everyone
+                  {bm
+                    ? "Wajibkan semakan automatik untuk semua ahli"
+                    : "Require auto-review for everyone"}
                 </ItemTitle>
               </ItemContent>
               <ItemActions>
@@ -140,14 +164,22 @@ export function TeamApprovalSettings() {
                 <IconNotes />
               </ItemMedia>
               <ItemContent>
-                <ItemTitle>Guidance for auto-review</ItemTitle>
+                <ItemTitle>
+                  {bm
+                    ? "Panduan semakan automatik"
+                    : "Guidance for auto-review"}
+                </ItemTitle>
                 <ItemDescription>
                   {guidance.isPending
                     ? null
                     : guidance.error
-                      ? "Couldn't load the guidance."
+                      ? bm
+                        ? "Panduan tidak dapat dimuatkan."
+                        : "Couldn't load the guidance."
                       : (guidance.data ??
-                        "None. Tell the reviewer what your organization needs a person for.")}
+                        (bm
+                          ? "Belum ada panduan. Nyatakan tindakan yang memerlukan semakan manusia."
+                          : "None. Tell the reviewer what your organization needs a person for."))}
                 </ItemDescription>
               </ItemContent>
               <ItemActions>
@@ -161,7 +193,9 @@ export function TeamApprovalSettings() {
               </ItemMedia>
               <ItemContent>
                 <ItemTitle id="custom-rules-title">
-                  Let members set personal rules
+                  {bm
+                    ? "Benarkan ahli menetapkan peraturan peribadi"
+                    : "Let members set personal rules"}
                 </ItemTitle>
               </ItemContent>
               <ItemActions>
@@ -181,16 +215,18 @@ export function TeamApprovalSettings() {
                 <IconTerminal2 />
               </ItemMedia>
               <ItemContent>
-                <ItemTitle>Commands on members' computers, at most</ItemTitle>
+                <ItemTitle>{commandLabel}</ItemTitle>
                 <ItemDescription>
-                  A member's own stricter setting still applies.
+                  {bm
+                    ? "Tetapan ahli yang lebih ketat masih digunakan."
+                    : "A member's own stricter setting still applies."}
                 </ItemDescription>
               </ItemContent>
               <ItemActions>
                 <LabelSelect
                   disabled={team.isPending}
-                  label="Commands on members' computers, at most"
-                  labels={HOST_LABELS}
+                  label={commandLabel}
+                  labels={hostLabels(language)}
                   onChange={(hostCommandsCap) =>
                     team.mutate({ hostCommandsCap })
                   }
@@ -203,8 +239,14 @@ export function TeamApprovalSettings() {
       ) : null}
       {settings ? (
         <PageSection
-          description="Bots ask before these. With Members choose, a member can allow one once, for a conversation, or always. Ask every time leaves only Allow once and Deny."
-          title="Actions that ask first"
+          description={
+            bm
+              ? "Bot meminta kelulusan sebelum tindakan ini. Jika ahli boleh memilih, mereka boleh membenarkan sekali, sepanjang perbualan, atau sentiasa. Jika kelulusan diminta setiap kali, pilihan hanya Benarkan sekali dan Tolak."
+              : "Bots ask before these. With Members choose, a member can allow one once, for a conversation, or always. Ask every time leaves only Allow once and Deny."
+          }
+          title={
+            bm ? "Tindakan yang memerlukan kelulusan" : "Actions that ask first"
+          }
         >
           <PageRows>
             {ACTION_KIND_ROWS.map(({ kind, title, icon: Icon }, index) => (
@@ -215,13 +257,15 @@ export function TeamApprovalSettings() {
                     <Icon />
                   </ItemMedia>
                   <ItemContent>
-                    <ItemTitle>{title}</ItemTitle>
+                    <ItemTitle>
+                      {bm ? ACTION_KIND_TITLE_BM[kind] : title}
+                    </ItemTitle>
                   </ItemContent>
                   <ItemActions>
                     <LabelSelect
                       disabled={team.isPending}
-                      label={title}
-                      labels={ACTION_KIND_LABELS}
+                      label={bm ? ACTION_KIND_TITLE_BM[kind] : title}
+                      labels={bm ? ACTION_KIND_LABELS_BM : ACTION_KIND_LABELS}
                       onChange={(policy) =>
                         team.mutate({ actionKinds: { [kind]: policy } })
                       }
@@ -235,11 +279,18 @@ export function TeamApprovalSettings() {
         </PageSection>
       ) : null}
       <PageSection
-        description="These apply to every member's Bots. Members can't change them."
-        title="Team rules"
+        description={
+          bm
+            ? "Peraturan ini digunakan untuk Bot setiap ahli. Ahli tidak boleh mengubahnya."
+            : "These apply to every member's Bots. Members can't change them."
+        }
+        title={bm ? "Peraturan pasukan" : "Team rules"}
       >
         {teamRules.length === 0 ? (
-          <PageEmpty icon={IconChecklist} title="No team rules" />
+          <PageEmpty
+            icon={IconChecklist}
+            title={bm ? "Tiada peraturan pasukan" : "No team rules"}
+          />
         ) : null}
         <PageRows>
           {teamRules.map((rule) => (
@@ -261,9 +312,13 @@ export function TeamApprovalSettings() {
               <IconSparkles />
             </ItemMedia>
             <ItemContent>
-              <ItemTitle>Describe it in words</ItemTitle>
+              <ItemTitle>
+                {bm ? "Terangkan dalam ayat" : "Describe it in words"}
+              </ItemTitle>
               <ItemDescription>
-                Say what Bots should do, and your model writes the rules.
+                {bm
+                  ? "Terangkan tindakan yang patut diambil oleh Bot. Model akan menulis peraturannya."
+                  : "Say what Bots should do, and your model writes the rules."}
               </ItemDescription>
             </ItemContent>
             <ItemActions>
@@ -271,7 +326,10 @@ export function TeamApprovalSettings() {
             </ItemActions>
           </Item>
           <Separator />
-          <RuleForm label="Add a team rule" save={addTeamRule} />
+          <RuleForm
+            label={bm ? "Tambah peraturan pasukan" : "Add a team rule"}
+            save={addTeamRule}
+          />
         </PageRows>
       </PageSection>
       <SharedUseRequests />

@@ -1,5 +1,7 @@
 # GANGNIAGA — Official Product & Operations Handbook
 
+> **Panduan operasi dalaman bertarikh 29 November 2026.** Gunakan [Dokumentasi GangNiagaBot](handbook/README.md) untuk panduan pembaca dan [Status ciri](handbook/status.md) untuk beza produksi, calon, ujian dan perkara belum disahkan. Kandungan di bawah dikekalkan sebagai rujukan lama; konfigurasi, skop produk dan contoh operasinya bukan keadaan semasa atau arahan untuk dijalankan. Dedicated Creative Studio telah ditamatkan oleh [ADR 0006](project/adr/0006-remove-creative-studio.md); panduan lama tidak menghidupkannya semula.
+
 > **Bring the GANG. We'll handle the NIAGA.**
 
 **Dokumen:** GN-DOC-001 · **Revision:** 1.1 · **Disediakan:** 29 November 2026 (MYT)

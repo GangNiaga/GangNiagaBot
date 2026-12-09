@@ -149,12 +149,12 @@ describe("LIVE-03: LivingGangPanel Virtual Office & Project Room presentation", 
     );
 
     await waitFor(() => {
-      expect(rendered.container.textContent).toContain("The Boss");
+      expect(rendered.container.textContent).toContain("THE BOSS");
       expect(rendered.container.textContent).toContain("Active runtime turn");
     });
 
     // Authorized mapped Bots render; spoofed seed and hidden Bot are excluded
-    expect(rendered.container.textContent).toContain("The Broker");
+    expect(rendered.container.textContent).toContain("THE BROKER");
     expect(rendered.container.textContent).toContain("Approval needed");
     expect(rendered.container.textContent).not.toContain("Copied Seed Bot");
     expect(rendered.container.textContent).not.toContain("Hidden Engineer");
@@ -242,7 +242,7 @@ describe("LIVE-03: LivingGangPanel Virtual Office & Project Room presentation", 
     );
 
     await waitFor(() => {
-      expect(rendered.container.textContent).toContain("The Boss");
+      expect(rendered.container.textContent).toContain("THE BOSS");
       expect(rendered.container.textContent).toContain("Status unavailable");
     });
     expect(rendered.container.textContent).not.toContain("Active runtime turn");

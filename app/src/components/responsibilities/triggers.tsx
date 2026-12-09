@@ -1,3 +1,5 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Fragment, useId, useState } from "react";
 import {
   IconBellRinging,
   IconBrandGithub,
@@ -8,8 +10,6 @@ import {
   IconPlus,
   IconWebhook,
 } from "@/components/edition/niaga-icons";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { Fragment, useId, useState } from "react";
 import { SharedAppNotice } from "@/components/plugins/shared-app-notice";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,6 +46,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
+import { type AutomationCopy, useAutomationCopy } from "@/lib/automation-copy";
 import {
   createTriggerMutationOptions,
   type ResponsibilityRecord,
@@ -93,6 +94,30 @@ const KIND_HELP: Record<TriggerKind, string> = {
   slack:
     "Starts on Slack events this Bot receives. Messages sent before you added the trigger are ignored.",
 };
+const KIND_HELP_BM: Record<TriggerKind, string> = {
+  webhook:
+    "Hantar POST JSON ke URL ini dengan pengepala Authorization atau tandatangan Standard Webhooks. Kod 200 bermakna permintaan diterima, bukan tugas selesai.",
+  github:
+    "Dalam Settings → Webhooks repositori, gunakan URL ini sebagai Payload URL, application/json sebagai Content type, dan kunci ini sebagai Secret.",
+  linear:
+    "Dalam Linear, Settings → API → Webhooks: masukkan URL dan tampal rahsia tandatangan yang dipaparkan di sini.",
+  sentry:
+    "Dalam integrasi dalaman Sentry, masukkan URL webhook dan tampal rahsia klien integrasi di sini.",
+  pagerduty:
+    "Dalam PagerDuty, Integrations → Generic Webhooks (v3): masukkan URL dan tampal rahsia yang diberikan ketika dicipta.",
+  email: "Hantar atau majukan e-mel ke alamat ini untuk memulakan pelaksanaan.",
+  slack:
+    "Bermula dengan peristiwa Slack yang diterima Bot ini. Mesej sebelum pencetus ditambah akan diabaikan.",
+};
+
+function triggerHelp(kind: TriggerKind, t: AutomationCopy): string {
+  return t(KIND_HELP[kind], KIND_HELP_BM[kind]);
+}
+
+export function triggerKindLabel(kind: TriggerKind, t: AutomationCopy): string {
+  return kind === "email" ? t("Email", "E-mel") : KIND_LABEL[kind];
+}
+
 const VENDOR_SECRET: ReadonlySet<TriggerKind> = new Set([
   "linear",
   "sentry",
@@ -112,6 +137,7 @@ const list = (value: string) =>
     .filter(Boolean);
 
 function CopyButton({ value, label }: { value: string; label: string }) {
+  const t = useAutomationCopy();
   const [copied, setCopied] = useState(false);
   return (
     <Button
@@ -124,7 +150,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
         setTimeout(() => setCopied(false), 1500);
       }}
     >
-      {copied ? "Copied" : label}
+      {copied ? t("Copied", "Disalin") : label}
     </Button>
   );
 }
@@ -138,34 +164,39 @@ function Copyable({ children }: { children: string }) {
   );
 }
 
-function describeFilter(config: TriggerConfig) {
+function describeFilter(config: TriggerConfig, t: AutomationCopy) {
   if (config.kind === "slack") {
     const where = config.channels.length
-      ? `in ${config.channels.join(", ")}`
-      : "in every channel the Bot is in";
+      ? `${t("in", "dalam")} ${config.channels.join(", ")}`
+      : t(
+          "in every channel the Bot is in",
+          "di setiap saluran yang disertai Bot",
+        );
     const what =
       config.mode === "mention"
-        ? "when the Bot is mentioned"
+        ? t("when the Bot is mentioned", "apabila Bot disebut")
         : config.mode === "message"
-          ? "on any message"
+          ? t("on any message", "pada sebarang mesej")
           : config.mode === "phrase"
-            ? `on messages containing ${config.phrases.map((phrase) => `"${phrase}"`).join(" or ")}`
-            : `on reactions${config.reactions.length ? ` :${config.reactions.join(": :")}:` : ""}`;
-    return `${what} ${where} (workspace ${config.teamId})`;
+            ? `${t("on messages containing", "pada mesej yang mengandungi")} ${config.phrases.map((phrase) => `"${phrase}"`).join(t(" or ", " atau "))}`
+            : `${t("on reactions", "pada reaksi")}${config.reactions.length ? ` :${config.reactions.join(": :")}:` : ""}`;
+    return `${what} ${where} (${t("workspace", "ruang kerja")} ${config.teamId})`;
   }
   const parts = [
     config.filter.eventTypes.length
-      ? `events ${config.filter.eventTypes.join(", ")}`
-      : "every event",
+      ? `${t("events", "peristiwa")} ${config.filter.eventTypes.join(", ")}`
+      : t("every event", "setiap peristiwa"),
   ];
   if (config.filter.field)
     parts.push(
-      `where ${config.filter.field.path} = ${config.filter.field.equals}`,
+      `${t("where", "apabila")} ${config.filter.field.path} = ${config.filter.field.equals}`,
     );
   if (config.kind === "github" && config.repository)
-    parts.push(`from ${config.repository}`);
+    parts.push(`${t("from", "daripada")} ${config.repository}`);
   if (config.kind === "email" && config.allowedSenders.length)
-    parts.push(`from ${config.allowedSenders.join(", ")} (authenticated)`);
+    parts.push(
+      `${t("from", "daripada")} ${config.allowedSenders.join(", ")} (${t("authenticated", "disahkan")})`,
+    );
   return parts.join(" ");
 }
 
@@ -175,6 +206,7 @@ function describeFilter(config: TriggerConfig) {
  * the list refetching after the write that produced it.
  */
 export function Triggers({ goal }: { goal: ResponsibilityRecord }) {
+  const t = useAutomationCopy();
   const triggers = useQuery(triggersQueryOptions(goal.id));
   const [adding, setAdding] = useState(false);
   const [freshSecret, setFreshSecret] = useState<{
@@ -184,7 +216,7 @@ export function Triggers({ goal }: { goal: ResponsibilityRecord }) {
   return (
     <section className="grid gap-2">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-medium text-sm">Triggers</h3>
+        <h3 className="font-medium text-sm">{t("Triggers", "Pencetus")}</h3>
         <Button
           size="sm"
           variant="outline"
@@ -192,22 +224,30 @@ export function Triggers({ goal }: { goal: ResponsibilityRecord }) {
           onClick={() => setAdding(true)}
         >
           <IconPlus />
-          Add trigger
+          {t("Add trigger", "Tambah pencetus")}
         </Button>
       </div>
       {goal.status !== "active" && (
         <p className="text-muted-foreground text-xs">
-          This goal is {goal.status}. Its triggers won't start it.
+          {t(
+            `This goal is ${goal.status}. Its triggers won't start it.`,
+            goal.status === "paused"
+              ? "Matlamat ini dijeda. Pencetusnya tidak akan memulakannya."
+              : "Matlamat ini selesai. Pencetusnya tidak akan memulakannya.",
+          )}
         </p>
       )}
       {triggers.error && (
         <p role="alert" className="text-destructive text-sm">
-          {triggers.error.message}
+          {t(triggers.error.message, "Pencetus gagal dimuatkan.")}
         </p>
       )}
       {triggers.data?.length === 0 && (
         <p className="text-muted-foreground text-xs">
-          No triggers. It runs when you press Run now, or on the events above.
+          {t(
+            "No triggers. It runs when you press Run now, or on the events above.",
+            "Tiada pencetus. Matlamat ini berjalan apabila anda menekan Jalankan sekarang atau apabila peristiwa di atas berlaku.",
+          )}
         </p>
       )}
       {triggers.data?.length ? (
@@ -262,6 +302,7 @@ function TriggerRow({
   /** A write that produced a new key; the triggers list itself refetches from the write. */
   onChanged: (secret: string | null) => void;
 }) {
+  const t = useAutomationCopy();
   const [secret, setSecret] = useState<string | null>(freshSecret);
   const [pasted, setPasted] = useState("");
   const [confirmRemove, setConfirmRemove] = useState(false);
@@ -293,10 +334,10 @@ function TriggerRow({
         <Icon />
       </ItemMedia>
       <ItemContent>
-        <ItemTitle>{KIND_LABEL[trigger.kind]}</ItemTitle>
+        <ItemTitle>{triggerKindLabel(trigger.kind, t)}</ItemTitle>
         <ItemDescription className="line-clamp-none">
-          {describeFilter(trigger.config)}
-          {trigger.enabled ? "" : " · Paused"}
+          {describeFilter(trigger.config, t)}
+          {trigger.enabled ? "" : t(" · Paused", " · Dijeda")}
         </ItemDescription>
       </ItemContent>
       <ItemActions>
@@ -308,14 +349,14 @@ function TriggerRow({
               disabled={remove.isPending}
               onClick={() => remove.mutate(trigger)}
             >
-              Remove for good
+              {t("Remove for good", "Buang secara kekal")}
             </Button>
             <Button
               size="sm"
               variant="ghost"
               onClick={() => setConfirmRemove(false)}
             >
-              Keep
+              {t("Keep", "Kekalkan")}
             </Button>
           </>
         ) : (
@@ -325,10 +366,13 @@ function TriggerRow({
               variant="ghost"
               onClick={() => setConfirmRemove(true)}
             >
-              Remove
+              {t("Remove", "Buang")}
             </Button>
             <Switch
-              aria-label={`Run on this ${KIND_LABEL[trigger.kind]} trigger`}
+              aria-label={t(
+                `Run on this ${KIND_LABEL[trigger.kind]} trigger`,
+                `Jalankan dengan pencetus ${triggerKindLabel(trigger.kind, t)} ini`,
+              )}
               checked={trigger.enabled}
               disabled={toggle.isPending}
               onCheckedChange={() =>
@@ -340,38 +384,46 @@ function TriggerRow({
       </ItemActions>
       <ItemFooter className="flex-col items-stretch">
         <p className="text-muted-foreground text-xs">
-          {KIND_HELP[trigger.kind]}
+          {triggerHelp(trigger.kind, t)}
         </p>
         {url && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs">POST to</span>
+            <span className="text-xs">{t("POST to", "Hantar POST ke")}</span>
             <Copyable>{url}</Copyable>
-            <CopyButton value={url} label="Copy URL" />
+            <CopyButton value={url} label={t("Copy URL", "Salin URL")} />
           </div>
         )}
         {trigger.kind === "email" &&
           (trigger.address ? (
             <div className="flex flex-wrap items-center gap-2">
               <Copyable>{trigger.address}</Copyable>
-              <CopyButton value={trigger.address} label="Copy address" />
+              <CopyButton
+                value={trigger.address}
+                label={t("Copy address", "Salin alamat")}
+              />
             </div>
           ) : (
             <p className="text-amber-600 text-xs dark:text-amber-500">
-              Email isn't set up on OpenBot yet, so this address can't receive
-              mail. An admin has to turn it on.
+              {t(
+                "Email isn't set up on OpenBot yet, so this address can't receive mail. An admin has to turn it on.",
+                "E-mel belum disediakan, jadi alamat ini tidak boleh menerima mesej. Minta pentadbir mengaktifkannya.",
+              )}
             </p>
           ))}
         {generated && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs">Key</span>
+            <span className="text-xs">{t("Key", "Kunci")}</span>
             {shown ? (
               <>
                 <Copyable>{shown}</Copyable>
-                <CopyButton value={shown} label="Copy key" />
+                <CopyButton
+                  value={shown}
+                  label={t("Copy key", "Salin kunci")}
+                />
                 {trigger.kind === "webhook" && (
                   <CopyButton
                     value={`Authorization: Bearer ${shown}`}
-                    label="Copy header"
+                    label={t("Copy header", "Salin pengepala")}
                   />
                 )}
               </>
@@ -384,7 +436,7 @@ function TriggerRow({
                   reveal.mutate(trigger.id, { onSuccess: setSecret })
                 }
               >
-                Show key
+                {t("Show key", "Tunjukkan kunci")}
               </Button>
             )}
             <Button
@@ -393,7 +445,7 @@ function TriggerRow({
               disabled={rotate.isPending}
               onClick={rotateSecret}
             >
-              Replace key
+              {t("Replace key", "Ganti kunci")}
             </Button>
           </div>
         )}
@@ -416,35 +468,45 @@ function TriggerRow({
               }
             >
               {trigger.hasSecret
-                ? "Signing secret saved"
-                : "Waiting for the signing secret"}
+                ? t("Signing secret saved", "Rahsia tandatangan disimpan")
+                : t(
+                    "Waiting for the signing secret",
+                    "Menunggu rahsia tandatangan",
+                  )}
             </span>
             <div className="flex items-center gap-2">
               <Input
-                aria-label="Signing secret"
+                aria-label={t("Signing secret", "Rahsia tandatangan")}
                 type="password"
                 autoComplete="new-password"
                 placeholder={
                   trigger.hasSecret
-                    ? "Paste a new secret to replace it"
-                    : "Paste the signing secret"
+                    ? t(
+                        "Paste a new secret to replace it",
+                        "Tampal rahsia baharu untuk menggantikannya",
+                      )
+                    : t("Paste the signing secret", "Tampal rahsia tandatangan")
                 }
                 value={pasted}
                 onChange={(event) => setPasted(event.target.value)}
                 required
               />
               <Button size="sm" type="submit" disabled={rotate.isPending}>
-                Save secret
+                {t("Save secret", "Simpan rahsia")}
               </Button>
             </div>
           </form>
         )}
         {(reveal.error || rotate.error || remove.error || toggle.error) && (
           <p role="alert" className="text-destructive text-xs">
-            {reveal.error?.message ??
-              rotate.error?.message ??
-              remove.error?.message ??
-              toggle.error?.message}
+            {t(
+              reveal.error?.message ??
+                rotate.error?.message ??
+                remove.error?.message ??
+                toggle.error?.message ??
+                "",
+              "Tindakan pencetus gagal. Cuba lagi.",
+            )}
           </p>
         )}
       </ItemFooter>
@@ -471,6 +533,7 @@ function NewTriggerDialog({
     secret: string | null;
   }) => void;
 }) {
+  const t = useAutomationCopy();
   const id = useId();
   const [kind, setKind] = useState<TriggerKind>("webhook");
   const [eventTypes, setEventTypes] = useState("");
@@ -514,8 +577,18 @@ function NewTriggerDialog({
   };
   // The triggers list and the shared-app requests both refetch from the write itself.
   const create = useMutation(createTriggerMutationOptions(queryClient));
+  const kindLabels = { ...KIND_LABEL, email: triggerKindLabel("email", t) };
+  const slackMode = {
+    mention: t(SLACK_MODE.mention, "Bot disebut"),
+    phrase: t(SLACK_MODE.phrase, "Mesej mengandungi frasa"),
+    reaction: t(SLACK_MODE.reaction, "Reaksi ditambah"),
+    message: t(SLACK_MODE.message, "Sebarang mesej"),
+  };
   const placeholder: Record<TriggerKind, string> = {
-    webhook: "deploy.finished (blank: any)",
+    webhook: t(
+      "deploy.finished (blank: any)",
+      "deploy.finished (kosong: semua)",
+    ),
     github: "issues.opened, pull_request",
     linear: "Issue.create, Comment",
     sentry: "issue.created, event_alert.triggered",
@@ -529,9 +602,12 @@ function NewTriggerDialog({
           would otherwise render a nested dialog with no backdrop at all. */}
       <DialogContent overlayClassName="bg-black/20 supports-backdrop-filter:backdrop-blur-sm">
         <DialogHeader>
-          <DialogTitle>Add trigger</DialogTitle>
+          <DialogTitle>{t("Add trigger", "Tambah pencetus")}</DialogTitle>
           <DialogDescription>
-            Something outside OpenBot that starts work on this goal.
+            {t(
+              "Something outside OpenBot that starts work on this goal.",
+              "Peristiwa luar yang memulakan kerja untuk matlamat ini.",
+            )}
           </DialogDescription>
         </DialogHeader>
         <DialogBody className="mt-4 overflow-y-auto">
@@ -555,9 +631,11 @@ function NewTriggerDialog({
           >
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor={`${id}-kind`}>Trigger</FieldLabel>
+                <FieldLabel htmlFor={`${id}-kind`}>
+                  {t("Trigger", "Pencetus")}
+                </FieldLabel>
                 <Select
-                  items={KIND_LABEL}
+                  items={kindLabels}
                   onValueChange={(value) => {
                     if (value) setKind(value as TriggerKind);
                   }}
@@ -569,18 +647,18 @@ function NewTriggerDialog({
                   <SelectContent>
                     {(Object.keys(KIND_LABEL) as TriggerKind[]).map((value) => (
                       <SelectItem key={value} value={value}>
-                        {KIND_LABEL[value]}
+                        {kindLabels[value]}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
-                <FieldDescription>{KIND_HELP[kind]}</FieldDescription>
+                <FieldDescription>{triggerHelp(kind, t)}</FieldDescription>
               </Field>
               {kind === "slack" ? (
                 <FieldGroup className="sm:grid sm:grid-cols-2">
                   <Field>
                     <FieldLabel htmlFor={`${id}-team`}>
-                      Slack team ID
+                      {t("Slack team ID", "ID pasukan Slack")}
                     </FieldLabel>
                     <Input
                       id={`${id}-team`}
@@ -591,9 +669,11 @@ function NewTriggerDialog({
                     />
                   </Field>
                   <Field>
-                    <FieldLabel htmlFor={`${id}-mode`}>Fire on</FieldLabel>
+                    <FieldLabel htmlFor={`${id}-mode`}>
+                      {t("Fire on", "Dicetuskan apabila")}
+                    </FieldLabel>
                     <Select
-                      items={SLACK_MODE}
+                      items={slackMode}
                       onValueChange={(value) => {
                         if (value) setMode(value as SlackMode);
                       }}
@@ -606,7 +686,7 @@ function NewTriggerDialog({
                         {(Object.keys(SLACK_MODE) as SlackMode[]).map(
                           (value) => (
                             <SelectItem key={value} value={value}>
-                              {SLACK_MODE[value]}
+                              {slackMode[value]}
                             </SelectItem>
                           ),
                         )}
@@ -616,7 +696,10 @@ function NewTriggerDialog({
                   {mode === "phrase" && (
                     <Field>
                       <FieldLabel htmlFor={`${id}-phrases`}>
-                        Phrases (comma separated)
+                        {t(
+                          "Phrases (comma separated)",
+                          "Frasa (dipisahkan dengan koma)",
+                        )}
                       </FieldLabel>
                       <Input
                         id={`${id}-phrases`}
@@ -629,7 +712,7 @@ function NewTriggerDialog({
                   {mode === "reaction" && (
                     <Field>
                       <FieldLabel htmlFor={`${id}-reactions`}>
-                        Reactions (blank: any)
+                        {t("Reactions (blank: any)", "Reaksi (kosong: semua)")}
                       </FieldLabel>
                       <Input
                         id={`${id}-reactions`}
@@ -641,7 +724,10 @@ function NewTriggerDialog({
                   )}
                   <Field>
                     <FieldLabel htmlFor={`${id}-channels`}>
-                      Channel IDs (blank: all the Bot is in)
+                      {t(
+                        "Channel IDs (blank: all the Bot is in)",
+                        "ID saluran (kosong: semua saluran yang disertai Bot)",
+                      )}
                     </FieldLabel>
                     <Input
                       id={`${id}-channels`}
@@ -654,7 +740,9 @@ function NewTriggerDialog({
               ) : (
                 <FieldGroup className="sm:grid sm:grid-cols-2">
                   <Field className="sm:col-span-2">
-                    <FieldLabel htmlFor={`${id}-types`}>Event types</FieldLabel>
+                    <FieldLabel htmlFor={`${id}-types`}>
+                      {t("Event types", "Jenis peristiwa")}
+                    </FieldLabel>
                     <Input
                       id={`${id}-types`}
                       placeholder={placeholder[kind]}
@@ -664,7 +752,7 @@ function NewTriggerDialog({
                   </Field>
                   <Field>
                     <FieldLabel htmlFor={`${id}-path`}>
-                      Only when field
+                      {t("Only when field", "Hanya apabila medan")}
                     </FieldLabel>
                     <Input
                       id={`${id}-path`}
@@ -674,7 +762,9 @@ function NewTriggerDialog({
                     />
                   </Field>
                   <Field>
-                    <FieldLabel htmlFor={`${id}-equals`}>equals</FieldLabel>
+                    <FieldLabel htmlFor={`${id}-equals`}>
+                      {t("equals", "bersamaan")}
+                    </FieldLabel>
                     <Input
                       id={`${id}-equals`}
                       placeholder="ENG"
@@ -685,7 +775,7 @@ function NewTriggerDialog({
                   {kind === "github" && (
                     <Field className="sm:col-span-2">
                       <FieldLabel htmlFor={`${id}-repo`}>
-                        Repository (optional)
+                        {t("Repository (optional)", "Repositori (pilihan)")}
                       </FieldLabel>
                       <Input
                         id={`${id}-repo`}
@@ -698,7 +788,10 @@ function NewTriggerDialog({
                   {kind === "email" && (
                     <Field className="sm:col-span-2">
                       <FieldLabel htmlFor={`${id}-senders`}>
-                        Allowed senders (blank: anyone)
+                        {t(
+                          "Allowed senders (blank: anyone)",
+                          "Pengirim dibenarkan (kosong: sesiapa sahaja)",
+                        )}
                       </FieldLabel>
                       <Input
                         id={`${id}-senders`}
@@ -711,7 +804,10 @@ function NewTriggerDialog({
                   {VENDOR_SECRET.has(kind) && (
                     <Field className="sm:col-span-2">
                       <FieldLabel htmlFor={`${id}-secret`}>
-                        Signing secret (can be added later)
+                        {t(
+                          "Signing secret (can be added later)",
+                          "Rahsia tandatangan (boleh ditambah kemudian)",
+                        )}
                       </FieldLabel>
                       <Input
                         id={`${id}-secret`}
@@ -729,13 +825,16 @@ function NewTriggerDialog({
           <SharedAppNotice botId={botId} reason="trigger" />
           {create.error && (
             <p role="alert" className="text-destructive text-sm">
-              {create.error.message}
+              {t(
+                create.error.message,
+                "Pencetus gagal ditambah. Semak butiran dan cuba lagi.",
+              )}
             </p>
           )}
         </DialogBody>
         <DialogFooter className="mt-4">
           <Button onClick={onClose} size="sm" type="button" variant="outline">
-            Cancel
+            {t("Cancel", "Batal")}
           </Button>
           <Button
             disabled={create.isPending}
@@ -743,7 +842,12 @@ function NewTriggerDialog({
             size="sm"
             type="submit"
           >
-            {create.isPending ? "Adding…" : `Add ${KIND_LABEL[kind]} trigger`}
+            {create.isPending
+              ? t("Adding…", "Sedang menambah…")
+              : t(
+                  `Add ${KIND_LABEL[kind]} trigger`,
+                  `Tambah pencetus ${triggerKindLabel(kind, t)}`,
+                )}
           </Button>
         </DialogFooter>
       </DialogContent>

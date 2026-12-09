@@ -189,3 +189,34 @@ test("Take control in the terminal gives the terminal the keyboard, says so in t
   );
   expect(document.querySelector('[aria-label="The Bot\'s screen"]')).toBeNull();
 });
+
+test("on a phone taking control leaves the keyboard closed until the person taps Type in terminal", async () => {
+  const width = window.innerWidth;
+  Object.defineProperty(window, "innerWidth", {
+    configurable: true,
+    value: 375,
+  });
+  try {
+    const view = renderWithQueries(
+      <ComputerTerminal computerId="mobile-bot" />,
+    );
+    const take = await view.findByRole("button", { name: "Take control" });
+    await waitFor(() => expect(take.hasAttribute("disabled")).toBe(false));
+    act(() => take.click());
+
+    const type = await view.findByRole("button", { name: "Type in terminal" });
+    expect(document.activeElement?.className).not.toContain(
+      "xterm-helper-textarea",
+    );
+    act(() => type.click());
+    expect(document.activeElement?.className).toContain(
+      "xterm-helper-textarea",
+    );
+    expect(asked).toContain("POST /api/computers/mobile-bot/control/take");
+  } finally {
+    Object.defineProperty(window, "innerWidth", {
+      configurable: true,
+      value: width,
+    });
+  }
+});

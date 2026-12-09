@@ -35,6 +35,7 @@ export type RouteCheckResult = {
   theme: string;
   viewport: string;
   httpStatus: number | null;
+  navigationMismatch: string | null;
   consoleErrors: string[];
   failedRequests: Array<{ url: string; status: number }>;
   screenshotPath?: string;
@@ -216,20 +217,43 @@ export function classifyNoScreenFeatures(
   return buckets;
 }
 
+// Keep query strings and hashes out of receipts: a sign-in redirect can contain credentials.
+export function routeNavigationMismatch(
+  requestedUrl: string,
+  finalUrl: string,
+): string | null {
+  const requested = new URL(requestedUrl);
+  const final = new URL(finalUrl);
+  const normalizePath = (path: string) => path.replace(/\/+$/, "") || "/";
+  if (
+    requested.origin === final.origin &&
+    normalizePath(requested.pathname) === normalizePath(final.pathname)
+  ) {
+    return null;
+  }
+  return requested.origin === final.origin
+    ? final.pathname
+    : `${final.origin}${final.pathname}`;
+}
+
+function routeCheckFailed(result: RouteCheckResult): boolean {
+  return (
+    result.httpStatus === null ||
+    result.httpStatus < 200 ||
+    result.httpStatus >= 300 ||
+    result.navigationMismatch !== null ||
+    result.consoleErrors.length > 0 ||
+    result.failedRequests.some((req) => req.status >= 500)
+  );
+}
+
 export function summarizeRouteResults(results: RouteCheckResult[]): {
   ok: boolean;
   totalChecks: number;
   failedChecks: number;
   results: RouteCheckResult[];
 } {
-  let failedChecks = 0;
-  for (const r of results) {
-    const hasHttp5xx = r.httpStatus !== null && r.httpStatus >= 500;
-    const hasFailedReq = r.failedRequests.some((req) => req.status >= 500);
-    if (r.consoleErrors.length > 0 || hasHttp5xx || hasFailedReq) {
-      failedChecks += 1;
-    }
-  }
+  const failedChecks = results.filter(routeCheckFailed).length;
   return {
     ok: failedChecks === 0,
     totalChecks: results.length,
@@ -317,10 +341,12 @@ export async function runLiveRouteVerification(
           page.on("response", onResponse);
 
           let httpStatus: number | null = null;
+          let navigationMismatch: string | null = null;
           let screenshotPath: string | undefined;
 
           try {
-            const response = await page.goto(`${args.baseUrl}${route}`, {
+            const requestedUrl = `${args.baseUrl}${route}`;
+            const response = await page.goto(requestedUrl, {
               waitUntil: "domcontentloaded",
               timeout: 15_000,
             });
@@ -332,6 +358,10 @@ export async function runLiveRouteVerification(
               );
             }, theme);
             await page.waitForTimeout(400);
+            navigationMismatch = routeNavigationMismatch(
+              requestedUrl,
+              page.url(),
+            );
 
             if (args.screenshotsDir) {
               const safeRoute =
@@ -358,6 +388,7 @@ export async function runLiveRouteVerification(
             theme,
             viewport: viewportName,
             httpStatus,
+            navigationMismatch,
             consoleErrors,
             failedRequests,
             screenshotPath,
@@ -450,13 +481,9 @@ if (import.meta.main) {
       `Route verification: ${summary.totalChecks - summary.failedChecks}/${summary.totalChecks} passed`,
     );
     for (const r of summary.results) {
-      const bad =
-        r.consoleErrors.length > 0 ||
-        (r.httpStatus !== null && r.httpStatus >= 500) ||
-        r.failedRequests.length > 0;
-      if (bad) {
+      if (routeCheckFailed(r)) {
         console.log(
-          `[FAIL] ${r.route} (${r.theme}/${r.viewport}) status=${r.httpStatus} console=${r.consoleErrors.length} 5xx=${r.failedRequests.length}`,
+          `[FAIL] ${r.route} (${r.theme}/${r.viewport}) status=${r.httpStatus} console=${r.consoleErrors.length} 5xx=${r.failedRequests.length}${r.navigationMismatch ? ` landed=${r.navigationMismatch}` : ""}`,
         );
       }
     }

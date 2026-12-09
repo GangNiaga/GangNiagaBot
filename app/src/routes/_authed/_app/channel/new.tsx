@@ -31,6 +31,7 @@ import {
   ComboboxList,
   useComboboxAnchor,
 } from "@/components/ui/combobox";
+import { botDisplayName, botDisplayRole } from "@/lib/agents/bot-display-name";
 import {
   type AgentProfile,
   agentListQueryOptions,
@@ -41,6 +42,7 @@ import { modelCatalogueQueryOptions } from "@/lib/models/queries";
 import { useDraftModel } from "@/lib/models/run-model";
 import { useSkillCommands } from "@/lib/plugins/skill-commands";
 import { searchTextEntry } from "@/lib/search-text";
+import { useUiLanguage } from "@/lib/ui-language";
 import { newId } from "../../../../lib/new-id";
 
 /**
@@ -114,6 +116,7 @@ function RouteComponent() {
 }
 
 function NewConversation({ composition }: { composition: string }) {
+  const bm = useUiLanguage() === "bm";
   const { agent } = Route.useSearch();
   const queryClient = useQueryClient();
   const [creatingBot, setCreatingBot] = useState(false);
@@ -254,7 +257,9 @@ function NewConversation({ composition }: { composition: string }) {
         data-slot="conversation-header"
       >
         <SidebarToggle className="mr-1" />
-        <span className="text-sm text-muted-foreground">To:</span>
+        <span className="text-sm text-muted-foreground">
+          {bm ? "Kepada:" : "To:"}
+        </span>
         <Combobox
           // Do not auto-open when a recipient is already chosen; the field is already answered.
           open={pickerOpen ?? (!chosen && !loadError && !waitingForUrlAgent)}
@@ -265,7 +270,7 @@ function NewConversation({ composition }: { composition: string }) {
           isItemEqualToValue={(item: AgentProfile, value: AgentProfile) =>
             item.id === value.id
           }
-          itemToStringLabel={(item: AgentProfile) => item.name}
+          itemToStringLabel={(item: AgentProfile) => botDisplayName(item)}
           itemToStringValue={(item: AgentProfile) => item.id}
           onValueChange={(next: AgentProfile[], details) => {
             const kept = toFieldChange(selected, next, details.reason);
@@ -289,10 +294,14 @@ function NewConversation({ composition }: { composition: string }) {
               <ComboboxChip
                 className="gap-1.5 pl-1"
                 key={profile.id}
-                removeLabel={`Remove ${profile.name}`}
+                removeLabel={
+                  bm
+                    ? `Keluarkan ${botDisplayName(profile)}`
+                    : `Remove ${botDisplayName(profile)}`
+                }
               >
                 <ChannelAvatar participantIds={[profile.id]} size={16} />
-                {profile.name}
+                {botDisplayName(profile)}
               </ComboboxChip>
             ))}
             <ComboboxChipsInput
@@ -303,8 +312,12 @@ function NewConversation({ composition }: { composition: string }) {
               autoFocus={!chosen}
               placeholder={
                 selected.length
-                  ? "Add another Bot for a group…"
-                  : "Choose a Bot…"
+                  ? bm
+                    ? "Tambah Bot untuk perbualan kumpulan…"
+                    : "Add another Bot for a group…"
+                  : bm
+                    ? "Pilih Bot…"
+                    : "Choose a Bot…"
               }
             />
           </ComboboxChips>
@@ -324,18 +337,24 @@ function NewConversation({ composition }: { composition: string }) {
                 }}
               >
                 <AgentOrb size="24px" state="idle" />
-                <span className="font-medium">New Bot</span>
-                <span className="text-muted-foreground">Create a new Bot</span>
+                <span className="font-medium">
+                  {bm ? "Bot baharu" : "New Bot"}
+                </span>
+                <span className="text-muted-foreground">
+                  {bm ? "Cipta Bot baharu" : "Create a new Bot"}
+                </span>
               </button>
             </div>
-            <ComboboxEmpty>No Bots found.</ComboboxEmpty>
+            <ComboboxEmpty>
+              {bm ? "Tiada Bot ditemui." : "No Bots found."}
+            </ComboboxEmpty>
             <ComboboxList className="min-h-0">
               {(item: AgentProfile) => (
                 <ComboboxItem key={item.id} value={item} className="h-10">
                   <ChannelAvatar participantIds={[item.id]} size={24} />
-                  {item.name}
+                  {botDisplayName(item)}
                   <span className="truncate text-muted-foreground ml-1">
-                    {item.title}
+                    {botDisplayRole(item, bm ? "bm" : "en")}
                   </span>
                 </ComboboxItem>
               )}
@@ -436,7 +455,7 @@ function NewConversation({ composition }: { composition: string }) {
               className="px-3.5 pb-2 text-sm text-muted-foreground"
               role="status"
             >
-              Choose a Bot first.
+              {bm ? "Pilih Bot dahulu." : "Choose a Bot first."}
             </p>
           ) : null
         }

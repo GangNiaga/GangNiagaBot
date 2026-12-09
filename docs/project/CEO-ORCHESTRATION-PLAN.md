@@ -1,5 +1,7 @@
 # GANGNIAGA — Pelan implementasi CEO Bot, Room Projek dan Business Proposal
 
+> **Pengesahan terhad:** [resit keluaran 6 Disember](evidence/ceo-boardroom-pilot-release-2026-12-06.md) merekodkan pilot simulasi. Pada 7 Disember, ujian staging dengan data contoh menggunakan model tempatan bagi jawapan RM500 (Rabu RM250); akaun/inisiasi ujian dan semakan angka ujian tidak mewakili produksi. Laporan diterima dan dibuka semula tanpa memberi kuasa melaksana. Rujuk [panduan aliran](../handbook/workflows.md) dan [Status ciri](../handbook/status.md) sebelum mendakwa lebih daripada skop itu. Roster/senarai nama dalam pelan bertarikh di bawah tidak menamakan semula ID Bot.
+
 **Execution alignment:** [Owner execution alignment](OWNER-EXECUTION-ALIGNMENT.md) maps P0-P6 to existing cards without marking the proposed pilot implemented. P0 is runtime identity and real authenticated SOP handoff; no new roles or grants before verification. Company Brain and Data Fabric remain scoped candidates under change control.
 
 28 November 2026 · Cadangan untuk pelaksanaan · Pilot pertama: perancangan hasil iklan YouTube dengan modal tambahan RM0.

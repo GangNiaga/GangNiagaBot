@@ -1,6 +1,10 @@
 import { useRouterState } from "@tanstack/react-router";
 import { type CSSProperties, type ReactNode, useState } from "react";
 import { BotsNavBadge } from "@/components/bot-profile/attention";
+import {
+  type PageChromeFacts,
+  PageChromePublisherContext,
+} from "@/components/layout/page-chrome";
 import { SelfHostBanner } from "@/components/layout/self-host-banner";
 import { UpdateBanner } from "@/components/layout/update-banner";
 import { useChannelEvents } from "@/lib/channels/use-channel-events";
@@ -50,6 +54,7 @@ export function OpenDuetFrame({ children }: { children: ReactNode }) {
   // One socket for the app: it keeps the conversation list and its working dots live.
   useChannelEvents();
   const [main, setMain] = useState<HTMLElement | null>(null);
+  const [pageFacts, publishPageFacts] = useState<PageChromeFacts | null>(null);
 
   return (
     <div
@@ -84,7 +89,9 @@ export function OpenDuetFrame({ children }: { children: ReactNode }) {
             onMenu={() => setMenuOpen(true)}
           />
         ) : (
-          <PageHeader main={main} />
+          <PageHeader
+            facts={pageFacts?.pathname === pathname ? pageFacts : null}
+          />
         )}
         <main
           className={cn(
@@ -94,7 +101,9 @@ export function OpenDuetFrame({ children }: { children: ReactNode }) {
           )}
           ref={setMain}
         >
-          {children}
+          <PageChromePublisherContext.Provider value={publishPageFacts}>
+            {children}
+          </PageChromePublisherContext.Provider>
         </main>
         {tab ? <TabBar current={tab} /> : null}
       </div>

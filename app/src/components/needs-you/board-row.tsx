@@ -48,7 +48,7 @@ export function BoardRow({
   const shownMeta = meta.filter(Boolean);
   return (
     <div className="flex flex-col gap-2 px-3.5 py-3" data-slot="item">
-      <div className="flex items-start gap-3">
+      <div className="flex flex-wrap items-start gap-3 sm:flex-nowrap">
         <span
           className={cn(
             "flex size-7 shrink-0 items-center justify-center rounded-md border border-border text-[13px] [&_svg]:size-4",
@@ -94,7 +94,9 @@ export function BoardRow({
           ) : null}
         </div>
         {actions ? (
-          <div className="flex shrink-0 items-center gap-1.5">{actions}</div>
+          <div className="flex w-full flex-wrap items-center gap-1.5 pl-10 sm:w-auto sm:shrink-0 sm:pl-0">
+            {actions}
+          </div>
         ) : null}
       </div>
       {open && more ? <div className="pl-10">{more}</div> : null}

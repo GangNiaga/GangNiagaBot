@@ -1,11 +1,12 @@
-import { IconClock, IconPlus } from "@/components/edition/niaga-icons";
 import { Link, useRouter } from "@tanstack/react-router";
+import { IconClock, IconPlus } from "@/components/edition/niaga-icons";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useAutomationCopy } from "@/lib/automation-copy";
 
 /**
  * New routine, opening the create screen. `agentId` starts it out for one Bot.
@@ -20,6 +21,7 @@ export function NewRoutineButton({
   agentId?: string;
   variant?: "ghost" | "outline";
 }) {
+  const t = useAutomationCopy();
   // A list drawn with no router around it, as a skin's own tests draw it, has nowhere to link to.
   if (!useRouter({ warn: false })) return null;
   return (
@@ -35,7 +37,7 @@ export function NewRoutineButton({
       variant={variant}
     >
       <IconPlus />
-      New routine
+      {t("New routine", "Rutin baharu")}
     </Button>
   );
 }
@@ -54,6 +56,7 @@ export function RoutineComposerButton({
   agentId: string;
   channelId: string;
 }) {
+  const t = useAutomationCopy();
   /*
    * A link needs a router to follow. The conversation always has one in the app; a conversation
    * drawn on its own, as its tests draw it, has nowhere to go, so it draws no clock.
@@ -64,7 +67,7 @@ export function RoutineComposerButton({
       <TooltipTrigger
         render={
           <Button
-            aria-label="Set up a routine"
+            aria-label={t("Set up a routine", "Sediakan rutin")}
             data-slot="composer-routine"
             render={(props) => (
               <Link
@@ -80,7 +83,7 @@ export function RoutineComposerButton({
           </Button>
         }
       />
-      <TooltipContent>Set up a routine</TooltipContent>
+      <TooltipContent>{t("Set up a routine", "Sediakan rutin")}</TooltipContent>
     </Tooltip>
   );
 }

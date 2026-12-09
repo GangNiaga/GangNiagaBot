@@ -1,6 +1,6 @@
-import { IconKey, IconPlus } from "@/components/edition/niaga-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { IconKey, IconPlus } from "@/components/edition/niaga-icons";
 import {
   PageEmpty,
   PageRows,
@@ -21,8 +21,10 @@ import { revokeCredentialMutationOptions } from "@/lib/credentials/mutations";
 import { credentialListQueryOptions } from "@/lib/credentials/queries";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
 import { useManagePaths } from "@/lib/manage-paths";
+import { useUiLanguage } from "@/lib/ui-language";
 
 export function CredentialsPage() {
+  const bm = useUiLanguage() === "bm";
   const paths = useManagePaths();
   // Called Keys in the personal edition, which links here from Connections too.
   const personal =
@@ -43,20 +45,26 @@ export function CredentialsPage() {
           variant="ghost"
         >
           <IconPlus />
-          Add credential
+          {bm ? "Tambah kelayakan" : "Add credential"}
         </Button>
       }
       description={
         personal
-          ? "API keys and tokens your apps and models use. A saved key can't be viewed again."
-          : "Manage this deployment’s keys and tokens. Saved secrets cannot be viewed again."
+          ? bm
+            ? "Kunci API dan token untuk aplikasi dan model. Kunci yang disimpan tidak boleh dilihat lagi."
+            : "API keys and tokens your apps and models use. A saved key can't be viewed again."
+          : bm
+            ? "Urus kunci dan token pemasangan ini. Rahsia yang disimpan tidak boleh dilihat lagi."
+            : "Manage this deployment’s keys and tokens. Saved secrets cannot be viewed again."
       }
-      title={paths.credentialsLabel}
+      title={bm ? (personal ? "Kunci" : "Kelayakan") : paths.credentialsLabel}
     >
-      <PageSection title="Saved credentials">
+      <PageSection title={bm ? "Kelayakan yang disimpan" : "Saved credentials"}>
         {credentials.isPending ? null : credentials.error ? (
           <p className="mt-4 text-destructive text-sm" role="alert">
-            Couldn't load credentials. Reload the page.
+            {bm
+              ? "Kelayakan tidak dapat dimuatkan. Muat semula halaman."
+              : "Couldn't load credentials. Reload the page."}
           </p>
         ) : credentials.data?.length === 0 ? (
           <PageEmpty
@@ -69,13 +77,15 @@ export function CredentialsPage() {
                 variant="outline"
               >
                 <IconPlus />
-                Add credential
+                {bm ? "Tambah kelayakan" : "Add credential"}
               </Button>
             }
             icon={IconKey}
-            title="No credentials yet"
+            title={bm ? "Belum ada kelayakan" : "No credentials yet"}
           >
-            Keys and tokens for models and connectors are kept here.
+            {bm
+              ? "Kunci dan token untuk model dan penyambung disimpan di sini."
+              : "Keys and tokens for models and connectors are kept here."}
           </PageEmpty>
         ) : (
           <PageRows>
@@ -85,8 +95,19 @@ export function CredentialsPage() {
                   <ItemContent>
                     <ItemTitle>{credential.provider}</ItemTitle>
                     <ItemDescription>
-                      {credential.kind} · {credential.keyId} ·{" "}
-                      {credential.revokedAt ? "revoked" : "active"}
+                      {bm
+                        ? credential.kind === "model"
+                          ? "model"
+                          : "penyambung"
+                        : credential.kind}{" "}
+                      · {credential.keyId} ·{" "}
+                      {credential.revokedAt
+                        ? bm
+                          ? "ditarik balik"
+                          : "revoked"
+                        : bm
+                          ? "aktif"
+                          : "active"}
                     </ItemDescription>
                   </ItemContent>
                   <ItemActions>
@@ -99,7 +120,7 @@ export function CredentialsPage() {
                       size="sm"
                       variant="outline"
                     >
-                      Revoke
+                      {bm ? "Tarik balik" : "Revoke"}
                     </Button>
                   </ItemActions>
                 </Item>

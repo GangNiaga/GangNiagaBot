@@ -1,3 +1,7 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link, type LinkOptions } from "@tanstack/react-router";
+import type * as React from "react";
+import { BrandLockup } from "@/components/edition/gangniaga-brand";
 import {
   IconArrowLeft,
   IconBell,
@@ -13,9 +17,6 @@ import {
   IconSchool,
   IconSettings,
 } from "@/components/edition/niaga-icons";
-import { useQuery } from "@tanstack/react-query";
-import { Link, type LinkOptions } from "@tanstack/react-router";
-import type * as React from "react";
 import {
   Sidebar,
   SidebarContent,
@@ -27,12 +28,30 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { BrandLockup } from "@/components/edition/gangniaga-brand";
 import { currentUserQueryOptions } from "@/lib/auth/queries";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
 import { desktopShell } from "@/lib/desktop/shell";
 import { managePaths } from "@/lib/manage-paths";
 import { mayOpenSetup, setupChecklistQueryOptions } from "@/lib/setup/queries";
+
+import { useUiLanguage } from "@/lib/ui-language";
+
+const malayTitles: Record<string, string> = {
+  General: "Umum",
+  Notifications: "Pemberitahuan",
+  Approvals: "Kelulusan",
+  Browsers: "Pelayar",
+  Learning: "Pembelajaran",
+  Setup: "Persediaan",
+  Passwords: "Kata laluan",
+  "Saved logins": "Log masuk tersimpan",
+  "This computer": "Komputer ini",
+  "Components gallery": "Galeri komponen",
+  Keys: "Kunci",
+  Skills: "Kemahiran",
+  Computer: "Komputer",
+  [managePaths("personal").auditLabel]: "Log aktiviti",
+};
 
 const appLinkOptions = { to: "/" } satisfies LinkOptions;
 
@@ -160,6 +179,7 @@ export function settingsSidebarItems(
 export function SettingsSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar>) {
+  const bm = useUiLanguage() === "bm";
   const user = useQuery(currentUserQueryOptions()).data;
   const capabilities = useQuery(deploymentCapabilitiesQueryOptions()).data;
   const canSetUp = mayOpenSetup(user, capabilities);
@@ -190,7 +210,7 @@ export function SettingsSidebar({
               render={(props) => (
                 <Link {...appLinkOptions} {...props}>
                   <IconArrowLeft className="mr-2 h-4 w-4" />
-                  Back to app
+                  {bm ? "Kembali ke aplikasi" : "Back to app"}
                 </Link>
               )}
             />
@@ -221,10 +241,14 @@ export function SettingsSidebar({
                         {...props}
                       >
                         <option.icon className="mr-2 h-4 w-4" />
-                        {option.title}
+                        {bm
+                          ? (malayTitles[option.title] ?? option.title)
+                          : option.title}
                         {option.setup && toFix > 0 ? (
                           <span className="sr-only">
-                            , {toFix} {toFix === 1 ? "needs" : "need"} setup
+                            {bm
+                              ? `, ${toFix} perlu disediakan`
+                              : `, ${toFix} ${toFix === 1 ? "needs" : "need"} setup`}
                           </span>
                         ) : null}
                       </Link>

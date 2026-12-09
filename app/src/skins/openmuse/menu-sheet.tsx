@@ -1,15 +1,3 @@
-import {
-  IconHome,
-  IconLogout,
-  IconMessageCircle,
-  IconPin,
-  IconPinFilled,
-  IconPinnedOff,
-  IconPlus,
-  IconSearch,
-  IconTrash,
-  IconUsersGroup,
-} from "@/components/edition/niaga-icons";
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useRef, useState } from "react";
@@ -22,6 +10,18 @@ import { ChannelPagination } from "@/components/app-sidebar/channel-pagination";
 import { ChannelAvatar } from "@/components/channels/avatar";
 import { DeleteConversationDialog } from "@/components/channels/delete-conversation-dialog";
 import { BrandName } from "@/components/edition/brand-name";
+import {
+  IconHome,
+  IconLogout,
+  IconMessageCircle,
+  IconPin,
+  IconPinFilled,
+  IconPinnedOff,
+  IconPlus,
+  IconSearch,
+  IconTrash,
+  IconUsersGroup,
+} from "@/components/edition/niaga-icons";
 import { navigationRender } from "@/components/edition/team-features-dialog";
 import { Item, ItemContent, ItemTitle } from "@/components/ui/item";
 import { agentListQueryOptions } from "@/lib/agents/queries";
@@ -37,6 +37,7 @@ import {
 import { appConfig } from "@/lib/generated/application-config";
 import { useNavigationItems } from "@/lib/navigation";
 import { relativeTime } from "@/lib/relative-time";
+import { useUiLanguage } from "@/lib/ui-language";
 import { cn } from "@/lib/utils";
 import { queryClient } from "@/query-client";
 import { useMuse } from "./context";
@@ -56,6 +57,7 @@ import {
  * other OpenBot surface. Nothing here is OpenMuse's own data; each row opens an OpenBot route.
  */
 export function MenuSheet({ onClose }: { onClose: () => void }) {
+  const bm = useUiLanguage() === "bm";
   const { bot } = useMuse();
   const user = useQuery(currentUserQueryOptions());
   const channels = useInfiniteQuery(channelListQueryOptions());
@@ -67,7 +69,7 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
   const body = useRef<HTMLDivElement>(null);
   const searching = search.trim().length > 0;
   const shown = pinnedFirst(matchingChannels(channels.data, search));
-  const botName = bot?.name ?? "your Bot";
+  const botName = bot?.name ?? (bm ? "Bot anda" : "your Bot");
 
   return (
     <MuseSheet
@@ -78,26 +80,32 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
     >
       <div className="flex flex-col gap-3.5">
         <LinkRow
-          detail={`Your ongoing conversation with ${botName}`}
+          detail={
+            bm
+              ? `Perbualan anda dengan ${botName}`
+              : `Your ongoing conversation with ${botName}`
+          }
           icon={IconMessageCircle}
           render={<MainChatLink agentId={bot?.id} onClick={onClose} />}
-          title="Main chat"
+          title={bm ? "Sembang utama" : "Main chat"}
         />
         <MuseLinkButton
           icon={IconPlus}
           primary
           render={<NewChatLink agentId={bot?.id} onClick={onClose} />}
         >
-          New chat
+          {bm ? "Perbualan baharu" : "New chat"}
         </MuseLinkButton>
         <div className="mt-3 flex items-center justify-between">
-          <h2 className={museText.heading}>Conversations</h2>
+          <h2 className={museText.heading}>
+            {bm ? "Perbualan" : "Conversations"}
+          </h2>
           <MuseLinkButton
             icon={IconUsersGroup}
             render={<Link onClick={onClose} to="/channel/new" />}
             small
           >
-            New group
+            {bm ? "Kumpulan baharu" : "New group"}
           </MuseLinkButton>
         </div>
         <label className="relative block">
@@ -106,20 +114,30 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
             className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-4 size-4 text-muted-foreground"
           />
           <input
-            aria-label="Search conversations"
+            aria-label={bm ? "Cari perbualan" : "Search conversations"}
             className="min-h-[45px] w-full rounded-[19px] border border-border bg-card py-3 pr-4 pl-10 text-[16px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-[var(--openmuse-focus)]"
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search conversations"
+            placeholder={bm ? "Cari perbualan" : "Search conversations"}
             value={search}
           />
         </label>
         {channels.isPending ? null : channels.error ? (
-          <ErrorNotice error="Couldn't load your conversations." />
+          <ErrorNotice
+            error={
+              bm
+                ? "Perbualan anda tidak dapat dimuatkan."
+                : "Couldn't load your conversations."
+            }
+          />
         ) : shown.length === 0 ? (
           <p className={museText.muted}>
             {searching
-              ? `No conversation has “${search.trim()}” in its name or latest message.`
-              : `Start a conversation with ${botName} and it shows up here.`}
+              ? bm
+                ? `Tiada perbualan dengan “${search.trim()}” dalam nama atau mesej terakhir.`
+                : `No conversation has “${search.trim()}” in its name or latest message.`
+              : bm
+                ? `Perbualan anda dengan ${botName} akan dipaparkan di sini.`
+                : `Start a conversation with ${botName} and it shows up here.`}
           </p>
         ) : (
           <div>
@@ -138,15 +156,16 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
           searching={searching}
         />
         <p className={museText.small}>
-          A conversation stays with the Bots in it. Pin one to keep it at the
-          top.
+          {bm
+            ? "Perbualan kekal bersama Bot yang terlibat. Sematkan perbualan untuk meletakkannya di atas."
+            : "A conversation stays with the Bots in it. Pin one to keep it at the top."}
         </p>
         <Divider className="my-1.5" />
         <div>
           <LinkRow
             icon={IconHome}
             render={<Link onClick={onClose} to="/" />}
-            title="Home"
+            title={bm ? "Laman utama" : "Home"}
           />
           {/* OpenBot's own destinations, from the one list its sidebar draws. */}
           {navigation.map((item) => (
@@ -172,7 +191,7 @@ export function MenuSheet({ onClose }: { onClose: () => void }) {
               }}
               small
             >
-              Sign out
+              {bm ? "Log keluar" : "Sign out"}
             </MuseButton>
             <ErrorNotice error={signOut.error?.message} />
           </>
@@ -193,6 +212,7 @@ function ConversationRow({
   channel: ChannelSummary;
   onOpen: () => void;
 }) {
+  const bm = useUiLanguage() === "bm";
   const agents = useQuery(agentListQueryOptions());
   const navigate = useNavigate();
   const openId = useParams({
@@ -205,7 +225,9 @@ function ConversationRow({
   const unread = isUnread(channel, openId);
   const busy = channel.busy || (channel.work?.length ?? 0) > 0;
   const title =
-    channel.summary?.trim() || untitledLine(channel) || "New conversation";
+    channel.summary?.trim() ||
+    untitledLine(channel) ||
+    (bm ? "Perbualan baharu" : "New conversation");
   const who = group
     ? channel.agentIds
         .map((id) => agents.data?.find((agent) => agent.id === id)?.name)
@@ -263,12 +285,12 @@ function ConversationRow({
           <span
             className="mt-2 size-2 shrink-0 rounded-full bg-[var(--openmuse-accent)]"
             role="img"
-            aria-label="Unread"
+            aria-label={bm ? "Belum dibaca" : "Unread"}
           />
         ) : null}
         {channel.pinned ? (
           <IconPinFilled
-            aria-label="Pinned"
+            aria-label={bm ? "Disematkan" : "Pinned"}
             className="mt-1 size-3.5 shrink-0 text-muted-foreground"
           />
         ) : null}
@@ -282,10 +304,16 @@ function ConversationRow({
           }
           small
         >
-          {channel.pinned ? "Unpin" : "Pin"}
+          {channel.pinned
+            ? bm
+              ? "Nyahsemat"
+              : "Unpin"
+            : bm
+              ? "Sematkan"
+              : "Pin"}
         </MuseButton>
         <MuseButton icon={IconTrash} onClick={() => setConfirming(true)} small>
-          Delete
+          {bm ? "Padam" : "Delete"}
         </MuseButton>
       </div>
       <ErrorNotice error={setPinned.error?.message} />

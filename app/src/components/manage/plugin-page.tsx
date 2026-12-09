@@ -1,3 +1,8 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import * as React from "react";
+import { useState } from "react";
+import { ASK_FIRST_TITLE } from "@/components/approvals/ask-first-copy";
 import {
   IconArrowUpRight,
   IconChevronRight,
@@ -5,17 +10,12 @@ import {
   IconPuzzle,
   IconTool,
 } from "@/components/edition/niaga-icons";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
-import * as React from "react";
-import { useState } from "react";
 import {
   PageEmpty,
   PageRows,
   PageSection,
   PageShell,
 } from "@/components/layout/page-shell";
-import { ASK_FIRST_TITLE } from "@/components/approvals/ask-first-copy";
 import { AccessRequestsSection } from "@/components/plugins/access-requests";
 import { AccountModeDialog } from "@/components/plugins/account-mode-dialog";
 import {
@@ -49,7 +49,11 @@ import { Switch } from "@/components/ui/switch";
 import { grantRoster } from "@/lib/agents/grant-roster";
 import { grantSummary } from "@/lib/agents/grant-summary";
 import { agentListQueryOptions } from "@/lib/agents/queries";
-import { ALWAYS_ON_APP, isAlwaysOnApp } from "@/lib/connections/rows";
+import {
+  ALWAYS_ON_APP,
+  isAlwaysOnApp,
+  nativeConnectionSummary,
+} from "@/lib/connections/rows";
 import { storeMcpToken } from "@/lib/credentials/mutations";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
 import { atStart, useManagePaths } from "@/lib/manage-paths";
@@ -77,12 +81,13 @@ import {
   pluginsPageQueryOptions,
   pluginsProvider,
 } from "@/lib/plugins/queries";
-import { toolsListError } from "@/lib/plugins/tools-error";
 import {
   botSharedAppsQueryOptions,
   describeApproval,
 } from "@/lib/plugins/shared-use";
 import { toolInWords, toolName } from "@/lib/plugins/tool-words";
+import { toolsListError } from "@/lib/plugins/tools-error";
+import { type UiLanguage, useUiLanguage } from "@/lib/ui-language";
 
 /**
  * One vendor: what it needs from this deployment, and which Bots hold its tools.
@@ -115,7 +120,19 @@ function toggled(
  * this app. Named ends rather than a fraction, for the reason recorded above: "0/167" reads as a
  * score, and the two answers worth recognising without reading are none of it and all of it.
  */
-function heldSummary(held: number, total: number): string {
+function heldSummary(
+  held: number,
+  total: number,
+  language: UiLanguage,
+): string {
+  if (language === "bm")
+    return held === 0
+      ? "Tiada alat"
+      : held === total
+        ? total === 1
+          ? "1 alat"
+          : "Semua alat"
+        : `${held} daripada ${total} alat`;
   if (held === 0) return "No tools";
   if (held === total) return total === 1 ? "1 tool" : "Every tool";
   return `${held} of ${total} tools`;
@@ -228,14 +245,16 @@ export function connectionKindFor(
  * not left to notice their absence.
  */
 function ConnectionStateUnreadable() {
+  const bm = useUiLanguage() === "bm";
   const paths = useManagePaths();
   return (
     <Item size="sm">
       <ItemContent>
-        <ItemTitle>Your account</ItemTitle>
+        <ItemTitle>{bm ? "Akaun kau" : "Your account"}</ItemTitle>
         <ItemDescription role="alert">
-          Couldn't load whether you've connected an account here. Reload the
-          page, or check {paths.deploymentName}'s logs if it keeps happening.
+          {bm
+            ? `Status sambungan akaun tidak dapat dimuatkan. Muat semula halaman atau semak log ${paths.deploymentName} jika masalah berterusan.`
+            : `Couldn't load whether you've connected an account here. Reload the page, or check ${paths.deploymentName}'s logs if it keeps happening.`}
         </ItemDescription>
       </ItemContent>
     </Item>
@@ -251,6 +270,14 @@ export function PluginPage({
   startConnect?: boolean;
 }) {
   const paths = useManagePaths();
+  const language = useUiLanguage();
+  const bm = language === "bm";
+  const t = (english: string, malay: string) => (bm ? malay : english);
+  const pluginsLabel = bm
+    ? paths.edition === "personal"
+      ? "Sambungan"
+      : "Pemalam"
+    : paths.pluginsLabel;
   // One person: adding and connecting are one step, and nothing here is about other people.
   const personal =
     useQuery(deploymentCapabilitiesQueryOptions()).data?.edition === "personal";
@@ -360,11 +387,11 @@ export function PluginPage({
      * one. A catalogue app is listed there on or off, and its page, off, offers Connect. An app
      * added from a broker's directory, or by its address, is listed only while it is on, and is
      * added from the directory, which says what adding it means first. With its row gone this page
-     * had nothing left to draw and said "Not an app" about the app just turned off.
+     * had nothing left to draw and said t("Not an app", "Bukan aplikasi") about the app just turned off.
      *
      * Asked of the catalogue as it stood when the switch was pressed. Awaited, because the
      * mutation runs its own `onSettled` refetch only after this returns: started any sooner, the
-     * refetch landed before the navigation and the page drew "Not an app" on its way out.
+     * refetch landed before the navigation and the page drew t("Not an app", "Bukan aplikasi") on its way out.
      */
     onSuccess: async (_data, serverId) => {
       const listed = queryClient
@@ -593,7 +620,7 @@ export function PluginPage({
    * connected this". The personal screen had the identical gap; see its own note.
    */
   if (plugins.isPending || connections.isPending) {
-    return <PageShell title="Plugin">{null}</PageShell>;
+    return <PageShell title={t("Plugin", "Pemalam")}>{null}</PageShell>;
   }
   /*
    * Gated on the plugin list having ARRIVED, the guard the per-Bot grant screen already keeps
@@ -606,13 +633,19 @@ export function PluginPage({
   if (!plugins.data) {
     return (
       <PageShell
-        backButton={{ label: paths.pluginsLabel, linkProps: paths.plugins() }}
-        title={paths.pluginsLabel}
+        backButton={{ label: pluginsLabel, linkProps: paths.plugins() }}
+        title={pluginsLabel}
       >
         <p className="mt-12 text-destructive text-sm" role="alert">
           {personal
-            ? "Couldn't load your apps. Reload the page."
-            : "Couldn't load plugins. Reload the page."}
+            ? t(
+                "Couldn't load your apps. Reload the page.",
+                "Aplikasi tidak dapat dimuatkan. Muat semula halaman.",
+              )
+            : t(
+                "Couldn't load plugins. Reload the page.",
+                "Pemalam tidak dapat dimuatkan. Muat semula halaman.",
+              )}
         </p>
       </PageShell>
     );
@@ -620,19 +653,33 @@ export function PluginPage({
   if (!(entry || server)) {
     return (
       <PageShell
-        backButton={{ label: paths.pluginsLabel, linkProps: paths.plugins() }}
+        backButton={{ label: pluginsLabel, linkProps: paths.plugins() }}
         description={
           personal
-            ? "There is no app with that name."
-            : "There is no plugin with that name, here or in the catalogue."
+            ? t(
+                "There is no app with that name.",
+                "Tiada aplikasi dengan nama itu.",
+              )
+            : t(
+                "There is no plugin with that name, here or in the catalogue.",
+                "Tiada pemalam dengan nama itu di sini atau dalam katalog.",
+              )
         }
-        title={personal ? "Not an app" : "Not a plugin"}
+        title={
+          personal
+            ? t("Not an app", "Bukan aplikasi")
+            : t("Not a plugin", "Bukan pemalam")
+        }
       >
         <PageEmpty
           icon={IconPuzzle}
-          title={personal ? "App not found" : "Plugin not found"}
+          title={
+            personal
+              ? t("App not found", "Aplikasi tidak ditemui")
+              : t("Plugin not found", "Pemalam tidak ditemui")
+          }
         >
-          Nothing to configure.
+          {t("Nothing to configure.", "Tiada tetapan diperlukan.")}
         </PageEmpty>
       </PageShell>
     );
@@ -651,8 +698,11 @@ export function PluginPage({
 
   return (
     <PageShell
-      backButton={{ label: paths.pluginsLabel, linkProps: paths.plugins() }}
-      description={entry?.summary ?? server?.summary}
+      backButton={{ label: pluginsLabel, linkProps: paths.plugins() }}
+      description={nativeConnectionSummary(
+        entry?.summary ?? server?.summary ?? "",
+        language,
+      )}
       title={title}
     >
       {error ? (
@@ -680,18 +730,24 @@ export function PluginPage({
           {alwaysOn ? (
             <Item size="sm">
               <ItemContent>
-                <ItemTitle>Always on</ItemTitle>
+                <ItemTitle>{t("Always on", "Sentiasa aktif")}</ItemTitle>
                 <ItemDescription>
                   {key === ALWAYS_ON_APP
-                    ? "Every Bot can use it to schedule its own work."
-                    : "Built in and auto-loaded. Every Bot can use its tools."}
+                    ? t(
+                        "Every Bot can use it to schedule its own work.",
+                        "Setiap Bot boleh menggunakannya untuk menjadualkan kerjanya.",
+                      )
+                    : t(
+                        "Built in and auto-loaded. Every Bot can use its tools.",
+                        "Terbina dalam dan dimuatkan secara automatik. Setiap Bot boleh menggunakan alatnya.",
+                      )}
                 </ItemDescription>
               </ItemContent>
             </Item>
           ) : personal && !server ? (
             <Item size="sm">
               <ItemContent>
-                <ItemTitle>Add {title}</ItemTitle>
+                <ItemTitle>{t(`Add ${title}`, `Tambah ${title}`)}</ItemTitle>
                 <ItemDescription>
                   Connect it to give your Bots its tools. Bots can read with it
                   right away, and ask you before they change anything.
@@ -699,13 +755,13 @@ export function PluginPage({
               </ItemContent>
               <ItemActions>
                 <Button
-                  aria-label={`Connect ${title}`}
+                  aria-label={t(`Connect ${title}`, `Sambung ${title}`)}
                   disabled={addCurated.isPending || connectSelf.isPending}
                   onClick={() => void connectNew()}
                   size="sm"
                   type="button"
                 >
-                  Connect
+                  {t("Connect", "Sambung")}
                 </Button>
               </ItemActions>
             </Item>
@@ -713,22 +769,42 @@ export function PluginPage({
             <Item size="sm">
               <ItemContent>
                 <ItemTitle>
-                  {personal ? "Turned on" : "Enable for this deployment"}
+                  {personal
+                    ? t("Turned on", "Aktif")
+                    : t(
+                        "Enable for this deployment",
+                        "Aktifkan untuk pemasangan ini",
+                      )}
                 </ItemTitle>
                 <ItemDescription>
                   {personal
-                    ? "Your Bots can use its tools. Turning this off removes it and every Bot's access to its tools."
+                    ? t(
+                        "Your Bots can use its tools. Turning this off removes it and every Bot's access to its tools.",
+                        "Bot boleh menggunakan alat pemalam ini. Mematikannya membuang pemalam dan menarik balik akses semua Bot kepada alatnya.",
+                      )
                     : server
-                      ? "Bots can be given its tools. Turning this off removes it and every Bot's access to its tools."
-                      : "No Bot can reach this vendor. Turn it on to set it up and give Bots its tools."}
+                      ? t(
+                          "Bots can be given its tools. Turning this off removes it and every Bot's access to its tools.",
+                          "Bot boleh diberi akses kepada alat pemalam ini. Mematikannya membuang pemalam dan menarik balik akses semua Bot kepada alatnya.",
+                        )
+                      : t(
+                          "No Bot can reach this vendor. Turn it on to set it up and give Bots its tools.",
+                          "Tiada Bot boleh mencapai penyedia ini. Aktifkan untuk menyediakan pemalam dan memberikan akses alat kepada Bot.",
+                        )}
                 </ItemDescription>
               </ItemContent>
               <ItemActions>
                 <Switch
                   aria-label={
                     personal
-                      ? `Turn ${title} on or off`
-                      : `Enable ${title} for this deployment`
+                      ? t(
+                          `Turn ${title} on or off`,
+                          `Aktifkan atau matikan ${title}`,
+                        )
+                      : t(
+                          `Enable ${title} for this deployment`,
+                          `Aktifkan ${title} untuk pemasangan ini`,
+                        )
                   }
                   checked={server !== undefined}
                   onCheckedChange={(next) => {
@@ -755,15 +831,27 @@ export function PluginPage({
               <Separator />
               <Item size="sm">
                 <ItemContent>
-                  <ItemTitle>Whose account</ItemTitle>
+                  <ItemTitle>{t("Whose account", "Pemilik akaun")}</ItemTitle>
                   <ItemDescription>
                     {server.accountMode === "shared"
                       ? server.sharedOnly
-                        ? "One shared account for everyone. It signs in with this deployment's own client, so it can't be made personal."
-                        : "One shared account for everyone."
+                        ? t(
+                            "One shared account for everyone. It signs in with this deployment's own client, so it can't be made personal.",
+                            "Satu akaun kongsi untuk semua. Pemasangan ini menggunakan klien sendiri, jadi akaun tidak boleh ditukar kepada akaun peribadi.",
+                          )
+                        : t(
+                            "One shared account for everyone.",
+                            "Satu akaun kongsi untuk semua.",
+                          )
                       : server.sharedOnly
-                        ? "It signs in with this deployment's own client, so only a shared account can connect it."
-                        : "Each person connects their own."}
+                        ? t(
+                            "It signs in with this deployment's own client, so only a shared account can connect it.",
+                            "Pemasangan ini menggunakan klien sendiri, jadi hanya akaun kongsi boleh disambungkan.",
+                          )
+                        : t(
+                            "Each person connects their own.",
+                            "Setiap pengguna menyambungkan akaun sendiri.",
+                          )}
                   </ItemDescription>
                 </ItemContent>
                 {/*
@@ -786,8 +874,8 @@ export function PluginPage({
                       variant="outline"
                     >
                       {server.accountMode === "shared"
-                        ? "Make personal"
-                        : "Make shared"}
+                        ? t("Make personal", "Jadikan peribadi")
+                        : t("Make shared", "Jadikan akaun kongsi")}
                     </Button>
                   </ItemActions>
                 )}
@@ -808,18 +896,35 @@ export function PluginPage({
               <Separator />
               <Item size="sm">
                 <ItemContent>
-                  <ItemTitle>Bot owners can give it to their Bots</ItemTitle>
+                  <ItemTitle>
+                    {t(
+                      "Bot owners can give it to their Bots",
+                      "Pemilik boleh memberi akses kepada Bot mereka",
+                    )}
+                  </ItemTitle>
                   <ItemDescription>
                     {server.ownerGrants !== "any"
-                      ? "Only an admin can give it to a Bot."
+                      ? t(
+                          "Only an admin can give it to a Bot.",
+                          "Hanya pentadbir boleh memberikan akses kepada Bot.",
+                        )
                       : shared
-                        ? "Bot owners who give it to their Bots let those Bots use the team account."
-                        : "People can let Bots they own use it, on the account of whoever is asking."}
+                        ? t(
+                            "Bot owners who give it to their Bots let those Bots use the team account.",
+                            "Pemilik yang memberi akses membenarkan Bot mereka menggunakan akaun pasukan.",
+                          )
+                        : t(
+                            "People can let Bots they own use it, on the account of whoever is asking.",
+                            "Pengguna boleh memberi akses kepada Bot sendiri, melalui akaun orang yang membuat permintaan.",
+                          )}
                   </ItemDescription>
                 </ItemContent>
                 <ItemActions>
                   <Switch
-                    aria-label={`Let Bot owners give ${title} to their Bots`}
+                    aria-label={t(
+                      `Let Bot owners give ${title} to their Bots`,
+                      `Benarkan pemilik Bot memberikan akses kepada ${title}`,
+                    )}
                     checked={server.ownerGrants === "any"}
                     disabled={ownerGrants.isPending}
                     onCheckedChange={(next) => {
@@ -859,20 +964,35 @@ export function PluginPage({
             /* The personal edition has one person, so each sentence speaks to them and names nobody else. */
             auth === "user-oauth"
               ? personal
-                ? `Connect your ${title} account through OpenBot. OpenBot registers an OAuth client, and your Bots see only what you can see.`
-                : "This vendor answers as whoever is asking. The deployment registers an OAuth client, and each person connects their own account. A Bot only sees what that person can see."
+                ? t(
+                    `Connect your ${title} account through OpenBot. OpenBot registers an OAuth client, and your Bots see only what you can see.`,
+                    `Sambungkan akaun ${title} melalui OpenBot. OpenBot mendaftarkan klien OAuth dan Bot hanya melihat perkara yang kau boleh akses.`,
+                  )
+                : t(
+                    "This vendor answers as whoever is asking. The deployment registers an OAuth client, and each person connects their own account. A Bot only sees what that person can see.",
+                    "Penyedia bertindak bagi pihak pengguna yang membuat permintaan. Pemasangan ini mendaftarkan klien OAuth, kemudian setiap pengguna menyambungkan akaun sendiri. Bot hanya melihat perkara yang boleh diakses oleh pengguna itu.",
+                  )
               : auth === "builtin"
                 ? `Built into ${paths.deploymentName}. There is no vendor to reach and no credential to keep. ${personal ? "A call runs as you." : "A call runs as whoever asked."}`
                 : auth === "brokered"
                   ? /* The row below says how, at length. This says whose account it is, which is the part that decides what an admin has to do here — which is nothing. */
                     brokeredConnectionDescription(provider, brokeredApp)
                   : auth === "person-entra"
-                    ? "This server answers as whoever is asking. Each call carries a token Microsoft Entra issues for that person, so a Bot only sees what they can see."
+                    ? t(
+                        "This server answers as whoever is asking. Each call carries a token Microsoft Entra issues for that person, so a Bot only sees what they can see.",
+                        "Pelayan bertindak bagi pihak pengguna yang membuat permintaan. Setiap panggilan membawa token Microsoft Entra pengguna itu, jadi Bot hanya melihat perkara yang boleh diakses oleh pengguna tersebut.",
+                      )
                     : personal
-                      ? `What OpenBot sends to ${title}. Your Bots all use it.`
-                      : `What ${paths.deploymentName} sends to the vendor. One credential for everybody.`
+                      ? t(
+                          `What OpenBot sends to ${title}. Your Bots all use it.`,
+                          `Maklumat yang OpenBot hantar kepada ${title}. Semua Bot menggunakannya.`,
+                        )
+                      : t(
+                          `What ${paths.deploymentName} sends to the vendor. One credential for everybody.`,
+                          `Maklumat yang ${paths.deploymentName} hantar kepada penyedia. Satu kelayakan untuk semua.`,
+                        )
           }
-          title="Connection"
+          title={t("Connection", "Sambungan")}
         >
           {/*
            * Rows that DO something, and nothing else — with two admitted exceptions. The layout
@@ -905,7 +1025,7 @@ export function PluginPage({
                */
               <Item size="sm">
                 <ItemContent>
-                  <ItemTitle>Connection</ItemTitle>
+                  <ItemTitle>{t("Connection", "Sambungan")}</ItemTitle>
                   <ItemDescription>
                     Nothing to set up. These tools run inside{" "}
                     {paths.deploymentName}, on its own data.
@@ -913,7 +1033,7 @@ export function PluginPage({
                 </ItemContent>
                 <ItemActions>
                   <span className="text-muted-foreground text-xs">
-                    Built in
+                    {t("Built in", "Terbina dalam")}
                   </span>
                 </ItemActions>
               </Item>
@@ -927,7 +1047,9 @@ export function PluginPage({
                */
               <Item size="sm">
                 <ItemContent>
-                  <ItemTitle>How this is reached</ItemTitle>
+                  <ItemTitle>
+                    {t("How this is reached", "Cara sambungan")}
+                  </ItemTitle>
                   <ItemDescription>
                     {
                       brokeredReach(
@@ -955,7 +1077,9 @@ export function PluginPage({
                */
               <Item size="sm">
                 <ItemContent>
-                  <ItemTitle>How this is reached</ItemTitle>
+                  <ItemTitle>
+                    {t("How this is reached", "Cara sambungan")}
+                  </ItemTitle>
                   <ItemDescription>
                     As the person asking, through their Microsoft sign-in. There
                     is no token to paste.
@@ -980,14 +1104,16 @@ export function PluginPage({
                 size="sm"
               >
                 <ItemContent>
-                  <ItemTitle>Access token</ItemTitle>
+                  <ItemTitle>{t("Access token", "Token akses")}</ItemTitle>
                   <ItemDescription>
                     Sent with every call to this vendor.
                   </ItemDescription>
                 </ItemContent>
                 <ItemActions>
                   <span className="text-muted-foreground text-xs">
-                    {server?.hasCredential ? "Saved" : "Not set"}
+                    {server?.hasCredential
+                      ? t("Saved", "Disimpan")
+                      : t("Not set", "Belum ditetapkan")}
                   </span>
                   <IconChevronRight className="size-4 shrink-0 text-muted-foreground" />
                 </ItemActions>
@@ -1002,7 +1128,7 @@ export function PluginPage({
                */
               <Item size="sm">
                 <ItemContent>
-                  <ItemTitle>OAuth client</ItemTitle>
+                  <ItemTitle>{t("OAuth client", "Klien OAuth")}</ItemTitle>
                   <ItemDescription>
                     {atStart(paths.deploymentName)} registers itself with the
                     vendor on first connect. There is nothing to paste.
@@ -1010,7 +1136,7 @@ export function PluginPage({
                 </ItemContent>
                 <ItemActions>
                   <span className="text-muted-foreground text-xs">
-                    Self-registered
+                    {t("Self-registered", "Didaftarkan secara automatik")}
                   </span>
                 </ItemActions>
               </Item>
@@ -1024,7 +1150,7 @@ export function PluginPage({
                 size="sm"
               >
                 <ItemContent>
-                  <ItemTitle>OAuth client</ItemTitle>
+                  <ItemTitle>{t("OAuth client", "Klien OAuth")}</ItemTitle>
                   <ItemDescription>
                     Identifies {paths.deploymentName} to the vendor. On its own,
                     it can't reach anyone's documents.
@@ -1032,7 +1158,9 @@ export function PluginPage({
                 </ItemContent>
                 <ItemActions>
                   <span className="text-muted-foreground text-xs">
-                    {server?.hasCredential ? "Registered" : "Not registered"}
+                    {server?.hasCredential
+                      ? t("Registered", "Berdaftar")
+                      : t("Not registered", "Belum berdaftar")}
                   </span>
                   <IconChevronRight className="size-4 shrink-0 text-muted-foreground" />
                 </ItemActions>
@@ -1081,7 +1209,9 @@ export function PluginPage({
                    */
                   <Item size="sm">
                     <ItemContent>
-                      <ItemTitle>Team account</ItemTitle>
+                      <ItemTitle>
+                        {t("Team account", "Akaun pasukan")}
+                      </ItemTitle>
                       <ItemDescription>
                         {`${title} connects only as one shared account. Make it shared above, then connect the team account here and give it to Bots.`}
                       </ItemDescription>
@@ -1115,8 +1245,14 @@ export function PluginPage({
                        below says, and there is no setup it could be beside. */
                     disconnectedDescription={
                       personal
-                        ? `Connect your ${title} account so your Bots can use it.`
-                        : `Connect your own account to try this connector. ${reassurance}`
+                        ? t(
+                            `Connect your ${title} account so your Bots can use it.`,
+                            `Sambungkan akaun ${title} supaya Bot boleh menggunakannya.`,
+                          )
+                        : t(
+                            `Connect your own account to try this connector. ${reassurance}`,
+                            `Sambungkan akaun sendiri untuk mencuba pemalam ini. ${reassurance}`,
+                          )
                     }
                     /* The half of the line above that is true whichever way this app connects.
                        An app whose key somebody types gets a different first sentence from the
@@ -1141,15 +1277,27 @@ export function PluginPage({
                 ) : (
                   <Item size="sm">
                     <ItemContent>
-                      <ItemTitle>Your account</ItemTitle>
+                      <ItemTitle>{bm ? "Akaun kau" : "Your account"}</ItemTitle>
                       <ItemDescription>
                         {personal
                           ? youConnected
-                            ? `Connected. Your Bots use your ${title} as you.`
-                            : `Connect your ${title} account so your Bots can use it.`
+                            ? t(
+                                `Connected. Your Bots use your ${title} as you.`,
+                                `Disambungkan. Bot menggunakan ${title} bagi pihak kau.`,
+                              )
+                            : t(
+                                `Connect your ${title} account so your Bots can use it.`,
+                                `Sambungkan akaun ${title} supaya Bot boleh menggunakannya.`,
+                              )
                           : youConnected
-                            ? `Connected. A Bot with these tools uses your ${title} as you. Everybody else connects their own.`
-                            : `Connect your own account to try this connector. ${reassurance}`}
+                            ? t(
+                                `Connected. A Bot with these tools uses your ${title} as you. Everybody else connects their own.`,
+                                `Disambungkan. Bot yang mempunyai alat ini menggunakan ${title} bagi pihak kau. Pengguna lain menyambungkan akaun sendiri.`,
+                              )
+                            : t(
+                                `Connect your own account to try this connector. ${reassurance}`,
+                                `Sambungkan akaun sendiri untuk mencuba pemalam ini. ${reassurance}`,
+                              )}
                       </ItemDescription>
                     </ItemContent>
                     <ItemActions>
@@ -1161,7 +1309,7 @@ export function PluginPage({
                             className="size-1.5 rounded-full bg-emerald-500"
                           />
                           <span className="text-muted-foreground text-xs">
-                            Connected
+                            {t("Connected", "Disambungkan")}
                           </span>
                         </>
                       ) : (
@@ -1178,7 +1326,7 @@ export function PluginPage({
                             type="button"
                             variant="outline"
                           >
-                            Connect
+                            {t("Connect", "Sambung")}
                             <IconArrowUpRight />
                           </Button>
                         </>
@@ -1202,7 +1350,7 @@ export function PluginPage({
                   size="sm"
                 >
                   <ItemContent>
-                    <ItemTitle>Instance host</ItemTitle>
+                    <ItemTitle>{t("Instance host", "Hos tika")}</ItemTitle>
                     <ItemDescription>
                       This vendor gives every customer their own hostname. It is
                       checked against the vendor's pattern before it is saved.
@@ -1210,7 +1358,7 @@ export function PluginPage({
                   </ItemContent>
                   <ItemActions>
                     <span className="text-muted-foreground text-xs">
-                      {server?.url ?? "Not set"}
+                      {server?.url ?? t("Not set", "Belum ditetapkan")}
                     </span>
                     <IconChevronRight className="size-4 shrink-0 text-muted-foreground" />
                   </ItemActions>
@@ -1294,7 +1442,7 @@ export function PluginPage({
                 type="button"
                 variant="ghost"
               >
-                Refresh tools
+                {t("Refresh tools", "Muat semula alat")}
               </Button>
               {/*
                * Outline where refresh is ghost: granting is the thing an administrator came to
@@ -1313,7 +1461,7 @@ export function PluginPage({
                   type="button"
                   variant="outline"
                 >
-                  Grant tools…
+                  {t("Grant tools…", "Beri akses alat…")}
                 </Button>
               ) : null}
             </div>
@@ -1322,18 +1470,27 @@ export function PluginPage({
             personal
               ? // The setting by the name Settings > Approvals gives it, so a person can find it there.
                 `Every Bot can use these. While ${ASK_FIRST_TITLE} is on, a Bot asks you before it uses one that makes changes.`
-              : "A Bot only sees the tools it has been given. Each call is checked when it happens, so removing access applies from the next call."
+              : t(
+                  "A Bot only sees the tools it has been given. Each call is checked when it happens, so removing access applies from the next call.",
+                  "Bot hanya melihat alat yang diberikan kepadanya. Setiap panggilan disemak semasa dibuat, jadi penarikan balik akses berkuat kuasa pada panggilan seterusnya.",
+                )
           }
-          title="Tools"
+          title={t("Tools", "Alat")}
         >
           <SkippedToolsNotice
             names={server.skippedTools ?? []}
             serverId={personal ? key : undefined}
           />
           {server.tools.length === 0 ? (
-            <PageEmpty icon={IconTool} title="No tools listed">
+            <PageEmpty
+              icon={IconTool}
+              title={t("No tools listed", "Tiada alat disenaraikan")}
+            >
               {toolsListError(server.lastError, { title, personal }) ??
-                "Refresh tools to check again."}
+                t(
+                  "Refresh tools to check again.",
+                  "Muat semula senarai alat untuk menyemak sekali lagi.",
+                )}
             </PageEmpty>
           ) : (
             <PageRows>
@@ -1386,7 +1543,9 @@ export function PluginPage({
                             : "text-muted-foreground text-xs"
                         }
                       >
-                        {tool.effect === "write" ? "changes things" : "reads"}
+                        {tool.effect === "write"
+                          ? t("changes things", "membuat perubahan")
+                          : t("reads", "baca sahaja")}
                       </span>
                       {personal ? null : (
                         <IconChevronRight className="size-4 shrink-0 text-muted-foreground" />
@@ -1410,7 +1569,9 @@ export function PluginPage({
            */}
           {!personal && server.tools.length > 0 && bots.length > 0 ? (
             <>
-              <p className="mt-8 font-medium text-sm">By Bot</p>
+              <p className="mt-8 font-medium text-sm">
+                {t("By Bot", "Mengikut Bot")}
+              </p>
               <PageRows>
                 {bots.map((bot, index) => (
                   <React.Fragment key={bot.id}>
@@ -1423,8 +1584,14 @@ export function PluginPage({
                         <ItemTitle>{bot.name}</ItemTitle>
                         <ItemDescription>
                           {bot.hidden
-                            ? "Hidden from your roster. Turn this app's actions on or off one at a time."
-                            : "Turn this app's actions on or off one at a time."}
+                            ? t(
+                                "Hidden from your roster. Turn this app's actions on or off one at a time.",
+                                "Disembunyikan daripada senarai Bot. Aktifkan atau matikan tindakan aplikasi ini satu demi satu.",
+                              )
+                            : t(
+                                "Turn this app's actions on or off one at a time.",
+                                "Aktifkan atau matikan tindakan aplikasi ini satu demi satu.",
+                              )}
                         </ItemDescription>
                       </ItemContent>
                       <ItemActions>
@@ -1441,6 +1608,7 @@ export function PluginPage({
                               tool.grantedTo.includes(bot.id),
                             ).length,
                             server.tools.length,
+                            language,
                           )}
                         </span>
                         <IconChevronRight className="size-4 shrink-0 text-muted-foreground" />
@@ -1466,7 +1634,10 @@ export function PluginPage({
       {!personal && server && server.withdrawn.length > 0 ? (
         <PageSection
           description="This vendor no longer lists these. No Bot sees them, and none can call them. The access is still saved, and comes back if the vendor lists the tool again. To remove it, use the Bot's own page."
-          title="Given but no longer listed"
+          title={t(
+            "Given but no longer listed",
+            "Akses diberi tetapi alat tidak lagi disenaraikan",
+          )}
         >
           <PageRows>
             {server.withdrawn.map((held, index) => (
@@ -1503,17 +1674,29 @@ export function PluginPage({
           <DialogHeader>
             <DialogTitle>
               {dialog === "client"
-                ? `OAuth client for ${title}`
+                ? t(`OAuth client for ${title}`, `Klien OAuth untuk ${title}`)
                 : dialog === "instance"
-                  ? `Instance host for ${title}`
-                  : `Access token for ${title}`}
+                  ? t(`Instance host for ${title}`, `Hos tika untuk ${title}`)
+                  : t(
+                      `Access token for ${title}`,
+                      `Token akses untuk ${title}`,
+                    )}
             </DialogTitle>
             <DialogDescription>
               {dialog === "client"
-                ? `From the vendor's console. The secret is saved in ${paths.deploymentName}'s vault and never shown again.`
+                ? t(
+                    `From the vendor's console. The secret is saved in ${paths.deploymentName}'s vault and never shown again.`,
+                    `Ambil daripada konsol penyedia. Rahsia disimpan dalam peti simpanan ${paths.deploymentName} dan tidak dipaparkan lagi.`,
+                  )
                 : dialog === "instance"
-                  ? "Your own hostname with this vendor. It is checked against the vendor's pattern before it is saved."
-                  : `Saved in ${paths.deploymentName}'s vault and never shown again.`}
+                  ? t(
+                      "Your own hostname with this vendor. It is checked against the vendor's pattern before it is saved.",
+                      "Nama hos sendiri dengan penyedia ini. Ia disemak berdasarkan format penyedia sebelum disimpan.",
+                    )
+                  : t(
+                      `Saved in ${paths.deploymentName}'s vault and never shown again.`,
+                      `Disimpan dalam peti simpanan ${paths.deploymentName} dan tidak dipaparkan lagi.`,
+                    )}
             </DialogDescription>
           </DialogHeader>
           <DialogBody className="mt-4">
@@ -1521,7 +1704,9 @@ export function PluginPage({
               {dialog === "client" ? (
                 <>
                   <Field>
-                    <FieldLabel htmlFor="client-id">Client ID</FieldLabel>
+                    <FieldLabel htmlFor="client-id">
+                      {t("Client ID", "ID klien")}
+                    </FieldLabel>
                     <Input
                       id="client-id"
                       onChange={(event) =>
@@ -1535,7 +1720,7 @@ export function PluginPage({
                   </Field>
                   <Field>
                     <FieldLabel htmlFor="client-secret">
-                      Client secret
+                      {t("Client secret", "Rahsia klien")}
                     </FieldLabel>
                     <Input
                       id="client-secret"
@@ -1552,7 +1737,9 @@ export function PluginPage({
                 </>
               ) : dialog === "instance" ? (
                 <Field>
-                  <FieldLabel htmlFor="instance-host">Instance host</FieldLabel>
+                  <FieldLabel htmlFor="instance-host">
+                    {t("Instance host", "Hos tika")}
+                  </FieldLabel>
                   <Input
                     id="instance-host"
                     onChange={(event) => setInstanceHost(event.target.value)}
@@ -1562,7 +1749,9 @@ export function PluginPage({
                 </Field>
               ) : (
                 <Field>
-                  <FieldLabel htmlFor="access-token">Access token</FieldLabel>
+                  <FieldLabel htmlFor="access-token">
+                    {t("Access token", "Token akses")}
+                  </FieldLabel>
                   <Input
                     id="access-token"
                     onChange={(event) => setToken(event.target.value)}
@@ -1575,7 +1764,7 @@ export function PluginPage({
           </DialogBody>
           <DialogFooter className="mt-4">
             <Button onClick={() => setDialog(null)} size="sm" variant="ghost">
-              Cancel
+              {t("Cancel", "Batal")}
             </Button>
             <Button
               disabled={addCurated.isPending || registerClient.isPending}
@@ -1599,7 +1788,7 @@ export function PluginPage({
               }}
               size="sm"
             >
-              Save
+              {t("Save", "Simpan")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1617,7 +1806,7 @@ export function PluginPage({
         >
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Grant tools</DialogTitle>
+              <DialogTitle>{t("Grant tools", "Beri akses alat")}</DialogTitle>
               <DialogDescription>
                 Each grant is its own row in {paths.auditLabel}. Tools that
                 change things are still checked against the boundaries on every
@@ -1638,7 +1827,7 @@ export function PluginPage({
                */}
               <fieldset aria-labelledby="grant-to-heading" className="min-w-0">
                 <p className="mb-2 font-medium text-sm" id="grant-to-heading">
-                  To
+                  {t("To", "Kepada")}
                 </p>
                 <div className="space-y-2">
                   {bots.map((bot) => (
@@ -1673,7 +1862,7 @@ export function PluginPage({
                         className="font-medium text-sm"
                         id="grant-reads-heading"
                       >
-                        Reads
+                        {t("Reads", "Baca sahaja")}
                       </p>
                       <Button
                         onClick={() =>
@@ -1687,7 +1876,7 @@ export function PluginPage({
                         type="button"
                         variant="ghost"
                       >
-                        Select all
+                        {t("Select all", "Pilih semua")}
                       </Button>
                     </div>
                     <div className="space-y-2">
@@ -1723,7 +1912,7 @@ export function PluginPage({
                         className="font-medium text-amber-600 text-sm dark:text-amber-500"
                         id="grant-writes-heading"
                       >
-                        Changes things
+                        {t("Changes things", "Membuat perubahan")}
                       </p>
                       <Button
                         onClick={() =>
@@ -1737,7 +1926,7 @@ export function PluginPage({
                         type="button"
                         variant="ghost"
                       >
-                        Select all
+                        {t("Select all", "Pilih semua")}
                       </Button>
                     </div>
                     <div className="space-y-2">
@@ -1769,19 +1958,21 @@ export function PluginPage({
               {/* What is about to happen, in one sentence, before it does. */}
               {selectedRefs.size > 0 && chosenNames.length > 0 ? (
                 <p className="flex-1 text-muted-foreground text-xs">
-                  {`Grant ${selectedRefs.size} ${
-                    selectedRefs.size === 1 ? "tool" : "tools"
-                  } to ${chosenNames.join(", ")}.${
-                    chosenWrites > 0
-                      ? ` ${chosenWrites} ${
-                          chosenWrites === 1 ? "changes" : "change"
-                        } things.`
-                      : ""
-                  }`}
+                  {bm
+                    ? `Beri akses kepada ${selectedRefs.size} alat untuk ${chosenNames.join(", ")}.${chosenWrites > 0 ? ` ${chosenWrites} alat membuat perubahan.` : ""}`
+                    : `Grant ${selectedRefs.size} ${
+                        selectedRefs.size === 1 ? "tool" : "tools"
+                      } to ${chosenNames.join(", ")}.${
+                        chosenWrites > 0
+                          ? ` ${chosenWrites} ${
+                              chosenWrites === 1 ? "changes" : "change"
+                            } things.`
+                          : ""
+                      }`}
                 </p>
               ) : null}
               <Button onClick={() => setDialog(null)} size="sm" variant="ghost">
-                Cancel
+                {t("Cancel", "Batal")}
               </Button>
               <Button
                 disabled={
@@ -1794,8 +1985,11 @@ export function PluginPage({
               >
                 {/* The one in flight, not the ones finished: a count that starts at zero of twelve reads as nothing happening. */}
                 {granting
-                  ? `Granting ${Math.min(granting.done + 1, granting.total)} of ${granting.total}…`
-                  : "Grant"}
+                  ? t(
+                      `Granting ${Math.min(granting.done + 1, granting.total)} of ${granting.total}…`,
+                      `Memberi akses ${Math.min(granting.done + 1, granting.total)} daripada ${granting.total}…`,
+                    )
+                  : t("Grant", "Beri akses")}
               </Button>
             </DialogFooter>
           </DialogContent>

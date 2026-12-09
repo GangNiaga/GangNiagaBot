@@ -71,6 +71,8 @@ function focusTerminal(terminal: Terminal | null) {
 }
 
 type Props = {
+  /** Mobile terminals wait for the person's direct tap before opening the on-screen keyboard. */
+  autoFocusOnControl?: boolean;
   computerId: string;
   /** Whether the signed-in person holds the wheel. Typing reaches the shell only then. */
   driving: boolean;
@@ -83,6 +85,7 @@ type Props = {
 };
 
 export function LiveTerminal({
+  autoFocusOnControl = true,
   computerId,
   driving,
   onProblem,
@@ -249,8 +252,8 @@ export function LiveTerminal({
     if (!terminal) return;
     terminal.options.disableStdin = !driving;
     terminal.options.cursorBlink = driving;
-    if (driving) focusTerminal(terminal);
-  }, [driving]);
+    if (driving && autoFocusOnControl) focusTerminal(terminal);
+  }, [autoFocusOnControl, driving]);
 
   return (
     <section
@@ -259,7 +262,7 @@ export function LiveTerminal({
           ? "The Bot's terminal. You have control. Type here."
           : "The Bot's terminal"
       }
-      className="h-full w-full"
+      className="h-full w-full [&_.xterm-helper-textarea]:text-base"
       data-live={live ? "" : undefined}
       ref={host}
     />

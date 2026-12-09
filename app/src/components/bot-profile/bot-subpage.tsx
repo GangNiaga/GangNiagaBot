@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type * as React from "react";
 import { PageShell } from "@/components/layout/page-shell";
+import { botDisplayName } from "@/lib/agents/bot-display-name";
 import { type AgentProfile, agentQueryOptions } from "@/lib/agents/queries";
 
 /**
@@ -28,7 +29,7 @@ export function BotSubpage({
     <PageShell
       action={action}
       backButton={{
-        label: agent.data?.name ?? "Bot",
+        label: agent.data ? botDisplayName(agent.data) : "Bot",
         linkProps: { params: { agentId }, to: "/bots/$agentId" },
       }}
       description={description}

@@ -1,4 +1,6 @@
 import { useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useComputerControl } from "@/lib/computers/use-control";
 import { ComputerControlButton } from "./computer-controls";
 import { LiveTerminal, type LiveTerminalHandle } from "./live-terminal";
@@ -13,6 +15,7 @@ import { TERMINAL_BACKGROUND } from "./terminal-theme";
  * it is handed back. The terminal inside is always a dark terminal, in either of the app's themes.
  */
 export function ComputerTerminal({ computerId }: { computerId: string }) {
+  const isMobile = useIsMobile();
   const { control, someoneElse } = useComputerControl(computerId);
   /** The signed-in person holds the wheel. Someone else holding it on a shared Bot is not them typing. */
   const driving =
@@ -25,10 +28,11 @@ export function ComputerTerminal({ computerId }: { computerId: string }) {
   return (
     <figure className="overflow-hidden rounded-2xl border dark:border-white/15">
       <div
-        className="relative h-[clamp(16rem,55vh,30rem)] p-2.5"
+        className="relative h-[clamp(8rem,calc(var(--detail-viewport-height,100dvh)*0.5),24rem)] min-w-0 p-2 sm:h-[clamp(16rem,55dvh,30rem)] sm:p-2.5"
         style={{ background: TERMINAL_BACKGROUND }}
       >
         <LiveTerminal
+          autoFocusOnControl={!isMobile}
           computerId={computerId}
           driving={driving}
           onProblem={setProblem}
@@ -48,7 +52,7 @@ export function ComputerTerminal({ computerId }: { computerId: string }) {
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background/90 p-4 text-center text-muted-foreground text-sm">
             <span>{problem}</span>
             <button
-              className="underline"
+              className="min-h-11 px-3 underline sm:min-h-0"
               onClick={() => {
                 setProblem(null);
                 setRetryKey((value) => value + 1);
@@ -66,8 +70,11 @@ export function ComputerTerminal({ computerId }: { computerId: string }) {
         {driving ? (
           <span className="text-sm">
             <strong className="font-medium">You have control</strong> of the
-            terminal and the screen. Click the terminal and type. The Bot waits
-            until you hand it back.
+            terminal and the screen.{" "}
+            {isMobile
+              ? "Tap Type in terminal to open your keyboard."
+              : "Click the terminal and type."}{" "}
+            The Bot waits until you hand it back.
           </span>
         ) : (
           <span className="text-muted-foreground text-xs">
@@ -80,10 +87,23 @@ export function ComputerTerminal({ computerId }: { computerId: string }) {
                   : "The Bot has control."}
           </span>
         )}
-        <ComputerControlButton
-          computerId={computerId}
-          onTakeControl={() => terminal.current?.focus()}
-        />
+        <div className="flex w-full flex-wrap items-start gap-2 sm:w-auto">
+          {isMobile && driving ? (
+            <Button
+              className="min-h-11 flex-1"
+              onClick={() => terminal.current?.focus()}
+              type="button"
+            >
+              Type in terminal
+            </Button>
+          ) : null}
+          <ComputerControlButton
+            computerId={computerId}
+            onTakeControl={
+              isMobile ? undefined : () => terminal.current?.focus()
+            }
+          />
+        </div>
       </div>
     </figure>
   );

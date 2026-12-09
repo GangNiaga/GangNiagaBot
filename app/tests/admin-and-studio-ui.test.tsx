@@ -14,7 +14,7 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { act, cleanup, render, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type * as React from "react";
 import { FeatureReadinessPanel } from "@/components/admin/feature-readiness";
@@ -22,6 +22,7 @@ import { PluginsListPage } from "@/components/manage/plugins-list-page";
 import { classifyLauncherInput } from "@/components/studio/studio-launcher";
 import { StudioStage } from "@/components/studio/studio-stage";
 import { type PluginsPage, pluginKeys } from "@/lib/plugins/queries";
+import { setUiLanguage } from "@/lib/ui-language";
 
 const originalFetch = globalThis.fetch;
 
@@ -144,6 +145,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   globalThis.fetch = originalFetch;
+  setUiLanguage("en");
 });
 
 afterAll(() => {
@@ -186,6 +188,22 @@ test("FeatureReadinessPanel renders live telemetry progress and filters Needs Ac
     view.queryByText("No features in this category require attention."),
   ).toBeNull();
   expect(view.container.textContent).toContain("Needs Setup");
+});
+
+test("readiness labels, summaries and filters follow the display language", async () => {
+  const view = renderWithRouter(<FeatureReadinessPanel />);
+  expect(
+    await view.findByText("1 organization templates ready for deployment."),
+  ).toBeTruthy();
+  act(() => setUiLanguage("bm"));
+  expect(
+    view.getByRole("heading", { name: "Panel kesediaan fungsi" }),
+  ).toBeTruthy();
+  expect(view.getByText("1 templat organisasi sedia digunakan.")).toBeTruthy();
+  expect(view.getByRole("button", { name: "Perlu tindakan" })).toBeTruthy();
+  expect(
+    view.queryByText("1 organization templates ready for deployment."),
+  ).toBeNull();
 });
 
 test("PluginsListPage shows capability telemetry strip and filters connected servers", async () => {

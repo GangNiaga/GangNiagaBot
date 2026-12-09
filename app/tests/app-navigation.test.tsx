@@ -179,7 +179,7 @@ function expected(role: "admin" | "user", section: "primary" | "account") {
 }
 
 test.each(["user", "admin"] as const)(
-  "the sidebar draws exactly the shared list for a %s",
+  "the sidebar draws shared navigation and saved recordings for a %s",
   async (role) => {
     const { view, user } = renderSidebar(role);
     const footer = await waitFor(() => {
@@ -194,7 +194,10 @@ test.each(["user", "admin"] as const)(
         label: label.replace(/\d+$/, ""),
         to,
       })),
-    ).toEqual(expected(role, "primary"));
+    ).toEqual([
+      ...expected(role, "primary"),
+      { label: "Browser & Recorder", to: "/browser" },
+    ]);
     // Scheduled work has its own place beside Bots, where somebody looking for it looks first.
     expect(
       within(footer)
@@ -217,6 +220,10 @@ test.each(["user", "admin"] as const)(
       "Sign out",
     ]);
     expect(links(menu)).toEqual(expected(role, "account"));
+    expect(view.container.querySelectorAll('a[href="/browser"]')).toHaveLength(
+      1,
+    );
+    expect(view.container.querySelectorAll('a[href="/admin"]')).toHaveLength(0);
   },
 );
 

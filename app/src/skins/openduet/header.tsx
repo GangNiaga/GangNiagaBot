@@ -10,6 +10,7 @@ import {
 import { useEffect, useState } from "react";
 import AgentOrb from "@/components/agents/orb/agent-orb";
 import type { AIState } from "@/components/agents/orb/ai-core";
+import type { PageChromeFacts } from "@/components/layout/page-chrome";
 import { currentUserQueryOptions } from "@/lib/auth/queries";
 import {
   type ChannelWork,
@@ -18,6 +19,7 @@ import {
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
 import { appConfig } from "@/lib/generated/application-config";
 import { isNavigationLink, useNavigationItems } from "@/lib/navigation";
+import { useUiLanguage } from "@/lib/ui-language";
 import { cn } from "@/lib/utils";
 import { IconMenuShort } from "./icons";
 import { DISC, FOCUS } from "./kit";
@@ -60,16 +62,27 @@ function useOpenConversation() {
 }
 
 /** What the Bot is doing, in a few words, for the pill under the orb. */
-export function doingLine(busy: boolean, work: ChannelWork[]): string | null {
+export function doingLine(
+  busy: boolean,
+  work: ChannelWork[],
+  bm = false,
+): string | null {
   const first = work[0];
   if (first?.kind === "handoff" && first.retryStatus)
     return first.retryStatus === "provider_limit"
-      ? "Retrying after model rate limit"
-      : "Retrying Bot request";
+      ? bm
+        ? "Mencuba semula selepas had kadar model"
+        : "Retrying after model rate limit"
+      : bm
+        ? "Mencuba semula permintaan Bot"
+        : "Retrying Bot request";
   if (first?.kind === "handoff")
-    return `Asking ${first.botName ?? "another Bot"}`;
-  if (first?.kind === "routine") return "Running a routine";
-  return busy ? "Thinking" : null;
+    return bm
+      ? `Bertanya kepada ${first.botName ?? "Bot lain"}`
+      : `Asking ${first.botName ?? "another Bot"}`;
+  if (first?.kind === "routine")
+    return bm ? "Menjalankan rutin" : "Running a routine";
+  return busy ? (bm ? "Sedang berfikir" : "Thinking") : null;
 }
 
 /**
@@ -96,6 +109,7 @@ export function TabHeader({
   /** The frame's content, where the composer the orb talks through is drawn. */
   main: HTMLElement | null;
 }) {
+  const bm = useUiLanguage() === "bm";
   const { data: user } = useQuery(currentUserQueryOptions());
   // Settings, from OpenBot's one navigation list, behind the person's initial.
   const settings = useNavigationItems()
@@ -134,15 +148,21 @@ export function TabHeader({
   };
 
   const label = !canDictate
-    ? "Chat"
+    ? bm
+      ? "Sembang"
+      : "Chat"
     : presence.recording
-      ? "Stop and add to your message"
-      : `Talk to ${appConfig.brand.productName}`;
+      ? bm
+        ? "Berhenti dan tambah pada mesej"
+        : "Stop and add to your message"
+      : bm
+        ? `Bercakap dengan ${appConfig.brand.productName}`
+        : `Talk to ${appConfig.brand.productName}`;
 
   return (
     <header
       className={cn(
-        "z-20 flex items-start justify-between px-4 pt-3",
+        "z-20 flex items-start justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))]",
         floating
           ? "pointer-events-none absolute inset-x-0 top-0 h-32 bg-(image:--openduet-fade)"
           : "relative h-[84px] shrink-0 bg-openduet-surface",
@@ -174,10 +194,10 @@ export function TabHeader({
         >
           <AgentOrb size={`${ORB - 6}px`} state={state} />
         </button>
-        <DoingPill line={doingLine(working, conversation.work)} />
+        <DoingPill line={doingLine(working, conversation.work, bm)} />
       </div>
       <Link
-        aria-label="Your settings"
+        aria-label={bm ? "Tetapan anda" : "Your settings"}
         to={settings?.to ?? "/settings"}
         className={cn(DISC, "pointer-events-auto mt-2")}
         style={{ width: SIDE, height: SIDE }}
@@ -211,71 +231,30 @@ function DoingPill({ line }: { line: string | null }) {
   );
 }
 
-/** What a page drawn under the chrome says about itself. */
-export type PageFacts = {
-  /** The page's own title, from its `page-title` hook. */
-  title: string | null;
-  /** Where the page's own back link goes, and what it calls it, when the page has one. */
-  back: { href: string; label: string } | null;
-};
-
-/**
- * Read the page's title and its own back link, for the chrome to show in their place. Only read:
- * the page is OpenBot's, rendered by React, and nothing here writes to it. The back link sits in the
- * bar `PageShell` draws above the scroller that holds the page's header.
- */
-export function readPageFacts(root: ParentNode): PageFacts {
-  const header = root.querySelector('[data-slot="page-header"]');
-  const title =
-    root.querySelector('[data-slot="page-title"]')?.textContent?.trim() || null;
-  const bar = header?.parentElement?.parentElement?.previousElementSibling;
-  const link = bar?.querySelector<HTMLAnchorElement>("a[href]");
-  const href = link?.getAttribute("href");
-  return {
-    title,
-    back: href ? { href, label: link?.textContent?.trim() ?? "" } : null,
-  };
-}
-
-function usePageFacts(root: HTMLElement | null): PageFacts {
-  const [facts, setFacts] = useState<PageFacts>({ title: null, back: null });
-  useEffect(() => {
-    if (!root) return;
-    const read = () =>
-      setFacts((before) => {
-        const now = readPageFacts(root);
-        return now.title === before.title &&
-          now.back?.href === before.back?.href &&
-          now.back?.label === before.back?.label
-          ? before
-          : now;
-      });
-    read();
-    const observer = new MutationObserver(read);
-    observer.observe(root, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-    });
-    return () => observer.disconnect();
-  }, [root]);
-  return facts;
-}
-
 /**
  * The chrome for a page opened over the app: a back disc on the left, the page's title in a glass
  * pill in the middle, and nothing on the right. No menu, no avatar and no tab bar, so a page reads
  * as somewhere you came to and go back from. Back goes where the page's own back link goes when it
  * has one (a Bot's page goes to Bots), back through history otherwise, and to Chat with neither.
  */
-export function PageHeader({ main }: { main: HTMLElement | null }) {
+export function PageHeader({ facts }: { facts: PageChromeFacts | null }) {
+  const bm = useUiLanguage() === "bm";
   const router = useRouter();
   const canGoBack = useCanGoBack();
-  const { title, back } = usePageFacts(main);
+  const title = facts?.title;
+  const back = facts?.back;
   return (
-    <header className="relative z-20 flex h-[72px] shrink-0 items-start gap-2 px-4 pt-3">
+    <header className="relative z-20 flex h-[72px] shrink-0 items-start gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
       <button
-        aria-label={back?.label ? `Back to ${back.label}` : "Back"}
+        aria-label={
+          back?.label
+            ? bm
+              ? `Kembali ke ${back.label}`
+              : `Back to ${back.label}`
+            : bm
+              ? "Kembali"
+              : "Back"
+        }
         className={DISC}
         onClick={() => {
           if (back) void router.navigate({ href: back.href });

@@ -5,9 +5,17 @@ import { PageSection } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import directory from "@/lib/connections/composio-directory.json";
-import type { ConnectionRow } from "@/lib/connections/rows";
+import {
+  type ConnectionRow,
+  nativeConnectionSummary,
+} from "@/lib/connections/rows";
 import { useManagePaths } from "@/lib/manage-paths";
 import type { CatalogueItem } from "@/lib/plugins/queries";
+import {
+  type UiLanguage,
+  uiLanguageTag,
+  useUiLanguage,
+} from "@/lib/ui-language";
 import { ConnectionTile } from "./connection-tile";
 import { ConnectorBrandLogo, connectorLogo } from "./connector-brand-logo";
 
@@ -59,6 +67,7 @@ const PAGE_SIZE = 24;
 export function unifiedEntries(
   rows: readonly ConnectionRow[],
   native: readonly CatalogueItem[],
+  language: UiLanguage = "en",
 ): Entry[] {
   const entries: Entry[] = rows.map((row) => ({
     id: row.key,
@@ -76,7 +85,7 @@ export function unifiedEntries(
     entries.push({
       id: item.key,
       title: item.title,
-      summary: item.summary,
+      summary: nativeConnectionSummary(item.summary, language),
       native: item,
       docsUrl: item.docsUrl,
     });
@@ -88,7 +97,10 @@ export function unifiedEntries(
     .map((e) => ({
       id: `catalogue:${e.slug}`,
       title: e.title,
-      summary: "Managed connector · setup required",
+      summary:
+        language === "bm"
+          ? "Penyambung terurus · perlu disediakan"
+          : "Managed connector · setup required",
       slug: e.slug,
       docsUrl: e.docsUrl,
     }));
@@ -123,13 +135,16 @@ export function DiscoverConnectors({
   ready: boolean;
   renderRow: (row: ConnectionRow) => ReactNode;
 }) {
+  const language = useUiLanguage();
+  const bm = language === "bm";
+  const tag = uiLanguageTag(language);
   const paths = useManagePaths();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
   const [filter, setFilter] = useState<"all" | "connected" | "setup">("all");
   const entries = useMemo(
-    () => unifiedEntries(ready ? rows : [], native),
-    [ready, rows, native],
+    () => unifiedEntries(ready ? rows : [], native, language),
+    [language, ready, rows, native],
   );
   const connected = entries.filter((e) => e.row?.state === "connected");
   const needle = search.trim().toLowerCase();
@@ -142,7 +157,17 @@ export function DiscoverConnectors({
           : !e.row ||
             e.row.state === "available" ||
             e.row.state === "needs_reconnect")) &&
-      [e.title, e.summary, e.slug ?? "", e.id]
+      [
+        e.title,
+        e.summary,
+        e.slug ?? "",
+        e.id,
+        e.slug
+          ? bm
+            ? "Managed connector · setup required"
+            : "Penyambung terurus · perlu disediakan"
+          : "",
+      ]
         .join(" ")
         .toLowerCase()
         .includes(needle),
@@ -156,16 +181,23 @@ export function DiscoverConnectors({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <fieldset
           className="flex flex-wrap gap-1 border-0 p-0"
-          aria-label="Connection filters"
+          aria-label={bm ? "Penapis sambungan" : "Connection filters"}
         >
           {(
             [
-              ["all", `All apps (${entries.length.toLocaleString()})`],
+              [
+                "all",
+                `${bm ? "Semua aplikasi" : "All apps"} (${entries.length.toLocaleString(tag)})`,
+              ],
               [
                 "connected",
-                ready ? `Connected (${connected.length})` : "Connected",
+                ready
+                  ? `${bm ? "Disambungkan" : "Connected"} (${connected.length.toLocaleString(tag)})`
+                  : bm
+                    ? "Disambungkan"
+                    : "Connected",
               ],
-              ["setup", "Needs setup"],
+              ["setup", bm ? "Perlu disediakan" : "Needs setup"],
             ] as const
           ).map(([key, label]) => (
             <Button
@@ -190,7 +222,7 @@ export function DiscoverConnectors({
             size="sm"
             render={<Link {...paths.plugins()} />}
           >
-            Manage integrations
+            {bm ? "Urus integrasi" : "Manage integrations"}
           </Button>
         )}
       </div>
@@ -198,8 +230,8 @@ export function DiscoverConnectors({
         <IconSearch className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           className="min-h-11 pl-9"
-          aria-label="Search connections"
-          placeholder="Search all apps…"
+          aria-label={bm ? "Cari sambungan" : "Search connections"}
+          placeholder={bm ? "Cari semua aplikasi…" : "Search all apps…"}
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
@@ -208,30 +240,37 @@ export function DiscoverConnectors({
         />
       </div>
       <p className="mt-2 text-xs text-muted-foreground" aria-live="polite">
-        {matches.length.toLocaleString()} results ·{" "}
-        {ready ? "Live account status" : "Account status unavailable"}. Provider
-        catalogue dated {directory.retrievedAt}; listed apps require setup.
+        {bm
+          ? `${matches.length.toLocaleString(tag)} hasil · ${ready ? "Status akaun semasa" : "Status akaun tidak tersedia"}. Katalog penyedia bertarikh ${directory.retrievedAt}; aplikasi dalam katalog perlu disediakan.`
+          : `${matches.length.toLocaleString(tag)} results · ${ready ? "Live account status" : "Account status unavailable"}. Provider catalogue dated ${directory.retrievedAt}; listed apps require setup.`}
       </p>
       {!configured || provider !== "composio" ? (
         <p className="text-xs text-muted-foreground">
-          Managed connector setup required for brokered apps.
+          {bm
+            ? "Sediakan penyambung terurus untuk aplikasi pihak ketiga."
+            : "Managed connector setup required for brokered apps."}
         </p>
       ) : (
         <p className="text-xs text-muted-foreground">
-          Broker key configured; live provider availability and account
-          authorization are checked during setup.
+          {bm
+            ? "Kunci perantara telah disediakan. Ketersediaan penyedia dan kebenaran akaun disemak semasa persediaan."
+            : "Broker key configured; live provider availability and account authorization are checked during setup."}
         </p>
       )}
       {matches.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted-foreground">
           {filter === "connected"
-            ? "No confirmed connected accounts match this filter."
-            : "No apps match this search."}
+            ? bm
+              ? "Tiada akaun yang disahkan tersambung sepadan dengan penapis ini."
+              : "No confirmed connected accounts match this filter."
+            : bm
+              ? "Tiada aplikasi sepadan dengan carian ini."
+              : "No apps match this search."}
         </p>
       ) : (
         <section
           className="mt-4 grid grid-cols-1 gap-3 @min-[36rem]:grid-cols-2"
-          aria-label="Connector catalogue"
+          aria-label={bm ? "Katalog penyambung" : "Connector catalogue"}
         >
           {matches
             .slice(activePage * PAGE_SIZE, (activePage + 1) * PAGE_SIZE)
@@ -253,7 +292,11 @@ export function DiscoverConnectors({
                   testId={`catalogue-${e.id}`}
                   title={e.title}
                   summary={
-                    e.native ? e.summary : "Available through managed apps"
+                    e.native
+                      ? e.summary
+                      : bm
+                        ? "Tersedia melalui penyambung terurus"
+                        : "Available through managed apps"
                   }
                   mark={
                     <ConnectorBrandLogo
@@ -269,10 +312,26 @@ export function DiscoverConnectors({
                   action={
                     <span className="flex items-center gap-2">
                       <span className="hidden @min-[52rem]:inline text-xs text-muted-foreground">
-                        {installed ? "Installed" : "Setup required"}
+                        {installed
+                          ? bm
+                            ? "Dipasang"
+                            : "Installed"
+                          : bm
+                            ? "Perlu disediakan"
+                            : "Setup required"}
                       </span>
                       <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">
-                        {setup ? (installed ? "Manage" : "Set up") : "Details"}
+                        {setup
+                          ? installed
+                            ? bm
+                              ? "Urus"
+                              : "Manage"
+                            : bm
+                              ? "Sediakan"
+                              : "Set up"
+                          : bm
+                            ? "Butiran"
+                            : "Details"}
                       </span>
                     </span>
                   }
@@ -290,10 +349,12 @@ export function DiscoverConnectors({
             disabled={activePage === 0}
             onClick={() => setPage(activePage - 1)}
           >
-            Previous
+            {bm ? "Sebelumnya" : "Previous"}
           </Button>
           <span className="text-xs">
-            Page {activePage + 1} of {pages}
+            {bm
+              ? `Halaman ${activePage + 1} daripada ${pages}`
+              : `Page ${activePage + 1} of ${pages}`}
           </span>
           <Button
             className="min-h-11"
@@ -302,7 +363,7 @@ export function DiscoverConnectors({
             disabled={activePage + 1 >= pages}
             onClick={() => setPage(activePage + 1)}
           >
-            Next
+            {bm ? "Seterusnya" : "Next"}
           </Button>
         </div>
       )}
@@ -312,7 +373,7 @@ export function DiscoverConnectors({
         target="_blank"
         rel="noreferrer"
       >
-        Provider catalogue source
+        {bm ? "Sumber katalog penyedia" : "Provider catalogue source"}
       </a>
     </PageSection>
   );

@@ -25,6 +25,7 @@ import {
   type NetworkReplayReport,
   networkReplayQueryOptions,
 } from "@/lib/enterprise/queries";
+import { useUiLanguage } from "@/lib/ui-language";
 
 /** What came back for one description, kept beside the words it came from. */
 export type WrittenAllowlist = NetworkAllowlistTranslation & { text: string };
@@ -39,13 +40,22 @@ export function DescribeAllowlist({
 }: {
   onWritten: (written: WrittenAllowlist) => void;
 }) {
+  const bm = useUiLanguage() === "bm";
   return (
     <DescribeField
-      action="Write list"
-      description="Say in a sentence where Bots may connect, and your model writes the list. A second reading that never sees your words says what becomes reachable."
+      action={bm ? "Jana senarai" : "Write list"}
+      description={
+        bm
+          ? "Nyatakan destinasi yang boleh disambungkan oleh Bot. Model menjana senarai, kemudian semakan berasingan menilai destinasi yang boleh dicapai berdasarkan senarai sahaja."
+          : "Say in a sentence where Bots may connect, and your model writes the list. A second reading that never sees your words says what becomes reachable."
+      }
       id="network-description-english"
-      label="Describe the allowlist"
-      placeholder="Only Salesforce and Google Workspace"
+      label={bm ? "Terangkan senarai dibenarkan" : "Describe the allowlist"}
+      placeholder={
+        bm
+          ? "Salesforce dan Google Workspace sahaja"
+          : "Only Salesforce and Google Workspace"
+      }
       write={async (described) => {
         const translation = await translateNetworkAllowlist(described);
         onWritten({ ...translation, text: described });
@@ -67,18 +77,29 @@ export function AllowlistReading({
   written: WrittenAllowlist;
   edited: boolean;
 }) {
+  const bm = useUiLanguage() === "bm";
   return (
     <ReadingStatus
       check={written.check}
       edited={
         edited
-          ? "You've changed the list since it was written. The check and the reading above are for the written list, not your edit."
+          ? bm
+            ? "Anda telah menyunting senarai yang dijana. Semakan dan penerangan di atas merujuk kepada senarai asal, bukan suntingan anda."
+            : "You've changed the list since it was written. The check and the reading above are for the written list, not your edit."
           : null
       }
       explanation={written.explanation}
-      failed="Some entries aren't valid, so OpenBot won't save the list."
-      heading="What becomes reachable"
-      passed="Every entry is valid. Bot computers can enforce this list."
+      failed={
+        bm
+          ? "Beberapa entri tidak sah, jadi OpenBot tidak akan menyimpan senarai."
+          : "Some entries aren't valid, so OpenBot won't save the list."
+      }
+      heading={bm ? "Destinasi yang boleh dicapai" : "What becomes reachable"}
+      passed={
+        bm
+          ? "Semua entri sah. Komputer Bot boleh menguatkuasakan senarai ini."
+          : "Every entry is valid. Bot computers can enforce this list."
+      }
       points={written.reachable}
       warning={written.warning}
     />
@@ -99,6 +120,7 @@ export function AllowlistPreview({
   /** The policy as the dialog holds it, or null when there is nothing to compare yet. */
   candidate: NetworkCandidate | null;
 }) {
+  const bm = useUiLanguage() === "bm";
   // Settled by its contents, so a new object holding the same list is not a new replay.
   const key = candidate ? JSON.stringify(candidate) : null;
   const [settledKey, setSettledKey] = useState(key);
@@ -135,7 +157,9 @@ export function AllowlistPreview({
       aria-live="polite"
       className="flex w-full min-w-0 flex-col gap-2 *:w-full"
     >
-      <FieldLabel id="network-preview">On recent page visits</FieldLabel>
+      <FieldLabel id="network-preview">
+        {bm ? "Lawatan halaman terkini" : "On recent page visits"}
+      </FieldLabel>
       {preview.error ? (
         <p className="text-destructive text-sm" role="alert">
           {preview.error.message}
@@ -144,52 +168,58 @@ export function AllowlistPreview({
         <ReplayAnswer report={preview.data} />
       )}
       <FieldDescription>
-        Only page visits are recorded. Connections a Bot's computer makes in
-        other ways, such as from its shell or a page's own requests, aren't
-        recorded, so they aren't counted here.
+        {bm
+          ? "Hanya lawatan halaman direkodkan. Sambungan lain daripada komputer Bot, seperti melalui shell atau permintaan daripada halaman itu sendiri, tidak direkodkan atau dikira di sini."
+          : "Only page visits are recorded. Connections a Bot's computer makes in other ways, such as from its shell or a page's own requests, aren't recorded, so they aren't counted here."}
       </FieldDescription>
     </fieldset>
   );
 }
 
 function ReplayAnswer({ report }: { report: NetworkReplayReport }) {
+  const bm = useUiLanguage() === "bm";
   if (report.scanned === 0)
     return (
       <FieldDescription>
-        No page visits recorded yet. You'll see what this list blocks once Bots
-        have opened pages.
+        {bm
+          ? "Belum ada lawatan halaman direkodkan. Kesan sekatan senarai ini akan dipaparkan selepas Bot membuka halaman."
+          : "No page visits recorded yet. You'll see what this list blocks once Bots have opened pages."}
       </FieldDescription>
     );
   if (report.covered === 0)
     return (
       <FieldDescription>
-        None of the last {report.scanned} page visits were by Bots this policy
-        applies to.
+        {bm
+          ? `Tiada daripada ${report.scanned} lawatan halaman terakhir dibuat oleh Bot yang tertakluk pada polisi ini.`
+          : `None of the last ${report.scanned} page visits were by Bots this policy applies to.`}
       </FieldDescription>
     );
   const blocked = report.hosts.filter((host) => host.change === "block");
   const allowed = report.hosts.filter((host) => host.change === "allow");
   return (
     <div className="flex flex-col gap-3">
-      <FieldDescription>{replayWords(report)}</FieldDescription>
+      <FieldDescription>{replayWords(report, bm)}</FieldDescription>
       {report.hosts.length > 0 ? (
         <div>
           <HostRows hosts={[...blocked, ...allowed]} />
           {report.sites > report.hosts.length ? (
             <p className="mt-2 text-muted-foreground text-xs">
-              Showing the {report.hosts.length} sites with the most visits, of{" "}
-              {report.sites}.
+              {bm
+                ? `Memaparkan ${report.hosts.length} daripada ${report.sites} laman dengan lawatan terbanyak.`
+                : `Showing the ${report.hosts.length} sites with the most visits, of ${report.sites}.`}
             </p>
           ) : null}
         </div>
       ) : null}
       {report.undecided > 0 ? (
         <FieldDescription>
-          {report.undecided === 1
-            ? "1 visit went to a site only an IP range could allow."
-            : `${report.undecided} visits went to sites only an IP range could allow.`}{" "}
-          The computer decides those by address when it connects, so they aren't
-          counted.
+          {bm
+            ? `${report.undecided} lawatan hanya boleh dibenarkan berdasarkan julat IP. Komputer menilainya mengikut alamat semasa menyambung, jadi lawatan tersebut tidak dikira di sini.`
+            : `${
+                report.undecided === 1
+                  ? "1 visit went to a site only an IP range could allow."
+                  : `${report.undecided} visits went to sites only an IP range could allow.`
+              } The computer decides those by address when it connects, so they aren't counted.`}
         </FieldDescription>
       ) : null}
     </div>
@@ -201,7 +231,21 @@ function visits(count: number): string {
 }
 
 /** The headline: of the visits this policy covers, what it would block and let through. */
-function replayWords(report: NetworkReplayReport): string {
+function replayWords(report: NetworkReplayReport, bm: boolean): string {
+  if (bm) {
+    const base = `Daripada ${report.covered} lawatan terakhir oleh Bot yang tertakluk pada polisi ini,`;
+    const changes = [
+      report.wouldBlock > 0
+        ? `menyekat ${report.wouldBlock} lawatan yang kini dibenarkan`
+        : "",
+      report.wouldAllow > 0
+        ? `membenarkan ${report.wouldAllow} lawatan yang kini disekat`
+        : "",
+    ].filter(Boolean);
+    return changes.length
+      ? `${base} senarai ini akan ${changes.join(" dan ")}.`
+      : `${base} tiada perubahan. Senarai ini masih boleh menyekat halaman yang belum dibuka oleh Bot.`;
+  }
   const of = `Of the last ${visits(report.covered)} by Bots this policy applies to,`;
   if (report.wouldBlock === 0 && report.wouldAllow === 0)
     return `${of} this list changes none. It may still block pages Bots haven't opened yet.`;
@@ -216,6 +260,10 @@ function replayWords(report: NetworkReplayReport): string {
   return `${of} this list ${[block, allow].filter(Boolean).join(" and ")}.`;
 }
 
+const WHEN_BM = new Intl.DateTimeFormat("ms-MY", {
+  month: "short",
+  day: "numeric",
+});
 const WHEN = new Intl.DateTimeFormat(undefined, {
   month: "short",
   day: "numeric",
@@ -223,6 +271,7 @@ const WHEN = new Intl.DateTimeFormat(undefined, {
 
 /** One row per site, the verdict on the right in the Decision column's colours. */
 function HostRows({ hosts }: { hosts: NetworkReplayHost[] }) {
+  const bm = useUiLanguage() === "bm";
   const nameFor = useBotNames();
   return (
     <PageRows>
@@ -232,12 +281,22 @@ function HostRows({ hosts }: { hosts: NetworkReplayHost[] }) {
         const by =
           others.length === 0
             ? first
-            : `${first} and ${others.length} more ${others.length === 1 ? "Bot" : "Bots"}`;
+            : bm
+              ? `${first} dan ${others.length} Bot lain`
+              : `${first} and ${others.length} more ${others.length === 1 ? "Bot" : "Bots"}`;
         return (
           <div key={`${host.change} ${host.host}`}>
             <Item size="sm">
               <ItemMedia
-                aria-label={block ? "Would block" : "Would allow"}
+                aria-label={
+                  block
+                    ? bm
+                      ? "Akan menyekat"
+                      : "Would block"
+                    : bm
+                      ? "Akan membenarkan"
+                      : "Would allow"
+                }
                 className="translate-y-0.5 self-start"
                 role="img"
                 variant="icon"
@@ -247,9 +306,9 @@ function HostRows({ hosts }: { hosts: NetworkReplayHost[] }) {
               <ItemContent className="min-w-0">
                 <ItemTitle className="break-all">{host.host}</ItemTitle>
                 <ItemDescription>
-                  {visits(host.visits)}
-                  {by ? ` by ${by}` : ""} · last on{" "}
-                  {WHEN.format(new Date(host.lastVisit))}
+                  {bm
+                    ? `${host.visits} lawatan${by ? ` oleh ${by}` : ""} · terakhir pada ${WHEN_BM.format(new Date(host.lastVisit))}`
+                    : `${visits(host.visits)}${by ? ` by ${by}` : ""} · last on ${WHEN.format(new Date(host.lastVisit))}`}
                 </ItemDescription>
               </ItemContent>
               <ItemActions className="self-start">
@@ -260,7 +319,13 @@ function HostRows({ hosts }: { hosts: NetworkReplayHost[] }) {
                       : "font-medium text-emerald-600 text-sm dark:text-emerald-400"
                   }
                 >
-                  {block ? "Would block" : "Would allow"}
+                  {block
+                    ? bm
+                      ? "Akan menyekat"
+                      : "Would block"
+                    : bm
+                      ? "Akan membenarkan"
+                      : "Would allow"}
                 </span>
               </ItemActions>
             </Item>

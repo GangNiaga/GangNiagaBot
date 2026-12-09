@@ -29,6 +29,7 @@ import {
   credentialListQueryOptions,
 } from "@/lib/credentials/queries";
 import { useManagePaths } from "@/lib/manage-paths";
+import { useUiLanguage } from "@/lib/ui-language";
 
 /** Without `items` the trigger draws the raw value, so the type read "model" in lower case. */
 const KIND_LABEL = { model: "Model", connector: "Connector" } as const;
@@ -42,9 +43,17 @@ const KIND_LABEL = { model: "Model", connector: "Connector" } as const;
  * room, a back button and a URL that can be linked to, as Linear does for its API keys.
  */
 export function NewCredentialPage() {
+  const bm = useUiLanguage() === "bm";
   const paths = useManagePaths();
+  const kindLabels = bm
+    ? { model: "Model", connector: "Penyambung" }
+    : KIND_LABEL;
   const back = {
-    label: paths.credentialsLabel,
+    label: bm
+      ? paths.edition === "personal"
+        ? "Kunci"
+        : "Kelayakan"
+      : paths.credentialsLabel,
     linkProps: paths.credentials(),
   };
   const navigate = useNavigate();
@@ -71,8 +80,12 @@ export function NewCredentialPage() {
   return (
     <PageShell
       backButton={back}
-      description={`Save a credential for ${paths.deploymentName}. You won’t be able to view the secret after saving it.`}
-      title="Add credential"
+      description={
+        bm
+          ? `Simpan kelayakan untuk ${paths.deploymentName}. Rahsia tidak boleh dilihat selepas disimpan.`
+          : `Save a credential for ${paths.deploymentName}. You won’t be able to view the secret after saving it.`
+      }
+      title={bm ? "Tambah kelayakan" : "Add credential"}
     >
       <form
         noValidate
@@ -88,7 +101,7 @@ export function NewCredentialPage() {
                 render={(props) => <Link {...props} {...paths.credentials()} />}
                 variant="outline"
               >
-                Cancel
+                {bm ? "Batal" : "Cancel"}
               </Button>
               <form.Subscribe
                 selector={(state) => [state.canSubmit, state.isSubmitting]}
@@ -101,8 +114,12 @@ export function NewCredentialPage() {
                     type="submit"
                   >
                     {isSubmitting || createCredential.isPending
-                      ? "Saving…"
-                      : "Save credential"}
+                      ? bm
+                        ? "Menyimpan…"
+                        : "Saving…"
+                      : bm
+                        ? "Simpan kelayakan"
+                        : "Save credential"}
                   </Button>
                 )}
               </form.Subscribe>
@@ -116,12 +133,16 @@ export function NewCredentialPage() {
                   field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field data-invalid={isInvalid}>
-                    <FieldLabel htmlFor={field.name}>Type</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>
+                      {bm ? "Jenis" : "Type"}
+                    </FieldLabel>
                     <FieldDescription>
-                      A model provider's key, or one a connector signs in with.
+                      {bm
+                        ? "Kunci penyedia model atau kunci yang digunakan penyambung untuk log masuk."
+                        : "A model provider's key, or one a connector signs in with."}
                     </FieldDescription>
                     <Select
-                      items={KIND_LABEL}
+                      items={kindLabels}
                       onValueChange={(value) =>
                         field.handleChange(value as "model" | "connector")
                       }
@@ -137,7 +158,9 @@ export function NewCredentialPage() {
                       <SelectContent>
                         <SelectGroup>
                           <SelectItem value="model">Model</SelectItem>
-                          <SelectItem value="connector">Connector</SelectItem>
+                          <SelectItem value="connector">
+                            {kindLabels.connector}
+                          </SelectItem>
                         </SelectGroup>
                       </SelectContent>
                     </Select>
@@ -154,7 +177,9 @@ export function NewCredentialPage() {
                   field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field data-invalid={isInvalid}>
-                    <FieldLabel htmlFor={field.name}>Provider</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>
+                      {bm ? "Penyedia" : "Provider"}
+                    </FieldLabel>
                     <Input
                       aria-invalid={isInvalid}
                       id={field.name}
@@ -179,9 +204,13 @@ export function NewCredentialPage() {
                   field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field data-invalid={isInvalid}>
-                    <FieldLabel htmlFor={field.name}>Key ID</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>
+                      {bm ? "ID kunci" : "Key ID"}
+                    </FieldLabel>
                     <FieldDescription>
-                      Tells this key apart from others for the same provider.
+                      {bm
+                        ? "Membezakan kunci ini daripada kunci lain bagi penyedia yang sama."
+                        : "Tells this key apart from others for the same provider."}
                     </FieldDescription>
                     <Input
                       aria-invalid={isInvalid}
@@ -207,7 +236,9 @@ export function NewCredentialPage() {
                   field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field data-invalid={isInvalid}>
-                    <FieldLabel htmlFor={field.name}>Secret</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>
+                      {bm ? "Rahsia" : "Secret"}
+                    </FieldLabel>
                     <Input
                       aria-invalid={isInvalid}
                       autoComplete="off"
@@ -247,15 +278,18 @@ export function NewCredentialPage() {
             {([kind, provider, keyId]) =>
               liveCredentialFor(credentials.data, kind, provider, keyId) ? (
                 <p className="mt-5 text-amber-600 text-sm dark:text-amber-500">
-                  This key already has an active credential. Saving replaces it
-                  and revokes the old one.
+                  {bm
+                    ? "Kunci ini sudah mempunyai kelayakan aktif. Menyimpan akan menggantikan dan menarik balik kelayakan lama."
+                    : "This key already has an active credential. Saving replaces it and revokes the old one."}
                 </p>
               ) : null
             }
           </form.Subscribe>
           {createCredential.error ? (
             <p className="mt-5 text-destructive text-sm" role="alert">
-              Couldn't save the credential. Try again.
+              {bm
+                ? "Kelayakan tidak dapat disimpan. Cuba lagi."
+                : "Couldn't save the credential. Try again."}
             </p>
           ) : null}
         </PageCard>

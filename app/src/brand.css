@@ -13,8 +13,8 @@
   --brand-orange: #ff7a00;
   --brand-link: #a94700;
   --brand-link-foreground: #ffffff;
-  --font-heading: "Schibsted Grotesk", "Inter Variable", sans-serif;
-  --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Departure Mono", ui-monospace, monospace;
+  --font-sans: "Departure Mono", ui-monospace, monospace;
   --font-mono: "Departure Mono", ui-monospace, monospace;
   --background: #f5f5f5;
   --foreground: #0a0a0a;
@@ -126,10 +126,19 @@
   --opendots-tag-ink: var(--brand-link);
   --opendots-crumb: var(--muted-foreground);
   --opendots-crumb-ink: var(--foreground);
+  --opendots-dot-ink: var(--foreground);
+  --opendots-new-chat-ink: var(--brand-link);
+  --opendots-icon: var(--muted-foreground);
+  --opendots-rail-icon: var(--muted-foreground);
+  --opendots-toggle-ink: var(--muted-foreground);
+  --opendots-pause-ink: var(--muted-foreground);
+  --opendots-menu-ink: var(--foreground);
   --opendots-composer-line: var(--input);
   --opendots-composer-focus: var(--ring);
 
   --openmuse-accent: var(--brand-link);
+  --openmuse-blue-dot: var(--brand-link);
+  --openmuse-blue-ring: var(--accent);
   --openmuse-blue: var(--accent);
   --openmuse-sky: var(--accent);
   --openmuse-green: var(--muted);
@@ -218,7 +227,8 @@
 .gangniaga-home-brand {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  flex-shrink: 0;
+  overflow: clip;
   width: 100%;
   max-width: 42rem;
   margin-bottom: 2rem;
@@ -232,6 +242,28 @@
   background-size: 24px 24px;
   color: var(--foreground);
   box-shadow: none;
+}
+
+/* Native form tokens default to 15px here. Prevent mobile focus zoom on GANGNIAGA forms. */
+@media (max-width: 767px) {
+  :root[data-brand="gangniaga"]
+    :is(
+      :is([data-slot="input"], [data-slot="input-group-control"]):is(
+        input:not([type]),
+        input:is(
+          [type="text"],
+          [type="search"],
+          [type="email"],
+          [type="url"],
+          [type="tel"],
+          [type="password"],
+          [type="number"]
+        )
+      ),
+      textarea[data-slot="textarea"]
+    ) {
+    font-size: max(16px, 1rem);
+  }
 }
 
 .gangniaga-home-brand-top {
@@ -521,11 +553,33 @@
 :root[data-brand="gangniaga"],
 :root[data-brand="gangniaga"][data-skin] {
   --niaga-display-font: "Departure Mono", ui-monospace, monospace;
+  --font-sans: "Departure Mono", ui-monospace, monospace;
+  --font-mono: "Departure Mono", ui-monospace, monospace;
+  --font-heading: "Departure Mono", ui-monospace, monospace;
   --niaga-grid-line: color-mix(in srgb, var(--foreground) 8%, transparent);
   --niaga-pixel-radius: 2px;
   --empty-pattern: url("./assets/patterns/dot-matrix.svg");
 }
-:root[data-brand="gangniaga"] :where(.niaga-cta, [data-slot="button"][data-variant="default"]) {
+/* The GANGNIAGA typography contract applies to its skins, not other tenants. */
+:root[data-brand="gangniaga"] {
+  --niaga-a2ui-font: "Departure Mono", ui-monospace, monospace;
+}
+:root[data-brand="gangniaga"] body {
+  line-height: 1.6;
+}
+/* Keep the scoped face even where a library ships an unlayered stylesheet. */
+:root[data-brand="gangniaga"] *,
+:root[data-brand="gangniaga"] *::before,
+:root[data-brand="gangniaga"] *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: The scoped brand font must override unlayered library styles. */
+  font-family: "Departure Mono", ui-monospace, monospace !important;
+}
+:root[data-brand="gangniaga"] :where(h1, h2, h3) {
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+}
+:root[data-brand="gangniaga"]
+  :where(a, button, [data-slot="button"], [data-sidebar="menu-button"]) {
   transition:
     color 0.2s ease,
     background-color 0.2s ease,
@@ -534,12 +588,19 @@
     transform 0.2s ease,
     box-shadow 0.2s ease;
 }
-:root[data-brand="gangniaga"] :where(.niaga-cta, [data-slot="button"][data-variant="default"]):hover {
+:root[data-brand="gangniaga"]
+  :where(a, button, [data-slot="button"], [data-sidebar="menu-button"]):hover {
   filter: brightness(1.2);
   transform: translateY(-1px);
 }
 @media (prefers-reduced-motion: reduce) {
-  :root[data-brand="gangniaga"] :where(.niaga-cta, [data-slot="button"][data-variant="default"]):hover {
+  :root[data-brand="gangniaga"]
+    :where(
+      a,
+      button,
+      [data-slot="button"],
+      [data-sidebar="menu-button"]
+    ):hover {
     transform: none;
   }
 }
@@ -630,17 +691,98 @@
   font-size: 12px;
 }
 .niaga-sign-surface {
-  background-color: var(--background);
+  display: grid;
+  min-height: 100dvh;
+  align-content: start;
+  padding: clamp(2rem, 9vw, 7rem) clamp(1.25rem, 7vw, 7rem);
+  background: var(--background);
+  color: var(--foreground);
 }
-.niaga-sign-surface .gangniaga-lockup .gangniaga-wordmark {
-  width: 10rem;
+.niaga-sign-form {
+  inline-size: min(100%, 27rem);
 }
-.niaga-sign-surface .niaga-sign-about {
-  margin-top: 1.25rem;
-  font-size: 12px;
+.niaga-sign-brand {
+  display: flex;
+  align-items: center;
+  margin-block-end: clamp(2rem, 5vw, 3.5rem);
+}
+.niaga-sign-brand .gangniaga-wordmark {
+  width: clamp(8.25rem, 26vw, 11rem);
+}
+.niaga-sign-title {
+  position: relative;
+  margin: 0;
+  max-inline-size: 13ch;
+  padding-block-start: 1.35rem;
+  font-size: clamp(1.65rem, 4.6vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+.niaga-sign-title::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 2rem;
+  block-size: 3px;
+  background: var(--brand-orange);
+}
+.niaga-sign-copy {
+  margin-block-start: 0.65rem;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+.niaga-sign-form .niaga-sign-provider {
+  min-block-size: 3rem;
+  white-space: normal;
+  /* The colored Google mark stays on white in both application themes. */
+  background: #fff;
+  color: #1f1f1f;
+  border-color: #747775;
+}
+.niaga-sign-form .niaga-sign-provider:hover {
+  background: #fff;
+  color: #1f1f1f;
+  border-color: var(--ring);
+}
+.niaga-sign-footer {
+  margin-block-start: 1rem;
+  border-block-start: 1px solid var(--border);
+}
+.niaga-sign-form .niaga-sign-about {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 3rem;
   color: var(--brand-link);
+  font-size: 0.85rem;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.niaga-sign-form .niaga-sign-provider:focus-visible,
+.niaga-sign-form .niaga-sign-about:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+}
+@media (min-width: 52rem) {
+  .niaga-sign-surface {
+    position: relative;
+    isolation: isolate;
+    align-content: center;
+    padding-inline-start: clamp(3.5rem, 12vw, 13rem);
+    padding-inline-end: 42%;
+  }
+  .niaga-sign-surface::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 auto;
+    inline-size: 38%;
+    pointer-events: none;
+    z-index: -1;
+    background:
+      url("./assets/brand/pixel/pattern.svg") right top / 340px auto repeat;
+    opacity: var(--empty-pattern-opacity);
+  }
 }
 .niaga-grid-surface {
   background-image:
@@ -653,12 +795,12 @@
   background: var(--background);
   color: var(--foreground);
 }
+/* biome-ignore lint/style/noDescendingSpecificity: Scroll spacing is independent of the earlier universal font rule. */
 .niaga-landing * {
   scroll-margin-top: 1rem;
 }
 .niaga-landing a:focus-visible,
-.niaga-dashboard-gang a:focus-visible,
-.niaga-sign-about:focus-visible {
+.niaga-dashboard-gang a:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 4px;
 }
@@ -690,6 +832,12 @@
   align-items: center;
   gap: 1.5rem;
   font-size: 13px;
+}
+.niaga-landing-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding-inline: 6px;
 }
 .niaga-landing-nav a:hover {
   color: var(--brand-link);
@@ -751,7 +899,7 @@
 :root[data-brand="gangniaga"] .niaga-display {
   font-family: var(--niaga-display-font);
   font-weight: 600;
-  font-size: clamp(27px, 5vw, 66px);
+  font-size: clamp(1.75rem, 1.1rem + 3.6vw, 4.125rem);
   line-height: 1.25;
   letter-spacing: -0.035em;
   margin: 20px 0 24px;
@@ -800,11 +948,13 @@
 }
 .niaga-demo-note {
   margin-top: 12px;
-  font-family: "Inter Variable", Inter, sans-serif;
+  font-family: var(--niaga-display-font);
   font-size: 12px;
   color: var(--muted-foreground);
 }
 .niaga-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
   padding: 56px clamp(16px, 5vw, 60px);
   border-bottom: 1px solid var(--border);
   max-width: 1320px;
@@ -928,6 +1078,21 @@
     padding-top: 12px;
   }
 }
+@media (pointer: coarse) {
+  .niaga-landing-nav a,
+  .niaga-landing-header > a,
+  .niaga-landing [data-slot="button"],
+  .niaga-skip:focus {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .niaga-landing-header > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
 @media (max-width: 600px) {
   .niaga-landing-header {
     padding: 12px 16px;
@@ -946,8 +1111,8 @@
     padding-top: 12px;
     margin-top: 10px;
   }
-  .niaga-landing-header .gangniaga-wordmark {
-    width: 72px;
+  .niaga-landing-header [data-slot="brand-wordmark"] {
+    display: none;
   }
   .niaga-hero {
     padding: 56px 16px 40px;

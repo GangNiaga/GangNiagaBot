@@ -199,7 +199,9 @@ export function StudioLauncher({
           />
           <input
             aria-label="Browser address"
-            className="h-11 w-full min-w-0 bg-transparent text-sm outline-none"
+            id="studio-browser-address"
+            name="studio-browser-address"
+            className="h-11 w-full min-w-0 bg-transparent text-[16px] outline-none md:text-sm"
             autoComplete="off"
             spellCheck={false}
             placeholder="Search files or enter a URL"

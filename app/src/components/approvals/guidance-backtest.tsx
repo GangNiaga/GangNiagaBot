@@ -11,25 +11,56 @@ import type {
   GuidanceBacktestPreview,
   GuidanceBacktestRow,
 } from "@/lib/reviewer-guidance/queries";
+import { type UiLanguage, useUiLanguage } from "@/lib/ui-language";
 import { mediaOf } from "./describe-rules";
 
 const plural = (count: number, one: string, many = `${one}s`) =>
   `${count} ${count === 1 ? one : many}`;
 
 /** "Agreed with your people on 18 of 22." */
-export function agreementHeadline(report: GuidanceBacktest): string {
+export function agreementHeadline(
+  report: GuidanceBacktest,
+  language: UiLanguage = "en",
+): string {
+  if (language === "bm")
+    return report.reviewed === 0
+      ? "Penyemak tidak dapat menilai mana-mana permintaan."
+      : `Sepadan dengan keputusan pengguna bagi ${report.agreed} daripada ${report.reviewed} permintaan.`;
   if (report.reviewed === 0)
     return "The reviewer couldn't answer for any of them.";
   return `Agreed with your people on ${report.agreed} of ${report.reviewed}.`;
 }
 
 /** The two ways it disagreed, kept apart: letting through what was denied costs more than asking. */
-export function disagreementLine(report: GuidanceBacktest): string {
+export function disagreementLine(
+  report: GuidanceBacktest,
+  language: UiLanguage = "en",
+): string {
+  if (language === "bm")
+    return `Akan membenarkan ${report.letThroughDenied} permintaan yang ditolak oleh pengguna dan meminta kelulusan bagi ${report.askedAllowed} yang sudah dibenarkan.`;
   return `Would have let through ${report.letThroughDenied} your people denied, and asked about ${report.askedAllowed} they allowed.`;
 }
 
 /** What was replayed and what the reviewer had to go on. */
-export function replayedWords(report: GuidanceBacktest): string {
+export function replayedWords(
+  report: GuidanceBacktest,
+  language: UiLanguage = "en",
+): string {
+  if (language === "bm")
+    return [
+      `Ujian semula meliputi ${report.sample} permintaan terakhir yang diputuskan oleh pengguna. Penyemak membaca mesej pengguna dalam perbualan dan tindakan berkaitan, seperti dalam penggunaan sebenar.`,
+      report.withoutRequest > 0
+        ? `${report.withoutRequest} tiada mesej pengguna, jadi penilaian hanya berdasarkan tindakan.`
+        : null,
+      report.skippedSafety > 0
+        ? `${report.skippedSafety} lagi diputuskan oleh peraturan keselamatan terbina dalam, yang tidak diubah oleh panduan.`
+        : null,
+      report.unreviewed > 0
+        ? `Penyemak tidak dapat menilai ${report.unreviewed} permintaan.`
+        : null,
+    ]
+      .filter(Boolean)
+      .join(" ");
   return [
     `Replayed over the last ${plural(report.sample, "request")} your people decided. The reviewer reads each one as it would live: the person's words in that conversation, and the action.`,
     report.withoutRequest > 0
@@ -50,6 +81,18 @@ const ANSWERS: Record<GuidanceBacktestRow["person"], string> = {
   allow_once: "A person allowed it once.",
   allow_always: "A person always allowed it.",
   deny: "A person denied it.",
+};
+
+const ANSWERS_BM: Record<GuidanceBacktestRow["person"], string> = {
+  allow_once: "Pengguna membenarkan sekali.",
+  allow_always: "Pengguna membenarkan sentiasa.",
+  deny: "Pengguna menolak.",
+};
+const WOULD_BM: Record<GuidanceBacktestRow["would"], string> = {
+  proceed: "Akan membenarkan tindakan",
+  ask: "Akan meminta kelulusan",
+  hand_off: "Akan menyerahkan tugas",
+  unreviewed: "Tiada keputusan",
 };
 
 const WOULD: Record<GuidanceBacktestRow["would"], string> = {
@@ -87,14 +130,18 @@ function auditRowOf(row: GuidanceBacktestRow): AuditEvent {
   };
 }
 
-function replayRowOf(row: GuidanceBacktestRow): ReplayRow {
+function replayRowOf(
+  row: GuidanceBacktestRow,
+  language: UiLanguage,
+): ReplayRow {
+  const bm = language === "bm";
   return {
     id: row.id,
     event: auditRowOf(row),
-    media: mediaOf(row.toolRef),
-    verdict: WOULD[row.would],
+    media: mediaOf(row.toolRef, language),
+    verdict: (bm ? WOULD_BM : WOULD)[row.would],
     verdictClassName: COLOURS[row.outcome],
-    note: `${ANSWERS[row.person]} ${row.reason ? `The reviewer: “${row.reason}”` : ""}`.trim(),
+    note: `${(bm ? ANSWERS_BM : ANSWERS)[row.person]} ${row.reason ? `${bm ? "Penyemak:" : "The reviewer:"} “${row.reason}”` : ""}`.trim(),
   };
 }
 
@@ -114,6 +161,8 @@ export function GuidanceBacktestField({
   /** The guidance as it stands now. A replay of other words is not shown as this one's. */
   text: string;
 }) {
+  const language = useUiLanguage();
+  const bm = language === "bm";
   if (!preview) return null;
   const current = run.data && run.variables === text ? run.data : null;
   const stale = run.data && run.variables !== text;
@@ -124,18 +173,21 @@ export function GuidanceBacktestField({
   return (
     <div aria-live="polite" className="flex flex-col gap-3">
       <Field aria-labelledby="guidance-backtest">
-        <FieldLabel id="guidance-backtest">On recent decisions</FieldLabel>
+        <FieldLabel id="guidance-backtest">
+          {bm ? "Pada keputusan terkini" : "On recent decisions"}
+        </FieldLabel>
         {preview.calls === 0 ? (
           <FieldDescription>
-            No requests your people decided yet. You can test guidance once
-            they've answered some.
+            {bm
+              ? "Belum ada permintaan yang diputuskan oleh pengguna. Panduan boleh diuji selepas terdapat keputusan."
+              : "No requests your people decided yet. You can test guidance once they've answered some."}
           </FieldDescription>
         ) : (
           <>
             <FieldDescription>
-              Replays the reviewer with this guidance over the last{" "}
-              {plural(preview.calls, "request")} your people decided. That's{" "}
-              {plural(preview.calls, "model call")}, one for each.
+              {bm
+                ? `Uji panduan ini pada ${preview.calls} permintaan terakhir yang diputuskan oleh pengguna. Sebanyak ${preview.calls} panggilan model diperlukan, satu bagi setiap permintaan.`
+                : `Replays the reviewer with this guidance over the last ${plural(preview.calls, "request")} your people decided. That's ${plural(preview.calls, "model call")}, one for each.`}
             </FieldDescription>
             <div>
               <Button
@@ -146,8 +198,12 @@ export function GuidanceBacktestField({
                 variant="outline"
               >
                 {run.isPending
-                  ? "Testing…"
-                  : `Test on ${plural(preview.calls, "request")}`}
+                  ? bm
+                    ? "Menguji…"
+                    : "Testing…"
+                  : bm
+                    ? `Uji pada ${preview.calls} permintaan`
+                    : `Test on ${plural(preview.calls, "request")}`}
               </Button>
             </div>
           </>
@@ -159,23 +215,28 @@ export function GuidanceBacktestField({
         ) : null}
         {stale && !run.isPending ? (
           <p className="text-amber-600 text-sm dark:text-amber-500">
-            You've changed the guidance since it was tested. Test it again to
-            see what your edit changes.
+            {bm
+              ? "Panduan berubah selepas diuji. Uji semula untuk melihat kesan suntingan."
+              : "You've changed the guidance since it was tested. Test it again to see what your edit changes."}
           </p>
         ) : null}
       </Field>
       {current ? (
         <div className="flex flex-col gap-3" data-guidance-results>
           <div>
-            <p className="font-medium text-sm">{agreementHeadline(current)}</p>
-            <p className="mt-0.5 text-sm">{disagreementLine(current)}</p>
+            <p className="font-medium text-sm">
+              {agreementHeadline(current, language)}
+            </p>
+            <p className="mt-0.5 text-sm">
+              {disagreementLine(current, language)}
+            </p>
             <FieldDescription className="mt-1">
-              {replayedWords(current)}
+              {replayedWords(current, language)}
             </FieldDescription>
           </div>
           {current.rows.length > 0 ? (
             <ReplayRows
-              rows={current.rows.map(replayRowOf)}
+              rows={current.rows.map((row) => replayRowOf(row, language))}
               total={current.rows.length}
             />
           ) : null}

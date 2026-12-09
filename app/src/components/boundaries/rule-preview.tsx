@@ -1,6 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { DryRunChanges } from "@/components/boundaries/dry-run-changes";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { useAdminCopy } from "@/lib/admin-copy";
 import type { DryRunReport } from "@/lib/computers/queries";
 
 /**
@@ -15,32 +16,46 @@ export function RulePreview({
 }: {
   preview: UseQueryResult<DryRunReport>;
 }) {
+  const t = useAdminCopy();
   if (preview.isPending) return null;
   return (
     <Field aria-labelledby="rule-preview" aria-live="polite">
-      <FieldLabel id="rule-preview">On recent activity</FieldLabel>
+      <FieldLabel id="rule-preview">
+        {t("On recent activity", "Kesan pada aktiviti terkini")}
+      </FieldLabel>
       {preview.error ? (
         <p className="text-destructive text-sm" role="alert">
-          {preview.error.message}
+          {t(
+            preview.error.message,
+            "Peraturan gagal disemak terhadap aktiviti terkini.",
+          )}
         </p>
       ) : preview.data.scanned === 0 ? (
         <FieldDescription>
-          No recorded actions to test against yet. You'll see what this rule
-          stops once Bots have acted.
+          {t(
+            "No recorded actions to test against yet. You'll see what this rule stops once Bots have acted.",
+            "Belum ada tindakan direkodkan untuk semakan. Kesan peraturan ini akan dipaparkan selepas Bot bertindak.",
+          )}
         </FieldDescription>
       ) : (
         <div>
           <FieldDescription>
             {preview.data.wouldRefuse === 0
-              ? `Of the last ${preview.data.scanned} recorded actions, this rule would have stopped none. It may still stop future ones.`
-              : `Of the last ${preview.data.scanned} recorded actions, this rule would have stopped ${preview.data.wouldRefuse}.`}
+              ? t(
+                  `Of the last ${preview.data.scanned} recorded actions, this rule would have stopped none. It may still stop future ones.`,
+                  `Tiada daripada ${preview.data.scanned} tindakan terkini akan disekat. Tindakan pada masa hadapan masih boleh disekat.`,
+                )
+              : t(
+                  `Of the last ${preview.data.scanned} recorded actions, this rule would have stopped ${preview.data.wouldRefuse}.`,
+                  `${preview.data.wouldRefuse} daripada ${preview.data.scanned} tindakan terkini akan disekat.`,
+                )}
           </FieldDescription>
           <DryRunChanges
             changes={preview.data.changes.filter(
               (change) => change.would === "refused",
             )}
             total={preview.data.wouldRefuse}
-            verdict="Would stop"
+            verdict={t("Would stop", "Akan disekat")}
           />
         </div>
       )}

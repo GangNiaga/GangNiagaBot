@@ -90,7 +90,7 @@ export function PageHeader({
 }) {
   return (
     <header className="flex flex-col gap-2" data-slot="page-header">
-      <div className="flex flex-row items-center justify-between gap-4">
+      <div className="flex flex-row flex-wrap items-center justify-between gap-4">
         <h1
           className="font-semibold text-2xl tracking-tight"
           data-slot="page-title"
@@ -131,7 +131,7 @@ export function PageSection({
   return (
     <section className={cn("mt-12", className)}>
       {title ? (
-        <div className="flex min-h-8 flex-row items-center justify-between gap-4">
+        <div className="flex min-h-8 flex-row flex-wrap items-center justify-between gap-4">
           {/*
            * Close to body size and lighter than the page title, so the sections read as parts of
            * the page rather than as a second row of titles competing with it.

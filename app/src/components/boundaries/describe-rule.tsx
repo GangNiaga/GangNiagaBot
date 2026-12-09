@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
+import { useAdminCopy } from "@/lib/admin-copy";
 import { isComposing } from "@/lib/composing";
 import {
   type PolicyTranslation,
@@ -31,10 +32,11 @@ export function DescribeField({
   label: string;
   description: string;
   placeholder: string;
-  /** The button: "Write rule". It reads "Writing…" while the model answers. */
+  /** The button: t("Write rule", "Tulis peraturan"). It reads t("Writing…", "Sedang menulis…") while the model answers. */
   action: string;
   write: (text: string) => Promise<string | null>;
 }) {
+  const t = useAdminCopy();
   const [text, setText] = useState("");
   const [writing, setWriting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -82,7 +84,7 @@ export function DescribeField({
           type="button"
           variant="outline"
         >
-          {writing ? "Writing…" : action}
+          {writing ? t("Writing…", "Sedang menulis…") : action}
         </Button>
       </div>
       {problem ? (
@@ -107,17 +109,27 @@ export function DescribeRule({
 }: {
   onWritten: (written: WrittenRule) => void;
 }) {
+  const t = useAdminCopy();
   return (
     <DescribeField
-      action="Write rule"
-      description="Say in a sentence what no Bot may do, and your model writes the rule. A second reading that never sees your words says what the rule does."
+      action={t("Write rule", "Tulis peraturan")}
+      description={t(
+        "Say in a sentence what no Bot may do, and your model writes the rule. A second reading that never sees your words says what the rule does.",
+        "Terangkan tindakan yang dilarang dalam satu ayat. Model akan menulis peraturan, dan semakan berasingan akan menerangkan kesannya tanpa melihat huraian anda.",
+      )}
       id="rule-description-english"
-      label="Describe the rule"
-      placeholder="Bots may not visit social media sites"
+      label={t("Describe the rule", "Huraikan peraturan")}
+      placeholder={t(
+        "Bots may not visit social media sites",
+        "Bot tidak boleh membuka laman media sosial",
+      )}
       write={async (described) => {
         const translation = await translatePolicyRule(described);
         if (translation.effect === "allow")
-          return "That says what Bots may do. A rule here stops an action, so describe what no Bot may do.";
+          return t(
+            "That says what Bots may do. A rule here stops an action, so describe what no Bot may do.",
+            "Huraian ini menyatakan tindakan yang dibenarkan. Peraturan di sini menyekat tindakan, jadi nyatakan tindakan yang dilarang.",
+          );
         onWritten({ ...translation, text: described });
         return null;
       }}

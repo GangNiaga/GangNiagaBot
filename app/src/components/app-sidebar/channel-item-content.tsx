@@ -2,6 +2,8 @@ import { IconPinFilled } from "@tabler/icons-react";
 import { ChannelAvatar } from "@/components/channels/avatar";
 import type { MessageListEmphasis } from "@/lib/settings/message-list";
 
+import { useUiLanguage } from "@/lib/ui-language";
+
 /** Shared by live conversations and the appearance preference previews. */
 export function ChannelItemContent({
   participantIds,
@@ -26,6 +28,7 @@ export function ChannelItemContent({
   pinned?: boolean;
   revealing?: boolean;
 }) {
+  const bm = useUiLanguage() === "bm";
   const primaryText = `text-sm leading-5 tracking-[-1%] ${unread ? "font-semibold" : "font-medium"}`;
   const secondaryText = "text-[12px] leading-4 text-muted-foreground";
 
@@ -52,7 +55,7 @@ export function ChannelItemContent({
            */}
           {busy ? (
             <span className="shrink-0 whitespace-nowrap font-medium text-[12px] text-indigo-600 leading-4 dark:text-indigo-300">
-              Working
+              {bm ? "Sedang bekerja" : "Working"}
             </span>
           ) : (
             <span className="shrink-0 whitespace-nowrap text-[12px] leading-4 text-muted-foreground/70">

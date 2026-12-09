@@ -16,8 +16,10 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { act, cleanup, render, waitFor } from "@testing-library/react";
+import { PluginsListPage } from "@/components/manage/plugins-list-page";
 import { type PluginsPage, pluginKeys } from "@/lib/plugins/queries";
+import { setUiLanguage } from "@/lib/ui-language";
 import { Route as ConnectedAccountRoute } from "@/routes/_authed/_app/connections.$key";
 import { Route as AdminAppRoute } from "@/routes/_authed/admin/plugins/$key";
 import { Route as AdminToolRoute } from "@/routes/_authed/admin/plugins/$key_.tools.$tool";
@@ -41,7 +43,10 @@ import { Route as AdminToolRoute } from "@/routes/_authed/admin/plugins/$key_.to
  */
 
 beforeAll(() => GlobalRegistrator.register());
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  setUiLanguage("en");
+});
 afterAll(() => GlobalRegistrator.unregister());
 
 const APP_KEY = "slack";
@@ -138,7 +143,7 @@ function renderAdmin(client: QueryClient, at: string) {
   const pluginsRoute = createRoute({
     path: "/plugins/",
     getParentRoute: () => adminRoute,
-    component: () => null,
+    component: PluginsListPage,
   });
   const app = (AdminAppRoute as unknown as Updatable).update({
     id: "/plugins/$key",
@@ -187,7 +192,7 @@ function renderAccount(client: QueryClient) {
   const indexRoute = createRoute({
     path: "/",
     getParentRoute: () => connectionsRoute,
-    component: () => null,
+    component: PluginsListPage,
   });
   const account = (ConnectedAccountRoute as unknown as Updatable).update({
     id: "/$key",
@@ -282,4 +287,41 @@ test("a connected account's page says the plugin list failed, not that it is not
 
   expect(await view.findByRole("alert")).toBeTruthy();
   expect(view.queryByText("You don't connect this app yourself.")).toBeNull();
+});
+
+test("plugin list switches locale and never says an empty catalogue is connected", async () => {
+  const original = globalThis.fetch;
+  const writes: string[] = [];
+  globalThis.fetch = Object.assign(
+    async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+      if (init?.method && init.method !== "GET") writes.push(init.method);
+      const path = String(input).split("?")[0];
+      if (path === "/api/plugins") {
+        return Response.json({
+          catalogue: [],
+          servers: [],
+          skills: [],
+          composioConfigured: false,
+          authorizesPerAction: false,
+        });
+      }
+      return original(input, init);
+    },
+    { preconnect: original.preconnect },
+  );
+  try {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const view = renderAdmin(client, "/admin/plugins");
+    expect(await view.findByText("No catalogue available")).toBeTruthy();
+    expect(view.queryByText("All connected")).toBeNull();
+    act(() => setUiLanguage("bm"));
+    expect(await view.findByRole("heading", { name: "Pemalam" })).toBeTruthy();
+    expect(view.getByText("Katalog belum tersedia")).toBeTruthy();
+    expect(view.queryByText("Semua sudah disambungkan")).toBeNull();
+    expect(writes).toEqual([]);
+  } finally {
+    globalThis.fetch = original;
+  }
 });

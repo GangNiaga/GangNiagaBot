@@ -17,7 +17,7 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { cleanup, render, waitFor, within } from "@testing-library/react";
+import { act, cleanup, render, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { deploymentKeys } from "@/lib/deployment/queries";
 import { identityKeys } from "@/lib/identity/queries";
@@ -27,12 +27,16 @@ import {
   type PluginsPage,
   pluginKeys,
 } from "@/lib/plugins/queries";
+import { setUiLanguage } from "@/lib/ui-language";
 import { Route as ConnectionRoute } from "@/routes/_authed/_app/connections.$key";
 import { Route as ConnectionsRoute } from "@/routes/_authed/_app/connections.index";
 import { settleReactWork } from "./settle-react-work";
 
 beforeAll(() => GlobalRegistrator.register());
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  setUiLanguage("en");
+});
 afterAll(async () => {
   await settleReactWork();
   GlobalRegistrator.unregister();
@@ -132,6 +136,9 @@ beforeEach(() => {
         return Response.json({ ok: true });
       }
       if (path === "/api/plugins") return Response.json(page());
+      if (path === "/api/identity/links") return Response.json({ links: [] });
+      if (path === "/api/identity/providers")
+        return Response.json({ providers: { github: false, slack: false } });
       if (path === "/api/plugins/connections")
         return Response.json({
           connections: connected.map((serverId) => ({
@@ -357,4 +364,38 @@ test("the team edition's app under Connections is still only your account", asyn
   const { view } = draw("team", "/connections/notion");
   await view.findAllByText("Notion");
   expect(view.queryByText("Turned on")).toBeNull();
+});
+
+test("switching to BM relabels a real active Connections route and its existing notice", async () => {
+  const { view, history } = draw("team", "/connections?authorized=no-attempt");
+  const notion = await view.findByTestId("account-notion");
+  expect(within(notion).getByText("Connect")).toBeTruthy();
+  expect(
+    await view.findByText(/there's no authorization in progress/i),
+  ).toBeTruthy();
+  await waitFor(() =>
+    expect(history.location.search).not.toContain("authorized"),
+  );
+  act(() => setUiLanguage("bm"));
+  expect(await view.findByRole("heading", { name: "Sambungan" })).toBeTruthy();
+  expect(within(tile(view, "notion")).getByText("Notion")).toBeTruthy();
+  expect(within(tile(view, "notion")).getByText("Sambung")).toBeTruthy();
+  expect(
+    await view.findByText(/tiada permintaan kebenaran yang sedang berjalan/i),
+  ).toBeTruthy();
+  expect(view.queryByText(/there's no authorization in progress/i)).toBeNull();
+  expect(writes).toEqual([]);
+});
+
+test("a team connection detail keeps the vendor's name and translates states and actions", async () => {
+  setUiLanguage("bm");
+  servers = [server("notion"), server("google-drive")];
+  const { view } = draw("team", "/connections/google-drive");
+  expect(
+    await view.findByRole("heading", { name: "Google Drive" }),
+  ).toBeTruthy();
+  expect(await view.findByText("Belum disambungkan")).toBeTruthy();
+  expect(view.getByRole("button", { name: "Sambung" })).toBeTruthy();
+  expect(view.queryByRole("button", { name: "Connect" })).toBeNull();
+  expect(writes).toEqual([]);
 });

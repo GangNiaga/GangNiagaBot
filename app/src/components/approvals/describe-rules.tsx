@@ -1,3 +1,9 @@
+import { type UseQueryResult, useQuery } from "@tanstack/react-query";
+import type { AuditEvent } from "@/components/audit/audit-cells";
+import {
+  type ReplayRow,
+  ReplayRows,
+} from "@/components/boundaries/dry-run-changes";
 import {
   IconDeviceDesktop,
   IconFolder,
@@ -7,12 +13,6 @@ import {
   IconTrash,
   IconUsers,
 } from "@/components/edition/niaga-icons";
-import { type UseQueryResult, useQuery } from "@tanstack/react-query";
-import type { AuditEvent } from "@/components/audit/audit-cells";
-import {
-  type ReplayRow,
-  ReplayRows,
-} from "@/components/boundaries/dry-run-changes";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -23,6 +23,7 @@ import {
   FieldSet,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { botDisplayName } from "@/lib/agents/bot-display-name";
 import { type AgentProfile, agentListQueryOptions } from "@/lib/agents/queries";
 import type {
   ApprovalBacktest,
@@ -30,8 +31,10 @@ import type {
   BacktestChange,
 } from "@/lib/approval-rules/queries";
 import type { RuleRowProblem } from "@/lib/approval-rules/translate";
-import { type ApprovalRuleInput, BEHAVIOUR_LABELS } from "@/lib/approvals";
-import { LabelSelect } from "./rules";
+import type { ApprovalRuleInput } from "@/lib/approvals";
+import type { UiLanguage } from "@/lib/ui-language";
+import { useUiLanguage } from "@/lib/ui-language";
+import { behaviourLabels, LabelSelect } from "./rules";
 
 /** More than this is not one description's worth; the server refuses it too. */
 export const MAX_RULES = 8;
@@ -42,6 +45,12 @@ export const BLANK_RULE: ApprovalRuleInput = {
   scope: "*",
   botId: "*",
   behaviour: "ask",
+};
+
+const FIELD_COPY_BM = {
+  toolRef: "Alat atau aplikasi",
+  effect: "Jenis tindakan",
+  scope: "Sasaran",
 };
 
 const FIELDS: {
@@ -65,10 +74,14 @@ const FIELDS: {
 function botLabels(
   bots: readonly AgentProfile[] | undefined,
   current: string,
+  bm: boolean,
 ): Record<string, string> {
-  const labels: Record<string, string> = { "*": "Every Bot" };
-  for (const bot of bots ?? []) labels[bot.id] = bot.name;
-  if (!(current in labels)) labels[current] = current || "No Bot";
+  const labels: Record<string, string> = {
+    "*": bm ? "Semua Bot" : "Every Bot",
+  };
+  for (const bot of bots ?? []) labels[bot.id] = botDisplayName(bot);
+  if (!(current in labels))
+    labels[current] = current || (bm ? "Tiada Bot" : "No Bot");
   return labels;
 }
 
@@ -86,6 +99,8 @@ export function RuleRowsEditor({
   problems: RuleRowProblem[];
   onChange: (rules: ApprovalRuleInput[]) => void;
 }) {
+  const language = useUiLanguage();
+  const bm = language === "bm";
   const bots = useQuery(agentListQueryOptions());
   const set = (index: number, change: Partial<ApprovalRuleInput>) =>
     onChange(
@@ -93,9 +108,11 @@ export function RuleRowsEditor({
     );
   return (
     <Field>
-      <FieldLabel>Rules</FieldLabel>
+      <FieldLabel>{bm ? "Peraturan" : "Rules"}</FieldLabel>
       <FieldDescription>
-        Use * to match anything. Change any rule before you save.
+        {bm
+          ? "Gunakan * untuk memadankan apa-apa nilai. Sunting peraturan sebelum menyimpan."
+          : "Use * to match anything. Change any rule before you save."}
       </FieldDescription>
       <div className="flex flex-col gap-4">
         {rules.map((rule, index) => {
@@ -113,10 +130,12 @@ export function RuleRowsEditor({
               <FieldSet className="gap-3">
                 <div className="flex items-center justify-between gap-2">
                   <FieldLegend className="mb-0" variant="label">
-                    Rule {row}
+                    {bm ? "Peraturan" : "Rule"} {row}
                   </FieldLegend>
                   <Button
-                    aria-label={`Remove rule ${row}`}
+                    aria-label={
+                      bm ? `Buang peraturan ${row}` : `Remove rule ${row}`
+                    }
                     onClick={() =>
                       onChange(rules.filter((_, at) => at !== index))
                     }
@@ -138,7 +157,7 @@ export function RuleRowsEditor({
                         key={field.key}
                       >
                         <FieldLabel htmlFor={`${id}-${field.key}`}>
-                          {field.label}
+                          {bm ? FIELD_COPY_BM[field.key] : field.label}
                         </FieldLabel>
                         <Input
                           aria-invalid={problem ? true : undefined}
@@ -148,7 +167,11 @@ export function RuleRowsEditor({
                           onChange={(event) =>
                             set(index, { [field.key]: event.target.value })
                           }
-                          placeholder={field.placeholder}
+                          placeholder={
+                            bm && field.key === "scope"
+                              ? "*, aplikasi, laman"
+                              : field.placeholder
+                          }
                           spellCheck={false}
                           value={rule[field.key]}
                         />
@@ -162,7 +185,7 @@ export function RuleRowsEditor({
                     <FieldLabel htmlFor={`${id}-botId`}>Bot</FieldLabel>
                     <LabelSelect
                       id={`${id}-botId`}
-                      labels={botLabels(bots.data, rule.botId)}
+                      labels={botLabels(bots.data, rule.botId, bm)}
                       onChange={(botId) => set(index, { botId })}
                       value={rule.botId}
                     />
@@ -174,11 +197,11 @@ export function RuleRowsEditor({
                   </Field>
                   <Field>
                     <FieldLabel htmlFor={`${id}-behaviour`}>
-                      Behaviour
+                      {bm ? "Tindakan Bot" : "Behaviour"}
                     </FieldLabel>
                     <LabelSelect
                       id={`${id}-behaviour`}
-                      labels={BEHAVIOUR_LABELS}
+                      labels={behaviourLabels(language)}
                       onChange={(behaviour) => set(index, { behaviour })}
                       value={rule.behaviour}
                     />
@@ -198,7 +221,7 @@ export function RuleRowsEditor({
             variant="outline"
           >
             <IconPlus />
-            Add a rule
+            {bm ? "Tambah peraturan" : "Add a rule"}
           </Button>
         </div>
       ) : null}
@@ -213,7 +236,16 @@ const plural = (count: number, one: string, many = `${one}s`) =>
  * The backtest's answer in one sentence: "Would have changed 4 decisions: removes 4 asks, of which 1
  * a person had denied; adds 0 asks." Safety requirements and auto-review are never counted.
  */
-export function backtestHeadline(report: ApprovalBacktest): string {
+export function backtestHeadline(
+  report: ApprovalBacktest,
+  language: UiLanguage = "en",
+): string {
+  if (language === "bm") {
+    if (report.changed === 0) return "Tiada keputusan akan berubah.";
+    const removed = `menghapuskan ${report.removedAsks} permintaan${report.removedAsks > 0 ? `, termasuk ${report.removedDenied} yang pernah ditolak` : ""}`;
+    const moved = report.changed - report.removedAsks - report.addedAsks;
+    return `${report.changed} keputusan akan berubah: ${removed}; menambah ${report.addedAsks} permintaan.${moved > 0 ? ` Lagi ${moved} akan bertukar antara meminta kelulusan dan menyerahkan tugas.` : ""}`;
+  }
   if (report.changed === 0) return "Would have changed no decisions.";
   const removed =
     report.removedAsks > 0
@@ -232,7 +264,23 @@ export function backtestHeadline(report: ApprovalBacktest): string {
 export function replayWords(
   report: ApprovalBacktest,
   asksMore: boolean,
+  language: UiLanguage = "en",
 ): string {
+  if (language === "bm")
+    return [
+      `Ujian semula meliputi ${report.scanned} tindakan terakhir yang diperiksa oleh OpenBot.`,
+      report.matched === 0
+        ? "Tiada tindakan sepadan dengan peraturan ini."
+        : `${report.matched} tindakan sepadan dengan peraturan ini.`,
+      report.fixed > 0
+        ? `${report.fixed} diputuskan oleh syarat keselamatan, semakan automatik atau tugasan, dan tidak diubah oleh peraturan.`
+        : null,
+      asksMore
+        ? "Tindakan yang berjalan tanpa semakan tidak direkodkan, jadi permintaan baharu mungkin meliputi lebih banyak tindakan."
+        : null,
+    ]
+      .filter(Boolean)
+      .join(" ");
   return [
     `Replayed over the last ${plural(report.scanned, "action")} OpenBot checked.`,
     report.matched === 0
@@ -258,6 +306,21 @@ const ANSWERS: Record<NonNullable<BacktestChange["person"]>, string> = {
   handled: "A person did it themselves.",
   waiting: "Still waiting for a person.",
   withdrawn: "Withdrawn without an answer.",
+};
+
+const ANSWERS_BM: Record<NonNullable<BacktestChange["person"]>, string> = {
+  allow_once: "Pengguna membenarkan sekali.",
+  allow_conversation: "Pengguna membenarkan sepanjang perbualan itu.",
+  allow_always: "Pengguna membenarkan sentiasa.",
+  deny: "Pengguna menolak.",
+  handled: "Pengguna melakukannya sendiri.",
+  waiting: "Masih menunggu pengguna.",
+  withdrawn: "Ditarik balik tanpa jawapan.",
+};
+const WOULD_BM: Record<string, string> = {
+  allow: "Tidak akan meminta kelulusan",
+  ask: "Akan meminta kelulusan",
+  hand_off: "Akan menyerahkan tugas",
 };
 
 const WOULD: Record<string, string> = {
@@ -289,26 +352,51 @@ function auditRowOf(change: BacktestChange): AuditEvent {
 }
 
 /** Where an action acted, by its tool: an app, a computer, a folder, another Bot. */
-export function mediaOf(toolRef: string): ReplayRow["media"] {
+export function mediaOf(
+  toolRef: string,
+  language: UiLanguage = "en",
+): ReplayRow["media"] {
+  const bm = language === "bm";
   if (toolRef.startsWith("computer_"))
-    return { icon: <IconDeviceDesktop />, label: "Computer action" };
+    return {
+      icon: <IconDeviceDesktop />,
+      label: bm ? "Tindakan komputer" : "Computer action",
+    };
   if (toolRef.startsWith("host/"))
-    return { icon: <IconFolder />, label: "Folder on a computer" };
+    return {
+      icon: <IconFolder />,
+      label: bm ? "Folder pada komputer" : "Folder on a computer",
+    };
   if (toolRef.startsWith("bot/"))
-    return { icon: <IconUsers />, label: "Work handed to another Bot" };
+    return {
+      icon: <IconUsers />,
+      label: bm
+        ? "Tugas diserahkan kepada Bot lain"
+        : "Work handed to another Bot",
+    };
   if (toolRef.startsWith("openbot/"))
-    return { icon: <IconLock />, label: "Private information" };
-  return { icon: <IconPlug />, label: "App call" };
+    return {
+      icon: <IconLock />,
+      label: bm ? "Maklumat peribadi" : "Private information",
+    };
+  return { icon: <IconPlug />, label: bm ? "Panggilan aplikasi" : "App call" };
 }
 
-function replayRowOf(change: BacktestChange): ReplayRow {
-  const answer = change.person ? ANSWERS[change.person] : null;
+function replayRowOf(change: BacktestChange, language: UiLanguage): ReplayRow {
+  const bm = language === "bm";
+  const answer = change.person
+    ? (bm ? ANSWERS_BM : ANSWERS)[change.person]
+    : null;
   const fixed = change.change === "fixed";
   return {
     id: change.id,
     event: auditRowOf(change),
-    media: mediaOf(change.toolRef),
-    verdict: fixed ? "Unchanged" : (WOULD[change.would] ?? change.would),
+    media: mediaOf(change.toolRef, language),
+    verdict: fixed
+      ? bm
+        ? "Tidak berubah"
+        : "Unchanged"
+      : ((bm ? WOULD_BM : WOULD)[change.would] ?? change.would),
     verdictClassName: fixed
       ? "text-muted-foreground"
       : change.change === "removes_ask"
@@ -333,32 +421,39 @@ export function RulesBacktest({
   /** Whether a rule asks or hands off, which can reach actions the trail never recorded. */
   asksMore: boolean;
 }) {
+  const language = useUiLanguage();
+  const bm = language === "bm";
   if (preview.isPending) return null;
   return (
     <Field aria-labelledby="rules-backtest" aria-live="polite">
-      <FieldLabel id="rules-backtest">On recent activity</FieldLabel>
+      <FieldLabel id="rules-backtest">
+        {bm ? "Pada aktiviti terkini" : "On recent activity"}
+      </FieldLabel>
       {preview.error ? (
         <p className="text-destructive text-sm" role="alert">
           {preview.error.message}
         </p>
       ) : preview.data.report.scanned === 0 ? (
         <FieldDescription>
-          No checked actions to test against yet. You'll see what these rules
-          change once Bots have acted.
+          {bm
+            ? "Belum ada tindakan yang telah disemak untuk ujian. Kesan peraturan akan ditunjukkan selepas Bot bertindak."
+            : "No checked actions to test against yet. You'll see what these rules change once Bots have acted."}
         </FieldDescription>
       ) : (
         <div className="flex flex-col gap-3">
           <div>
             <p className="font-medium text-sm">
-              {backtestHeadline(preview.data.report)}
+              {backtestHeadline(preview.data.report, language)}
             </p>
             <FieldDescription className="mt-1">
-              {replayWords(preview.data.report, asksMore)}
+              {replayWords(preview.data.report, asksMore, language)}
             </FieldDescription>
           </div>
           {preview.data.report.changes.length > 0 ? (
             <ReplayRows
-              rows={preview.data.report.changes.map(replayRowOf)}
+              rows={preview.data.report.changes.map((change) =>
+                replayRowOf(change, language),
+              )}
               total={preview.data.report.changed + preview.data.report.fixed}
             />
           ) : null}

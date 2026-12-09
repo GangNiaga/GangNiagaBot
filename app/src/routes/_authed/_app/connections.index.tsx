@@ -76,6 +76,11 @@ import {
   pluginsProvider,
 } from "@/lib/plugins/queries";
 import { searchTextEntry } from "@/lib/search-text";
+import {
+  type UiLanguage,
+  uiLanguageTag,
+  useUiLanguage,
+} from "@/lib/ui-language";
 
 /**
  * The services a Bot reads as you.
@@ -227,12 +232,93 @@ export const PERSONAL_AUTHORIZATION_NOTICES: ReadonlyMap<string, string> =
     ],
   ]);
 
+const AUTHORIZATION_NOTICES_BM: ReadonlyMap<string, string> = new Map([
+  [
+    "no-broker",
+    "Sambungan aplikasi belum disediakan. Tiada apa-apa direkodkan. Minta pentadbir menyediakannya.",
+  ],
+  [
+    "not-supported",
+    "Aplikasi disambungkan sekali melalui butang Sambung pada halaman aplikasi, bukan dengan membenarkan setiap tindakan.",
+  ],
+  [
+    "missing-handle",
+    "Pautan tidak menyatakan kebenaran yang hendak diselesaikan. Tiada perubahan dibuat. Mula semula dari halaman aplikasi.",
+  ],
+  [
+    "no-attempt",
+    "Tiada permintaan kebenaran yang sedang berjalan. Ia mungkin sudah tamat tempoh atau bermula dalam sesi lain. Mula semula dari halaman aplikasi.",
+  ],
+  [
+    "vendor-unavailable",
+    "Aplikasi tidak memberi respons semasa pengesahan. Tiada apa-apa direkodkan. Cuba pautan itu semula sebentar lagi.",
+  ],
+  [
+    "not-your-authorization",
+    "Pautan tidak sepadan dengan permintaan kebenaran yang sedang berjalan. Tiada apa-apa direkodkan. Selesaikannya dalam tab asal atau mula semula dari halaman aplikasi.",
+  ],
+  [
+    "not-finished",
+    "Kebenaran belum selesai dan tidak direkodkan. Selesaikannya dalam aplikasi, kemudian buka pautan itu semula.",
+  ],
+  [
+    "authorization-failed",
+    "Aplikasi tidak dapat menyelesaikan kebenaran. Tiada apa-apa direkodkan. Mula semula dari halaman aplikasi.",
+  ],
+  [
+    "context-changed",
+    "Akaun aplikasi berubah semasa kebenaran sedang diproses. Tiada apa-apa direkodkan. Akses akaun lama telah ditarik balik. Mula semula dari halaman aplikasi.",
+  ],
+  [
+    "name-changed",
+    "Kemas kini telah mengubah cara OpenBot melog masuk ke aplikasi. Tiada apa-apa direkodkan. Tekan Sambung pada halaman aplikasi untuk mula semula.",
+  ],
+  [
+    "not-permitted",
+    "Akses atau tetapan aplikasi berubah semasa kebenaran sedang diproses. Akaun tidak dapat disambungkan lagi dan tiada apa-apa direkodkan. Hubungi pentadbir jika perlu.",
+  ],
+  [
+    "cancelled",
+    "Kebenaran dibatalkan semasa sedang diproses. Tiada apa-apa direkodkan dan akses telah ditarik balik.",
+  ],
+  [
+    "cancelled-left-live",
+    "Kebenaran dibatalkan dan tidak direkodkan, tetapi akses tidak dapat ditarik balik. Aplikasi mungkin masih membenarkan tindakan itu. Putuskan sambungan dari halaman aplikasi, sambung semula dan benarkan hanya tindakan yang diperlukan.",
+  ],
+  [
+    "not-recorded",
+    "Kebenaran tidak dapat direkodkan. Tiada apa-apa disimpan. Mula semula dari halaman aplikasi atau hubungi pentadbir jika masalah berterusan.",
+  ],
+]);
+
+const PERSONAL_AUTHORIZATION_NOTICES_BM: ReadonlyMap<string, string> = new Map([
+  [
+    "no-broker",
+    "Sambungan aplikasi belum disediakan. Tiada apa-apa direkodkan. Sediakan melalui Tetapan, kemudian Persediaan.",
+  ],
+  [
+    "not-permitted",
+    "Tetapan aplikasi berubah semasa kebenaran sedang diproses. Akaun tidak dapat disambungkan lagi dan tiada apa-apa direkodkan. Mula semula dari halaman aplikasi.",
+  ],
+  [
+    "not-recorded",
+    "Kebenaran tidak dapat direkodkan. Tiada apa-apa disimpan. Mula semula dari halaman aplikasi atau semak log OpenBot jika masalah berterusan.",
+  ],
+]);
+
 /** The sentence for a code the verifier sent back, or null for one this build does not know. */
 export function authorizationNoticeFor(
   authorized: string | undefined,
   edition: "team" | "personal" = "team",
+  language: UiLanguage = "en",
 ): string | null {
   if (!authorized) return null;
+  if (language === "bm") {
+    const team = keyedLookup(AUTHORIZATION_NOTICES_BM, authorized) ?? null;
+    return team !== null && edition === "personal"
+      ? (keyedLookup(PERSONAL_AUTHORIZATION_NOTICES_BM, authorized) ?? team)
+      : team;
+  }
   const team = keyedLookup(AUTHORIZATION_NOTICES, authorized) ?? null;
   if (team === null || edition !== "personal") return team;
   return keyedLookup(PERSONAL_AUTHORIZATION_NOTICES, authorized) ?? team;
@@ -260,6 +346,9 @@ function RouteComponent() {
 }
 
 function ConnectionsPage() {
+  const language = useUiLanguage();
+  const bm = language === "bm";
+  const tag = uiLanguageTag(language);
   const { connected: outcome, authorized, linked } = Route.useSearch();
   /*
    * ALL THREE READ ONCE HERE, AND ALL THREE DROPPED FROM THE URL BELOW — not just `?linked=`.
@@ -285,12 +374,15 @@ function ConnectionsPage() {
   const [arrival] = React.useState(() => ({
     outcome,
     authorized,
-    linked: linkedNotice(linked),
+    linked,
   }));
   /* The same cached list the Linked accounts section reads, so a Disconnect there retracts a success here. */
   const links = useQuery(linkedAccountsQueryOptions());
   const providers = useQuery(identityProvidersQueryOptions());
-  const notice = visibleLinkedNotice(arrival.linked, links.data);
+  const notice = visibleLinkedNotice(
+    linkedNotice(arrival.linked, language),
+    links.data,
+  );
   const navigate = Route.useNavigate();
   /*
    * ONE NAVIGATE FOR ALL THREE, never one per parameter. `search` replaces the whole object, so two
@@ -375,6 +467,7 @@ function ConnectionsPage() {
   const authorizationNotice = authorizationNoticeFor(
     arrival.authorized,
     paths.edition,
+    language,
   );
   /*
    * Apps that need a key or an OAuth client typed first stay out of the personal grid until asked
@@ -396,6 +489,7 @@ function ConnectionsPage() {
         added,
         brokered: brokeredAccountsListedOn(listed),
         connected,
+        language,
         links: links.data ?? [],
         providers: providers.data,
       })
@@ -404,6 +498,7 @@ function ConnectionsPage() {
         brokered: brokeredAccountsListedOn(listed),
         shared: sharedAccountsListedOn(listed),
         connected,
+        language,
         links: links.data ?? [],
         providers: providers.data,
       });
@@ -426,10 +521,14 @@ function ConnectionsPage() {
       className="@container"
       description={
         personal
-          ? "Add apps and connect your accounts so your Bots can use them."
-          : "Connect your accounts so Bots can use apps on your behalf."
+          ? bm
+            ? "Tambah aplikasi dan sambungkan akaun untuk digunakan oleh Bot."
+            : "Add apps and connect your accounts so your Bots can use them."
+          : bm
+            ? "Sambungkan akaun supaya Bot boleh menggunakan aplikasi bagi pihak kau."
+            : "Connect your accounts so Bots can use apps on your behalf."
       }
-      title="Connections"
+      title={bm ? "Sambungan" : "Connections"}
       action={
         <Button
           variant="outline"
@@ -437,7 +536,7 @@ function ConnectionsPage() {
             <Link {...props} to="/connections" search={{ view: "agents" }} />
           )}
         >
-          <IconPlug /> Connect Agents
+          <IconPlug /> {bm ? "Sambungkan ejen" : "Connect Agents"}
         </Button>
       }
     >
@@ -448,7 +547,9 @@ function ConnectionsPage() {
        */}
       {arrival.outcome === "failed" ? (
         <p className="mt-4 text-destructive text-sm" role="alert">
-          Couldn't connect that account. Nothing was saved. Try again.
+          {bm
+            ? "Akaun tidak dapat disambungkan. Tiada apa-apa disimpan. Cuba lagi."
+            : "Couldn't connect that account. Nothing was saved. Try again."}
         </p>
       ) : null}
       {notice ? (
@@ -523,12 +624,18 @@ function ConnectionsPage() {
            */}
           {loading ? null : plugins.error || connections.error ? (
             <p className="mt-4 text-destructive text-sm" role="alert">
-              Couldn't load your connections. Reload the page, or ask an admin
-              if it keeps happening.
+              {bm
+                ? "Sambungan tidak dapat dimuatkan. Muat semula halaman atau hubungi pentadbir jika masalah berterusan."
+                : "Couldn't load your connections. Reload the page, or ask an admin if it keeps happening."}
             </p>
           ) : rows.length === 0 ? (
-            <PageEmpty icon={IconPlug} title="No apps yet">
-              Apps show up here once an admin turns them on.
+            <PageEmpty
+              icon={IconPlug}
+              title={bm ? "Belum ada aplikasi" : "No apps yet"}
+            >
+              {bm
+                ? "Aplikasi muncul di sini selepas diaktifkan oleh pentadbir."
+                : "Apps show up here once an admin turns them on."}
             </PageEmpty>
           ) : (
             <>
@@ -538,19 +645,23 @@ function ConnectionsPage() {
                     <IconSearch aria-hidden="true" className="size-4" />
                   </InputGroupAddon>
                   <InputGroupInput
-                    aria-label="Search connections"
-                    placeholder="Search connections"
+                    aria-label={bm ? "Cari sambungan" : "Search connections"}
+                    placeholder={bm ? "Cari sambungan" : "Search connections"}
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                   />
                 </InputGroup>
                 <p className="shrink-0 text-xs text-muted-foreground">
-                  {inUse} connected · {rows.length} total
+                  {bm
+                    ? `${inUse.toLocaleString(tag)} digunakan · ${rows.length.toLocaleString(tag)} jumlah`
+                    : `${inUse.toLocaleString(tag)} in use · ${rows.length.toLocaleString(tag)} in all`}
                 </p>
               </div>
               {matching.length === 0 ? (
                 <p className="mt-4 text-sm text-muted-foreground" role="status">
-                  Nothing matches “{search.trim()}”.
+                  {bm
+                    ? `Tiada padanan untuk “${search.trim()}”.`
+                    : `Nothing matches “${search.trim()}”.`}
                 </p>
               ) : (
                 /*
@@ -589,10 +700,12 @@ function ConnectionsPage() {
                       </RowMark>
                       <ItemContent className="min-w-0 gap-0.5">
                         <ItemTitle className="block w-auto truncate">
-                          {browse.title}
+                          {bm ? "Aplikasi lain" : browse.title}
                         </ItemTitle>
                         <ItemDescription className="line-clamp-1 text-xs">
-                          {browse.description}
+                          {bm
+                            ? "Terokai lebih banyak aplikasi dalam direktori."
+                            : browse.description}
                         </ItemDescription>
                       </ItemContent>
                     </Item>
@@ -607,16 +720,18 @@ function ConnectionsPage() {
                   type="button"
                   variant="ghost"
                 >
-                  Show {needingSetup === 1 ? "1 app" : `${needingSetup} apps`}{" "}
-                  that need setup
+                  {bm
+                    ? `Lihat ${needingSetup} aplikasi yang perlu disediakan`
+                    : `Show ${needingSetup === 1 ? "1 app" : `${needingSetup} apps`} that need setup`}
                 </Button>
               ) : null}
             </>
           )}
           {links.error || providers.error ? (
             <p className="mt-4 text-destructive text-sm" role="alert">
-              Couldn't load GitHub and Slack, so they aren't listed. Reload the
-              page.
+              {bm
+                ? "GitHub dan Slack tidak dapat dimuatkan dan tidak disenaraikan. Muat semula halaman."
+                : "Couldn't load GitHub and Slack, so they aren't listed. Reload the page."}
             </p>
           ) : null}
         </PageSection>
@@ -626,16 +741,20 @@ function ConnectionsPage() {
        * are a way in from beside the apps that use them, in the personal edition.
        */}
       {personal ? (
-        <PageSection title="Sign-ins and keys">
+        <PageSection title={bm ? "Log masuk dan kunci" : "Sign-ins and keys"}>
           <PageRows>
             <Item render={<Link to="/settings/passwords" />} size="sm">
               <ItemMedia variant="icon">
                 <IconLock />
               </ItemMedia>
               <ItemContent>
-                <ItemTitle>Saved logins</ItemTitle>
+                <ItemTitle>
+                  {bm ? "Log masuk tersimpan" : "Saved logins"}
+                </ItemTitle>
                 <ItemDescription>
-                  Website logins you saved when signing a Bot in.
+                  {bm
+                    ? "Butiran log masuk laman web yang disimpan semasa Bot dilog masuk."
+                    : "Website logins you saved when signing a Bot in."}
                 </ItemDescription>
               </ItemContent>
               <ItemActions>
@@ -648,9 +767,11 @@ function ConnectionsPage() {
                 <IconKey />
               </ItemMedia>
               <ItemContent>
-                <ItemTitle>Keys</ItemTitle>
+                <ItemTitle>{bm ? "Kunci" : "Keys"}</ItemTitle>
                 <ItemDescription>
-                  API keys and tokens your apps and models use.
+                  {bm
+                    ? "Kunci API dan token yang digunakan oleh aplikasi dan model."
+                    : "API keys and tokens your apps and models use."}
                 </ItemDescription>
               </ItemContent>
               <ItemActions>
@@ -723,7 +844,10 @@ function ConnectionMark({
 }
 
 /** Where a tile stands, or the word for what pressing it does. */
-const ACTION_LABEL = { connect: "Connect", add: "Add", setup: "Set up" };
+const ACTION_LABEL = {
+  en: { connect: "Connect", add: "Add", setup: "Set up" },
+  bm: { connect: "Sambung", add: "Tambah", setup: "Sediakan" },
+};
 
 function ConnectionStateLabel({
   row,
@@ -732,6 +856,8 @@ function ConnectionStateLabel({
   row: ConnectionRow;
   pending: boolean;
 }) {
+  const language = useUiLanguage();
+  const bm = language === "bm";
   const { state } = row;
   if (state === "connected") {
     return (
@@ -740,22 +866,38 @@ function ConnectionStateLabel({
           aria-hidden="true"
           className="size-3.5 text-emerald-600 dark:text-emerald-400"
         />
-        {row.noAccount ? "On" : "Connected"}
+        {row.noAccount
+          ? bm
+            ? "Aktif"
+            : "On"
+          : bm
+            ? "Disambungkan"
+            : "Connected"}
       </span>
     );
   }
   if (state === "team") {
-    return <span className="text-xs text-muted-foreground">Team account</span>;
+    return (
+      <span className="text-xs text-muted-foreground">
+        {bm ? "Akaun pasukan" : "Team account"}
+      </span>
+    );
   }
   const pill = (
     <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">
       {pending
         ? row.action === "add"
-          ? "Adding…"
-          : "Connecting…"
+          ? bm
+            ? "Menambah…"
+            : "Adding…"
+          : bm
+            ? "Menyambungkan…"
+            : "Connecting…"
         : state === "needs_reconnect"
-          ? "Reconnect"
-          : ACTION_LABEL[row.action ?? "connect"]}
+          ? bm
+            ? "Sambung semula"
+            : "Reconnect"
+          : ACTION_LABEL[language][row.action ?? "connect"]}
     </span>
   );
   // Added and not signed in to: said in words, beside the press that connects it.
@@ -766,7 +908,7 @@ function ConnectionStateLabel({
           className="text-xs text-muted-foreground"
           data-testid="tile-not-connected"
         >
-          Not connected
+          {bm ? "Belum disambungkan" : "Not connected"}
         </span>
         {pill}
       </span>

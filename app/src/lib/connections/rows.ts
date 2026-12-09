@@ -2,6 +2,7 @@ import type { IdentityProviders, LinkedAccount } from "@/lib/identity/queries";
 import { schemeNeedsKey } from "@/lib/plugins/enablement-notes";
 import { brokeredProvenance } from "@/lib/plugins/provider-vocabulary";
 import type { CatalogueItem, PluginServer } from "@/lib/plugins/queries";
+import type { UiLanguage } from "@/lib/ui-language";
 
 /**
  * Every row on Connections, in one list.
@@ -81,6 +82,105 @@ const IDENTITY_TILE_SUMMARIES = {
 } as const;
 
 const IDENTITY_TITLES = { github: "GitHub", slack: "Slack" } as const;
+// Only translate app-authored catalogue summaries we recognize. Vendor descriptions and future
+// server wording must pass through unchanged, not be replaced with an outdated capability claim.
+const nativeSummariesBm = new Map([
+  [
+    "Public-web search and source extraction. Free anonymous access for light use.",
+    "Carian web awam dan pengekstrakan sumber. Akses tanpa akaun percuma untuk penggunaan ringan.",
+  ],
+  [
+    "Public-web search and extraction using this deployment's Parallel API key.",
+    "Carian dan pengekstrakan web awam menggunakan kunci API Parallel pemasangan ini.",
+  ],
+  [
+    "Public-web search and extraction using your Parallel API key.",
+    "Carian dan pengekstrakan web awam menggunakan kunci API Parallel kau.",
+  ],
+  [
+    "Public-web search and page reading. Free rate-limited access without a key.",
+    "Carian web awam dan pembacaan halaman. Akses tanpa kunci percuma dengan had kadar.",
+  ],
+  [
+    "Public-web search and page reading using this deployment's Exa API key.",
+    "Carian web awam dan pembacaan halaman menggunakan kunci API Exa pemasangan ini.",
+  ],
+  [
+    "Public-web search and page reading using your Exa API key.",
+    "Carian web awam dan pembacaan halaman menggunakan kunci API Exa kau.",
+  ],
+  [
+    "Public-web search and page scraping. Free access without a key offers search, scrape and parse.",
+    "Carian web awam dan pengambilan data halaman. Akses percuma tanpa kunci menyokong carian, pengambilan dan penghuraian data.",
+  ],
+  [
+    "Public-web search and page scraping using this deployment's Firecrawl API key.",
+    "Carian web awam dan pengambilan data halaman menggunakan kunci API Firecrawl pemasangan ini.",
+  ],
+  [
+    "Public-web search and page scraping using your Firecrawl API key.",
+    "Carian web awam dan pengambilan data halaman menggunakan kunci API Firecrawl kau.",
+  ],
+  [
+    "Files in the Drive of whoever is asking.",
+    "Fail dalam Google Drive pengguna yang membuat permintaan.",
+  ],
+  ["Files in your Drive.", "Fail dalam Google Drive kau."],
+  [
+    "Pages and databases of whoever is asking.",
+    "Halaman dan pangkalan data pengguna yang membuat permintaan.",
+  ],
+  ["Your pages and databases.", "Halaman dan pangkalan data kau."],
+  [
+    "Standing instructions a Bot runs on a schedule, as whoever scheduled them.",
+    "Arahan tetap yang dijalankan oleh Bot mengikut jadual, bagi pihak pengguna yang menjadualkannya.",
+  ],
+  [
+    "Standing instructions your Bots run on a schedule.",
+    "Arahan tetap yang dijalankan oleh Bot mengikut jadual.",
+  ],
+  [
+    "E-commerce unit economics, ROAS funnel analytics, UTM auditing, RFM segmentation, and margin-guarded pricing or campaign brief staging.",
+    "Ekonomi unit e-dagang, analitik ROAS, audit UTM, pembahagian segmen RFM dan penyediaan draf harga atau kempen dengan kawalan margin.",
+  ],
+  [
+    "Your built-in e-commerce and marketing analytics, UTM audit, RFM segmentation, and campaign staging tools.",
+    "Alat terbina dalam untuk analitik e-dagang dan pemasaran, audit UTM, segmen RFM dan penyediaan draf kempen.",
+  ],
+  [
+    "Catalog, search, product lookup, comparison, offers and checkout-preview tools for shopping. Read-only: nothing is purchased, no payment ledger is written, and no private provider API is called.",
+    "Katalog, carian, semakan dan perbandingan produk, tawaran dan pratonton pembayaran. Baca sahaja: tiada pembelian, catatan lejar bayaran atau panggilan API persendirian penyedia.",
+  ],
+  [
+    "Your built-in shopping and product comparison tools: catalog search, product lookup, comparison, offers and checkout preview.",
+    "Alat belian terbina dalam: carian katalog, semakan dan perbandingan produk, tawaran dan pratonton pembayaran.",
+  ],
+  [
+    "Flight, hotel and attraction search and result presentation with source, time and currency, plus a read-only booking link to supported providers. Nothing is purchased and no payment ledger is written.",
+    "Carian penerbangan, hotel dan tarikan dengan sumber, masa dan mata wang, serta pautan tempahan baca sahaja kepada penyedia yang disokong. Tiada pembelian atau catatan lejar bayaran.",
+  ],
+  [
+    "Your built-in travel search tools: flights, hotels, attractions and a booking link.",
+    "Alat carian perjalanan: penerbangan, hotel, tarikan dan pautan tempahan.",
+  ],
+  [
+    "DuitNow EMVCo QR generation, payment ledger auditing, Stripe invoice lookup, and idempotent payment intent recording.",
+    "Penjanaan DuitNow QR EMVCo, audit lejar bayaran, semakan invois Stripe dan rekod niat pembayaran tanpa pendua.",
+  ],
+  [
+    "Your built-in DuitNow EMVCo QR generator, payment ledger audit, Stripe invoice status, and payment intent tools.",
+    "Alat terbina dalam untuk menjana DuitNow QR EMVCo, mengaudit lejar bayaran, menyemak status invois Stripe dan merekodkan niat pembayaran.",
+  ],
+]);
+
+export function nativeConnectionSummary(
+  summary: string,
+  language?: UiLanguage,
+): string {
+  return language === "bm"
+    ? (nativeSummariesBm.get(summary) ?? summary)
+    : summary;
+}
 
 export function connectionRows(input: {
   /** Catalogue apps a person connects for themselves, already narrowed to the enabled ones. */
@@ -93,6 +193,7 @@ export function connectionRows(input: {
   connected: ReadonlySet<string>;
   links: LinkedAccount[];
   providers: IdentityProviders | undefined;
+  language?: UiLanguage;
 }): ConnectionRow[] {
   const identity = (["github", "slack"] as const).flatMap(
     (provider): ConnectionRow[] => {
@@ -104,7 +205,11 @@ export function connectionRows(input: {
           title: IDENTITY_TITLES[provider],
           summary: link?.handle
             ? `@${link.handle}`
-            : IDENTITY_TILE_SUMMARIES[provider],
+            : input.language === "bm"
+              ? provider === "github"
+                ? "Acara repositori boleh memulakan tugasan Bot."
+                : "Hantar mesej kepada OpenBot dari Slack."
+              : IDENTITY_TILE_SUMMARIES[provider],
           state: !link
             ? "available"
             : link.status === "needs_reconnect"
@@ -139,7 +244,7 @@ export function connectionRows(input: {
       (entry): ConnectionRow => ({
         key: entry.key,
         title: entry.title,
-        summary: entry.summary,
+        summary: nativeConnectionSummary(entry.summary, input.language),
         state: input.connected.has(entry.key) ? "connected" : "available",
         notConnected: !input.connected.has(entry.key),
         mark: { kind: "catalogue", key: entry.key },
@@ -156,7 +261,9 @@ export function connectionRows(input: {
           // expected a sign-in is surprised when the page asks for one.
           summary:
             !input.connected.has(server.id) && schemeNeedsKey(server.authScheme)
-              ? `Needs a key from ${server.title}`
+              ? input.language === "bm"
+                ? `Memerlukan kunci daripada ${server.title}`
+                : `Needs a key from ${server.title}`
               : server.summary,
           state: input.connected.has(server.id) ? "connected" : "available",
           notConnected: !input.connected.has(server.id),
@@ -167,7 +274,10 @@ export function connectionRows(input: {
       (server): ConnectionRow => ({
         key: server.id,
         title: server.title,
-        summary: "Your organisation's account. Bots act as the team here.",
+        summary:
+          input.language === "bm"
+            ? "Akaun organisasi yang digunakan oleh Bot bagi pihak pasukan."
+            : "Your organisation's account. Bots act as the team here.",
         state: "team",
         mark: { kind: "logo", logo: server.logo },
       }),
@@ -235,6 +345,7 @@ export function personalConnectionRows(input: {
   connected: ReadonlySet<string>;
   links: LinkedAccount[];
   providers: IdentityProviders | undefined;
+  language?: UiLanguage;
 }): ConnectionRow[] {
   const apps = input.catalogue.flatMap((entry): ConnectionRow[] => {
     const row = personalAppRow(entry, input);
@@ -249,6 +360,7 @@ export function personalConnectionRows(input: {
     connected: input.connected,
     links: input.links,
     providers: input.providers,
+    language: input.language,
   }).filter((row) => row.key !== "slack");
   const rows = [...apps, ...rest];
   const inUse = (row: ConnectionRow) => row.state !== "available";
@@ -269,12 +381,16 @@ export function personalAppsNeedingSetup(input: {
 
 function personalAppRow(
   entry: CatalogueItem,
-  input: { added: ReadonlySet<string>; connected: ReadonlySet<string> },
+  input: {
+    added: ReadonlySet<string>;
+    connected: ReadonlySet<string>;
+    language?: UiLanguage;
+  },
 ): ConnectionRow {
   const base = {
     key: entry.key,
     title: entry.title,
-    summary: entry.summary,
+    summary: nativeConnectionSummary(entry.summary, input.language),
     mark: { kind: "catalogue", key: entry.key } as const,
   };
   if (entry.auth === "user-oauth")

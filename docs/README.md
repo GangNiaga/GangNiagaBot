@@ -1,6 +1,6 @@
 # GangNiagaBot technical reference (OpenBot-derived documentation)
 
-**Official handbook:** [GANGNIAGA Product & Operations Handbook](GANGNIAGA.md) — the main product and operating guide; technical references below retain their existing authority.
+**Panduan pembaca:** [Dokumentasi GANGNIAGA](handbook/README.md) dan [status ciri](handbook/status.md). Gunakan [GANGNIAGA Product & Operations Handbook](GANGNIAGA.md) untuk rujukan operasi dalaman. Rujukan teknikal di bawah kekal berasingan daripada bukti pelancaran.
 
 **Latest direction:** [Hermes hybrid integration](project/HERMES-HYBRID-INTEGRATION.md) and [ADR 0005](project/adr/0005-hermes-hybrid-capability-engine.md) — reuse-first, direct baseline, gated agentic execution, Desktop/Webapp, messaging and Android.
 
@@ -34,6 +34,18 @@ Start with the root [README](../README.md), then use these references:
 - [Desktop install](desktop-install.md): the desktop app's setup flow, who owns each step, and the decisions behind it.
 - [Desktop provider OAuth](../desktop/PROVIDER_OAUTH.md): what a distributor configures to offer Google and xAI sign-in in a desktop build.
 - [Desktop telemetry](../desktop/TELEMETRY.md): every event the desktop app sends, and what it carries.
+
+## Build the public handbook
+
+The standalone handbook uses the same Markdown as the [GitHub handbook](handbook/README.md). Only `docs/handbook` is a source directory. The project board, owner operations, old handoffs, and release evidence must never be part of the published output.
+
+```sh
+npm ci --prefix docs/handbook
+npm run --prefix docs/handbook build
+npm run --prefix docs/handbook preview
+```
+
+The deployable static files are in `docs/handbook/dist`. For public hosting use a separate docs project, not the production app project or a mirror of `docs/`. Review the public output before promoting it. The sidebar, page map and local search follow the reader-first approach in [Hermes Agent Docs](https://hermes-agent.nousresearch.com/docs), [GitHub README guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes) and [Diátaxis](https://diataxis.fr/).
 
 Do not include credential values, customer data, transcripts, or local-only notes in public docs.
 

@@ -1,7 +1,15 @@
 import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { setUiLanguage } from "@/lib/ui-language";
 import { OrganizationPage } from "@/routes/_authed/admin/organization";
 
 beforeAll(() => GlobalRegistrator.register({ url: "http://localhost/" }));
@@ -12,6 +20,7 @@ afterEach(() => {
   cleanup();
   for (const client of clients.splice(0)) client.clear();
   global.fetch = originalFetch;
+  setUiLanguage("en");
 });
 
 afterAll(async () => {
@@ -267,4 +276,39 @@ test("install flow triggers installation and confirms auditRecorded", async () =
     expect(view.getByText("Audit Recorded")).toBeTruthy();
     expect(view.getByText("Created")).toBeTruthy();
   });
+});
+
+test("display language updates organization chrome and does not change Bot operating language", () => {
+  mockFetch(async (url) =>
+    url.includes("/api/agents")
+      ? Response.json({ agents: [] })
+      : new Response("Not found", { status: 404 }),
+  );
+  const view = renderPage();
+  act(() => setUiLanguage("bm"));
+  expect(view.getByRole("heading", { name: "Organisasi Bot" })).toBeTruthy();
+  expect(view.getByText("Ketua Koordinasi")).toBeTruthy();
+  const languageGroup = view.getByRole("radiogroup", {
+    name: "Bahasa operasi Bot",
+  });
+  expect(
+    (
+      within(languageGroup).getByRole("radio", {
+        name: "English (EN)",
+      }) as HTMLInputElement
+    ).checked,
+  ).toBe(true);
+  fireEvent.click(
+    within(languageGroup).getByRole("radio", { name: "Bahasa Melayu (BM)" }),
+  );
+  act(() => setUiLanguage("en"));
+  expect(view.getByRole("heading", { name: "Bot Organization" })).toBeTruthy();
+  expect(view.getByText("Work Coordinator")).toBeTruthy();
+  expect(
+    (
+      within(languageGroup).getByRole("radio", {
+        name: "Bahasa Melayu (BM)",
+      }) as HTMLInputElement
+    ).checked,
+  ).toBe(true);
 });

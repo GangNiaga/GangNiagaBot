@@ -18,6 +18,7 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -35,6 +36,7 @@ import type { PluginsPage } from "@/lib/plugins/queries";
 import type { ProactiveSetting, ProactiveSuggestion } from "@/lib/proactive";
 import type { ResponsibilityRecord } from "@/lib/responsibilities";
 import type { RoutineRecord } from "@/lib/routines/queries";
+import { setUiLanguage } from "@/lib/ui-language";
 import { openmuse } from "@/skins/openmuse";
 import {
   chooseBot,
@@ -544,6 +546,35 @@ describe("OpenMuse is a registered skin with its own frame", () => {
 });
 
 describe("the frame", () => {
+  test("changes menu, tab labels and status to BM while keeping the Bot name", async () => {
+    serve();
+    renderAt("/connections");
+    await page().findByRole("button", { name: /^Muse, .*Switch Bot$/ });
+    try {
+      act(() => setUiLanguage("bm"));
+      expect(hrefOf("Aplikasi")).toBe("/connections");
+      await page().findByRole("button", {
+        name: /^Muse, Sedia disemak · 1 kelulusan\. Tukar Bot$/,
+      });
+      fireEvent.click(
+        page().getByRole("button", { name: "Buka perbualan dan menu" }),
+      );
+      const menu = within(await page().findByRole("dialog"));
+      const link = menu.getByRole("link", { name: "Perbualan baharu" });
+      const href = link.getAttribute("href");
+      expect(href).toContain("/channel/new");
+      expect(
+        menu.getByRole("textbox", { name: "Cari perbualan" }),
+      ).toBeTruthy();
+      act(() => setUiLanguage("en"));
+      expect(
+        menu.getByRole("link", { name: "New chat" }).getAttribute("href"),
+      ).toBe(href);
+    } finally {
+      act(() => setUiLanguage("en"));
+    }
+  });
+
   test("centres OpenBot's default Bot, with what it is waiting on", async () => {
     serve();
     renderAt("/connections");

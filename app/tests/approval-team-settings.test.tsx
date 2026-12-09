@@ -15,15 +15,19 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { act, cleanup, render, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { TeamApprovalSettings } from "@/components/approvals/team-settings";
+import { setUiLanguage } from "@/lib/ui-language";
 import { settleReactWork } from "./settle-react-work";
 
 /** Admin → Approvals: the team-wide controls and team rules, in one place for administrators. */
 
 beforeAll(() => GlobalRegistrator.register());
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  setUiLanguage("en");
+});
 afterAll(async () => {
   await settleReactWork();
   GlobalRegistrator.unregister();
@@ -183,4 +187,27 @@ test("an administrator adds a team rule for every Bot", async () => {
       },
     }),
   );
+});
+
+test("BM relabels the open team-rule editor without rewriting its draft or changing permissions", async () => {
+  const view = draw();
+  const user = userEvent.setup({ document });
+  await user.click(
+    await view.findByRole("button", { name: /Add a team rule/ }),
+  );
+  const field = await view.findByRole("textbox", { name: "Tool or app" });
+  await user.type(field, "mcp/slack/*");
+  act(() => setUiLanguage("bm"));
+  expect(
+    await view.findByRole("dialog", { name: "Tambah peraturan pasukan" }),
+  ).toBeTruthy();
+  const draft = view.getByRole("textbox", {
+    name: "Alat atau aplikasi",
+  }) as HTMLInputElement;
+  expect(draft.value).toBe("mcp/slack/*");
+  expect(view.getByRole("button", { name: "Simpan peraturan" })).toBeTruthy();
+  expect(view.getByText("Minta kelulusan sebelum bertindak")).toBeTruthy();
+  await user.click(view.getByRole("button", { name: "Batal" }));
+  expect(sent).toEqual([]);
+  expect(await view.findByText("Tetapan pasukan")).toBeTruthy();
 });

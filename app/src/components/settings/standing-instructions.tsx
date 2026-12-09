@@ -24,6 +24,7 @@ import {
   INSTRUCTIONS_LIMIT,
   instructionsQueryOptions,
 } from "@/lib/settings/queries";
+import { useUiLanguage } from "@/lib/ui-language";
 import { queryClient } from "@/query-client";
 
 /**
@@ -43,6 +44,8 @@ const DESCRIPTION =
  * text is a summary and a dialog on these screens, so a long box does not take over the page.
  */
 export function StandingInstructionsRow() {
+  const bm = useUiLanguage() === "bm";
+  const t = (en: string, ms: string) => (bm ? ms : en);
   const stored = useQuery(instructionsQueryOptions());
   const [open, setOpen] = useState(false);
   const written = stored.data?.trim();
@@ -56,11 +59,18 @@ export function StandingInstructionsRow() {
           <IconNotes />
         </ItemMedia>
         <ItemContent>
-          <ItemTitle>Standing instructions</ItemTitle>
+          <ItemTitle>{t("Standing instructions", "Arahan tetap")}</ItemTitle>
           <ItemDescription>
             {stored.error
-              ? "Couldn't load your instructions."
-              : written || "None yet. Tell every Bot how you want things done."}
+              ? t(
+                  "Couldn't load your instructions.",
+                  "Tak dapat memuatkan arahan.",
+                )
+              : written ||
+                t(
+                  "None yet. Tell every Bot how you want things done.",
+                  "Belum ada. Beritahu bot cara kerja yang kau mahukan.",
+                )}
           </ItemDescription>
         </ItemContent>
         <ItemActions>
@@ -70,8 +80,14 @@ export function StandingInstructionsRow() {
       <Dialog onOpenChange={setOpen} open={open}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Standing instructions</DialogTitle>
-            <DialogDescription>{DESCRIPTION}</DialogDescription>
+            <DialogTitle>
+              {t("Standing instructions", "Arahan tetap")}
+            </DialogTitle>
+            <DialogDescription>
+              {bm
+                ? "Digunakan oleh semua bot dalam setiap perbualan. Peranan bot menentukan tugasnya; arahan ini menerangkan cara kerja atau gaya penulisan yang kau mahu."
+                : DESCRIPTION}
+            </DialogDescription>
           </DialogHeader>
           <DialogBody className="mt-4">
             <StandingInstructionsEditor />
@@ -84,6 +100,8 @@ export function StandingInstructionsRow() {
 
 /** The box itself, with its count and Save: in the row's dialog. */
 function StandingInstructionsEditor() {
+  const bm = useUiLanguage() === "bm";
+  const t = (en: string, ms: string) => (bm ? ms : en);
   const stored = useQuery(instructionsQueryOptions());
   const save = useMutation(saveInstructionsMutationOptions(queryClient));
 
@@ -123,19 +141,22 @@ function StandingInstructionsEditor() {
     <>
       {stored.isPending ? null : stored.error ? (
         <p className="text-destructive text-sm" role="alert">
-          {stored.error.message}
+          {bm ? "Tak dapat memuatkan arahan." : stored.error.message}
         </p>
       ) : (
         <div className="flex flex-col gap-2">
           <Textarea
-            aria-label="Standing instructions"
+            aria-label={t("Standing instructions", "Arahan tetap")}
             className="min-h-40"
             disabled={save.isPending}
             onChange={(event) => {
               setDraft(event.target.value);
               setSaved(false);
             }}
-            placeholder="We are two people, not a team. Write in British English, and never call our product a platform."
+            placeholder={t(
+              "We are two people, not a team. Write in British English, and never call our product a platform.",
+              "Tulis dalam Bahasa Melayu yang jelas dan ringkas. Gunakan nama penuh bagi setiap produk.",
+            )}
             value={text}
           />
           <div className="flex flex-row items-center justify-between gap-4">
@@ -146,7 +167,10 @@ function StandingInstructionsEditor() {
                   : "text-muted-foreground text-xs"
               }
             >
-              {text.trim().length} of {INSTRUCTIONS_LIMIT} characters
+              {t(
+                `${text.trim().length} of ${INSTRUCTIONS_LIMIT} characters`,
+                `${text.trim().length} daripada ${INSTRUCTIONS_LIMIT} aksara`,
+              )}
             </p>
             <div className="flex flex-row items-center gap-3">
               {/*
@@ -155,17 +179,19 @@ function StandingInstructionsEditor() {
                */}
               {problem ? (
                 <span className="text-destructive text-xs" role="alert">
-                  {problem}
+                  {bm ? "Tak dapat menyimpan arahan." : problem}
                 </span>
               ) : saved ? (
-                <span className="text-muted-foreground text-xs">Saved</span>
+                <span className="text-muted-foreground text-xs">
+                  {t("Saved", "Disimpan")}
+                </span>
               ) : null}
               <Button
                 disabled={save.isPending || over || unchanged}
                 onClick={submit}
                 size="sm"
               >
-                Save
+                {t("Save", "Simpan")}
               </Button>
             </div>
           </div>

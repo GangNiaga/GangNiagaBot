@@ -5,8 +5,14 @@ import { AbstractAvatar } from "@/components/agents/abstract-avatar";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  botDisplayCharacter,
+  botDisplayName,
+} from "@/lib/agents/bot-display-name";
 import { agentQueryOptions } from "@/lib/agents/queries";
 import { shownSubtitle } from "@/lib/agents/subtitle";
+import { gangCharacterCopy } from "@/lib/gang-characters";
+import { useUiLanguage } from "@/lib/ui-language";
 
 function Tag({ children }: { children: ReactNode }) {
   return (
@@ -58,6 +64,8 @@ export function AgentProfile({
 }) {
   /** The full dialog, opened over the chat rather than navigating away from it. */
   const navigate = useNavigate();
+  const language = useUiLanguage();
+  const bm = language === "bm";
   const agent = useQuery(agentQueryOptions(agentId));
 
   if (agent.isPending) {
@@ -66,44 +74,53 @@ export function AgentProfile({
   if (agent.error || !agent.data) {
     return (
       <p className="p-8 text-sm text-destructive" role="alert">
-        Couldn't load this Bot.
+        {bm ? "Bot ini tidak dapat dimuatkan." : "Couldn't load this Bot."}
       </p>
     );
   }
 
   const profile = agent.data;
+  const name = botDisplayName(profile);
+  const character = botDisplayCharacter(profile);
+  const copy = character && gangCharacterCopy(character, language);
 
   return (
     <div className="flex w-full flex-col gap-6 p-8">
       <header className="flex flex-col items-center gap-3 text-center">
-        <AbstractAvatar
-          name={profile.name}
-          seed={profile.avatarSeed}
-          size={80}
-        />
+        <AbstractAvatar name={name} seed={profile.avatarSeed} size={80} />
         <div className="flex w-full flex-col items-center gap-0.5">
           <h1 className="w-full text-balance text-2xl font-semibold leading-tight tracking-tight">
-            {profile.name}
+            {name}
           </h1>
-          {profile.title && (
+          {(copy?.role || profile.title) && (
             <p className="w-full text-balance text-sm text-muted-foreground">
-              {shownSubtitle(profile.title)}
+              {copy?.role ?? shownSubtitle(profile.title)}
             </p>
           )}
         </div>
 
         <div className="flex flex-wrap justify-center gap-1.5">
-          <Tag>{profile.visibility === "private" ? "Private" : "Public"}</Tag>
-          {profile.systemOwned ? <Tag>System owned</Tag> : null}
+          <Tag>
+            {profile.visibility === "private"
+              ? bm
+                ? "Peribadi"
+                : "Private"
+              : bm
+                ? "Awam"
+                : "Public"}
+          </Tag>
+          {profile.systemOwned ? (
+            <Tag>{bm ? "Milik sistem" : "System owned"}</Tag>
+          ) : null}
         </div>
       </header>
 
       <section className="grid gap-2">
         <h2 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          What it does
+          {bm ? "Peranan" : "What it does"}
         </h2>
         <p className="text-sm whitespace-pre-wrap text-pretty">
-          {profile.roleDescription}
+          {copy?.description ?? profile.roleDescription}
         </p>
       </section>
 
@@ -114,7 +131,7 @@ export function AgentProfile({
             void navigate({ search: { agent: agentId }, to: "/channel/new" })
           }
         >
-          New conversation
+          {bm ? "Perbualan baharu" : "New conversation"}
         </Button>
         <Button
           className="w-full text-sm!"
@@ -123,7 +140,7 @@ export function AgentProfile({
           )}
           variant="outline"
         >
-          Open {profile.name}
+          {bm ? "Buka" : "Open"} {name}
         </Button>
       </div>
       {footer ? (

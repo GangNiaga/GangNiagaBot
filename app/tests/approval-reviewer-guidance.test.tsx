@@ -17,7 +17,13 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
   type AuditEvent,
@@ -26,6 +32,7 @@ import {
 } from "@/components/audit/audit-cells";
 import type { GuidanceReading } from "@/lib/reviewer-guidance/check";
 import type { GuidanceBacktest } from "@/lib/reviewer-guidance/queries";
+import { setUiLanguage } from "@/lib/ui-language";
 import { Route as GuidanceRoute } from "@/routes/_authed/admin/approvals_.guidance";
 
 /**
@@ -36,7 +43,10 @@ import { Route as GuidanceRoute } from "@/routes/_authed/admin/approvals_.guidan
  */
 
 beforeAll(() => GlobalRegistrator.register());
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  setUiLanguage("en");
+});
 afterAll(async () => {
   await new Promise((resolve) => setTimeout(resolve, 50));
   await GlobalRegistrator.unregister();
@@ -347,4 +357,29 @@ test("a guidance save reads on Audit as what was saved and how it was read, and 
   };
   expect(decisionText(removal)).toBe("Guidance removed");
   expect(decisionDetails(removal)).toEqual([`Removed: “${DEALS}”`]);
+});
+
+test("BM localizes the guidance route but keeps saved instructions verbatim and read-only", async () => {
+  saved = DEALS;
+  const { view } = open();
+  expect(
+    ((await view.findByLabelText("Guidance")) as HTMLTextAreaElement).value,
+  ).toBe(DEALS);
+  act(() => setUiLanguage("bm"));
+  expect(
+    await view.findByRole("heading", { name: "Panduan semakan automatik" }),
+  ).toBeTruthy();
+  expect((view.getByLabelText("Panduan") as HTMLTextAreaElement).value).toBe(
+    DEALS,
+  );
+  expect(
+    (view.getByRole("button", { name: "Simpan panduan" }) as HTMLButtonElement)
+      .disabled,
+  ).toBe(true);
+  expect(
+    view.getByText(
+      /Kata laluan laman web hanya boleh diubah oleh pengguna sendiri/,
+    ),
+  ).toBeTruthy();
+  expect(sent).toEqual([]);
 });

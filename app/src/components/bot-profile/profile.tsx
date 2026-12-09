@@ -1,13 +1,13 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import type * as React from "react";
+import { AbstractAvatar } from "@/components/agents/abstract-avatar";
 import {
   IconBell,
   IconChevronRight,
   IconMessage,
   IconPlayerPause,
 } from "@/components/edition/niaga-icons";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import type * as React from "react";
-import { AbstractAvatar } from "@/components/agents/abstract-avatar";
 import { PageRows, PageSection } from "@/components/layout/page-shell";
 import { BotNeedsYou } from "@/components/needs-you/board";
 import { DoneTasks, useNeedsYou } from "@/components/needs-you/needs-you";
@@ -30,6 +30,10 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
+import {
+  botDisplayCharacter,
+  botDisplayName,
+} from "@/lib/agents/bot-display-name";
 import type { AgentProfile } from "@/lib/agents/queries";
 import { shownSubtitle } from "@/lib/agents/subtitle";
 import {
@@ -40,19 +44,28 @@ import {
   type BotNotify,
   botLifecycleQueryOptions,
 } from "@/lib/bot-lifecycle/queries";
+import { gangCharacterCopy } from "@/lib/gang-characters";
 import {
   requestNotificationPermission,
   useNotificationPermission,
 } from "@/lib/notifications/permission";
+import { useUiLanguage } from "@/lib/ui-language";
 import { queryClient } from "@/query-client";
 import { BotActivityGlance, BotActivityRow } from "./activity";
 import { BotPausedBanner } from "./pause-banner";
 
-const NOTIFY_LABEL: Record<BotNotify, string> = {
-  all: "Everything",
-  needs_input: "Only when it needs me",
-  none: "Nothing (badges only)",
-};
+const NOTIFY_LABEL = {
+  en: {
+    all: "Everything",
+    needs_input: "Only when it needs me",
+    none: "Nothing (badges only)",
+  },
+  bm: {
+    all: "Semua",
+    needs_input: "Bila perlu perhatian",
+    none: "Tiada (lencana sahaja)",
+  },
+} satisfies Record<"bm" | "en", Record<BotNotify, string>>;
 
 /**
  * A Bot's own page: what it needs from you, its state for you, what it is doing, the tasks you marked
@@ -69,6 +82,12 @@ export function BotProfile({
   /** Pin, hide, duplicate, reset, delete. */
   manage?: React.ReactNode;
 }) {
+  const language = useUiLanguage();
+  const bm = language === "bm";
+  const notifyLabels = NOTIFY_LABEL[language];
+  const character = botDisplayCharacter(agent);
+  const copy = character && gangCharacterCopy(character, language);
+  const name = botDisplayName(agent);
   const lifecycle = useQuery(botLifecycleQueryOptions(agent.id));
   const { done } = useNeedsYou(agent.id);
   const pause = useMutation(setBotPausedMutationOptions(queryClient));
@@ -79,16 +98,16 @@ export function BotProfile({
   return (
     <>
       <div className="mt-6 flex items-center gap-3">
-        <AbstractAvatar name={agent.name} seed={agent.avatarSeed} size={40} />
+        <AbstractAvatar name={name} seed={agent.avatarSeed} size={40} />
         <div className="min-w-0">
           {/* Up to three lines, so a phone shows the whole of a subtitle like the starter's. */}
-          {agent.title && (
+          {(copy?.role || agent.title) && (
             <p className="line-clamp-3 text-pretty font-medium">
-              {shownSubtitle(agent.title)}
+              {copy?.role ?? shownSubtitle(agent.title)}
             </p>
           )}
           <p className="line-clamp-2 text-muted-foreground text-sm">
-            {agent.roleDescription}
+            {copy?.description ?? agent.roleDescription}
           </p>
         </div>
       </div>
@@ -99,7 +118,7 @@ export function BotProfile({
       {/* Its questions and approvals, its tasks, and what its check-ins found, in one card. */}
       <BotNeedsYou agentId={agent.id} />
 
-      <PageSection title="For you">
+      <PageSection title={bm ? "Untuk kau" : "For you"}>
         {/* Whether this Bot's Shared-app calls are being refused right now, with the button that
             asks an administrator. About its present reach, so it lives here, not only where
             publishing happens. */}
@@ -108,7 +127,9 @@ export function BotProfile({
         ) : null}
         {lifecycle.isPending ? null : lifecycle.error ? (
           <p className="mt-4 text-destructive text-sm" role="alert">
-            Couldn't load this Bot's settings. Reload the page.
+            {bm
+              ? "Tetapan Bot tidak dapat dimuatkan. Muat semula halaman."
+              : "Couldn't load this Bot's settings. Reload the page."}
           </p>
         ) : (
           <PageRows>
@@ -119,16 +140,20 @@ export function BotProfile({
               <ItemContent>
                 {/* On means working, the way a responsibility's Active switch reads: titled "Paused",
                     the row showed the word "Paused" beside a switch that was off for a running Bot. */}
-                <ItemTitle>Active</ItemTitle>
+                <ItemTitle>{bm ? "Aktif" : "Active"}</ItemTitle>
                 <ItemDescription>
                   {lifecycle.data.paused
-                    ? "Paused. Nothing runs for you until you turn it back on."
-                    : "Works on its goals, routines, hand-offs and follow-ups for you."}
+                    ? bm
+                      ? "Dijeda. Tiada tugasan berjalan sehingga diaktifkan semula."
+                      : "Paused. Nothing runs for you until you turn it back on."
+                    : bm
+                      ? "Jalankan matlamat, rutin, serahan tugas dan tindakan susulan."
+                      : "Works on its goals, routines, hand-offs and follow-ups for you."}
                 </ItemDescription>
               </ItemContent>
               <ItemActions>
                 <Switch
-                  aria-label="Active"
+                  aria-label={bm ? "Aktif" : "Active"}
                   checked={!lifecycle.data.paused}
                   disabled={pause.isPending}
                   onCheckedChange={(active) =>
@@ -143,17 +168,19 @@ export function BotProfile({
                 <IconBell />
               </ItemMedia>
               <ItemContent>
-                <ItemTitle>Notifications</ItemTitle>
+                <ItemTitle>{bm ? "Pemberitahuan" : "Notifications"}</ItemTitle>
                 <ItemDescription>
-                  {NOTIFY_LABEL[lifecycle.data.notify]}. Sidebar badges always
-                  show.
+                  {notifyLabels[lifecycle.data.notify]}.{" "}
+                  {bm
+                    ? "Lencana bar sisi sentiasa dipaparkan."
+                    : "Sidebar badges always show."}
                 </ItemDescription>
               </ItemContent>
               <ItemActions>
                 <Select
                   disabled={notify.isPending}
                   // The label map, so the closed trigger says "Everything" rather than the raw value.
-                  items={NOTIFY_LABEL}
+                  items={notifyLabels}
                   onValueChange={(next) => {
                     if (next === lifecycle.data.notify) return;
                     notify.mutate({
@@ -163,13 +190,15 @@ export function BotProfile({
                   }}
                   value={lifecycle.data.notify}
                 >
-                  <SelectTrigger aria-label="Notifications">
+                  <SelectTrigger
+                    aria-label={bm ? "Pemberitahuan" : "Notifications"}
+                  >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {(Object.keys(NOTIFY_LABEL) as BotNotify[]).map((value) => (
+                    {(Object.keys(notifyLabels) as BotNotify[]).map((value) => (
                       <SelectItem key={value} value={value}>
-                        {NOTIFY_LABEL[value]}
+                        {notifyLabels[value]}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -184,10 +213,13 @@ export function BotProfile({
                     <IconBell />
                   </ItemMedia>
                   <ItemContent>
-                    <ItemTitle>Browser notifications</ItemTitle>
+                    <ItemTitle>
+                      {bm ? "Pemberitahuan pelayar" : "Browser notifications"}
+                    </ItemTitle>
                     <ItemDescription>
-                      Off in this browser. Turn them on to hear when a Bot needs
-                      you.
+                      {bm
+                        ? "Dimatikan dalam pelayar ini. Hidupkan untuk menerima pemberitahuan apabila Bot memerlukan perhatian."
+                        : "Off in this browser. Turn them on to hear when a Bot needs you."}
                     </ItemDescription>
                   </ItemContent>
                   <ItemActions>
@@ -196,7 +228,7 @@ export function BotProfile({
                       size="sm"
                       variant="outline"
                     >
-                      Turn on
+                      {bm ? "Hidupkan" : "Turn on"}
                     </Button>
                   </ItemActions>
                 </Item>
@@ -211,8 +243,12 @@ export function BotProfile({
                 <IconMessage />
               </ItemMedia>
               <ItemContent>
-                <ItemTitle>Message {agent.name}</ItemTitle>
-                <ItemDescription>Start a conversation.</ItemDescription>
+                <ItemTitle>
+                  {bm ? "Mesej" : "Message"} {name}
+                </ItemTitle>
+                <ItemDescription>
+                  {bm ? "Mulakan perbualan." : "Start a conversation."}
+                </ItemDescription>
               </ItemContent>
               <ItemActions>
                 <IconChevronRight className="size-4 text-muted-foreground" />

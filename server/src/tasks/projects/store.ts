@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { type SQL, sql } from "drizzle-orm";
 import type { Database } from "../../db/client";
 import {
@@ -63,6 +63,18 @@ type AttachmentRow = {
   url: string | null;
   created_at: Date | string;
 };
+
+/** Address an internal message by its scoped logical event, not by caller-supplied content. */
+export function projectMessageEventId(
+  owner: string,
+  projectId: string,
+  taskId: string | null,
+  key: string,
+): string {
+  return `event-${createHash("sha256")
+    .update(JSON.stringify([owner, projectId, taskId, key]))
+    .digest("hex")}`;
+}
 
 const asISO = (value: Date | string): string =>
   value instanceof Date ? value.toISOString() : String(value);
@@ -408,25 +420,44 @@ export function createProjectStore(
     if (input.taskId !== null && input.taskId !== undefined) {
       await findTask(database, owner, projectId, input.taskId);
     }
-    const id = randomUUID();
+    const { internalDedupeKey } = input;
+    const id = internalDedupeKey
+      ? projectMessageEventId(
+          owner,
+          projectId,
+          input.taskId ?? null,
+          internalDedupeKey,
+        )
+      : randomUUID();
     const at = now();
-    await run<never>(
+    const [inserted] = await run<MessageRow>(
       database,
       sql`
       INSERT INTO ${sql.identifier(PROJECT_MESSAGES)}
         (id, project_id, task_id, owner_user_id, content, created_at)
       VALUES (${id}, ${projectId}, ${input.taskId ?? null}, ${owner},
               ${input.content}, ${at.toISOString()})
+      ${internalDedupeKey ? sql`ON CONFLICT (id) DO NOTHING` : sql``}
+      RETURNING id, project_id, task_id, owner_user_id, content, created_at
     `,
     );
-    return {
-      id,
-      projectId,
-      taskId: input.taskId ?? null,
-      ownerUserId: owner,
-      content: input.content,
-      createdAt: at.toISOString(),
-    };
+    if (inserted) return messageOf(inserted);
+
+    // The unique primary key resolves concurrent writes across server replicas.
+    const [existing] = await run<MessageRow>(
+      database,
+      sql`
+      SELECT id, project_id, task_id, owner_user_id, content, created_at
+      FROM ${sql.identifier(PROJECT_MESSAGES)}
+      WHERE id = ${id} AND ${owned(owner)} AND project_id = ${projectId}
+    `,
+    );
+    if (!existing) {
+      throw new ProjectConflictError(
+        "The project message could not be created.",
+      );
+    }
+    return messageOf(existing);
   }
 
   /** The owner's messages in a project, optionally filtered to one task, newest first. */

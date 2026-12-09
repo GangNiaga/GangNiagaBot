@@ -1,6 +1,12 @@
-import { IconX } from "@/components/edition/niaga-icons";
 import { motion, useReducedMotion } from "motion/react";
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { IconX } from "@/components/edition/niaga-icons";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { EASE_OUT } from "@/lib/motion";
@@ -40,6 +46,7 @@ export function DetailPanel({
   detail,
   detailWidth = DEFAULT_DETAIL_WIDTH,
   waiting,
+  fitComputerViewport = false,
   children,
 }: {
   open: boolean;
@@ -51,12 +58,38 @@ export function DetailPanel({
   detailWidth?: number;
   /** What in the main pane waits on the person: drawn atop the sheet, which would cover it. */
   waiting?: ReactNode;
+  /** Keep Computer controls above the phone keyboard when the panel is a sheet. */
+  fitComputerViewport?: boolean;
   children: ReactNode;
 }) {
   // Reduced motion keeps the fade, which explains the change, and drops the movement.
   const shouldReduceMotion = useReducedMotion();
   const container = useRef<HTMLDivElement>(null);
   const [overlay, setOverlay] = useState(true);
+  const [visualViewport, setVisualViewport] = useState<{
+    height: number;
+    top: number;
+  } | null>(null);
+  useLayoutEffect(() => {
+    if (!open || !overlay || !fitComputerViewport) return;
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const update = () => {
+      // Do not reposition the sheet while a person is intentionally zooming.
+      setVisualViewport(
+        viewport.scale === 1 && viewport.height > 0
+          ? { height: viewport.height, top: Math.max(0, viewport.offsetTop) }
+          : null,
+      );
+    };
+    update();
+    viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
+    return () => {
+      viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("scroll", update);
+    };
+  }, [fitComputerViewport, open, overlay]);
   useLayoutEffect(() => {
     const element = container.current;
     if (!element) return;
@@ -81,13 +114,34 @@ export function DetailPanel({
           }}
         >
           <SheetContent
-            className="gap-0"
-            style={{ width: `min(${detailWidth}px, 100vw)`, maxWidth: "100vw" }}
+            className={
+              fitComputerViewport
+                ? "gap-0 overscroll-none [&_[data-slot=sheet-close]]:top-1 [&_[data-slot=sheet-close]]:size-11"
+                : "gap-0"
+            }
+            style={
+              {
+                width: `min(${detailWidth}px, 100vw)`,
+                maxWidth: "100vw",
+                ...(fitComputerViewport
+                  ? {
+                      bottom: "auto",
+                      height: visualViewport
+                        ? `${visualViewport.height}px`
+                        : "100dvh",
+                      top: visualViewport?.top ?? 0,
+                      "--detail-viewport-height": visualViewport
+                        ? `${visualViewport.height}px`
+                        : "100dvh",
+                    }
+                  : {}),
+              } as CSSProperties
+            }
           >
             <SheetTitle className="h-12 shrink-0 px-4 pr-12 flex items-center">
               {title ?? "Details"}
             </SheetTitle>
-            <div className="flex-1 min-h-0 overflow-y-auto">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain pb-[env(safe-area-inset-bottom)]">
               {open && waiting ? (
                 <div className="px-4 pt-4 empty:hidden">{waiting}</div>
               ) : null}

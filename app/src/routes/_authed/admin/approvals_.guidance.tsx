@@ -1,9 +1,9 @@
-import { IconShieldLock } from "@/components/edition/niaga-icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { GuidanceBacktestField } from "@/components/approvals/guidance-backtest";
 import { ReadingStatus } from "@/components/boundaries/rule-reading";
+import { IconShieldLock } from "@/components/edition/niaga-icons";
 import {
   PageCard,
   PageSection,
@@ -39,6 +39,7 @@ import {
   guidanceBacktestPreviewQueryOptions,
   reviewerGuidanceQueryOptions,
 } from "@/lib/reviewer-guidance/queries";
+import { useUiLanguage } from "@/lib/ui-language";
 import { queryClient } from "@/query-client";
 
 export const Route = createFileRoute("/_authed/admin/approvals_/guidance")({
@@ -60,6 +61,7 @@ const BACK = {
  * guidance that still reads as guidance is saved, on the trail, with the words.
  */
 function ReviewerGuidancePage() {
+  const bm = useUiLanguage() === "bm";
   const navigate = Route.useNavigate();
   const saved = useQuery(reviewerGuidanceQueryOptions());
   const preview = useQuery(guidanceBacktestPreviewQueryOptions());
@@ -94,9 +96,13 @@ function ReviewerGuidancePage() {
 
   return (
     <PageShell
-      backButton={BACK}
-      description="Tell the reviewer what your organization needs a person for, or what is routine. It reads your guidance with every action it checks. Nothing changes until you save."
-      title="Guidance for auto-review"
+      backButton={{ ...BACK, label: bm ? "Kelulusan" : BACK.label }}
+      description={
+        bm
+          ? "Nyatakan tindakan rutin dan tindakan yang mesti dikendalikan oleh manusia. Penyemak membaca panduan ini bagi setiap tindakan yang diperiksa. Tiada perubahan sehingga disimpan."
+          : "Tell the reviewer what your organization needs a person for, or what is routine. It reads your guidance with every action it checks. Nothing changes until you save."
+      }
+      title={bm ? "Panduan semakan automatik" : "Guidance for auto-review"}
     >
       {saved.isPending ? null : saved.error ? (
         <p className="text-destructive text-sm" role="alert">
@@ -117,38 +123,48 @@ function ReviewerGuidancePage() {
                   render={(props) => <Link {...props} to="/admin/approvals" />}
                   variant="outline"
                 >
-                  Cancel
+                  {bm ? "Batal" : "Cancel"}
                 </Button>
                 <Button disabled={!ready || save.isPending} type="submit">
-                  {save.isPending ? "Saving…" : "Save guidance"}
+                  {save.isPending
+                    ? bm
+                      ? "Menyimpan…"
+                      : "Saving…"
+                    : bm
+                      ? "Simpan panduan"
+                      : "Save guidance"}
                 </Button>
               </>
             }
           >
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="reviewer-guidance">Guidance</FieldLabel>
+                <FieldLabel htmlFor="reviewer-guidance">
+                  {bm ? "Panduan" : "Guidance"}
+                </FieldLabel>
                 <FieldDescription>
-                  Write it the way you'd brief a colleague. A second reading
-                  that sees only your words says what they change.
+                  {bm
+                    ? "Tulis seperti memberi taklimat kepada rakan sekerja. Semakan bebas yang hanya membaca panduan ini menerangkan kesannya."
+                    : "Write it the way you'd brief a colleague. A second reading that sees only your words says what they change."}
                 </FieldDescription>
                 <Textarea
                   id="reviewer-guidance"
                   maxLength={GUIDANCE_LIMIT}
                   onChange={(event) => setDraft(event.target.value)}
-                  placeholder="Anything that emails someone outside the company needs a person"
+                  placeholder={
+                    bm
+                      ? "E-mel kepada sesiapa di luar syarikat perlu dikendalikan manusia"
+                      : "Anything that emails someone outside the company needs a person"
+                  }
                   rows={4}
                   value={draft ?? saved.data ?? ""}
                 />
                 <p className="flex gap-1.5 text-muted-foreground text-sm">
                   <IconShieldLock className="mt-0.5 size-4 shrink-0" />
                   <span>
-                    Built-in safety always comes first. Deleting, sending,
-                    sharing, posting, paying and changing account settings ask
-                    first. Members can allow each once, for a conversation, or
-                    always, unless you set it to ask every time. Changing a
-                    password on a website is always left to the person. Guidance
-                    can't change that.
+                    {bm
+                      ? "Peraturan keselamatan terbina dalam sentiasa diutamakan. Pemadaman, penghantaran, perkongsian, penyiaran, pembayaran dan perubahan tetapan akaun memerlukan kebenaran dahulu. Ahli boleh membenarkan sekali, sepanjang perbualan, atau sentiasa, melainkan kelulusan diwajibkan setiap kali. Kata laluan laman web hanya boleh diubah oleh pengguna sendiri. Panduan tidak boleh mengubah syarat ini."
+                      : "Built-in safety always comes first. Deleting, sending, sharing, posting, paying and changing account settings ask first. Members can allow each once, for a conversation, or always, unless you set it to ask every time. Changing a password on a website is always left to the person. Guidance can't change that."}
                   </span>
                 </p>
                 <div>
@@ -159,7 +175,13 @@ function ReviewerGuidancePage() {
                     type="button"
                     variant="outline"
                   >
-                    {check.isPending ? "Checking…" : "Check guidance"}
+                    {check.isPending
+                      ? bm
+                        ? "Menyemak…"
+                        : "Checking…"
+                      : bm
+                        ? "Semak panduan"
+                        : "Check guidance"}
                   </Button>
                 </div>
                 {check.error ? (
@@ -173,13 +195,23 @@ function ReviewerGuidancePage() {
                   check={checked.reading.check}
                   edited={
                     checked.text !== text
-                      ? "You've changed the guidance since it was checked. Check it again before you save."
+                      ? bm
+                        ? "Panduan berubah selepas semakan. Semak sekali lagi sebelum menyimpan."
+                        : "You've changed the guidance since it was checked. Check it again before you save."
                       : null
                   }
                   explanation={checked.reading.explanation}
-                  failed="OpenBot won't save this."
-                  heading="What this changes"
-                  passed="Reads as guidance. Built-in safety still comes first."
+                  failed={
+                    bm
+                      ? "OpenBot tidak akan menyimpan panduan ini."
+                      : "OpenBot won't save this."
+                  }
+                  heading={bm ? "Kesan panduan ini" : "What this changes"}
+                  passed={
+                    bm
+                      ? "Sah sebagai panduan. Peraturan keselamatan terbina dalam masih diutamakan."
+                      : "Reads as guidance. Built-in safety still comes first."
+                  }
                   warning={null}
                 />
               ) : null}
@@ -201,8 +233,12 @@ function ReviewerGuidancePage() {
       )}
       {saved.data ? (
         <PageSection
-          description="The reviewer goes back to its own instructions from the next action it checks."
-          title="Remove"
+          description={
+            bm
+              ? "Penyemak kembali menggunakan arahannya sendiri mulai tindakan yang disemak seterusnya."
+              : "The reviewer goes back to its own instructions from the next action it checks."
+          }
+          title={bm ? "Buang" : "Remove"}
         >
           <Button
             className="mt-4"
@@ -212,17 +248,20 @@ function ReviewerGuidancePage() {
             }}
             variant="destructive"
           >
-            Remove guidance
+            {bm ? "Buang panduan" : "Remove guidance"}
           </Button>
         </PageSection>
       ) : null}
       <Dialog onOpenChange={setRemoving} open={removing}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Remove the guidance?</DialogTitle>
+            <DialogTitle>
+              {bm ? "Buang panduan ini?" : "Remove the guidance?"}
+            </DialogTitle>
             <DialogDescription>
-              The reviewer goes back to its own instructions from the next
-              action it checks.
+              {bm
+                ? "Penyemak kembali menggunakan arahannya sendiri mulai tindakan yang disemak seterusnya."
+                : "The reviewer goes back to its own instructions from the next action it checks."}
             </DialogDescription>
           </DialogHeader>
           {remove.error ? (
@@ -236,7 +275,7 @@ function ReviewerGuidancePage() {
               size="sm"
               variant="ghost"
             >
-              Cancel
+              {bm ? "Batal" : "Cancel"}
             </Button>
             <Button
               disabled={remove.isPending}
@@ -244,7 +283,13 @@ function ReviewerGuidancePage() {
               size="sm"
               variant="destructive"
             >
-              {remove.isPending ? "Removing…" : "Remove"}
+              {remove.isPending
+                ? bm
+                  ? "Membuang…"
+                  : "Removing…"
+                : bm
+                  ? "Buang"
+                  : "Remove"}
             </Button>
           </DialogFooter>
         </DialogContent>

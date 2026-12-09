@@ -217,10 +217,6 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
     }
   }, [accessContext, query]);
 
-  const handleSearch = useCallback(async () => {
-    await loadSearch();
-  }, [loadSearch]);
-
   const handleAddFavorite = useCallback(
     async (resourceRefId: string) => {
       setError(null);
@@ -298,14 +294,14 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
   );
 
   return (
-    <div className="p-4 max-w-4xl mx-auto space-y-6">
+    <div className="mx-auto min-w-0 max-w-4xl space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-4">
         <div>
-          <h1 className="text-2xl font-bold">
+          <h2 className="font-semibold text-sm">
             {accessContext.scope.kind === "company"
-              ? "Library (Company)"
-              : "Library (Personal)"}
-          </h1>
+              ? "Company library"
+              : "Personal library"}
+          </h2>
           <p className="text-sm text-muted-foreground">
             Unified Knowledge Hub: Documents, Field Extraction Review, SOP
             Skills &amp; Memory
@@ -316,7 +312,7 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
           role="tablist"
           aria-label="Library Hub sections"
           data-slot="tabs-list"
-          className="inline-flex items-center gap-1 rounded-xs border border-border bg-card p-1"
+          className="inline-flex min-w-0 flex-wrap items-center gap-1 rounded-xs border border-border bg-card p-1"
         >
           {(
             [
@@ -481,7 +477,7 @@ export function LibraryPage({ autoLoad = false }: { autoLoad?: boolean } = {}) {
               disabled={isLoading}
             />
             <Button
-              onClick={() => void handleSearch()}
+              onClick={() => void loadSearch()}
               disabled={isLoading || !query.trim()}
               className="mt-2"
             >

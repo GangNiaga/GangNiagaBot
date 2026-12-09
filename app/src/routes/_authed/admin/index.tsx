@@ -1,3 +1,10 @@
+import { useQuery } from "@tanstack/react-query";
+import {
+  createFileRoute,
+  Link,
+  type LinkOptions,
+} from "@tanstack/react-router";
+import { FeatureReadinessPanel } from "@/components/admin/feature-readiness";
 import {
   IconArrowUpRight,
   IconBolt,
@@ -20,14 +27,7 @@ import {
   IconUsers,
   IconZoomQuestion,
 } from "@/components/edition/niaga-icons";
-import { useQuery } from "@tanstack/react-query";
-import {
-  createFileRoute,
-  Link,
-  type LinkOptions,
-} from "@tanstack/react-router";
 import { PageSection, PageShell } from "@/components/layout/page-shell";
-import { FeatureReadinessPanel } from "@/components/admin/feature-readiness";
 import { StaggerItem } from "@/components/layout/stagger";
 import {
   Item,
@@ -37,6 +37,7 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { fetchFeatureReadiness } from "@/lib/admin/feature-readiness";
+import { adminNavigationCopy, useAdminCopy } from "@/lib/admin-copy";
 import { pluginsPageQueryOptions } from "@/lib/plugins/queries";
 
 export const Route = createFileRoute("/_authed/admin/")({
@@ -200,6 +201,7 @@ const SECTIONS: {
 ];
 
 function RouteComponent() {
+  const t = useAdminCopy();
   const plugins = useQuery(pluginsPageQueryOptions());
   const readiness = useQuery({
     queryKey: ["admin", "feature-readiness"],
@@ -220,8 +222,11 @@ function RouteComponent() {
   return (
     <PageShell
       className="max-w-5xl!"
-      description="Manage settings that apply to everyone and every Bot in this deployment."
-      title="Admin"
+      description={t(
+        "Manage settings that apply to everyone and every Bot in this deployment.",
+        "Urus tetapan untuk semua ahli dan Bot dalam pemasangan ini.",
+      )}
+      title={t("Admin", "Pentadbir")}
     >
       {/* Top Admin Telemetry Bento Overview */}
       <div
@@ -234,7 +239,7 @@ function RouteComponent() {
         >
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="font-mono text-[11px] uppercase tracking-wider">
-              Plugins & MCPs
+              {t("Plugins & MCPs", "Pemalam & MCP")}
             </span>
             <IconPuzzle className="size-4 transition-colors group-hover:text-primary" />
           </div>
@@ -244,10 +249,10 @@ function RouteComponent() {
             </span>
             <span className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400 tabular-nums">
               {plugins.isPending
-                ? "Loading…"
+                ? t("Loading…", "Memuatkan…")
                 : plugins.isError
-                  ? "Unavailable"
-                  : `${toolCount} tools live`}
+                  ? t("Unavailable", "Tidak tersedia")
+                  : t(`${toolCount} tools live`, `${toolCount} alat aktif`)}
             </span>
           </div>
         </Link>
@@ -255,7 +260,7 @@ function RouteComponent() {
         <div className="flex flex-col justify-between rounded-xl border border-border/80 bg-card p-3.5">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="font-mono text-[11px] uppercase tracking-wider">
-              Readiness Score
+              {t("Readiness Score", "Skor kesediaan")}
             </span>
             <IconBolt className="size-4 text-emerald-500" />
           </div>
@@ -270,10 +275,13 @@ function RouteComponent() {
               </span>
               <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
                 {readiness.isPending
-                  ? "Loading…"
+                  ? t("Loading…", "Memuatkan…")
                   : readiness.isError
-                    ? "Unavailable"
-                    : `${readyCount}/${readyTotal} ready`}
+                    ? t("Unavailable", "Tidak tersedia")
+                    : t(
+                        `${readyCount}/${readyTotal} ready`,
+                        `${readyCount}/${readyTotal} sedia`,
+                      )}
               </span>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
@@ -291,16 +299,16 @@ function RouteComponent() {
         >
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="font-mono text-[11px] uppercase tracking-wider">
-              Dual-Pane Studio
+              {t("Dual-Pane Studio", "Studio dua panel")}
             </span>
             <IconTerminal2 className="size-4 transition-colors group-hover:text-primary" />
           </div>
           <div className="mt-2.5 flex items-baseline justify-between">
             <span className="font-semibold text-lg tracking-tight">
-              Workbench
+              {t("Workbench", "Ruang kerja")}
             </span>
             <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground group-hover:text-foreground">
-              Open <IconArrowUpRight className="size-3" />
+              {t("Open", "Buka")} <IconArrowUpRight className="size-3" />
             </span>
           </div>
         </Link>
@@ -311,16 +319,16 @@ function RouteComponent() {
         >
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="font-mono text-[11px] uppercase tracking-wider">
-              Governance
+              {t("Governance", "Tadbir urus")}
             </span>
             <IconShieldCheck className="size-4 transition-colors group-hover:text-emerald-500" />
           </div>
           <div className="mt-2.5 flex items-baseline justify-between">
             <span className="font-semibold text-lg tracking-tight">
-              Audit & Policies
+              {t("Audit & Policies", "Audit & dasar")}
             </span>
             <span className="inline-flex items-center gap-1 font-mono text-[11px] text-muted-foreground group-hover:text-foreground">
-              Inspect <IconArrowUpRight className="size-3" />
+              {t("Inspect", "Semak")} <IconArrowUpRight className="size-3" />
             </span>
           </div>
         </Link>
@@ -332,13 +340,20 @@ function RouteComponent() {
 
       {SECTIONS.map((section) => (
         <PageSection
-          description={section.description || undefined}
+          description={
+            section.description
+              ? adminNavigationCopy(section.description, t)
+              : undefined
+          }
           key={section.title}
-          title={section.title}
+          title={adminNavigationCopy(section.title, t)}
         >
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {section.items.map((item, index) => (
-              <StaggerItem index={index} key={item.title}>
+              <StaggerItem
+                index={index}
+                key={adminNavigationCopy(item.title, t)}
+              >
                 {/*
                  * The whole tile is the link, in a clean 2-column Bento layout so administrators
                  * scan governance controls quickly without excessive vertical scrolling.
@@ -354,8 +369,12 @@ function RouteComponent() {
                       <item.icon />
                     </ItemMedia>
                     <ItemContent>
-                      <ItemTitle>{item.title}</ItemTitle>
-                      <ItemDescription>{item.description}</ItemDescription>
+                      <ItemTitle>
+                        {adminNavigationCopy(item.title, t)}
+                      </ItemTitle>
+                      <ItemDescription>
+                        {adminNavigationCopy(item.description, t)}
+                      </ItemDescription>
                     </ItemContent>
                     <IconChevronRight className="size-4 shrink-0 text-muted-foreground" />
                   </Item>

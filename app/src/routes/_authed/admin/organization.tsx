@@ -1,11 +1,14 @@
 import {
   ORGANIZATION_DEPARTMENTS,
-  ORGANIZATION_ROLES,
   ORGANIZATION_ROLE_KEYS,
+  ORGANIZATION_ROLES,
   type OrganizationLanguage,
   type OrganizationRoleKey,
   organizationInstallSchema,
 } from "@openbot/shared/organization-templates";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import {
   IconAlertCircle,
   IconCheck,
@@ -16,9 +19,6 @@ import {
   IconReload,
   IconShieldCheck,
 } from "@/components/edition/niaga-icons";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 import {
   PageRows,
   PageSection,
@@ -29,12 +29,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useAdminCopy } from "@/lib/admin-copy";
 import { agentListQueryOptions } from "@/lib/agents/queries";
 import {
   installOrganizationTemplate,
   type OrganizationResult,
   previewOrganizationTemplate,
 } from "@/lib/organizations/queries";
+import { useUiLanguage } from "@/lib/ui-language";
 
 export const Route = createFileRoute("/_authed/admin/organization")({
   component: OrganizationPage,
@@ -50,6 +52,8 @@ function slugify(text: string): string {
 }
 
 export function OrganizationPage() {
+  const t = useAdminCopy();
+  const uiLanguage = useUiLanguage();
   const queryClient = useQueryClient();
   const existingBotsQuery = useQuery(agentListQueryOptions());
 
@@ -189,20 +193,31 @@ export function OrganizationPage() {
 
   return (
     <PageShell
-      description="Install and customize 12-role (GangNiaga Internal Operations) or 8-role SME bot organization templates with governance boundaries and department channels."
-      title="Bot Organization"
+      description={t(
+        "Install and customize 12-role (GangNiaga Internal Operations) or 8-role SME bot organization templates with governance boundaries and department channels.",
+        "Sediakan dan sesuaikan templat organisasi Bot GangNiaga (12 peranan) atau PKS (8 peranan), dengan kawalan tadbir urus dan saluran jabatan.",
+      )}
+      title={t("Bot Organization", "Organisasi Bot")}
       width="full"
     >
       <PageRows>
         {/* Template & Metadata Configuration */}
         <PageSection
-          description="Select the base template, company name, primary language, and unique identity slug for the organization."
-          title="1. Organization Configuration"
+          description={t(
+            "Select the base template, company name, primary language, and unique identity slug for the organization.",
+            "Pilih templat, nama syarikat, bahasa operasi Bot dan pengecam unik organisasi.",
+          )}
+          title={t(
+            "1. Organization Configuration",
+            "1. Konfigurasi organisasi",
+          )}
         >
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <div className="space-y-4">
               <div>
-                <Label htmlFor="companyName">Company Name</Label>
+                <Label htmlFor="companyName">
+                  {t("Company Name", "Nama syarikat")}
+                </Label>
                 <Input
                   className="mt-1"
                   id="companyName"
@@ -217,17 +232,24 @@ export function OrganizationPage() {
                       setOrganizationKey(slugify(e.target.value));
                     }
                   }}
-                  placeholder="e.g. GangNiaga Sdn Bhd"
+                  placeholder={t(
+                    "e.g. GangNiaga Sdn Bhd",
+                    "cth. GangNiaga Sdn Bhd",
+                  )}
                   value={companyName}
                 />
                 <p className="mt-1 text-muted-foreground text-xs">
-                  Official business name injected into the prompt context of
-                  each bot.
+                  {t(
+                    "Official business name injected into the prompt context of each bot.",
+                    "Nama rasmi syarikat yang digunakan dalam konteks arahan setiap Bot.",
+                  )}
                 </p>
               </div>
 
               <div>
-                <Label htmlFor="organizationKey">Organization Key (Slug)</Label>
+                <Label htmlFor="organizationKey">
+                  {t("Organization Key (Slug)", "Pengecam organisasi")}
+                </Label>
                 <Input
                   className="mt-1"
                   id="organizationKey"
@@ -236,18 +258,35 @@ export function OrganizationPage() {
                     invalidatePreview();
                     setOrganizationKey(slugify(e.target.value));
                   }}
-                  placeholder="e.g. gangniaga-hq"
+                  placeholder={t("e.g. gangniaga-hq", "cth. gangniaga-hq")}
                   value={organizationKey}
                 />
                 <p className="mt-1 text-muted-foreground text-xs">
-                  Stable identifier for deterministic bot IDs (lowercase
-                  letters, numbers, hyphens).
+                  {t(
+                    "Stable identifier for deterministic bot IDs (lowercase letters, numbers, hyphens).",
+                    "Pengecam tetap untuk ID Bot yang konsisten. Gunakan huruf kecil, nombor dan tanda sempang.",
+                  )}
                 </p>
               </div>
 
               <div>
-                <Label>Bot Operating Language</Label>
-                <div className="mt-2 flex gap-4">
+                <p
+                  id="organization-operation-language"
+                  className="font-medium text-sm"
+                >
+                  {t("Bot Operating Language", "Bahasa operasi Bot")}
+                </p>
+                <p className="mt-1 text-muted-foreground text-xs">
+                  {t(
+                    "Controls the names and instructions created for these Bots. It does not change the display language.",
+                    "Menetapkan bahasa nama dan arahan Bot yang disediakan. Pilihan ini tidak mengubah bahasa paparan.",
+                  )}
+                </p>
+                <div
+                  className="mt-2 flex flex-wrap gap-4"
+                  role="radiogroup"
+                  aria-labelledby="organization-operation-language"
+                >
                   <label className="flex cursor-pointer items-center gap-2 text-sm">
                     <input
                       checked={language === "en"}
@@ -258,7 +297,7 @@ export function OrganizationPage() {
                       }}
                       type="radio"
                     />
-                    <span>English (EN)</span>
+                    <span lang="en">English (EN)</span>
                   </label>
                   <label className="flex cursor-pointer items-center gap-2 text-sm">
                     <input
@@ -270,7 +309,7 @@ export function OrganizationPage() {
                       }}
                       type="radio"
                     />
-                    <span>Bahasa Melayu (BM)</span>
+                    <span lang="ms-MY">Bahasa Melayu (BM)</span>
                   </label>
                 </div>
               </div>
@@ -278,7 +317,9 @@ export function OrganizationPage() {
 
             <div className="space-y-4">
               <div>
-                <Label>Organization Template Selection</Label>
+                <Label>
+                  {t("Organization Template Selection", "Templat organisasi")}
+                </Label>
                 <div className="mt-2 space-y-2">
                   <button
                     type="button"
@@ -290,14 +331,21 @@ export function OrganizationPage() {
                     onClick={() => handleTemplateChange("gangniaga-internal")}
                   >
                     <div className="flex items-center justify-between font-medium text-sm">
-                      <span>GangNiaga Internal Operations</span>
+                      <span>
+                        {t(
+                          "GangNiaga Internal Operations",
+                          "Operasi dalaman GangNiaga",
+                        )}
+                      </span>
                       <span className="rounded bg-primary/10 px-2 py-0.5 text-primary text-xs">
-                        12 Full Roles
+                        {t("12 Full Roles", "12 peranan")}
                       </span>
                     </div>
                     <p className="mt-1 text-muted-foreground text-xs">
-                      Comprehensive structure covering Management, Finance,
-                      Operations, Sales, HR, Compliance, Analytics & QA.
+                      {t(
+                        "Comprehensive structure covering Management, Finance, Operations, Sales, HR, Compliance, Analytics & QA.",
+                        "Struktur lengkap untuk pengurusan, kewangan, operasi, jualan, sumber manusia, pematuhan, analitik dan jaminan kualiti.",
+                      )}
                     </p>
                   </button>
 
@@ -311,14 +359,16 @@ export function OrganizationPage() {
                     onClick={() => handleTemplateChange("my-sme")}
                   >
                     <div className="flex items-center justify-between font-medium text-sm">
-                      <span>Malaysian SME (PKS)</span>
+                      <span>{t("Malaysian SME (PKS)", "PKS Malaysia")}</span>
                       <span className="rounded bg-muted px-2 py-0.5 text-muted-foreground text-xs">
-                        8 Core Roles
+                        {t("8 Core Roles", "8 peranan teras")}
                       </span>
                     </div>
                     <p className="mt-1 text-muted-foreground text-xs">
-                      Tailored for small & medium enterprises with flexible
-                      essential roles.
+                      {t(
+                        "Tailored for small & medium enterprises with flexible essential roles.",
+                        "Templat untuk perusahaan kecil dan sederhana dengan peranan teras yang fleksibel.",
+                      )}
                     </p>
                   </button>
                 </div>
@@ -328,11 +378,13 @@ export function OrganizationPage() {
                 <div className="flex items-center justify-between">
                   <div>
                     <Label htmlFor="channelsToggle">
-                      Department Conversations
+                      {t("Department Conversations", "Perbualan jabatan")}
                     </Label>
                     <p className="text-muted-foreground text-xs">
-                      Automatically create dedicated conversation channels for
-                      each department.
+                      {t(
+                        "Automatically create dedicated conversation channels for each department.",
+                        "Cipta saluran perbualan khusus untuk setiap jabatan secara automatik.",
+                      )}
                     </p>
                   </div>
                   <Switch
@@ -351,8 +403,14 @@ export function OrganizationPage() {
 
         {/* Role Selection & Bindings */}
         <PageSection
-          description="Choose the bot roles to activate. You can also explicitly bind roles to existing bots."
-          title="2. Role Selection & Existing Bot Bindings"
+          description={t(
+            "Choose the bot roles to activate. You can also explicitly bind roles to existing bots.",
+            "Pilih peranan yang akan diaktifkan. Anda juga boleh memautkan peranan kepada Bot sedia ada.",
+          )}
+          title={t(
+            "2. Role Selection & Existing Bot Bindings",
+            "2. Pilihan peranan dan pautan Bot sedia ada",
+          )}
         >
           <div className="space-y-6">
             {ORGANIZATION_DEPARTMENTS.map((dept) => {
@@ -365,10 +423,13 @@ export function OrganizationPage() {
                 <div className="rounded-lg border p-4" key={dept.key}>
                   <div className="mb-3 flex items-center justify-between border-b pb-2">
                     <span className="font-semibold text-sm">
-                      Department: {dept.name[language]}
+                      {t("Department:", "Jabatan:")} {dept.name[uiLanguage]}
                     </span>
                     <span className="text-muted-foreground text-xs">
-                      {deptRoles.length} Roles
+                      {t(
+                        `${deptRoles.length} Roles`,
+                        `${deptRoles.length} peranan`,
+                      )}
                     </span>
                   </div>
 
@@ -397,22 +458,28 @@ export function OrganizationPage() {
                                 className="cursor-pointer font-medium text-sm"
                                 htmlFor={`role-${role.key}`}
                               >
-                                {role.name[language]}
+                                {role.name[uiLanguage]}
                               </label>
                               <span className="ml-2 font-mono text-muted-foreground text-xs">
                                 ({role.key})
                               </span>
                               <p className="mt-1 text-muted-foreground text-xs">
-                                {role.purpose[language]}
+                                {role.purpose[uiLanguage]}
                               </p>
 
                               {isSelected && (
                                 <div className="mt-3">
                                   <Label className="text-xs">
-                                    Bind to Existing Bot (Optional):
+                                    {t(
+                                      "Bind to Existing Bot (Optional):",
+                                      "Pautkan Bot sedia ada (pilihan):",
+                                    )}
                                   </Label>
                                   <select
-                                    aria-label={`Bind existing bot for role ${role.name[language]}`}
+                                    aria-label={t(
+                                      `Bind existing bot for role ${role.name[uiLanguage]}`,
+                                      `Pautkan Bot sedia ada untuk peranan ${role.name[uiLanguage]}`,
+                                    )}
                                     className="mt-1 w-full rounded border bg-background px-2 py-1 text-xs"
                                     onChange={(e) =>
                                       handleBindingChange(
@@ -423,7 +490,10 @@ export function OrganizationPage() {
                                     value={boundBotId}
                                   >
                                     <option value="">
-                                      (Create New Governed Bot)
+                                      {t(
+                                        "(Create New Governed Bot)",
+                                        "(Cipta Bot baharu tertakluk kepada dasar)",
+                                      )}
                                     </option>
                                     {(existingBotsQuery.data || []).map(
                                       (bot) => (
@@ -435,9 +505,10 @@ export function OrganizationPage() {
                                   </select>
                                   {boundBotId && (
                                     <p className="mt-1 text-amber-600 text-xs dark:text-amber-400">
-                                      Note: Binding preserves the existing bot.
-                                      Automatic delegation grants from
-                                      coordinator are omitted for existing bots.
+                                      {t(
+                                        "Note: Binding preserves the existing bot. Automatic delegation grants from coordinator are omitted for existing bots.",
+                                        "Pautan ini mengekalkan Bot sedia ada. Bot tersebut tidak menerima kebenaran delegasi automatik daripada penyelaras.",
+                                      )}
                                     </p>
                                   )}
                                 </div>
@@ -468,12 +539,15 @@ export function OrganizationPage() {
             {previewMutation.isPending ? (
               <>
                 <IconReload className="mr-2 h-4 w-4 animate-spin" />
-                Generating Preview…
+                {t("Generating Preview…", "Menjana pratonton…")}
               </>
             ) : (
               <>
                 <IconEye className="mr-2 h-4 w-4" />
-                Generate Organization Preview
+                {t(
+                  "Generate Organization Preview",
+                  "Jana pratonton organisasi",
+                )}
               </>
             )}
           </Button>
@@ -491,12 +565,15 @@ export function OrganizationPage() {
             {installMutation.isPending ? (
               <>
                 <IconReload className="mr-2 h-4 w-4 animate-spin" />
-                Installing Organization…
+                {t(
+                  "Installing Organization…",
+                  "Sedang menyediakan organisasi…",
+                )}
               </>
             ) : (
               <>
                 <IconShieldCheck className="mr-2 h-4 w-4" />
-                Install Organization Now
+                {t("Install Organization Now", "Sediakan organisasi sekarang")}
               </>
             )}
           </Button>
@@ -504,7 +581,10 @@ export function OrganizationPage() {
           {installedResult && (
             <span className="flex items-center gap-1 font-medium text-emerald-600 text-xs dark:text-emerald-400">
               <IconCheck className="h-4 w-4" />
-              Organization Installed Successfully
+              {t(
+                "Organization Installed Successfully",
+                "Organisasi berjaya disediakan",
+              )}
             </span>
           )}
         </div>
@@ -513,9 +593,13 @@ export function OrganizationPage() {
           <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-4 text-destructive text-sm">
             <div className="flex items-center gap-2 font-medium">
               <IconAlertCircle className="h-4 w-4" />
-              <span>Organization Request Error</span>
+              <span>
+                {t("Organization Request Error", "Permintaan organisasi gagal")}
+              </span>
             </div>
-            <p className="mt-1">{errorMessage}</p>
+            <p className="mt-1">
+              {t(errorMessage, "Semak konfigurasi organisasi dan cuba lagi.")}
+            </p>
           </div>
         )}
 
@@ -524,13 +608,22 @@ export function OrganizationPage() {
           <PageSection
             description={
               currentResult.applied
-                ? "Organization successfully installed into database with verified transaction state."
-                : "Integrity check prior to execution. Status 'created' indicates records will be created during installation."
+                ? t(
+                    "Organization successfully installed into database with verified transaction state.",
+                    "Organisasi berjaya disediakan dan keadaan transaksi pangkalan data disahkan.",
+                  )
+                : t(
+                    "Integrity check prior to execution. Status 'created' indicates records will be created during installation.",
+                    "Semak perubahan sebelum penyediaan. Status «Akan dicipta» menunjukkan rekod yang akan ditambah.",
+                  )
             }
             title={
               currentResult.applied
-                ? "3. Organization Installation Results"
-                : "3. Organization Preview"
+                ? t(
+                    "3. Organization Installation Results",
+                    "3. Hasil penyediaan organisasi",
+                  )
+                : t("3. Organization Preview", "3. Pratonton organisasi")
             }
           >
             <div className="space-y-6">
@@ -546,15 +639,20 @@ export function OrganizationPage() {
                     </span>
                   </div>
                   <p className="mt-1 text-muted-foreground text-xs">
-                    Template: {currentResult.templateId} | Language:{" "}
-                    {currentResult.language.toUpperCase()} | Status:{" "}
+                    {t("Template:", "Templat:")} {currentResult.templateId} |{" "}
+                    {t("Language:", "Bahasa operasi:")}{" "}
+                    {currentResult.language.toUpperCase()} |{" "}
+                    {t("Status:", "Status:")}{" "}
                     {currentResult.applied ? (
                       <span className="font-medium text-emerald-600 dark:text-emerald-400">
-                        Installed
+                        {t("Installed", "Disediakan")}
                       </span>
                     ) : (
                       <span className="font-medium text-amber-600 dark:text-amber-400">
-                        Valid Preview (Will Create on Install)
+                        {t(
+                          "Valid Preview (Will Create on Install)",
+                          "Pratonton sah (rekod ditambah semasa penyediaan)",
+                        )}
                       </span>
                     )}
                   </p>
@@ -570,15 +668,21 @@ export function OrganizationPage() {
                       }`}
                     >
                       {currentResult.auditRecorded
-                        ? "Audit Recorded"
-                        : "Audit Unrecorded"}
+                        ? t("Audit Recorded", "Audit direkodkan")
+                        : t("Audit Unrecorded", "Audit tidak direkodkan")}
                     </span>
                   )}
                   <span className="rounded bg-muted px-2.5 py-1 text-xs">
-                    {currentResult.roles.length} Role Bots
+                    {t(
+                      `${currentResult.roles.length} Role Bots`,
+                      `${currentResult.roles.length} peranan Bot`,
+                    )}
                   </span>
                   <span className="rounded bg-muted px-2.5 py-1 text-xs">
-                    {currentResult.departments.length} Department Channels
+                    {t(
+                      `${currentResult.departments.length} Department Channels`,
+                      `${currentResult.departments.length} saluran jabatan`,
+                    )}
                   </span>
                 </div>
               </div>
@@ -586,7 +690,10 @@ export function OrganizationPage() {
               {/* Roles Breakdown */}
               <div className="rounded-lg border">
                 <div className="border-b bg-muted/20 px-4 py-2 font-medium text-sm">
-                  Bot Role Status ({currentResult.roles.length})
+                  {t(
+                    `Bot Role Status (${currentResult.roles.length})`,
+                    `Status peranan Bot (${currentResult.roles.length})`,
+                  )}
                 </div>
                 <div className="divide-y">
                   {currentResult.roles.map((role) => (
@@ -607,12 +714,15 @@ export function OrganizationPage() {
                           </span>
                         </div>
                         <p className="mt-0.5 font-mono text-muted-foreground text-xs">
-                          Bot ID: {role.botId}
+                          {t("Bot ID:", "ID Bot:")} {role.botId}
                         </p>
                         {role.missingCapabilities.length > 0 && (
                           <div className="mt-2 text-xs">
                             <span className="font-medium text-amber-600 dark:text-amber-400">
-                              Required Access / Setup:
+                              {t(
+                                "Required Access / Setup:",
+                                "Akses atau persediaan diperlukan:",
+                              )}
                             </span>
                             <ul className="mt-0.5 list-inside list-disc text-muted-foreground">
                               {role.missingCapabilities.map((cap) => (
@@ -637,13 +747,13 @@ export function OrganizationPage() {
                         >
                           {role.state === "created"
                             ? currentResult.applied
-                              ? "Created"
-                              : "Will Create"
+                              ? t("Created", "Dicipta")
+                              : t("Will Create", "Akan dicipta")
                             : role.state === "reused"
-                              ? "Reused"
+                              ? t("Reused", "Digunakan semula")
                               : role.state === "preserved"
-                                ? "Preserved"
-                                : "Needs Replacement"}
+                                ? t("Preserved", "Dikekalkan")
+                                : t("Needs Replacement", "Perlu diganti")}
                         </span>
                       </div>
                     </div>
@@ -656,11 +766,14 @@ export function OrganizationPage() {
                 <div className="rounded-lg border p-4">
                   <div className="mb-3 flex items-center gap-2 font-medium text-sm">
                     <IconMessages className="h-4 w-4" />
-                    <span>Department Channels</span>
+                    <span>{t("Department Channels", "Saluran jabatan")}</span>
                   </div>
                   {currentResult.departments.length === 0 ? (
                     <p className="text-muted-foreground text-xs">
-                      No department channels selected.
+                      {t(
+                        "No department channels selected.",
+                        "Tiada saluran jabatan dipilih.",
+                      )}
                     </p>
                   ) : (
                     <div className="space-y-2">
@@ -687,13 +800,19 @@ export function OrganizationPage() {
                 <div className="rounded-lg border p-4">
                   <div className="mb-3 flex items-center gap-2 font-medium text-sm">
                     <IconHierarchy2 className="h-4 w-4" />
-                    <span>Coordinator Delegation Grants</span>
+                    <span>
+                      {t(
+                        "Coordinator Delegation Grants",
+                        "Kebenaran delegasi penyelaras",
+                      )}
+                    </span>
                   </div>
                   {currentResult.delegationGrants.length === 0 ? (
                     <p className="text-muted-foreground text-xs">
-                      No automatic delegation grants (only applies from new
-                      coordinator to new specialists within the same
-                      organization).
+                      {t(
+                        "No automatic delegation grants (only applies from new coordinator to new specialists within the same organization).",
+                        "Tiada kebenaran delegasi automatik. Ia hanya terpakai daripada penyelaras baharu kepada pakar baharu dalam organisasi yang sama.",
+                      )}
                     </p>
                   ) : (
                     <div className="space-y-2">

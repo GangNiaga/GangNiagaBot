@@ -1,10 +1,10 @@
+import { useQuery } from "@tanstack/react-query";
+import { Fragment, useState } from "react";
 import {
   IconChecklist,
   IconChevronRight,
   IconPlus,
 } from "@/components/edition/niaga-icons";
-import { useQuery } from "@tanstack/react-query";
-import { Fragment, useState } from "react";
 import {
   PageEmpty,
   PageRows,
@@ -20,6 +20,7 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
+import { useAutomationCopy } from "@/lib/automation-copy";
 import {
   type ResponsibilityRecord,
   responsibilitiesQueryOptions,
@@ -42,6 +43,7 @@ import {
  * many values and a settings screen that edits many values in place turns back into a form.
  */
 export function BotResponsibilities({ agentId }: { agentId?: string }) {
+  const t = useAutomationCopy();
   const goals = useQuery(responsibilitiesQueryOptions());
   const [creating, setCreating] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -55,15 +57,15 @@ export function BotResponsibilities({ agentId }: { agentId?: string }) {
       action={
         <Button onClick={() => setCreating(true)} size="sm" variant="ghost">
           <IconPlus />
-          New goal
+          {t("New goal", "Matlamat baharu")}
         </Button>
       }
-      title="Goals"
+      title={t("Goals", "Matlamat Bot")}
     >
       {/* Pending, error, empty, rows — pending first, so no sentence asserts anything mid-fetch. */}
       {goals.isPending ? null : goals.error ? (
         <p role="alert" className="mt-4 text-destructive text-sm">
-          {goals.error.message}
+          {t(goals.error.message, "Matlamat Bot gagal dimuatkan.")}
         </p>
       ) : shown.length === 0 ? (
         <PageEmpty
@@ -74,15 +76,21 @@ export function BotResponsibilities({ agentId }: { agentId?: string }) {
               variant="outline"
             >
               <IconPlus />
-              New goal
+              {t("New goal", "Matlamat baharu")}
             </Button>
           }
           icon={IconChecklist}
-          title="No goals yet"
+          title={t("No goals yet", "Belum ada matlamat")}
         >
           {agentId
-            ? "Work you give this Bot to keep doing shows up here."
-            : "Work you give your Bots to keep doing shows up here."}
+            ? t(
+                "Work you give this Bot to keep doing shows up here.",
+                "Tugasan berterusan yang anda beri kepada Bot ini dipaparkan di sini.",
+              )
+            : t(
+                "Work you give your Bots to keep doing shows up here.",
+                "Tugasan berterusan yang anda beri kepada Bot dipaparkan di sini.",
+              )}
         </PageEmpty>
       ) : (
         <PageRows>
@@ -126,6 +134,7 @@ function ResponsibilityRow({
   goal: ResponsibilityRecord;
   onOpen: () => void;
 }) {
+  const t = useAutomationCopy();
   const triggers = useQuery(triggersQueryOptions(goal.id));
   const Icon = STATUS[goal.status].icon;
   return (
@@ -135,7 +144,7 @@ function ResponsibilityRow({
       </ItemMedia>
       <ItemContent>
         <ItemTitle>{goal.title}</ItemTitle>
-        <ItemDescription>{summaryFor(goal, triggers.data)}</ItemDescription>
+        <ItemDescription>{summaryFor(goal, triggers.data, t)}</ItemDescription>
       </ItemContent>
       <ItemActions>
         <IconChevronRight className="size-4 text-muted-foreground" />

@@ -21,6 +21,7 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
+import { UiLanguageSelect } from "@/components/ui-language-select";
 import {
   useDeleteWorkflowVersion,
   useRestoreWorkflowVersion,
@@ -32,7 +33,9 @@ import {
   useWorkflowRevisions,
   type WorkflowRevisionRow,
 } from "@/lib/automation/queries";
+import { useAutomationCopy } from "@/lib/automation-copy";
 import { newId } from "@/lib/new-id";
+import { useUiLanguage } from "@/lib/ui-language";
 
 const kinds = ["tool", "condition", "approval", "delay"] as const;
 const labels = {
@@ -61,18 +64,22 @@ export function WorkflowEditor({
   workflowId: string;
   initialGraph?: WorkflowGraph;
 }) {
+  const t = useAutomationCopy();
   const detail = useWorkflowDetail({ workflowId });
   const revisions = useWorkflowRevisions({ workflowId });
   if (detail.isPending || revisions.isPending)
     return (
       <p role="status" className="py-8 text-sm text-muted-foreground">
-        Loading workflow…
+        {t("Loading workflow…", "Memuatkan aliran kerja…")}
       </p>
     );
   if (detail.error || revisions.error)
     return (
       <p role="alert" className="py-4 text-sm text-destructive">
-        {(detail.error ?? revisions.error)?.message}
+        {t(
+          (detail.error ?? revisions.error)?.message ?? "",
+          "Aliran kerja gagal dimuatkan.",
+        )}
       </p>
     );
   const current = detail.data?.workflow.currentRevision ?? 0;
@@ -81,12 +88,19 @@ export function WorkflowEditor({
   let graph: WorkflowGraph;
   try {
     if (current > 0 && !saved)
-      throw new Error("Current revision unavailable. Refresh before editing.");
+      throw new Error(
+        t(
+          "Current revision unavailable. Refresh before editing.",
+          "Versi semasa tidak tersedia. Muat semula sebelum menyunting.",
+        ),
+      );
     graph = saved ? parseGraph(saved.graph) : (initialGraph ?? empty);
   } catch (e) {
     return (
       <p role="alert" className="text-sm text-destructive">
-        {e instanceof Error ? e.message : "Invalid saved graph"}
+        {e instanceof Error
+          ? e.message
+          : t("Invalid saved graph", "Graf tersimpan tidak sah")}
       </p>
     );
   }
@@ -112,9 +126,8 @@ function Editor({
   revision: number;
   versions: WorkflowRevisionRow[];
 }) {
-  const [language, L] = useState<"en" | "bm">(() =>
-    localStorage.getItem("language") === "bm" ? "bm" : "en",
-  );
+  const t = useAutomationCopy();
+  const language = useUiLanguage();
   const [graph, G] = useState(initialGraph),
     [base, B] = useState(revision),
     [savedGraph, SG] = useState(initialGraph);
@@ -122,7 +135,10 @@ function Editor({
     [target, T] = useState(""),
     [branch, BR] = useState("");
   const [history, H] = useState(false),
-    [notice, N] = useState(""),
+    [notice, N] = useState<{
+      operation: "save" | "restore";
+      revision: number;
+    } | null>(null),
     [validationKey, VK] = useState("");
   const [confirmDelete, CD] = useState<number | null>(null);
   const [past, P] = useState<WorkflowGraph[]>([]),
@@ -196,7 +212,7 @@ function Editor({
     ),
     height = Math.max(260, ...Array.from(positions.values(), (p) => p.y + 84));
   const clearFeedback = () => {
-    N("");
+    N(null);
     VK("");
   };
   const change = (next: WorkflowGraph) => {
@@ -362,7 +378,7 @@ function Editor({
     S(null);
     T("");
     VK("");
-    N("");
+    N(null);
   };
   const doSave = async () => {
     try {
@@ -373,7 +389,7 @@ function Editor({
       });
       B(result.revision);
       SG(graph);
-      N(`Saved revision v${result.revision}`);
+      N({ operation: "save", revision: result.revision });
     } catch {
       /* mutation error below */
     }
@@ -388,7 +404,7 @@ function Editor({
       B(result.revision);
       S(null);
       VK("");
-      N(`Restored as v${result.revision}`);
+      N({ operation: "restore", revision: result.revision });
     } catch {
       /* shown below */
     }
@@ -401,7 +417,7 @@ function Editor({
     <section
       className="min-w-0 space-y-4"
       dir="ltr"
-      aria-label="Workflow editor"
+      aria-label={bm ? "Penyunting aliran kerja" : "Workflow editor"}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
@@ -412,22 +428,15 @@ function Editor({
             {bm
               ? "Reka bentuk aliran kerja visual dengan sejarah versi"
               : `Versioned definitions · v${base}`}
-            {dirty ? " · Unsaved changes" : ""}
+            {dirty
+              ? bm
+                ? " · Perubahan belum disimpan"
+                : " · Unsaved changes"
+              : ""}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button
-            className="min-h-11"
-            variant="ghost"
-            aria-label={bm ? "Switch to English" : "Switch to Bahasa Malaysia"}
-            onClick={() => {
-              const next = bm ? "en" : "bm";
-              L(next);
-              localStorage.setItem("language", next);
-            }}
-          >
-            {bm ? "EN" : "BM"}
-          </Button>
+          <UiLanguageSelect />
           <Button
             className="min-h-11"
             variant="outline"
@@ -446,8 +455,8 @@ function Editor({
       )}
       <div className="flex flex-wrap items-center gap-2 rounded-lg border p-2">
         <Input
-          aria-label="Search step types"
-          placeholder="Find step…"
+          aria-label={bm ? "Cari jenis langkah" : "Search step types"}
+          placeholder={bm ? "Cari langkah…" : "Find step…"}
           value={palette}
           onChange={(e) => Q(e.target.value)}
           className="min-h-11 w-full sm:w-40"
@@ -464,7 +473,7 @@ function Editor({
               variant="outline"
               className="min-h-11"
               disabled={busy}
-              aria-label={`Add ${names[kind]}`}
+              aria-label={t(`Add ${names[kind]}`, `Tambah ${names[kind]}`)}
               onClick={() => add(kind)}
             >
               <IconPlus className="size-4" />
@@ -479,7 +488,7 @@ function Editor({
           disabled={busy || !!preview || !past.length}
           onClick={undo}
         >
-          Undo
+          {t("Undo", "Buat asal")}
         </Button>
         <Button
           variant="outline"
@@ -487,7 +496,7 @@ function Editor({
           disabled={busy || !!preview || !future.length}
           onClick={redo}
         >
-          Redo
+          {t("Redo", "Buat semula")}
         </Button>
         <Button
           variant="outline"
@@ -495,7 +504,7 @@ function Editor({
           disabled={busy || !!preview || !graph.nodes.length}
           onClick={arrange}
         >
-          Auto arrange
+          {t("Auto arrange", "Susun automatik")}
         </Button>
         <Button
           variant="outline"
@@ -503,14 +512,20 @@ function Editor({
           aria-pressed={listMode}
           onClick={() => LM(!listMode)}
         >
-          {listMode ? "Canvas view" : "List view"}
+          {listMode
+            ? bm
+              ? "Paparan kanvas"
+              : "Canvas view"
+            : bm
+              ? "Paparan senarai"
+              : "List view"}
         </Button>
         {!listMode && (
           <>
             <Button
               variant="ghost"
               className="min-h-11"
-              aria-label="Zoom out"
+              aria-label={bm ? "Zum keluar" : "Zoom out"}
               disabled={!!preview || zoom <= 0.5}
               onClick={() => Z((v) => Math.max(0.5, v - 0.25))}
             >
@@ -519,7 +534,7 @@ function Editor({
             <Button
               variant="ghost"
               className="min-h-11 tabular-nums"
-              aria-label="Reset zoom"
+              aria-label={bm ? "Tetapkan semula zum" : "Reset zoom"}
               onClick={() => Z(1)}
             >
               {Math.round(zoom * 100)}%
@@ -527,7 +542,7 @@ function Editor({
             <Button
               variant="ghost"
               className="min-h-11"
-              aria-label="Zoom in"
+              aria-label={bm ? "Zum masuk" : "Zoom in"}
               disabled={!!preview || zoom >= 2}
               onClick={() => Z((v) => Math.min(2, v + 0.25))}
             >
@@ -542,7 +557,9 @@ function Editor({
       {listMode ? (
         <section
           className="space-y-2 rounded-lg border p-2"
-          aria-label="Workflow step list"
+          aria-label={
+            bm ? "Senarai langkah aliran kerja" : "Workflow step list"
+          }
         >
           {graph.nodes.map((n, i) => (
             <Button
@@ -560,7 +577,7 @@ function Editor({
         <div
           className="min-w-0 max-h-[65vh] overflow-auto rounded-lg border bg-muted/20"
           role="grid"
-          aria-label="Workflow graph canvas"
+          aria-label={bm ? "Kanvas graf aliran kerja" : "Workflow graph canvas"}
           tabIndex={0}
         >
           <div style={{ width: width * zoom, height: height * zoom }}>
@@ -693,21 +710,23 @@ function Editor({
                 disabled={busy}
                 onClick={() => duplicate(node)}
               >
-                Duplicate step
+                {t("Duplicate step", "Gandakan langkah")}
               </Button>
               <span className="text-xs text-muted-foreground">
-                Copies configuration, not connections. Drag a step or use Alt +
-                arrow keys to move it.
+                {t(
+                  "Copies configuration, not connections. Drag a step or use Alt + arrow keys to move it.",
+                  "Salin konfigurasi tanpa sambungan. Seret langkah atau gunakan Alt + kekunci anak panah untuk mengalihkannya.",
+                )}
               </span>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <div className="text-sm">
                 <label className="block" htmlFor={`step-x-${node.id}`}>
-                  X position
+                  {t("X position", "Kedudukan X")}
                 </label>
                 <Input
                   id={`step-x-${node.id}`}
-                  aria-label="Step X position"
+                  aria-label={bm ? "Kedudukan X langkah" : "Step X position"}
                   type="number"
                   min={0}
                   max={100000}
@@ -726,11 +745,11 @@ function Editor({
               </div>
               <div className="text-sm">
                 <label className="block" htmlFor={`step-y-${node.id}`}>
-                  Y position
+                  {t("Y position", "Kedudukan Y")}
                 </label>
                 <Input
                   id={`step-y-${node.id}`}
-                  aria-label="Step Y position"
+                  aria-label={bm ? "Kedudukan Y langkah" : "Step Y position"}
                   type="number"
                   min={0}
                   max={100000}
@@ -762,11 +781,13 @@ function Editor({
               <span>{bm ? "Sambung nod" : "Connect node"}</span>
               <select
                 className="min-h-11 w-full rounded-md border bg-background px-2 text-sm"
-                aria-label="Select target node"
+                aria-label={bm ? "Pilih langkah sasaran" : "Select target node"}
                 value={target}
                 onChange={(e) => T(e.target.value)}
               >
-                <option value="">Select target node</option>
+                <option value="">
+                  {bm ? "Pilih langkah sasaran" : "Select target node"}
+                </option>
                 {graph.nodes
                   .filter((n) => n.id !== node.id)
                   .map((n) => (
@@ -778,8 +799,14 @@ function Editor({
             </label>
             <Input
               className="min-h-11"
-              aria-label="Branch label (optional)"
-              placeholder="Branch label (optional)"
+              aria-label={t(
+                "Branch label (optional)",
+                "Label cabang (pilihan)",
+              )}
+              placeholder={t(
+                "Branch label (optional)",
+                "Label cabang (pilihan)",
+              )}
               value={branch}
               onChange={(e) => BR(e.target.value)}
             />
@@ -811,7 +838,7 @@ function Editor({
                 BR("");
               }}
             >
-              Connect Node
+              {t("Connect Node", "Sambung langkah")}
             </Button>
             {graph.edges
               .filter((e) => e.from === node.id)
@@ -835,7 +862,7 @@ function Editor({
                         })
                       }
                     >
-                      Disconnect
+                      {t("Disconnect", "Putuskan sambungan")}
                     </Button>
                   </ItemActions>
                 </Item>
@@ -853,19 +880,35 @@ function Editor({
         <Button
           className="min-h-11"
           variant="outline"
-          aria-label="Validate workflow graph"
+          aria-label={
+            bm ? "Semak graf aliran kerja" : "Validate workflow graph"
+          }
           disabled={validate.isPending || !graph.nodes.length || busy}
           onClick={doValidate}
         >
-          {validate.isPending ? "Validating…" : bm ? "Semak" : "Validate"}
+          {validate.isPending
+            ? bm
+              ? "Menyemak…"
+              : "Validating…"
+            : bm
+              ? "Semak"
+              : "Validate"}
         </Button>
         <Button
           className="min-h-11"
-          aria-label="Save workflow revision"
+          aria-label={
+            bm ? "Simpan versi aliran kerja" : "Save workflow revision"
+          }
           disabled={busy || !dirty || revision > base}
           onClick={() => void doSave()}
         >
-          {save.isPending ? "Saving…" : bm ? "Simpan revisi" : "Save revision"}
+          {save.isPending
+            ? bm
+              ? "Menyimpan…"
+              : "Saving…"
+            : bm
+              ? "Simpan revisi"
+              : "Save revision"}
         </Button>
         {dirty && (
           <Button
@@ -874,16 +917,28 @@ function Editor({
             disabled={busy}
             onClick={discard}
           >
-            Discard draft
+            {t("Discard draft", "Buang draf")}
           </Button>
         )}
       </div>
       <div aria-live="polite" className="space-y-1 text-sm">
-        {notice && <p>{notice}</p>}
+        {notice && (
+          <p>
+            {notice.operation === "save"
+              ? t(
+                  `Saved revision v${notice.revision}`,
+                  `Versi v${notice.revision} disimpan`,
+                )
+              : t(
+                  `Restored as v${notice.revision}`,
+                  `Dipulihkan sebagai v${notice.revision}`,
+                )}
+          </p>
+        )}
         {validationKey === serialized &&
           validate.data &&
           (validate.data.ok ? (
-            <p>Graph is valid</p>
+            <p>{bm ? "Graf sah" : "Graph is valid"}</p>
           ) : (
             <div role="alert" className="text-destructive">
               {validate.data.errors.map((e) => (
@@ -910,7 +965,7 @@ function Editor({
             role="alert"
             className="break-words text-sm text-destructive"
           >
-            {e.message}
+            {t(e.message, "Tindakan aliran kerja gagal. Cuba lagi.")}
           </p>
         ))}
       {history && (
@@ -932,10 +987,12 @@ function Editor({
                     <ItemContent>
                       <ItemTitle>
                         v{v.version}
-                        {v.version === base ? " · Current" : ""}
+                        {v.version === base ? t(" · Current", " · Semasa") : ""}
                       </ItemTitle>
                       <ItemDescription>
-                        {new Date(v.createdAt).toLocaleDateString()}
+                        {new Date(v.createdAt).toLocaleDateString(
+                          bm ? "ms-MY" : undefined,
+                        )}
                       </ItemDescription>
                     </ItemContent>
                     <ItemActions className="flex-wrap">
@@ -943,25 +1000,36 @@ function Editor({
                         className="min-h-11"
                         variant="ghost"
                         disabled={busy || dirty || v.version === base}
-                        aria-label={`Restore version ${v.version}`}
+                        aria-label={t(
+                          `Restore version ${v.version}`,
+                          `Pulihkan versi ${v.version}`,
+                        )}
                         onClick={() => void doRestore(v.version)}
                       >
-                        Restore
+                        {t("Restore", "Pulihkan")}
                       </Button>
                       <Button
                         className="min-h-11"
                         variant="ghost"
                         disabled={busy || dirty || v.version === base}
-                        aria-label={`Delete version ${v.version}`}
+                        aria-label={t(
+                          `Delete version ${v.version}`,
+                          `Padam versi ${v.version}`,
+                        )}
                         onClick={() => CD(v.version)}
                       >
-                        Delete
+                        {t("Delete", "Padam")}
                       </Button>
                     </ItemActions>
                   </Item>
                   {confirmDelete === v.version && (
                     <div className="flex flex-wrap items-center gap-2 p-3 text-sm">
-                      <span>Delete revision v{v.version}?</span>
+                      <span>
+                        {t(
+                          `Delete revision v${v.version}?`,
+                          `Padam versi v${v.version}?`,
+                        )}
+                      </span>
                       <Button
                         variant="destructive"
                         disabled={busy}
@@ -973,14 +1041,14 @@ function Editor({
                           )
                         }
                       >
-                        Confirm delete
+                        {t("Confirm delete", "Sahkan padam")}
                       </Button>
                       <Button
                         variant="ghost"
                         className="min-h-11"
                         onClick={() => CD(null)}
                       >
-                        Cancel
+                        {t("Cancel", "Batal")}
                       </Button>
                     </div>
                   )}
@@ -989,7 +1057,7 @@ function Editor({
             </PageRows>
           ) : (
             <p className="text-sm text-muted-foreground">
-              No saved versions yet.
+              {t("No saved versions yet.", "Belum ada versi tersimpan.")}
             </p>
           )}
         </PageSection>
@@ -1010,9 +1078,10 @@ function NodeConfig({
   ) => void;
   disabled: boolean;
 }) {
+  const t = useAutomationCopy();
   const [config, C] = useState(JSON.stringify(node.config, null, 2)),
     [output, O] = useState(JSON.stringify(node.outputSchema, null, 2)),
-    [error, E] = useState("");
+    [invalidConfig, E] = useState(false);
   const apply = () => {
     try {
       const next = GraphSchema.parse({
@@ -1027,19 +1096,19 @@ function NodeConfig({
       }).nodes[0];
       if (!next) return;
       onApply(next.config, next.outputSchema);
-      E("");
+      E(false);
     } catch {
-      E("Configuration and output schema must be valid JSON objects.");
+      E(true);
     }
   };
   return (
     <details className="rounded-lg border p-3">
       <summary className="min-h-11 cursor-pointer text-sm font-medium">
-        Configuration &amp; output schema
+        {t("Configuration & output schema", "Konfigurasi & skema output")}
       </summary>
       <div className="space-y-3">
         <label className="block space-y-1 text-sm">
-          <span>Configuration (JSON)</span>
+          <span>{t("Configuration (JSON)", "Konfigurasi (JSON)")}</span>
           <textarea
             className="min-h-28 w-full rounded-md border bg-background p-2 font-mono text-xs"
             value={config}
@@ -1047,16 +1116,19 @@ function NodeConfig({
           />
         </label>
         <label className="block space-y-1 text-sm">
-          <span>Output schema (JSON)</span>
+          <span>{t("Output schema (JSON)", "Skema output (JSON)")}</span>
           <textarea
             className="min-h-20 w-full rounded-md border bg-background p-2 font-mono text-xs"
             value={output}
             onChange={(e) => O(e.target.value)}
           />
         </label>
-        {error && (
+        {invalidConfig && (
           <p role="alert" className="text-sm text-destructive">
-            {error}
+            {t(
+              "Configuration and output schema must be valid JSON objects.",
+              "Konfigurasi dan skema output mestilah objek JSON yang sah.",
+            )}
           </p>
         )}
         <Button
@@ -1065,7 +1137,7 @@ function NodeConfig({
           disabled={disabled}
           onClick={apply}
         >
-          Apply configuration
+          {t("Apply configuration", "Gunakan konfigurasi")}
         </Button>
       </div>
     </details>

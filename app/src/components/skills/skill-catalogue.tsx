@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import templates from "@/lib/skills/gangniaga-templates.json";
 import source from "@/lib/skills/upstream-catalogue.json";
+import { useUiLanguage } from "@/lib/ui-language";
 
 export const skillTemplates = templates;
 export function SkillCatalogue({
@@ -15,6 +16,8 @@ export function SkillCatalogue({
   installed: readonly string[];
   onSelect: (slug: string) => void;
 }) {
+  const bm = useUiLanguage() === "bm";
+  const t = (en: string, ms: string) => (bm ? ms : en);
   const [mode, M] = useState<"templates" | "upstream">("templates");
   const [query, Q] = useState("");
   const [provider, P] = useState("");
@@ -22,13 +25,13 @@ export function SkillCatalogue({
   const needle = query.trim().toLowerCase();
   const items =
     mode === "templates"
-      ? templates.map((t) => ({
-          id: t.slug,
-          title: t.title,
-          summary: `${t.category} · Ready to customize`,
-          provider: t.provider,
-          url: t.reference,
-          slug: t.slug,
+      ? templates.map((template) => ({
+          id: template.slug,
+          title: template.title,
+          summary: `${template.category} · ${t("Ready to customize", "Sedia disesuaikan")}`,
+          provider: template.provider,
+          url: template.reference,
+          slug: template.slug,
         }))
       : source.entries.map((e) => ({
           id: e.id,
@@ -47,8 +50,11 @@ export function SkillCatalogue({
     active = Math.min(page, pages - 1);
   return (
     <PageSection
-      title="Skill catalogue"
-      description="Ready-to-customize SOPs and upstream skill references. No external scripts or grants are installed automatically."
+      title={t("Skill catalogue", "Katalog Kemahiran")}
+      description={t(
+        "Ready-to-customize SOPs and upstream skill references. No external scripts or grants are installed automatically.",
+        "SOP yang boleh disesuaikan dan rujukan kemahiran luar. Skrip luar tidak dipasang dan kebenaran tidak diberi secara automatik.",
+      )}
     >
       <div className="flex flex-wrap gap-2">
         <Button
@@ -73,7 +79,7 @@ export function SkillCatalogue({
             G(0);
           }}
         >
-          Upstream ({source.entries.length})
+          {t("Upstream", "Sumber luar")} ({source.entries.length})
         </Button>
       </div>
       <div className="mt-3 grid min-w-0 grid-cols-1 gap-2 @min-[36rem]:grid-cols-[1fr_auto]">
@@ -81,8 +87,11 @@ export function SkillCatalogue({
           <IconSearch className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             className="min-h-11 pl-9"
-            aria-label="Search skill catalogue"
-            placeholder="Search skills…"
+            aria-label={t(
+              "Search skill catalogue",
+              "Cari dalam katalog kemahiran",
+            )}
+            placeholder={t("Search skills…", "Cari kemahiran…")}
             value={query}
             onChange={(e) => {
               Q(e.target.value);
@@ -92,14 +101,14 @@ export function SkillCatalogue({
         </div>
         <select
           className="min-h-11 min-w-0 rounded-md border bg-background px-3 text-sm"
-          aria-label="Skill source"
+          aria-label={t("Skill source", "Sumber kemahiran")}
           value={provider}
           onChange={(e) => {
             P(e.target.value);
             G(0);
           }}
         >
-          <option value="">All sources</option>
+          <option value="">{t("All sources", "Semua sumber")}</option>
           {source.sources.map((s) => (
             <option key={s.provider} value={s.provider}>
               {s.provider}
@@ -108,14 +117,23 @@ export function SkillCatalogue({
         </select>
       </div>
       <p className="mt-2 text-xs text-muted-foreground" aria-live="polite">
-        {filtered.length} results ·{" "}
+        {filtered.length} {t("results", "hasil")} ·{" "}
         {mode === "upstream"
-          ? "Reference only — compatibility and license review required"
-          : "Original GANGNIAGA instructions — review before saving"}
+          ? t(
+              "Reference only — compatibility and license review required",
+              "Rujukan sahaja. Semak keserasian dan lesen dahulu.",
+            )
+          : t(
+              "Original GANGNIAGA instructions — review before saving",
+              "Arahan asal GANGNIAGA. Semak sebelum menyimpan.",
+            )}
       </p>
       <section
         className="mt-3 grid min-w-0 grid-cols-1 gap-2 @min-[36rem]:grid-cols-2"
-        aria-label="Skill catalogue results"
+        aria-label={t(
+          "Skill catalogue results",
+          "Hasil carian katalog kemahiran",
+        )}
       >
         {filtered.slice(active * 24, (active + 1) * 24).map((e) => {
           const saved = !!e.slug && installed.includes(e.slug);
@@ -136,7 +154,11 @@ export function SkillCatalogue({
               }
               action={
                 <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">
-                  {saved ? "Saved" : e.slug ? "Customize" : "Source"}
+                  {saved
+                    ? t("Saved", "Disimpan")
+                    : e.slug
+                      ? t("Customize", "Sesuaikan")
+                      : t("Source", "Sumber")}
                 </span>
               }
             />
@@ -145,7 +167,7 @@ export function SkillCatalogue({
       </section>
       {!filtered.length && (
         <p className="py-6 text-sm text-muted-foreground">
-          No matching skills.
+          {t("No matching skills.", "Tiada kemahiran sepadan.")}
         </p>
       )}
       {pages > 1 && (
@@ -156,10 +178,13 @@ export function SkillCatalogue({
             disabled={active === 0}
             onClick={() => G(active - 1)}
           >
-            Previous
+            {t("Previous", "Sebelumnya")}
           </Button>
           <span className="text-xs">
-            Page {active + 1} of {pages}
+            {t(
+              `Page ${active + 1} of ${pages}`,
+              `Halaman ${active + 1} daripada ${pages}`,
+            )}
           </span>
           <Button
             className="min-h-11"
@@ -167,7 +192,7 @@ export function SkillCatalogue({
             disabled={active + 1 === pages}
             onClick={() => G(active + 1)}
           >
-            Next
+            {t("Next", "Seterusnya")}
           </Button>
         </div>
       )}

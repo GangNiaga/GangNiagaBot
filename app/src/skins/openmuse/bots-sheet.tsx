@@ -1,9 +1,3 @@
-import {
-  IconBolt,
-  IconCheck,
-  IconPlus,
-  IconUserCircle,
-} from "@/components/edition/niaga-icons";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { AbstractAvatar } from "@/components/agents/abstract-avatar";
@@ -11,12 +5,19 @@ import {
   attentionSummary,
   waitingOnYou,
 } from "@/components/bot-profile/attention";
+import {
+  IconBolt,
+  IconCheck,
+  IconPlus,
+  IconUserCircle,
+} from "@/components/edition/niaga-icons";
 import { Item, ItemContent, ItemTitle } from "@/components/ui/item";
 import { agentListQueryOptions } from "@/lib/agents/queries";
 import { shownSubtitle } from "@/lib/agents/subtitle";
 import { botAttentionQueryOptions } from "@/lib/bot-lifecycle/queries";
 import { channelListQueryOptions } from "@/lib/channels/queries";
 import { appConfig } from "@/lib/generated/application-config";
+import { useUiLanguage } from "@/lib/ui-language";
 import { cn } from "@/lib/utils";
 import { chooseBot } from "./chosen-bot";
 import { useMuse } from "./context";
@@ -28,6 +29,7 @@ import { Divider, ErrorNotice, LinkRow, MuseSheet, museText } from "./ui";
  * one place the difference shows, and it stays a sheet behind the name rather than a fixture.
  */
 export function BotsSheet({ onClose }: { onClose: () => void }) {
+  const bm = useUiLanguage() === "bm";
   const { bot: centre, userId } = useMuse();
   const agents = useQuery(agentListQueryOptions());
   const attention = useQuery(botAttentionQueryOptions());
@@ -51,14 +53,26 @@ export function BotsSheet({ onClose }: { onClose: () => void }) {
   return (
     <MuseSheet
       onClose={onClose}
-      subtitle={`Choose who is at the centre of ${appConfig.brand.productName}.`}
-      title="Your Bots"
+      subtitle={
+        bm
+          ? `Pilih Bot utama untuk ${appConfig.brand.productName}.`
+          : `Choose who is at the centre of ${appConfig.brand.productName}.`
+      }
+      title={bm ? "Bot anda" : "Your Bots"}
     >
       <div className="flex flex-col gap-3.5">
         {agents.isPending ? null : agents.error ? (
-          <ErrorNotice error="Couldn't load your Bots. Reload the page." />
+          <ErrorNotice
+            error={
+              bm
+                ? "Bot anda tidak dapat dimuatkan. Muat semula halaman."
+                : "Couldn't load your Bots. Reload the page."
+            }
+          />
         ) : agents.data.length === 0 ? (
-          <p className={museText.muted}>You don't have a Bot yet.</p>
+          <p className={museText.muted}>
+            {bm ? "Anda belum mempunyai Bot." : "You don't have a Bot yet."}
+          </p>
         ) : (
           <div className="flex flex-col">
             {agents.data.map((agent) => {
@@ -92,7 +106,7 @@ export function BotsSheet({ onClose }: { onClose: () => void }) {
                     </ItemTitle>
                     <span className={cn(museText.small, "line-clamp-1")}>
                       {asks
-                        ? `Needs you · ${summary}`
+                        ? `${bm ? "Perlu tindakan anda" : "Needs you"} · ${summary}`
                         : summary ||
                           (agent.title && shownSubtitle(agent.title)) ||
                           agent.roleDescription}
@@ -118,7 +132,11 @@ export function BotsSheet({ onClose }: { onClose: () => void }) {
         <div>
           {centre ? (
             <LinkRow
-              detail="Setup, access, sharing and activity"
+              detail={
+                bm
+                  ? "Persediaan, akses, perkongsian dan aktiviti"
+                  : "Setup, access, sharing and activity"
+              }
               icon={IconUserCircle}
               render={
                 <Link
@@ -127,7 +145,7 @@ export function BotsSheet({ onClose }: { onClose: () => void }) {
                   to="/bots/$agentId"
                 />
               }
-              title={`${centre.name}'s page`}
+              title={bm ? `Halaman ${centre.name}` : `${centre.name}'s page`}
             />
           ) : null}
           <LinkRow
@@ -135,16 +153,18 @@ export function BotsSheet({ onClose }: { onClose: () => void }) {
             icon={IconBolt}
             render={<Link onClick={onClose} to="/bots" />}
             tint="plain"
-            title="All Bots"
+            title={bm ? "Semua Bot" : "All Bots"}
           />
           <LinkRow
-            detail="Describe what it should do"
+            detail={
+              bm ? "Terangkan tugas Bot ini" : "Describe what it should do"
+            }
             icon={IconPlus}
             render={
               <Link onClick={onClose} search={{ new: true }} to="/bots" />
             }
             tint="plain"
-            title="New Bot"
+            title={bm ? "Bot baharu" : "New Bot"}
           />
         </div>
       </div>

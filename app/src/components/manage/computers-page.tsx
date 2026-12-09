@@ -1,9 +1,4 @@
 import { isPersonBrowserId } from "@openbot/shared/openbot-browser";
-import {
-  IconAlertTriangle,
-  IconBolt,
-  IconDeviceDesktop,
-} from "@/components/edition/niaga-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
@@ -11,6 +6,11 @@ import {
   ClearBrowserDialog,
   useClearBrowserData,
 } from "@/components/browser/browser-bar";
+import {
+  IconAlertTriangle,
+  IconBolt,
+  IconDeviceDesktop,
+} from "@/components/edition/niaga-icons";
 import {
   PageEmpty,
   PageRows,
@@ -53,6 +53,7 @@ import {
 } from "@/lib/computers/queries";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
 import { useManagePaths } from "@/lib/manage-paths";
+import { useUiLanguage } from "@/lib/ui-language";
 
 /** One row's identity: the computer, and on a shared computer the Bot's seat on it. */
 function rowId(computer: ComputerProfile): string {
@@ -77,6 +78,7 @@ function isOwnBrowser(computer: ComputerProfile): boolean {
  * person can sign a Bot out of everything.
  */
 export function ComputersPage({ children }: { children?: ReactNode } = {}) {
+  const bm = useUiLanguage() === "bm";
   const paths = useManagePaths();
   const personal =
     useQuery(deploymentCapabilitiesQueryOptions()).data?.edition === "personal";
@@ -117,7 +119,9 @@ export function ComputersPage({ children }: { children?: ReactNode } = {}) {
    * instead, because the top of this page is a long scroll away from them.
    */
   const problem = fleet.error
-    ? "Couldn't load the computers. Reload the page."
+    ? bm
+      ? "Komputer tidak dapat dimuatkan. Muat semula halaman."
+      : "Couldn't load the computers. Reload the page."
     : null;
   const hostProblem = hostAccess.error
     ? hostAccess.error.message
@@ -154,61 +158,89 @@ export function ComputersPage({ children }: { children?: ReactNode } = {}) {
    */
   const titleOf = (computer: ComputerProfile): string => {
     if (isOwnBrowser(computer)) {
-      if (personal) return "Your OpenBot browser";
+      if (personal) return bm ? "Pelayar OpenBot anda" : "Your OpenBot browser";
       const owner = computer.person?.name ?? computer.person?.email;
       return owner
-        ? `${owner}'s OpenBot browser`
-        : "A person's OpenBot browser";
+        ? bm
+          ? `Pelayar OpenBot ${owner}`
+          : `${owner}'s OpenBot browser`
+        : bm
+          ? "Pelayar OpenBot pengguna"
+          : "A person's OpenBot browser";
     }
     // One person, so a row is one of their Bots.
-    if (personal) return computer.botId ? nameFor(computer.botId) : "Computer";
+    if (personal)
+      return computer.botId
+        ? nameFor(computer.botId)
+        : bm
+          ? "Komputer"
+          : "Computer";
     const person =
       computer.person?.name ?? computer.person?.email ?? computer.personId;
     if (computer.kind === "person") {
       return computer.botId
         ? `${person} · ${nameFor(computer.botId)}`
-        : `${person}'s computer`;
+        : bm
+          ? `Komputer ${person}`
+          : `${person}'s computer`;
     }
     return computer.botId ? nameFor(computer.botId) : computer.computer;
   };
 
   /** What a row carries, said once before its state. */
   const scopeOf = (computer: ComputerProfile): string => {
-    if (isOwnBrowser(computer)) return "Their own browser for Teach a Bot";
+    if (isOwnBrowser(computer))
+      return bm
+        ? "Pelayar sendiri untuk Ajar Bot"
+        : "Their own browser for Teach a Bot";
     if (computer.kind === "person") {
       return computer.botId
-        ? "This person's profile and folder for this Bot"
-        : "Runs every Bot this person uses";
+        ? bm
+          ? "Profil dan folder pengguna ini untuk Bot ini"
+          : "This person's profile and folder for this Bot"
+        : bm
+          ? "Menjalankan semua Bot yang digunakan oleh pengguna ini"
+          : "Runs every Bot this person uses";
     }
     return isolation === "shared"
-      ? "This Bot's profile from before each person had their own"
-      : "Isolated: a computer of its own, shared by everyone who uses it";
+      ? bm
+        ? "Profil lama Bot ini sebelum setiap pengguna mempunyai profil sendiri"
+        : "This Bot's profile from before each person had their own"
+      : bm
+        ? "Terasing: komputer sendiri yang dikongsi oleh semua pengguna Bot ini"
+        : "Isolated: a computer of its own, shared by everyone who uses it";
   };
 
   /** Whether its browser runs, and when it starts again. */
   const stateOf = (computer: ComputerProfile): string => {
     const since = computer.running
-      ? `Browser running since ${new Date(computer.startedAt ?? "").toLocaleTimeString()}`
-      : "No browser running";
+      ? `${bm ? "Pelayar berjalan sejak" : "Browser running since"} ${new Date(computer.startedAt ?? "").toLocaleTimeString(bm ? "ms-MY" : undefined)}`
+      : bm
+        ? "Tiada pelayar berjalan"
+        : "No browser running";
     if (!isOwnBrowser(computer))
       return computer.running
         ? since
-        : `${since}. It starts when the Bot next needs it.`;
+        : `${since}. ${bm ? "Pelayar bermula apabila Bot memerlukannya lagi." : "It starts when the Bot next needs it."}`;
     // In the team edition the row already says it is that person's browser for Teach a Bot.
     if (!personal) return since;
     return computer.running
-      ? `${since}. You record in it with Teach a Bot.`
-      : `${since}. It opens when you record with Teach a Bot.`;
+      ? `${since}. ${bm ? "Rakam dengannya menggunakan Ajar Bot." : "You record in it with Teach a Bot."}`
+      : `${since}. ${bm ? "Pelayar dibuka apabila anda merakam dengan Ajar Bot." : "It opens when you record with Teach a Bot."}`;
   };
 
   return (
     <PageShell
       description={
         personal
-          ? "Your Bots share one computer. Each Bot keeps its own browser profile there, which keeps it signed in. A command one Bot runs can still read another Bot's files."
-          : "Each person's computer, and each isolated Bot's. Every Bot keeps its own browser profile on it, which keeps that Bot signed in. Resetting a computer signs every Bot on it out of everything."
+          ? bm
+            ? "Bot anda berkongsi satu komputer. Setiap Bot menyimpan profil pelayar sendiri supaya kekal dilog masuk. Arahan satu Bot masih boleh membaca fail Bot lain."
+            : "Your Bots share one computer. Each Bot keeps its own browser profile there, which keeps it signed in. A command one Bot runs can still read another Bot's files."
+          : bm
+            ? "Komputer setiap pengguna dan setiap Bot terasing. Setiap Bot menyimpan profil pelayar sendiri supaya kekal dilog masuk. Menetapkan semula komputer akan mengelog keluar semua Bot padanya daripada semua perkhidmatan."
+            : "Each person's computer, and each isolated Bot's. Every Bot keeps its own browser profile on it, which keeps that Bot signed in. Resetting a computer signs every Bot on it out of everything."
       }
-      title={personal ? "Computer" : "Computers"}
+      title={bm ? "Komputer" : personal ? "Computer" : "Computers"}
     >
       {problem ? (
         <p
@@ -222,20 +254,23 @@ export function ComputersPage({ children }: { children?: ReactNode } = {}) {
       {personal ? null : isolation === "shared" ? (
         <p className="mt-4 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm">
           <span className="font-medium">
-            Every person's Bots run on one computer.
+            {bm
+              ? "Bot semua pengguna berjalan pada satu komputer."
+              : "Every person's Bots run on one computer."}
           </span>{" "}
-          Each person keeps their own browser profile and folder for each Bot,
-          so logins aren't shared. A command one Bot runs can still read
-          another's files. Set <code>COMPUTER_SUPERVISOR_URL</code> to give each
-          person a computer of their own.
+          {bm
+            ? "Setiap pengguna mempunyai profil pelayar dan folder sendiri bagi setiap Bot, jadi log masuk tidak dikongsi. Arahan satu Bot masih boleh membaca fail Bot lain. Tetapkan"
+            : "Each person keeps their own browser profile and folder for each Bot, so logins aren't shared. A command one Bot runs can still read another's files. Set"}{" "}
+          <code>COMPUTER_SUPERVISOR_URL</code>{" "}
+          {bm
+            ? "untuk memberikan komputer tersendiri kepada setiap pengguna."
+            : "to give each person a computer of their own."}
         </p>
       ) : isolation === "per-person" ? (
         <p className="mt-4 rounded-md border border-border bg-muted/40 px-3 py-2 text-muted-foreground text-sm">
-          Each person has their own computer, and every Bot they use runs on it,
-          public Bots made by other people included. Each Bot keeps its own
-          browser profile and folder there, but a command one Bot runs can reach
-          anything else on that person's computer. An isolated Bot has a
-          computer of its own.
+          {bm
+            ? "Setiap pengguna mempunyai komputer sendiri. Semua Bot yang digunakan, termasuk Bot awam ciptaan orang lain, berjalan padanya. Setiap Bot menyimpan profil pelayar dan folder sendiri di situ, tetapi arahannya boleh mengakses kandungan lain pada komputer pengguna tersebut. Bot terasing mempunyai komputer tersendiri."
+            : "Each person has their own computer, and every Bot they use runs on it, public Bots made by other people included. Each Bot keeps its own browser profile and folder there, but a command one Bot runs can reach anything else on that person's computer. An isolated Bot has a computer of its own."}
         </p>
       ) : null}
 
@@ -267,7 +302,13 @@ export function ComputersPage({ children }: { children?: ReactNode } = {}) {
 
       <PageSection
         title={
-          personal ? "Your Bots' browsers" : "Computers in this deployment"
+          personal
+            ? bm
+              ? "Pelayar Bot anda"
+              : "Your Bots' browsers"
+            : bm
+              ? "Komputer dalam pemasangan ini"
+              : "Computers in this deployment"
         }
       >
         {setState.error ? (
@@ -279,15 +320,32 @@ export function ComputersPage({ children }: { children?: ReactNode } = {}) {
           </p>
         ) : null}
         {computers === null && problem ? (
-          <PageEmpty icon={IconAlertTriangle} title="Couldn't load the list" />
+          <PageEmpty
+            icon={IconAlertTriangle}
+            title={
+              bm ? "Senarai tidak dapat dimuatkan" : "Couldn't load the list"
+            }
+          />
         ) : computers === null ? null : computers.length === 0 ? (
           <PageEmpty
             icon={IconDeviceDesktop}
-            title={personal ? "No browsers yet" : "No computers yet"}
+            title={
+              personal
+                ? bm
+                  ? "Belum ada pelayar"
+                  : "No browsers yet"
+                : bm
+                  ? "Belum ada komputer"
+                  : "No computers yet"
+            }
           >
             {personal
-              ? "One starts the first time a Bot opens a page."
-              : "One shows up the first time a Bot opens a page."}
+              ? bm
+                ? "Pelayar bermula kali pertama Bot membuka halaman."
+                : "One starts the first time a Bot opens a page."
+              : bm
+                ? "Komputer akan disenaraikan kali pertama Bot membuka halaman."
+                : "One shows up the first time a Bot opens a page."}
           </PageEmpty>
         ) : (
           <PageRows>
@@ -305,12 +363,24 @@ export function ComputersPage({ children }: { children?: ReactNode } = {}) {
                         ? null
                         : ` · ${
                             computer.egress === undefined
-                              ? "Egress not reported"
+                              ? bm
+                                ? "Laluan keluar tidak dilaporkan"
+                                : "Egress not reported"
                               : computer.egress === null
-                                ? "Leaves directly"
-                                : `Leaves through ${computer.egress}`
+                                ? (
+                                    bm
+                                      ? "Sambungan keluar terus"
+                                      : "Leaves directly"
+                                  )
+                                : bm
+                                  ? `Sambungan keluar melalui ${computer.egress}`
+                                  : `Leaves through ${computer.egress}`
                           }`}
-                      {computer.updateAvailable ? " · Update available" : ""}
+                      {computer.updateAvailable
+                        ? bm
+                          ? " · Kemas kini tersedia"
+                          : " · Update available"
+                        : ""}
                     </ItemDescription>
                   </ItemContent>
                   <ItemActions>
@@ -321,7 +391,7 @@ export function ComputersPage({ children }: { children?: ReactNode } = {}) {
                         size="sm"
                         variant="outline"
                       >
-                        Update computer
+                        {bm ? "Kemas kini komputer" : "Update computer"}
                       </Button>
                     ) : null}
                     <Button
@@ -330,7 +400,13 @@ export function ComputersPage({ children }: { children?: ReactNode } = {}) {
                       size="sm"
                       variant="outline"
                     >
-                      {busy === rowId(computer) ? "Working…" : "Stop browser"}
+                      {busy === rowId(computer)
+                        ? bm
+                          ? "Sedang diproses…"
+                          : "Working…"
+                        : bm
+                          ? "Hentikan pelayar"
+                          : "Stop browser"}
                     </Button>
                     {personal && isOwnBrowser(computer) ? (
                       <Button
@@ -341,7 +417,7 @@ export function ComputersPage({ children }: { children?: ReactNode } = {}) {
                         size="sm"
                         variant="outline"
                       >
-                        Clear browser data
+                        {bm ? "Kosongkan data pelayar" : "Clear browser data"}
                       </Button>
                     ) : (
                       <Button
@@ -350,7 +426,7 @@ export function ComputersPage({ children }: { children?: ReactNode } = {}) {
                         size="sm"
                         variant="outline"
                       >
-                        Reset
+                        {bm ? "Tetapkan semula" : "Reset"}
                       </Button>
                     )}
                   </ItemActions>
@@ -379,17 +455,29 @@ export function ComputersPage({ children }: { children?: ReactNode } = {}) {
             <DialogTitle>
               {personal
                 ? confirming?.botId
-                  ? `Reset ${nameFor(confirming.botId)}'s browser?`
-                  : "Reset the computer?"
-                : `Reset ${confirming ? titleOf(confirming) : ""}?`}
+                  ? bm
+                    ? `Tetapkan semula pelayar ${nameFor(confirming.botId)}?`
+                    : `Reset ${nameFor(confirming.botId)}'s browser?`
+                  : bm
+                    ? "Tetapkan semula komputer?"
+                    : "Reset the computer?"
+                : `${bm ? "Tetapkan semula" : "Reset"} ${confirming ? titleOf(confirming) : ""}?`}
             </DialogTitle>
             <DialogDescription>
               {confirming?.kind === "person" && !confirming.botId
-                ? "Every Bot's profile on this person's computer is deleted. Each is signed out of every service and starts clean."
+                ? bm
+                  ? "Profil semua Bot pada komputer pengguna ini akan dipadam. Semua Bot dilog keluar daripada setiap perkhidmatan dan bermula tanpa profil lama."
+                  : "Every Bot's profile on this person's computer is deleted. Each is signed out of every service and starts clean."
                 : confirming && isOwnBrowser(confirming)
-                  ? "Its profile is deleted. The person is signed out of every site they signed in to in it."
-                  : "Its profile is deleted. The Bot is signed out of every service and starts clean."}{" "}
-              You can't undo this.
+                  ? bm
+                    ? "Profil pelayar akan dipadam. Pengguna dilog keluar daripada setiap laman yang pernah dilog masuk pada pelayar ini."
+                    : "Its profile is deleted. The person is signed out of every site they signed in to in it."
+                  : bm
+                    ? "Profil pelayar akan dipadam. Bot dilog keluar daripada setiap perkhidmatan dan bermula tanpa profil lama."
+                    : "Its profile is deleted. The Bot is signed out of every service and starts clean."}{" "}
+              {bm
+                ? "Tindakan ini tidak boleh dibatalkan."
+                : "You can't undo this."}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -398,7 +486,7 @@ export function ComputersPage({ children }: { children?: ReactNode } = {}) {
               size="sm"
               variant="ghost"
             >
-              Cancel
+              {bm ? "Batal" : "Cancel"}
             </Button>
             <Button
               disabled={confirming !== null && busy === rowId(confirming)}
@@ -409,8 +497,12 @@ export function ComputersPage({ children }: { children?: ReactNode } = {}) {
               variant="destructive"
             >
               {confirming !== null && busy === rowId(confirming)
-                ? "Resetting…"
-                : "Reset it"}
+                ? bm
+                  ? "Sedang menetapkan semula…"
+                  : "Resetting…"
+                : bm
+                  ? "Tetapkan semula"
+                  : "Reset it"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -431,12 +523,13 @@ export function ComputersPage({ children }: { children?: ReactNode } = {}) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              Update {confirmingUpdate ? titleOf(confirmingUpdate) : ""}?
+              {bm ? "Kemas kini" : "Update"}{" "}
+              {confirmingUpdate ? titleOf(confirmingUpdate) : ""}?
             </DialogTitle>
             <DialogDescription>
-              It moves to the computer image {paths.deploymentName} now runs.
-              Its files and sign-ins are kept. If it's running, it restarts and
-              stops what it's doing.
+              {bm
+                ? `Komputer beralih kepada imej yang sedang digunakan oleh ${paths.deploymentName}. Fail dan log masuk dikekalkan. Jika komputer sedang berjalan, ia akan dimulakan semula dan kerja semasa dihentikan.`
+                : `It moves to the computer image ${paths.deploymentName} now runs. Its files and sign-ins are kept. If it's running, it restarts and stops what it's doing.`}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -445,7 +538,7 @@ export function ComputersPage({ children }: { children?: ReactNode } = {}) {
               size="sm"
               variant="ghost"
             >
-              Cancel
+              {bm ? "Batal" : "Cancel"}
             </Button>
             <Button
               disabled={
@@ -457,8 +550,12 @@ export function ComputersPage({ children }: { children?: ReactNode } = {}) {
               size="sm"
             >
               {confirmingUpdate !== null && busy === rowId(confirmingUpdate)
-                ? "Updating…"
-                : "Update it"}
+                ? bm
+                  ? "Sedang mengemas kini…"
+                  : "Updating…"
+                : bm
+                  ? "Kemas kini"
+                  : "Update it"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -466,31 +563,46 @@ export function ComputersPage({ children }: { children?: ReactNode } = {}) {
 
       {personal ? (
         <p className="mt-4 text-muted-foreground text-sm">
-          <strong>Stop browser</strong> closes a browser and keeps its sign-ins.
-          It starts again the next time it's needed. <strong>Reset</strong>{" "}
-          deletes a Bot's browser profile and signs it out of everything.{" "}
+          <strong>{bm ? "Hentikan pelayar" : "Stop browser"}</strong>{" "}
+          {bm
+            ? "menutup pelayar tetapi mengekalkan log masuk. Pelayar bermula semula apabila diperlukan."
+            : "closes a browser and keeps its sign-ins. It starts again the next time it's needed."}{" "}
+          <strong>{bm ? "Tetapkan semula" : "Reset"}</strong>{" "}
+          {bm
+            ? "memadam profil pelayar Bot dan mengelognya keluar daripada semua perkhidmatan."
+            : "deletes a Bot's browser profile and signs it out of everything."}{" "}
           {computers?.some(isOwnBrowser) ? (
             <>
-              <strong>Clear browser data</strong> does the same for your OpenBot
-              browser.{" "}
+              <strong>
+                {bm ? "Kosongkan data pelayar" : "Clear browser data"}
+              </strong>{" "}
+              {bm
+                ? "berbuat perkara yang sama untuk pelayar OpenBot anda."
+                : "does the same for your OpenBot browser."}{" "}
             </>
           ) : null}
-          Each shows in{" "}
+          {bm ? "Setiap tindakan disenaraikan dalam" : "Each shows in"}{" "}
           <Link className="underline" {...paths.audit()}>
-            {paths.auditLabel}
+            {bm ? (personal ? "Aktiviti" : "Audit") : paths.auditLabel}
           </Link>
           .
         </p>
       ) : (
         <p className="mt-4 text-muted-foreground text-sm">
-          <strong>Stop</strong> closes the computer's browsers and keeps their
-          logins. It starts again the next time a Bot needs it.{" "}
-          <strong>Reset</strong> deletes the profiles and signs every Bot on it
-          out of everything. <strong>Update computer</strong> shows when a
-          computer runs an older image. It moves the computer to the new one and
-          keeps its files and sign-ins. All three show in{" "}
+          <strong>{bm ? "Hentikan pelayar" : "Stop"}</strong>{" "}
+          {bm
+            ? "menutup pelayar pada komputer tetapi mengekalkan log masuk. Pelayar bermula semula apabila Bot memerlukannya."
+            : "closes the computer's browsers and keeps their logins. It starts again the next time a Bot needs it."}{" "}
+          <strong>{bm ? "Tetapkan semula" : "Reset"}</strong>{" "}
+          {bm
+            ? "memadam profil dan mengelog keluar setiap Bot pada komputer itu."
+            : "deletes the profiles and signs every Bot on it out of everything."}{" "}
+          <strong>{bm ? "Kemas kini komputer" : "Update computer"}</strong>{" "}
+          {bm
+            ? "dipaparkan jika komputer menggunakan imej lama. Ia beralih ke imej baharu tanpa memadam fail atau log masuk. Ketiga-tiga tindakan disenaraikan dalam"
+            : "shows when a computer runs an older image. It moves the computer to the new one and keeps its files and sign-ins. All three show in"}{" "}
           <Link className="underline" {...paths.audit()}>
-            {paths.auditLabel}
+            {bm ? (personal ? "Aktiviti" : "Audit") : paths.auditLabel}
           </Link>
           .
         </p>
@@ -540,6 +652,7 @@ function HostFoldersSection({
   revokingGrantId,
   stopping,
 }: HostFoldersSectionProps) {
+  const bm = useUiLanguage() === "bm";
   const paths = useManagePaths();
   const botIds = Array.from(
     new Set([
@@ -552,8 +665,12 @@ function HostFoldersSection({
 
   return (
     <PageSection
-      description="Choose folders a Bot can read on this computer. The desktop app asks before each edit or command. Access ends when you stop OpenBot."
-      title="Folders on this computer"
+      description={
+        bm
+          ? "Pilih folder yang boleh dibaca oleh Bot pada komputer ini. Aplikasi desktop meminta kelulusan sebelum sebarang suntingan atau arahan. Akses tamat apabila anda menghentikan OpenBot."
+          : "Choose folders a Bot can read on this computer. The desktop app asks before each edit or command. Access ends when you stop OpenBot."
+      }
+      title={bm ? "Folder pada komputer ini" : "Folders on this computer"}
     >
       {problem ? (
         <p
@@ -566,19 +683,26 @@ function HostFoldersSection({
 
       {desktop && !connected && !loading ? (
         <p className="mb-3 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm">
-          The desktop app is offline. Open it to approve folders or run
-          commands.
+          {bm
+            ? "Aplikasi desktop di luar talian. Buka aplikasi untuk meluluskan folder atau menjalankan arahan."
+            : "The desktop app is offline. Open it to approve folders or run commands."}
         </p>
       ) : null}
 
       {loading ? null : !desktop ? (
-        <PageEmpty icon={IconDeviceDesktop} title="Needs OpenBot Desktop">
-          This OpenBot isn't running in the desktop app. Use OpenBot Desktop to
-          let Bots read folders on this computer.
+        <PageEmpty
+          icon={IconDeviceDesktop}
+          title={bm ? "Memerlukan OpenBot Desktop" : "Needs OpenBot Desktop"}
+        >
+          {bm
+            ? "OpenBot tidak berjalan dalam aplikasi desktop. Gunakan OpenBot Desktop untuk membenarkan Bot membaca folder pada komputer ini."
+            : "This OpenBot isn't running in the desktop app. Use OpenBot Desktop to let Bots read folders on this computer."}
         </PageEmpty>
       ) : botIds.length === 0 ? (
-        <PageEmpty icon={IconBolt} title="No Bots yet">
-          Create one, then choose its folders.
+        <PageEmpty icon={IconBolt} title={bm ? "Belum ada Bot" : "No Bots yet"}>
+          {bm
+            ? "Cipta Bot, kemudian pilih foldernya."
+            : "Create one, then choose its folders."}
         </PageEmpty>
       ) : (
         <PageRows>
@@ -588,7 +712,7 @@ function HostFoldersSection({
                 <ItemContent>
                   <ItemTitle>{nameFor(botId)}</ItemTitle>
                   <ItemDescription>
-                    {summaryFor(botId, grants, pending)}
+                    {summaryFor(botId, grants, pending, bm)}
                   </ItemDescription>
                   <FolderGrantList
                     botId={botId}
@@ -606,7 +730,13 @@ function HostFoldersSection({
                     size="sm"
                     variant="outline"
                   >
-                    {requestingBotId === botId ? "Waiting…" : "Choose folder"}
+                    {requestingBotId === botId
+                      ? bm
+                        ? "Sedang menunggu…"
+                        : "Waiting…"
+                      : bm
+                        ? "Pilih folder"
+                        : "Choose folder"}
                   </Button>
                 </ItemActions>
               </Item>
@@ -619,8 +749,9 @@ function HostFoldersSection({
       {desktop ? (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-muted-foreground text-sm">
           <p>
-            Folders are read-only. When a Bot needs to write, the desktop app
-            asks you first.
+            {bm
+              ? "Folder adalah baca sahaja. Jika Bot perlu menulis, aplikasi desktop akan meminta kelulusan anda dahulu."
+              : "Folders are read-only. When a Bot needs to write, the desktop app asks you first."}
           </p>
           <div className="flex items-center gap-3">
             <Button
@@ -629,10 +760,17 @@ function HostFoldersSection({
               size="sm"
               variant="outline"
             >
-              {stopping ? "Stopping…" : "Stop folder access"}
+              {stopping
+                ? bm
+                  ? "Sedang menghentikan…"
+                  : "Stopping…"
+                : bm
+                  ? "Hentikan akses folder"
+                  : "Stop folder access"}
             </Button>
             <Link className="underline" {...paths.audit()}>
-              Open {paths.auditLabel}
+              {bm ? "Buka" : "Open"}{" "}
+              {bm ? (personal ? "Aktiviti" : "Audit") : paths.auditLabel}
             </Link>
           </div>
         </div>
@@ -656,6 +794,7 @@ function FolderGrantList({
   personal: boolean;
   revokingGrantId: string | null;
 }) {
+  const bm = useUiLanguage() === "bm";
   const botGrants = grants.filter(
     (grant) => grant.botId === botId && !grant.revoked,
   );
@@ -674,8 +813,12 @@ function FolderGrantList({
             <p className="truncate font-medium text-sm">{grant.displayName}</p>
             <p className="text-muted-foreground text-xs">
               {personal
-                ? "Read-only"
-                : `Approved by ${ownerLabel(grant)} · Read-only`}
+                ? bm
+                  ? "Baca sahaja"
+                  : "Read-only"
+                : bm
+                  ? `Diluluskan oleh ${ownerLabel(grant, bm)} · Baca sahaja`
+                  : `Approved by ${ownerLabel(grant)} · Read-only`}
             </p>
           </div>
           <Button
@@ -684,7 +827,13 @@ function FolderGrantList({
             size="sm"
             variant="ghost"
           >
-            {revokingGrantId === grant.id ? "Revoking…" : "Revoke"}
+            {revokingGrantId === grant.id
+              ? bm
+                ? "Sedang membatalkan…"
+                : "Revoking…"
+              : bm
+                ? "Batalkan akses"
+                : "Revoke"}
           </Button>
         </div>
       ))}
@@ -693,7 +842,7 @@ function FolderGrantList({
           className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm"
           key={request.operationId}
         >
-          {pendingSentence(request, personal)}
+          {pendingSentence(request, personal, bm)}
         </div>
       ))}
     </div>
@@ -704,12 +853,18 @@ function summaryFor(
   botId: string,
   grants: HostFolderGrant[],
   pending: HostAccessPendingOperation[],
+  bm: boolean,
 ) {
   const active = grants.filter(
     (grant) => grant.botId === botId && !grant.revoked,
   ).length;
   const waiting = pending.filter((request) => request.botId === botId).length;
   const parts = [];
+  if (bm) {
+    if (active > 0) parts.push(`${active} folder baca sahaja`);
+    if (waiting > 0) parts.push(`${waiting} permintaan belum selesai`);
+    return parts.join(" · ") || "Tiada folder diluluskan.";
+  }
   if (active > 0)
     parts.push(`${active} read-only ${active === 1 ? "folder" : "folders"}`);
   if (waiting > 0)
@@ -720,8 +875,15 @@ function summaryFor(
 /** The Bot id Stop folder access is addressed to: every Bot at once. */
 const ALL_BOTS = "*";
 
-function ownerLabel(grant: { ownerName?: string; ownerEmail?: string }) {
-  return grant.ownerName ?? grant.ownerEmail ?? "the desktop owner";
+function ownerLabel(
+  grant: { ownerName?: string; ownerEmail?: string },
+  bm = false,
+) {
+  return (
+    grant.ownerName ??
+    grant.ownerEmail ??
+    (bm ? "pemilik desktop" : "the desktop owner")
+  );
 }
 
 /**
@@ -735,33 +897,46 @@ function ownerLabel(grant: { ownerName?: string; ownerEmail?: string }) {
 function pendingSentence(
   request: HostAccessPendingOperation,
   personal: boolean,
+  bm: boolean,
 ): string {
   switch (request.kind) {
     case "list_files":
-      return "Listing files.";
+      return bm ? "Sedang menyenaraikan fail." : "Listing files.";
     case "read_file":
-      return "Reading a file.";
+      return bm ? "Sedang membaca fail." : "Reading a file.";
     case "cancel":
     case "stop":
-      return "Stopping folder work.";
+      return bm ? "Sedang menghentikan kerja folder." : "Stopping folder work.";
   }
   if (personal) {
     switch (request.kind) {
       case "write_file":
-        return "A file change is waiting for you. OpenBot Desktop is asking you in a window.";
+        return bm
+          ? "Perubahan fail menunggu kelulusan anda. Buka tetingkap permintaan OpenBot Desktop."
+          : "A file change is waiting for you. OpenBot Desktop is asking you in a window.";
       case "run_command":
-        return "A command is waiting for you or still running. OpenBot Desktop asks you in a window.";
+        return bm
+          ? "Arahan menunggu kelulusan anda atau sedang berjalan. OpenBot Desktop memaparkan tetingkap permintaan."
+          : "A command is waiting for you or still running. OpenBot Desktop asks you in a window.";
       default:
-        return "Folder access is waiting for you. OpenBot Desktop is asking you in a window.";
+        return bm
+          ? "Akses folder menunggu kelulusan anda. Buka tetingkap permintaan OpenBot Desktop."
+          : "Folder access is waiting for you. OpenBot Desktop is asking you in a window.";
     }
   }
-  const owner = ownerLabel(request);
+  const owner = ownerLabel(request, bm);
   switch (request.kind) {
     case "write_file":
-      return `File change waiting for approval from ${owner}, or to finish.`;
+      return bm
+        ? `Perubahan fail menunggu kelulusan ${owner} atau sedang disiapkan.`
+        : `File change waiting for approval from ${owner}, or to finish.`;
     case "run_command":
-      return `Command waiting for approval from ${owner}, or to finish.`;
+      return bm
+        ? `Arahan menunggu kelulusan ${owner} atau sedang berjalan.`
+        : `Command waiting for approval from ${owner}, or to finish.`;
     default:
-      return `Folder access waiting for approval from ${owner}.`;
+      return bm
+        ? `Akses folder menunggu kelulusan ${owner}.`
+        : `Folder access waiting for approval from ${owner}.`;
   }
 }

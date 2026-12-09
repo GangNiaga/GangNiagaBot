@@ -1,3 +1,7 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { createFileRoute, useParams } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { IdentityConnectionPage } from "@/components/connections/identity-connection-page";
 import {
   IconAppsOff,
   IconArrowUpRight,
@@ -5,10 +9,6 @@ import {
   IconPlugOff,
   IconUsers,
 } from "@/components/edition/niaga-icons";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { createFileRoute, useParams } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { IdentityConnectionPage } from "@/components/connections/identity-connection-page";
 import {
   PageEmpty,
   PageRows,
@@ -39,7 +39,7 @@ import {
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
 import { currentUserQueryOptions } from "@/lib/auth/queries";
-import { ALWAYS_ON_APP } from "@/lib/connections/rows";
+import { ALWAYS_ON_APP, nativeConnectionSummary } from "@/lib/connections/rows";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
 import { useManagePaths } from "@/lib/manage-paths";
 import { connectAccountMutationOptions } from "@/lib/plugins/mutations";
@@ -56,6 +56,11 @@ import {
   pluginsProvider,
 } from "@/lib/plugins/queries";
 import { searchTextEntry } from "@/lib/search-text";
+import {
+  type UiLanguage,
+  uiLanguageTag,
+  useUiLanguage,
+} from "@/lib/ui-language";
 
 /**
  * Whether this server is reached through Composio AS THIS PERSON.
@@ -96,8 +101,13 @@ export function landedActionFrom(action: string | undefined): string | null {
 }
 
 /** What the landing says about the action somebody has just come back from authorizing. */
-export function landedActionNotice(action: string): string {
-  return `You just authorized ${action}.`;
+export function landedActionNotice(
+  action: string,
+  language: UiLanguage = "en",
+): string {
+  return language === "bm"
+    ? `Tindakan “${action}” baru sahaja dibenarkan.`
+    : `You just authorized ${action}.`;
 }
 
 /**
@@ -171,6 +181,8 @@ function RouteComponent() {
 }
 
 function AppConnectionPage({ startConnect }: { startConnect: boolean }) {
+  const language = useUiLanguage();
+  const bm = language === "bm";
   const { key } = useParams({
     from: "/_authed/_app/connections/$key",
   });
@@ -348,11 +360,11 @@ function AppConnectionPage({ startConnect }: { startConnect: boolean }) {
    * whole of its state defaulted to "you have never connected this".
    */
   if (plugins.isPending || connections.isPending) {
-    return <PageShell title="Account">{null}</PageShell>;
+    return <PageShell title={bm ? "Akaun" : "Account"}>{null}</PageShell>;
   }
 
   const back = {
-    label: "Connections",
+    label: bm ? "Sambungan" : "Connections",
     linkProps: { to: "/connections" as const },
   };
 
@@ -376,8 +388,9 @@ function AppConnectionPage({ startConnect }: { startConnect: boolean }) {
     return (
       <PageShell backButton={back} title={server?.title ?? key}>
         <p className="mt-12 text-destructive text-sm" role="alert">
-          Couldn't load this connection. Reload the page, or ask an admin if it
-          keeps happening.
+          {bm
+            ? "Sambungan ini tidak dapat dimuatkan. Muat semula halaman atau hubungi pentadbir jika masalah berterusan."
+            : "Couldn't load this connection. Reload the page, or ask an admin if it keeps happening."}
         </p>
       </PageShell>
     );
@@ -392,8 +405,9 @@ function AppConnectionPage({ startConnect }: { startConnect: boolean }) {
     return (
       <PageShell backButton={back} title={key}>
         <p className="mt-12 text-destructive text-sm" role="alert">
-          Couldn't load this app. Reload the page, or ask an admin if it keeps
-          happening.
+          {bm
+            ? "Aplikasi ini tidak dapat dimuatkan. Muat semula halaman atau hubungi pentadbir jika masalah berterusan."
+            : "Couldn't load this app. Reload the page, or ask an admin if it keeps happening."}
         </p>
       </PageShell>
     );
@@ -409,8 +423,13 @@ function AppConnectionPage({ startConnect }: { startConnect: boolean }) {
   if (server?.provenance === "composio" && !plugins.data.composioConfigured) {
     return (
       <PageShell backButton={back} title={server.title}>
-        <PageEmpty icon={IconPlugOff} title="Not set up yet">
-          An admin has to turn on {server.title} before anyone can connect it.
+        <PageEmpty
+          icon={IconPlugOff}
+          title={bm ? "Belum disediakan" : "Not set up yet"}
+        >
+          {bm
+            ? `Pentadbir perlu mengaktifkan ${server.title} sebelum sesiapa boleh menyambungkannya.`
+            : `An admin has to turn on ${server.title} before anyone can connect it.`}
         </PageEmpty>
       </PageShell>
     );
@@ -441,7 +460,7 @@ function AppConnectionPage({ startConnect }: { startConnect: boolean }) {
             data-landed-action={landedAction}
             role="status"
           >
-            {landedActionNotice(landedAction)}
+            {landedActionNotice(landedAction, language)}
           </p>
         ) : null}
 
@@ -450,9 +469,11 @@ function AppConnectionPage({ startConnect }: { startConnect: boolean }) {
           <PageRows className="mt-0">
             <Item size="sm">
               <ItemContent>
-                <ItemTitle>Team account</ItemTitle>
+                <ItemTitle>{bm ? "Akaun pasukan" : "Team account"}</ItemTitle>
                 <ItemDescription>
-                  Shared by your organisation. Bots act as the team account.
+                  {bm
+                    ? "Dikongsi oleh organisasi. Bot menggunakan akaun pasukan."
+                    : "Shared by your organisation. Bots act as the team account."}
                 </ItemDescription>
               </ItemContent>
             </Item>
@@ -491,12 +512,20 @@ function AppConnectionPage({ startConnect }: { startConnect: boolean }) {
     return (
       <PageShell
         backButton={back}
-        description="You don't connect this app yourself."
+        description={
+          bm
+            ? "Aplikasi ini tidak disambungkan secara peribadi."
+            : "You don't connect this app yourself."
+        }
         title={server.title}
       >
-        <PageEmpty icon={IconUsers} title="Shared account only">
-          An admin connects {server.title} once as a shared account and gives it
-          to Bots.
+        <PageEmpty
+          icon={IconUsers}
+          title={bm ? "Akaun kongsi sahaja" : "Shared account only"}
+        >
+          {bm
+            ? `Pentadbir menyambungkan ${server.title} sekali sebagai akaun kongsi dan memberikan akses kepada Bot.`
+            : `An admin connects ${server.title} once as a shared account and gives it to Bots.`}
         </PageEmpty>
       </PageShell>
     );
@@ -505,18 +534,28 @@ function AppConnectionPage({ startConnect }: { startConnect: boolean }) {
   if (brokered && server) {
     /* Bound once because the row below is told it twice — once inside the whole disconnected
        sentence and once on its own — and two copies of it would drift. */
-    const reassurance = "No Bot can use this as you.";
+    const reassurance = bm
+      ? "Tiada Bot boleh menggunakan aplikasi ini bagi pihak kau."
+      : "No Bot can use this as you.";
     /* Where the next step is. Connect asks for the whole app on every broker. Where the broker also
        approves one action at a time, the action list underneath is the other way in, and the
        sentence names both. */
     const trip = perActionGrants
-      ? `Connecting takes you to ${server.title} to approve access. You can also authorize only the actions you want below.`
-      : `Connecting takes you to ${server.title} to approve access.`;
+      ? bm
+        ? `Sahkan akses di ${server.title}. Kau juga boleh membenarkan tindakan tertentu sahaja di bawah.`
+        : `Connecting takes you to ${server.title} to approve access. You can also authorize only the actions you want below.`
+      : bm
+        ? `Sahkan akses di ${server.title}.`
+        : `Connecting takes you to ${server.title} to approve access.`;
 
     return (
       <PageShell
         backButton={back}
-        description="Bots use this as you, and see only what you can see."
+        description={
+          bm
+            ? "Bot menggunakan aplikasi ini bagi pihak kau dan hanya boleh melihat perkara yang kau boleh akses."
+            : "Bots use this as you, and see only what you can see."
+        }
         title={server.title}
       >
         {notice ? (
@@ -531,7 +570,7 @@ function AppConnectionPage({ startConnect }: { startConnect: boolean }) {
             data-landed-action={landedAction}
             role="status"
           >
-            {landedActionNotice(landedAction)}
+            {landedActionNotice(landedAction, language)}
           </p>
         ) : null}
 
@@ -546,7 +585,11 @@ function AppConnectionPage({ startConnect }: { startConnect: boolean }) {
               /* Said beside the button rather than after it: disconnecting ends the account at
                  Composio, so what it undoes is not the row here but the grant on your own mailbox,
                  and connecting again is a fresh consent. */
-              connectedDescription={`Bots you allow use your ${server.title} as you. Disconnecting removes their access everywhere.`}
+              connectedDescription={
+                bm
+                  ? `Bot yang dibenarkan menggunakan ${server.title} bagi pihak kau. Memutuskan sambungan menarik balik semua akses itu.`
+                  : `Bots you allow use your ${server.title} as you. Disconnecting removes their access everywhere.`
+              }
               disconnectedDescription={`${reassurance} ${trip}`}
               /* What is true either way. The trip to Composio is not — an app whose key somebody
                  types never leaves this page — but which Bots can read this person's mail is the
@@ -581,16 +624,32 @@ function AppConnectionPage({ startConnect }: { startConnect: boolean }) {
     return (
       <PageShell
         backButton={back}
-        description="You don't connect this app yourself."
+        description={
+          bm
+            ? "Aplikasi ini tidak disambungkan secara peribadi."
+            : "You don't connect this app yourself."
+        }
         title={entry?.title ?? key}
       >
         <PageEmpty
           icon={entry ? IconUsers : IconAppsOff}
-          title={entry ? "Shared account" : "App not found"}
+          title={
+            entry
+              ? bm
+                ? "Akaun kongsi"
+                : "Shared account"
+              : bm
+                ? "Aplikasi tidak ditemui"
+                : "App not found"
+          }
         >
           {entry
-            ? "Bots use one shared account for this app, the same for everybody."
-            : "OpenBot has no app by that name."}
+            ? bm
+              ? "Bot menggunakan satu akaun kongsi yang sama untuk semua orang."
+              : "Bots use one shared account for this app, the same for everybody."
+            : bm
+              ? "OpenBot tidak mempunyai aplikasi dengan nama itu."
+              : "OpenBot has no app by that name."}
         </PageEmpty>
       </PageShell>
     );
@@ -599,7 +658,7 @@ function AppConnectionPage({ startConnect }: { startConnect: boolean }) {
   return (
     <PageShell
       backButton={back}
-      description={entry.summary}
+      description={nativeConnectionSummary(entry.summary, language)}
       title={entry.title}
     >
       {notice ? (
@@ -615,13 +674,19 @@ function AppConnectionPage({ startConnect }: { startConnect: boolean }) {
             <ItemContent>
               {/* Not "Connect your account": the row is also the connected state, and a title has to
                   read for both. */}
-              <ItemTitle>Your account</ItemTitle>
+              <ItemTitle>{bm ? "Akaun kau" : "Your account"}</ItemTitle>
               <ItemDescription>
                 {!enabled
-                  ? "Not available yet. An admin has to turn this on first."
+                  ? bm
+                    ? "Belum tersedia. Pentadbir perlu mengaktifkannya dahulu."
+                    : "Not available yet. An admin has to turn this on first."
                   : connection
-                    ? "Bots you allow use this as you, and see only what you can see."
-                    : `No Bot can use this as you. Connecting takes you to ${entry.vendor} to approve access.`}
+                    ? bm
+                      ? "Bot yang dibenarkan menggunakan aplikasi bagi pihak kau dan hanya melihat perkara yang kau boleh akses."
+                      : "Bots you allow use this as you, and see only what you can see."
+                    : bm
+                      ? `Tiada Bot boleh menggunakan aplikasi ini bagi pihak kau. Sahkan akses di ${entry.vendor} untuk menyambung.`
+                      : `No Bot can use this as you. Connecting takes you to ${entry.vendor} to approve access.`}
               </ItemDescription>
             </ItemContent>
             <ItemActions>
@@ -640,7 +705,7 @@ function AppConnectionPage({ startConnect }: { startConnect: boolean }) {
                           aria-hidden="true"
                           className="size-1.5 rounded-full bg-emerald-500"
                         />
-                        Connected
+                        {bm ? "Disambungkan" : "Connected"}
                         <IconChevronDown />
                       </Button>
                     }
@@ -663,13 +728,17 @@ function AppConnectionPage({ startConnect }: { startConnect: boolean }) {
                          * had not, which is the one outcome worse than not offering it.
                          */
                         setNotice(
-                          `You can't disconnect here yet. To stop access now, remove OpenBot in your ${entry.vendor} account's third-party access settings.`,
+                          bm
+                            ? `Sambungan tidak boleh diputuskan di sini lagi. Untuk menarik balik akses, buang OpenBot dalam tetapan akses pihak ketiga akaun ${entry.vendor}.`
+                            : `You can't disconnect here yet. To stop access now, remove OpenBot in your ${entry.vendor} account's third-party access settings.`,
                         )
                       }
                       className="whitespace-nowrap"
                       variant="destructive"
                     >
-                      Disconnect your {entry.title} account
+                      {bm
+                        ? `Putuskan sambungan akaun ${entry.title}`
+                        : `Disconnect your ${entry.title} account`}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -690,7 +759,7 @@ function AppConnectionPage({ startConnect }: { startConnect: boolean }) {
                     type="button"
                     variant="outline"
                   >
-                    Connect
+                    {bm ? "Sambung" : "Connect"}
                     <IconArrowUpRight />
                   </Button>
                 </>
@@ -702,26 +771,35 @@ function AppConnectionPage({ startConnect }: { startConnect: boolean }) {
 
       {connection ? (
         <PageSection
-          description={`Review the permissions recorded by ${entry.vendor}. They may include fewer permissions than OpenBot requested.`}
-          title="Access"
+          description={
+            bm
+              ? `Semak kebenaran yang direkodkan oleh ${entry.vendor}. Ia mungkin kurang daripada yang diminta oleh OpenBot.`
+              : `Review the permissions recorded by ${entry.vendor}. They may include fewer permissions than OpenBot requested.`
+          }
+          title={bm ? "Akses" : "Access"}
         >
           <PageRows>
             <Item size="sm">
               <ItemContent>
-                <ItemTitle>Allowed</ItemTitle>
+                <ItemTitle>{bm ? "Dibenarkan" : "Allowed"}</ItemTitle>
                 <ItemDescription className="line-clamp-none">
-                  {connection.scope || `${entry.vendor} didn't say.`}
+                  {connection.scope ||
+                    (bm
+                      ? `${entry.vendor} tidak menyatakannya.`
+                      : `${entry.vendor} didn't say.`)}
                 </ItemDescription>
               </ItemContent>
             </Item>
             <Separator />
             <Item size="sm">
               <ItemContent>
-                <ItemTitle>Connected</ItemTitle>
+                <ItemTitle>{bm ? "Disambungkan" : "Connected"}</ItemTitle>
               </ItemContent>
               <ItemActions>
                 <span className="text-muted-foreground text-xs">
-                  {new Date(connection.connectedAt).toLocaleString()}
+                  {new Date(connection.connectedAt).toLocaleString(
+                    uiLanguageTag(language),
+                  )}
                 </span>
               </ItemActions>
             </Item>
