@@ -73,6 +73,14 @@ export type RecordingRow = {
   ended: RecordingEnded;
   reason: string | null;
 };
+export type RecordingDetail = RecordingRow & {
+  eventCount: number | null;
+  firstEventAt: string | null;
+  lastEventAt: string | null;
+};
+export type RecordingDetailResponse =
+  | { recording: RecordingDetail }
+  | { unavailable: "unavailable" | "unreachable" };
 export type RecordingsPage = {
   recordings: RecordingRow[];
   nextCursor: string | null;
@@ -216,6 +224,9 @@ export const recorderPaths = {
   me: "/api/recorder/me",
   /** GET, the signed-in person's own recordings, `?cursor=`. */
   recordings: "/api/recorder/recordings",
+  /** GET, one recording owned by the signed-in person, by trajectory id. */
+  recording: (recordingId: string) =>
+    `/api/recorder/recordings/${id(recordingId)}`,
   learning: "/api/recorder/learning",
   /** POST `RecorderActivity`, with the Recorder's bearer: what this browser's Recorder is doing now (the red dot). */
   activity: "/api/recorder/activity",

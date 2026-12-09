@@ -9,6 +9,7 @@ import {
   type RecorderConnectionsResponse,
   type RecorderMe,
   type RecorderUser,
+  type RecordingDetailResponse,
   type RecordingsPage,
   recorderActivitySchema,
 } from "@openbot/shared/recorder-api";
@@ -59,6 +60,10 @@ export type RecorderRouteDeps = {
    * recordings are not kept. */
   recordings?: {
     list(userId: string, cursor: string | null): Promise<RecordingsPage>;
+    get?: (
+      userId: string,
+      recordingId: string,
+    ) => Promise<RecordingDetailResponse | null>;
   };
   procedures?: {
     database: Database;
@@ -288,6 +293,25 @@ export function createRecorderRoutes(deps: RecorderRouteDeps) {
       }
       throw error;
     }
+  });
+
+  routes.get("/recordings/:id", deps.requireUser, async (context) => {
+    if (!deps.recordings?.get) {
+      return context.json({ error: "Recordings are not available here." }, 503);
+    }
+    const recordingId = context.req.param("id");
+    if (
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        recordingId,
+      )
+    ) {
+      return context.json({ error: "Recording ID must be a UUID." }, 400);
+    }
+    const detail = await deps.recordings.get(context.var.actor.id, recordingId);
+    if (!detail) {
+      return context.json({ error: "Recording not found." }, 404);
+    }
+    return context.json(detail);
   });
 
   // Declared before `:id`, or "current" would be taken for a connection id.

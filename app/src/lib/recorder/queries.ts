@@ -1,5 +1,6 @@
 import type {
   RecorderConnectionsResponse,
+  RecordingDetailResponse,
   RecordingsPage,
 } from "@openbot/shared/recorder-api";
 import { recorderPaths } from "@openbot/shared/recorder-api";
@@ -17,6 +18,7 @@ export const recorderKeys = {
   all: ["recorder"] as const,
   connections: () => ["recorder", "connections"] as const,
   recordings: () => ["recorder", "recordings"] as const,
+  recording: (id: string) => ["recorder", "recording", id] as const,
   /** The Recorder in the browser OpenBot is open in. Asked of the browser, never of the server. */
   here: () => ["recorder", "here"] as const,
   /** Where one connect, by when it started, has got to on the Recorder's Connect page. Asked of the browser too. */
@@ -154,4 +156,17 @@ export const recordingsQueryOptions = (options?: { waiting?: boolean }) =>
         ? RECORDINGS_POLL_MS
         : false,
     refetchOnWindowFocus: true,
+  });
+
+export const recordingDetailQueryOptions = (id: string) =>
+  queryOptions({
+    queryKey: recorderKeys.recording(id),
+    queryFn: async (): Promise<RecordingDetailResponse> => {
+      const response = await client(recorderPaths.recording(id), {
+        fallback: "Couldn't load this recording.",
+      });
+      return response.json();
+    },
+    enabled: Boolean(id),
+    staleTime: 10_000,
   });

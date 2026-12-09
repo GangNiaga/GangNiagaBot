@@ -1,8 +1,8 @@
 import type { LauncherState } from "@openbot/shared/openbot-browser";
 import type { RecordingRow } from "@openbot/shared/recorder-api";
 import { IconVideo } from "@tabler/icons-react";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import React, { type ReactNode } from "react";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import React, { type ReactNode, useState } from "react";
 import {
   PageEmpty,
   PageRows,
@@ -18,7 +18,10 @@ import {
   ItemTitle,
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
-import { recordingsQueryOptions } from "@/lib/recorder/queries";
+import {
+  recordingDetailQueryOptions,
+  recordingsQueryOptions,
+} from "@/lib/recorder/queries";
 
 const STOP_REASONS: Record<string, string> = {
   disconnected: "disconnected",
@@ -55,6 +58,23 @@ export function recordingOnItsWay(
 
 const EMPTY = "No recordings yet. Each task you record shows up here.";
 
+function readSelectedRecordingId(): string | null {
+  if (typeof window === "undefined") return null;
+  const value = new URLSearchParams(window.location.search).get("recording");
+  return value?.trim() ? value.trim() : null;
+}
+
+function writeSelectedRecordingId(id: string | null): void {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  if (id) {
+    url.searchParams.set("recording", id);
+  } else {
+    url.searchParams.delete("recording");
+  }
+  window.history.replaceState(null, "", url.toString());
+}
+
 /**
  * The browser section's list of the person's own recordings, with how each one ended.
  *
@@ -72,7 +92,20 @@ export function YourRecordings({
   waiting?: boolean;
   action?: ReactNode;
 }) {
+  const [selectedId, setSelectedId] = useState<string | null>(() =>
+    readSelectedRecordingId(),
+  );
   const recordings = useInfiniteQuery(recordingsQueryOptions({ waiting }));
+  const detail = useQuery({
+    ...recordingDetailQueryOptions(selectedId ?? ""),
+    enabled: Boolean(selectedId),
+  });
+
+  function selectRecording(id: string | null) {
+    setSelectedId(id);
+    writeSelectedRecordingId(id);
+  }
+
   if (recordings.isPending) return null;
   const unavailable = recordings.data?.pages.at(-1)?.unavailable;
   const rows = recordings.data?.pages.flatMap((page) => page.recordings) ?? [];
@@ -110,18 +143,113 @@ export function YourRecordings({
                         {new Date(row.recordedAt).toLocaleString()}
                       </ItemDescription>
                     </ItemContent>
-                    {ended ? (
-                      <ItemActions>
+                    <ItemActions>
+                      {ended ? (
                         <span className="text-muted-foreground text-sm">
                           {ended}
                         </span>
-                      </ItemActions>
-                    ) : null}
+                      ) : null}
+                      <Button
+                        aria-pressed={selectedId === row.id}
+                        onClick={() => selectRecording(row.id)}
+                        size="sm"
+                        type="button"
+                        variant="outline"
+                      >
+                        Open
+                      </Button>
+                    </ItemActions>
                   </Item>
                 </React.Fragment>
               );
             })}
           </PageRows>
+          {selectedId ? (
+            <section
+              aria-label="Recording details"
+              className="mt-4 space-y-2 rounded-md border border-border bg-card p-4 text-sm"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-medium">
+                  {detail.data && "recording" in detail.data
+                    ? (detail.data.recording.title ?? "Untitled recording")
+                    : "Recording details"}
+                </h3>
+                <Button
+                  onClick={() => selectRecording(null)}
+                  size="sm"
+                  type="button"
+                  variant="ghost"
+                >
+                  Close
+                </Button>
+              </div>
+              {detail.isPending ? (
+                <p className="text-muted-foreground">
+                  Loading recording details…
+                </p>
+              ) : detail.error ? (
+                <p className="text-destructive" role="alert">
+                  {detail.error.message}
+                </p>
+              ) : detail.data && "unavailable" in detail.data ? (
+                <p className="text-muted-foreground">
+                  {detail.data.unavailable === "unreachable"
+                    ? "Couldn't reach the backend for this recording. Try again in a moment."
+                    : "Recording details aren't available on this deployment."}
+                </p>
+              ) : detail.data && "recording" in detail.data ? (
+                <dl className="grid grid-cols-1 gap-1.5 text-xs sm:grid-cols-2">
+                  <div>
+                    <dt className="text-muted-foreground">Recording ID</dt>
+                    <dd className="font-mono break-all">
+                      {detail.data.recording.id}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Status</dt>
+                    <dd>{endedLabel(detail.data.recording) ?? "Completed"}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Recorded at</dt>
+                    <dd>
+                      {new Date(
+                        detail.data.recording.recordedAt,
+                      ).toLocaleString()}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Steps / actions</dt>
+                    <dd>
+                      {detail.data.recording.eventCount !== null
+                        ? `${detail.data.recording.eventCount} recorded actions`
+                        : "No action count available"}
+                    </dd>
+                  </div>
+                  {detail.data.recording.firstEventAt ? (
+                    <div>
+                      <dt className="text-muted-foreground">First event</dt>
+                      <dd>
+                        {new Date(
+                          detail.data.recording.firstEventAt,
+                        ).toLocaleString()}
+                      </dd>
+                    </div>
+                  ) : null}
+                  {detail.data.recording.lastEventAt ? (
+                    <div>
+                      <dt className="text-muted-foreground">Last event</dt>
+                      <dd>
+                        {new Date(
+                          detail.data.recording.lastEventAt,
+                        ).toLocaleString()}
+                      </dd>
+                    </div>
+                  ) : null}
+                </dl>
+              ) : null}
+            </section>
+          ) : null}
           {unavailable ? (
             <p className="mt-4 text-muted-foreground text-sm">
               {unavailable === "unreachable"

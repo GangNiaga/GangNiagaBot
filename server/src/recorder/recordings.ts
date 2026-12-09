@@ -1,4 +1,5 @@
 import type {
+  RecordingDetailResponse,
   RecordingRow,
   RecordingsPage,
 } from "@openbot/shared/recorder-api";
@@ -225,6 +226,47 @@ export function createRecordings(deps: {
          */
         .sort((a, b) => Date.parse(b.recordedAt) - Date.parse(a.recordedAt));
       return { recordings, nextCursor };
+    },
+
+    async get(
+      userId: string,
+      recordingId: string,
+    ): Promise<RecordingDetailResponse | null> {
+      if (!UUID.test(recordingId)) return null;
+      if (!(await deps.isBoundTo(recordingId, userId))) return null;
+      const result = await deps.summaries([recordingId]);
+      if ("unavailable" in result) return { unavailable: result.unavailable };
+      const summary = result.items.find(
+        (item) => item.trajectoryId === recordingId,
+      );
+      if (summary) {
+        const row = toRow(
+          { trajectoryId: recordingId, createdAt: new Date(summary.createdAt) },
+          summary,
+          now(),
+        );
+        if (!row) return null;
+        return {
+          recording: {
+            ...row,
+            eventCount: summary.eventCount,
+            firstEventAt: summary.firstEventAt,
+            lastEventAt: summary.lastEventAt,
+          },
+        };
+      }
+      return {
+        recording: {
+          id: recordingId,
+          title: null,
+          recordedAt: now().toISOString(),
+          ended: "missing",
+          reason: null,
+          eventCount: null,
+          firstEventAt: null,
+          lastEventAt: null,
+        },
+      };
     },
 
     /**
