@@ -196,7 +196,7 @@ available.", with **Update and restart** and a close button, and the setup windo
 Nothing installs without that click. Closing either hides both until a newer version comes out,
 through reloads and restarts. The click downloads the archive and verifies its signature while
 OpenBot keeps running, installs it, stops OpenBot (the local Intelligence keeps running), and
-restarts the app; that Start [moves the installation to the app's release](desktop-updates.md#the-deployment-follows-the-app).
+restarts the app; that Start [moves the installation to the app's release](desktop-updates.md#the-upgrade).
 On Windows the order differs, because Windows will not replace a running app: once the installer
 is downloaded and verified, OpenBot is stopped, the installer runs in update mode with a small
 progress window and no questions, and it starts the new version when it is done.

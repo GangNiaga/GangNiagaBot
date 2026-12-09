@@ -43,16 +43,15 @@ This records the tool list Notion's hosted server advertises today, both reads a
 
 Notion has **no read-only scope**. Access is granted per page, at the moment somebody consents, not
 by a scope string the way Google's `drive.readonly` is — so there is nothing at the vendor standing
-behind a tool's read-or-write classification. The catalogue's write-tool list, plus the action
+behind a tool's read-or-write classification. The catalogue's read allowlist and write-tool list, plus the action
 policy, is the **entire** write barrier for this connector.
 
-That makes reconciling the catalogue's write-tool names against what the live list actually calls
-them, on this first refresh, required rather than cosmetic. A name that has changed at the vendor is
-the dangerous direction, not a safe one: `classifyTool` reads a tool Notion advertises but that no
-longer matches an entry in the write list as a **read**, so an uncorrected rename quietly turns a
-write into something the policy will pass through. The safe direction runs the other way — a tool
-name the server never advertised at all still classifies as a write — but that is not the case this
-refresh exists to catch.
+Reconcile the catalogue against the live list on first refresh. `classifyTool` treats
+explicit write tools as writes and any tool absent from the explicit read allowlist
+as a **write**, including newly advertised or renamed tools. Only known read names
+classify as reads. Refresh does not bypass grants or action policy. The connector
+catalogue tests cover unknown-tool fail-closed classification; this is not proof of
+live vendor access or authorization.
 
 ### 4. Grant tools to a Bot
 
