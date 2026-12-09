@@ -7,10 +7,7 @@ import {
   isFixtureModelId,
   type ModelChoice,
 } from "./model-policy";
-import {
-  globalResilientRouter,
-  isFailoverEligible,
-} from "./resilient-router";
+import { globalResilientRouter, isFailoverEligible } from "./resilient-router";
 
 /**
  * One model call on the deployment's own model, for the router, the approval reviewer and the tool

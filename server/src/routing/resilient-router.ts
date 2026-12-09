@@ -783,7 +783,9 @@ export class ResilientModelRouter {
     const candidates: { modelSpec: ModelSpec1M; accountId?: string }[] = [];
     if (policy) {
       for (const choice of availableModelChoices(policy, failedChoices)) {
-        const modelSpec = eligible.find((spec) => matchesModelId(spec, choice.modelId));
+        const modelSpec = eligible.find((spec) =>
+          matchesModelId(spec, choice.modelId),
+        );
         if (modelSpec)
           candidates.push({ modelSpec, accountId: choice.accountId });
       }
@@ -803,7 +805,9 @@ export class ResilientModelRouter {
         if (
           candidate &&
           !allowed.has(candidate.modelSpec.id) &&
-          !allowed.has(`${candidate.modelSpec.provider}/${candidate.modelSpec.id}`)
+          !allowed.has(
+            `${candidate.modelSpec.provider}/${candidate.modelSpec.id}`,
+          )
         ) {
           candidates.splice(index, 1);
         }
@@ -929,7 +933,12 @@ export class ResilientModelRouter {
         `All resilient model tiers exhausted. Last error: ${lastError?.message || "No models available in pool"}`,
       );
     } finally {
-      if (reservationId && budgetDatabase && !budgetSettled && !paidTierDispatched) {
+      if (
+        reservationId &&
+        budgetDatabase &&
+        !budgetSettled &&
+        !paidTierDispatched
+      ) {
         await settleRunBudget(budgetDatabase, {
           reservationId,
           actualMinor: 0,

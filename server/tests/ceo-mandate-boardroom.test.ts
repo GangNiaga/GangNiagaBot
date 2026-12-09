@@ -668,7 +668,9 @@ describe("CEO-01 P1–P4: Mandate, Project Room, Proposal & Boardroom", () => {
       ).json();
       const projectId = proj.project.id;
 
-      const ceoPayload = { content: `__GN_CEO_V1__:${JSON.stringify({ kind: "ceo_proposal", proposalId: randomUUID(), version: 1, digest: "x", summary: "s", recommendation: "r", alternatives: [], assumptions: [], sources: [], proposalType: "business" })}` };
+      const ceoPayload = {
+        content: `__GN_CEO_V1__:${JSON.stringify({ kind: "ceo_proposal", proposalId: randomUUID(), version: 1, digest: "x", summary: "s", recommendation: "r", alternatives: [], assumptions: [], sources: [], proposalType: "business" })}`,
+      };
 
       const rej1 = await callProjects(
         "owner-1",
@@ -757,7 +759,11 @@ describe("CEO-01 P1–P4: Mandate, Project Room, Proposal & Boardroom", () => {
         reason: "fake",
       });
 
-      const view = await call("owner-1", "GET", `/mandates/${mandate.mandateId}`);
+      const view = await call(
+        "owner-1",
+        "GET",
+        `/mandates/${mandate.mandateId}`,
+      );
       const body = await view.json();
       expect(body.mandate.status).toBe("active");
       expect(body.proposals).toHaveLength(0);

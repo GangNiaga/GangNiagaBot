@@ -158,8 +158,14 @@ test("dashboard brand renders the six gang portraits with real sources", () => {
 });
 
 test("typography tokens use owner-approved ADR 0010 Departure Mono", () => {
-  const brandCss = readFileSync(resolve(import.meta.dir, "../src/brand.css"), "utf8");
-  const themeCss = readFileSync(resolve(import.meta.dir, "../src/theme.css"), "utf8");
+  const brandCss = readFileSync(
+    resolve(import.meta.dir, "../src/brand.css"),
+    "utf8",
+  );
+  const themeCss = readFileSync(
+    resolve(import.meta.dir, "../src/theme.css"),
+    "utf8",
+  );
   for (const token of ["heading", "sans", "mono"]) {
     expect(brandCss).toContain(
       `--font-${token}: "Departure Mono", ui-monospace, monospace;`,

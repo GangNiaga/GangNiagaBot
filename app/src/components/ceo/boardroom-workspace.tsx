@@ -336,7 +336,10 @@ function MandateBoardroomCard({
           </p>
         ) : (tasksQuery.data ?? []).length === 0 ? (
           <p className="text-xs text-muted-foreground">
-            {t("No tasks in this room yet.", "Belum ada tugas dalam ruang ini.")}
+            {t(
+              "No tasks in this room yet.",
+              "Belum ada tugas dalam ruang ini.",
+            )}
           </p>
         ) : (
           <ul className="space-y-1 text-xs">

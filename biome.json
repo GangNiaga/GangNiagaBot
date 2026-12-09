@@ -13,7 +13,10 @@
       "!desktop/src-tauri/gen",
       "!**/target",
       "!server/drizzle",
-      "!server/tests/fixtures/arcade-catalogue.json"
+      "!server/tests/fixtures/arcade-catalogue.json",
+      "!landing/assets/qr.min.js",
+      "!landing/assets/tailwind.css",
+      "!landing/tools/input.css"
     ]
   },
   "formatter": {
