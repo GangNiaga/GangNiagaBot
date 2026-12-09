@@ -2,7 +2,6 @@
 
 :root {
   color-scheme: light;
-  --font-mono: "Departure Mono", ui-monospace, monospace;
   /*
    * Three surfaces, darkest to lightest, the way Linear draws them: the frame (the sidebar's tint,
    * which the window edge shares), the panel the page sits in, and the white cards on it. The frame

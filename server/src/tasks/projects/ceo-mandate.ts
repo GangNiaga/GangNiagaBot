@@ -362,12 +362,12 @@ export function createCeoMandateService(
           ? [decision]
           : []
         : messageId ===
-          projectMessageEventId(
-            ownerUserId,
-            project.id,
-            taskId,
-            `ceo-decision:${decision.decisionId}`,
-          )
+            projectMessageEventId(
+              ownerUserId,
+              project.id,
+              taskId,
+              `ceo-decision:${decision.decisionId}`,
+            )
           ? [decision]
           : [],
     );
@@ -733,9 +733,10 @@ export function createCeoMandateService(
     };
     const written = await projectStore.createMessage(ownerUserId, mandateId, {
       taskId: view.mandate.taskId,
-      internalDedupeKey: latest.proposalType === "report"
-        ? reportDecisionKey(latest.digest)
-        : `ceo-decision:${record.decisionId}`,
+      internalDedupeKey:
+        latest.proposalType === "report"
+          ? reportDecisionKey(latest.digest)
+          : `ceo-decision:${record.decisionId}`,
       content: encodeEnvelope(record),
     });
     if (latest.proposalType === "report") {

@@ -222,104 +222,125 @@ describe("BoardroomWorkspace (CEO-01 P1–P4 & LIVE-03)", () => {
     expect(decisionBody.proposalDigest).toBe(viewData.proposals[0].digest);
   });
 
-  test.each([false, true])("localizes pending and resolved room tasks (empty: %s)", async (empty) => {
-    let resolveTasks: ((value: Response) => void) | null = null;
-    const tasksPromise = new Promise<Response>((resolve) => {
-      resolveTasks = resolve;
-    });
+  test.each([false, true])(
+    "localizes pending and resolved room tasks (empty: %s)",
+    async (empty) => {
+      let resolveTasks: ((value: Response) => void) | null = null;
+      const tasksPromise = new Promise<Response>((resolve) => {
+        resolveTasks = resolve;
+      });
 
-    globalThis.fetch = Object.assign(
-      async (input: RequestInfo | URL, init?: RequestInit) => {
-        const url = typeof input === "string" ? input : input.toString();
-        const method = init?.method ?? "GET";
+      globalThis.fetch = Object.assign(
+        async (input: RequestInfo | URL, init?: RequestInit) => {
+          const url = typeof input === "string" ? input : input.toString();
+          const method = init?.method ?? "GET";
 
-        if (url === "/api/ceo/mandates" && method === "GET") {
-          return Response.json({ mandates: [sampleMandateView()] });
-        }
-        if (url === "/api/projects" && method === "GET") {
-          return Response.json({
-            projects: [
-              {
-                id: "m-yt-001",
-                ownerUserId: "dev-local-user",
-                title: "CEO Mandate: YouTube RM0",
-                description: null,
-                status: "open",
-                createdAt: "2026-12-02T10:00:00.000Z",
-                updatedAt: "2026-12-02T10:00:00.000Z",
-              },
-            ],
-          });
-        }
-        if (url === "/api/projects/m-yt-001/tasks" && method === "GET") {
-          return tasksPromise;
-        }
-        if (url === "/api/agents" || url === "/api/bots/attention") {
-          return Response.json(
-            url === "/api/agents" ? { agents: [] } : { bots: [] },
-          );
-        }
-        return new Response("Not found", { status: 404 });
-      },
-      { preconnect: originalFetch.preconnect },
-    );
-
-    const client = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-    const rendered = render(
-      <QueryClientProvider client={client}>
-        <BoardroomWorkspace />
-      </QueryClientProvider>,
-    );
-
-    await waitFor(() => {
-      expect(rendered.container.textContent).toContain(
-        "RM5,000/month from YouTube ads with RM0 cash",
+          if (url === "/api/ceo/mandates" && method === "GET") {
+            return Response.json({ mandates: [sampleMandateView()] });
+          }
+          if (url === "/api/projects" && method === "GET") {
+            return Response.json({
+              projects: [
+                {
+                  id: "m-yt-001",
+                  ownerUserId: "dev-local-user",
+                  title: "CEO Mandate: YouTube RM0",
+                  description: null,
+                  status: "open",
+                  createdAt: "2026-12-02T10:00:00.000Z",
+                  updatedAt: "2026-12-02T10:00:00.000Z",
+                },
+              ],
+            });
+          }
+          if (url === "/api/projects/m-yt-001/tasks" && method === "GET") {
+            return tasksPromise;
+          }
+          if (url === "/api/agents" || url === "/api/bots/attention") {
+            return Response.json(
+              url === "/api/agents" ? { agents: [] } : { bots: [] },
+            );
+          }
+          return new Response("Not found", { status: 404 });
+        },
+        { preconnect: originalFetch.preconnect },
       );
-    });
 
-    expect(rendered.container.textContent).toContain("Project Room Tasks (…)");
-    expect(rendered.container.textContent).toContain("Loading tasks…");
-    expect(rendered.container.textContent).not.toContain("Project Room Tasks (0)");
+      const client = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      });
+      const rendered = render(
+        <QueryClientProvider client={client}>
+          <BoardroomWorkspace />
+        </QueryClientProvider>,
+      );
 
-    act(() => setUiLanguage("bm"));
-    expect(rendered.container.textContent).toContain("Memuatkan tugas…");
-    expect(rendered.container.textContent).not.toContain("Loading tasks…");
-    act(() => setUiLanguage("en"));
-    expect(rendered.container.textContent).toContain("Loading tasks…");
+      await waitFor(() => {
+        expect(rendered.container.textContent).toContain(
+          "RM5,000/month from YouTube ads with RM0 cash",
+        );
+      });
 
-    resolveTasks!(
-      Response.json({
-        tasks: empty ? [] : [
-          {
-            id: "t-yt-001",
-            projectId: "m-yt-001",
-            ownerUserId: "dev-local-user",
-            title: "Mandate Room Task: YouTube RM0",
-            description: null,
-            status: "open",
-            createdAt: "2026-12-02T10:00:00.000Z",
-            updatedAt: "2026-12-02T10:00:00.000Z",
-          },
-        ],
-      }),
-    );
+      expect(rendered.container.textContent).toContain(
+        "Project Room Tasks (…)",
+      );
+      expect(rendered.container.textContent).toContain("Loading tasks…");
+      expect(rendered.container.textContent).not.toContain(
+        "Project Room Tasks (0)",
+      );
 
-    await waitFor(() => {
-      expect(rendered.container.textContent).toContain(`Project Room Tasks (${empty ? 0 : 1})`);
-    });
-    if (empty) {
-      expect(rendered.container.textContent).toContain("No tasks in this room yet.");
       act(() => setUiLanguage("bm"));
-      expect(rendered.container.textContent).toContain("Belum ada tugas dalam ruang ini.");
-      expect(rendered.container.textContent).not.toContain("No tasks in this room yet.");
+      expect(rendered.container.textContent).toContain("Memuatkan tugas…");
+      expect(rendered.container.textContent).not.toContain("Loading tasks…");
       act(() => setUiLanguage("en"));
-      expect(rendered.container.textContent).toContain("No tasks in this room yet.");
-    } else {
-      expect(rendered.container.textContent).toContain("Mandate Room Task: YouTube RM0");
-    }
-  });
+      expect(rendered.container.textContent).toContain("Loading tasks…");
+
+      resolveTasks!(
+        Response.json({
+          tasks: empty
+            ? []
+            : [
+                {
+                  id: "t-yt-001",
+                  projectId: "m-yt-001",
+                  ownerUserId: "dev-local-user",
+                  title: "Mandate Room Task: YouTube RM0",
+                  description: null,
+                  status: "open",
+                  createdAt: "2026-12-02T10:00:00.000Z",
+                  updatedAt: "2026-12-02T10:00:00.000Z",
+                },
+              ],
+        }),
+      );
+
+      await waitFor(() => {
+        expect(rendered.container.textContent).toContain(
+          `Project Room Tasks (${empty ? 0 : 1})`,
+        );
+      });
+      if (empty) {
+        expect(rendered.container.textContent).toContain(
+          "No tasks in this room yet.",
+        );
+        act(() => setUiLanguage("bm"));
+        expect(rendered.container.textContent).toContain(
+          "Belum ada tugas dalam ruang ini.",
+        );
+        expect(rendered.container.textContent).not.toContain(
+          "No tasks in this room yet.",
+        );
+        act(() => setUiLanguage("en"));
+        expect(rendered.container.textContent).toContain(
+          "No tasks in this room yet.",
+        );
+      } else {
+        expect(rendered.container.textContent).toContain(
+          "Mandate Room Task: YouTube RM0",
+        );
+      }
+    },
+  );
 
   test.each(["approve", "reject"] as const)(
     "records a report decision (%s) without offering amendment or execution",

@@ -324,7 +324,9 @@ describe("SEC-01: model budget is reserved before the call and settled after it"
         { inputTokens: 0, outputTokens: 0 },
       ),
     ).toBe(0);
-    expect(computeRunCostMinor({ tier: 4, provider: "anthropic" }, null)).toBeNull();
+    expect(
+      computeRunCostMinor({ tier: 4, provider: "anthropic" }, null),
+    ).toBeNull();
   });
 
   test("no budget is reserved when the policy carries no cost cap", async () => {

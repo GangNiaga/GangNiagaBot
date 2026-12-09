@@ -192,8 +192,8 @@ describe("LIVE-02: Native Desktop Pet Overlay", () => {
 
   test("keeps working phase on stage when reduced motion is switched On", async () => {
     const fakeInvoke = async <T,>(
-      cmd: string,
-      args?: Record<string, unknown>,
+      _cmd: string,
+      _args?: Record<string, unknown>,
     ): Promise<T> => {
       return undefined as T;
     };
@@ -277,13 +277,19 @@ describe("LIVE-02: Native Desktop Pet Overlay", () => {
         ".niaga-living-stage",
       ) as HTMLElement | null;
 
-    expect(rendered.getByRole("button", { name: "Reduced motion: Off" })).toBeTruthy();
+    expect(
+      rendered.getByRole("button", { name: "Reduced motion: Off" }),
+    ).toBeTruthy();
     expect(stage()?.getAttribute("data-phase")).toBe("working");
     expect(stage()?.getAttribute("data-reduced-motion")).toBeNull();
 
-    fireEvent.click(rendered.getByRole("button", { name: "Reduced motion: Off" }));
+    fireEvent.click(
+      rendered.getByRole("button", { name: "Reduced motion: Off" }),
+    );
 
-    expect(rendered.getByRole("button", { name: "Reduced motion: On" })).toBeTruthy();
+    expect(
+      rendered.getByRole("button", { name: "Reduced motion: On" }),
+    ).toBeTruthy();
     expect(stage()?.getAttribute("data-phase")).toBe("working");
     expect(stage()?.getAttribute("data-reduced-motion")).toBe("true");
   });
