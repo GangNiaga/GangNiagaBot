@@ -2,6 +2,15 @@
 
 **Panduan pembaca:** [Dokumentasi GANGNIAGA](handbook/README.md) dan [status ciri](handbook/status.md). Gunakan [GANGNIAGA Product & Operations Handbook](GANGNIAGA.md) untuk rujukan operasi dalaman. Rujukan teknikal di bawah kekal berasingan daripada bukti pelancaran.
 
+## Peranan dokumen (living docs)
+
+- **MAP/INDEX (navigasi):** docs/README.md (fail ini) + project/START-HERE.md + project/WORKSPACE-MAP.md
+- **STATUS (snapshot bertarikh, sentiasa baca terus):** handbook/status.md + project/HANDOVER.md + project/EVIDENCE-INDEX.md
+- **CANONICAL DATA (jangan percayai bilangan dalam prose):** project/kanban.json, project/feature-registry.json, project/contract-lock.json
+- **HISTORY (jangan treat sebagai sedia ada):** project/evidence/ (242 receipts), project/handoffs/ (186), project/reference/consolidation-2026-11-18/, GANGNIAGA-REVIEW-*.md, HANDOFF-*.md, project/KANBAN.md + project/ROADMAP.md (self-labelled historical), dan snapshot basi yang ditandai dengan banner "HISTORICAL SNAPSHOT"
+- **PROPOSED (belum diterima):** project/CEO-ORCHESTRATION-PLAN.md, DATA-FABRIC.md, COMPANY-BRAIN.md, MANUS expansion specs
+- Banner HISTORICAL SNAPSHOT = angka di dalamnya basi; rujuk kanban.json.
+
 **Latest direction:** [Hermes hybrid integration](project/HERMES-HYBRID-INTEGRATION.md) and [ADR 0005](project/adr/0005-hermes-hybrid-capability-engine.md) — reuse-first, direct baseline, gated agentic execution, Desktop/Webapp, messaging and Android.
 
 **Owner execution crosswalk:** [OWNER-EXECUTION-ALIGNMENT.md](project/OWNER-EXECUTION-ALIGNMENT.md) is the navigation bridge for runtime, CEO/workforce, Company Brain and proposed Data Fabric. Existing feature ownership and canonical engineering rules are unchanged.
@@ -25,6 +34,7 @@ Start with the root [README](../README.md), then use these references:
 - Plugins, one connector per page — what an administrator registers, what each person consents to, and what the failures mean:
   - [Composio](plugins/composio.md): the broker, and so the one page here that is a catalogue of apps rather than a single connector.
   - [Google Drive](plugins/google-drive.md)
+  - [Arcade](plugins/arcade.md)
   - [Notion](plugins/notion.md)
 - [Deployment](deployment.md): the container, what is in the image, minimum sizes, and the platform notes.
 - [Kubernetes](../charts/openbot/README.md): the Helm chart, what a cluster needs before it, and the values that differ per cloud.

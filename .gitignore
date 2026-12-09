@@ -60,3 +60,32 @@ extension/**/*.pem
 
 # Local Vercel CLI link state
 .vercel/
+
+# Local temp/tooling pollution from test runs, typechecks, linters and agent
+# tooling. Anchored to the repo root so nothing under app/, docs/, server/
+# (except the listed server throwaway logs) or landing/ is hidden.
+/.kilo/
+/.playwright-mcp/
+/.rv/
+app/lib/generated/
+
+# Root-anchored throwaway logs and plans (never legit committed files):
+/test_output*.txt
+/typecheck*.txt
+/lint-out.txt
+/biome_output.txt
+/handover_*.txt
+/temp_*.txt
+/temp_tsc.out
+/gitdiff.txt
+/summary.txt
+/test-ci-output.txt
+/test_final.txt
+/test-results-*.txt
+/app-typecheck.txt
+/implementation_plan.md
+
+# Server throwaway logs:
+/server/*_output.txt
+/server/test_output2.txt
+/server/diff_service.txt

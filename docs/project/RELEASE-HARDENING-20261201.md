@@ -1,5 +1,7 @@
 # GANGNIAGA — Release Hardening & Evidence Pack
 
+> **HISTORICAL SNAPSHOT** — angka/status di dalam ini basi berbanding kanban.json/feature-registry.json semasa. Rujuk [kanban.json](kanban.json) untuk state terkini. Disposition: HISTORY.
+
 <!-- gn-current-concept-20261202 -->
 **Current continuation reference — 2 December 2026:** [CURRENT-PRODUCT-CONCEPT.md](CURRENT-PRODUCT-CONCEPT.md) consolidates the latest owner-approved concept for all agents; read before assigning implementation. Preserve all approved remaining scope and ADR 0006 exclusion.
 

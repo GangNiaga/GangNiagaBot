@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>GangNiagaBot Recovery — VISUALIZE Plan</title><style>*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:24px;background:#f5f5f5;color:#111}h1{font-size:24px;margin:0 0 8px 0}.sub{color:#666;font-size:14px;margin-bottom:24px}.grid{display:grid;gap:16px}@media(min-width:900px){.grid2{grid-template-columns:1fr 1fr}}.card{background:#fff;border:1px solid #ddd;border-radius:8px;padding:16px}.card h2{font-size:16px;margin:0 0 12px 0;border-bottom:2px solid #eee;padding-bottom:6px}table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #ddd;padding:8px 10px;text-align:left}th{background:#f0f0f0;font-size:12px;text-transform:uppercase;letter-spacing:.5px}.btn{display:inline-block;padding:6px 12px;background:#0066cc;color:#fff;text-decoration:none;border-radius:4px;font-size:13px;cursor:pointer;border:none}.btn:hover{background:#0052a3}.btn.secondary{background:#666}.btn.secondary:hover{background:#555}.ok{color:#0a7a0a;font-weight:bold}.warn{color:#b35400;font-weight:bold}.bad{color:#b30000;font-weight:bold}.choice{display:flex;gap:8px;align-items:center;margin:4px 0}.choice input{margin:0}.faza{display:flex;gap:8px;margin:8px 0;padding:8px;border-radius:6px;background:#fafafa;border:1px solid #ddd}.faza.done{border-left:4px solid #0a7a0a}.faza.pending{border-left:4px solid #b35400}.faza.blocked{border-left:4px solid #b30000}.faza .num{font-weight:bold;width:24px}.conflict{background:#fdecec;border:1px solid #ffcccc;border-radius:6px;padding:12px;margin:12px 0}.resolved{background:#ecf7ec;border:1px solid #ccffcc;border-radius:6px;padding:12px;margin:12px 0}.small{font-size:13px;color:#555}footer{margin-top:24px;padding-top:16px;border-top:1px solid #ddd;font-size:13px;color:#666}
+</style></head><body>
+<!-- UNRESOLVED ARTIFACT (2026-12-09): 4 conflicts open (typography ADR0010 vs 0007, Vercel source-of-truth, staging, next focus). Not referenced by any governing doc. Do not act on this file without owner decision. -->
+<h1>GangNiagaBot — Recovery &amp; Stabilization Plan</h1>
+<p class="sub">Branch: <code>feat/ui-polish-20261208</code> &nbsp;|&nbsp; State: Mid-merge, unmerged &nbsp;|&nbsp; VISUALIZE HTML artifact</p>
+<div class="grid grid2">
+<div class="card"><h2>4 Keputusan Menunggu</h2>
+<div class="conflict"><strong>1. Typography</strong><br><span class="small">brand.css vs niaga-pixel.test.tsx (ADR 0010 vs ADR 0007)</span></div>
+<div class="choice"><input type="radio" name="d1" id="d1a"><label for="d1a">A: Keep brand.css (Departure Mono, ADR 0010), ubah test</label></div>
+<div class="choice"><input type="radio" name="d1" id="d1b"><label for="d1b">B: Revert brand.css ke ADR 0007 (Schibsted + Inter)</label></div>
+<div class="conflict" style="margin-top:16px;"><strong>2. Vercel Source of Truth</strong><br><span class="small">status.md (7 Dis, READY) vs GANGNIAGA.md (29 Nov, UNVERIFIED)</span></div>
+<div class="choice"><input type="radio" name="d2" id="d2a"><label for="d2a">A: status.md = source of truth</label></div>
+<div class="choice"><input type="radio" name="d2" id="d2b"><label for="d2b">B: GANGNIAGA.md = source of truth</label></div>
+<div class="conflict" style="margin-top:16px;"><strong>3. Working Tree</strong><br><span class="small">6 UU files resolved but unstaged (~270 dirty entries)</span></div>
+<div class="choice"><input type="radio" name="d3" id="d3a"><label for="d3a">A: git add 6 UU sekarang</label></div>
+<div class="choice"><input type="radio" name="d3" id="d3b"><label for="d3b">B: Verify isi dulu baru add</label></div>
+<div class="conflict" style="margin-top:16px;"><strong>4. Next Focus</strong><br><span class="small">Fasa 0 (audit, sudah selesai) vs Fasa 1 (fix &amp; commit)</span></div>
+<div class="choice"><input type="radio" name="d4" id="d4a"><label for="d4a">A: Fasa 1 (fix &amp; commit)</label></div>
+<div class="choice"><input type="radio" name="d4" id="d4b"><label for="d4b">B: Fasa 0 (read-only audit)</label></div>
+<button class="btn" onclick="alert('Salin pilihan A/B untuk 1,2,3,4 dan hantar balik')">Hantar Pilihan</button></div>
+</div>
+<div class="card"><h2>Status 6 Fail UU (Unmerged)</h2><table><thead><tr><th>#</th><th>Fail</th><th>Marka Konflik</th><th>Status</th></tr></thead><tbody>
+<tr><td>1</td><td>app/src/brand.css</td><td class="ok">Tiada (resolved)</td><td class="warn">Belum di-stage</td></tr>
+<tr><td>2</td><td>app/src/components/ceo/boardroom-workspace.tsx</td><td class="ok">Tiada (resolved)</td><td class="warn">Belum di-stage</td></tr>
+<tr><td>3</td><td>app/src/lib/copilot/a2ui.ts</td><td class="ok">Tiada (resolved)</td><td class="warn">Belum di-stage</td></tr>
+<tr><td>4</td><td>app/src/routes/_authed/_app/connections.index.tsx</td><td class="ok">Tiada (resolved)</td><td class="warn">Belum di-stage</td></tr>
+<tr><td>5</td><td>app/src/routes/_authed/settings/index.tsx</td><td class="ok">Tiada (resolved)</td><td class="warn">Belum di-stage</td></tr>
+<tr><td>6</td><td>app/tests/boardroom-workspace.test.tsx</td><td class="ok">Tiada (resolved)</td><td class="warn">Belum di-stage</td></tr>
+</tbody></table></div>
+</div>
+<div class="card"><h2>Fasa 0 &rarr; 5</h2>
+<div class="faza done"><span class="num">0</span> Stabilisasi &amp; Pelunasan Merge (Minggu 1) — Audit sudah selesai</div>
+<div class="faza pending"><span class="num">1</span> Penyusunan Documentation &amp; Source of Truth (Minggu 1–2)</div>
+<div class="faza pending"><span class="num">2</span> Code Quality &amp; Test Stability (Minggu 2–4)</div>
+<div class="faza pending"><span class="num">3</span> Architecture &amp; OpenBot Feature Parity (Minggu 4–8)</div>
+<div class="faza pending"><span class="num">4</span> CI/CD &amp; Production Readiness (Vercel) (Minggu 8–10)</div>
+<div class="faza pending"><span class="num">5</span> Release &amp; Governance (Minggu 10–12)</div></div>
+<div class="card"><h2>Dokumen Bermusabatan</h2><table><thead><tr><th>Isu</th><th>Opsi A</th><th>Opsi B</th><th>Rekomendasi</th></tr></thead><tbody>
+<tr><td>Typography</td><td>brand.css = Departure Mono (ADR 0010)</td><td>brand.css = Schibsted + Inter (ADR 0007)</td><td class="warn">Test niaga-pixel.test.tsx mesti lulus</td></tr>
+<tr><td>Vercel status</td><td>docs/handbook/status.md (7 Dis, READY)</td><td>docs/GANGNIAGA.md (29 Nov, UNVERIFIED)</td><td class="warn">status.md lebih baru, archive GANGNIAGA.md</td></tr>
+<tr><td>Kanban vs Crosswalk</td><td>kanban.json = 178 kad (live authority)</td><td>CROSSWALK = 169 kad (rujukan acceptance)</td><td class="ok">kanban.json dijaga, catat selisih 9 kad</td></tr>
+</tbody></table></div>
+<div class="card"><h2>Langkah Seterusnya</h2><ol>
+<li>Resolve typography (brand.css + niaga-pixel.test.tsx)</li>
+<li>git add 6 UU files + staged changes</li>
+<li>Commit merge</li>
+<li>Run bun test, typecheck, build</li>
+<li>Pilih 1 kad READY dari kanban.json untuk Fasa 2</li>
+</ol></div>
+<footer>VISUALIZE artifact — replace long markdown text walls. Sumber: kanban.json, CONCEPT-ACCEPTANCE-CROSSWALK.md, status.md, GANGNIAGA.md, brand.css, niaga-pixel.test.tsx, git status.</footer>
+</body></html>

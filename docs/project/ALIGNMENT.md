@@ -1,5 +1,7 @@
 # Alignment and Kilo audit crosswalk — 2026-11-20
 
+> **HISTORICAL SNAPSHOT** — angka/status di dalam ini basi berbanding kanban.json/feature-registry.json semasa. Rujuk [kanban.json](kanban.json) untuk state terkini. Disposition: HISTORY.
+
 **Current interpretation:** [Owner execution alignment](OWNER-EXECUTION-ALIGNMENT.md) reconciles the later owner direction with the existing registry. The audit below remains a dated source record, not an active queue.
 ## Decision
 Keep the original product constitution and architecture unchanged. Reconcile existing detailed 0.72.0 consolidation plans with 0.73.0 superset goal; do not create competing active plans. Canonical task state = kanban.json. Canonical parity status = feature-registry.json. legacy-requirements.json retains original task IDs, detailed source anchor, dated audit classification and mapped card IDs. All original subplan acceptance applies; don't weaken it using shorter new criteria. If conflict arises, record blocker and owner-reviewed ADR.

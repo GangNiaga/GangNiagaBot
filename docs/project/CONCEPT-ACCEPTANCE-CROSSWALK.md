@@ -1,5 +1,7 @@
 # Current concept — canonical acceptance crosswalk
 
+> **HISTORICAL SNAPSHOT** — angka/status di dalam ini basi berbanding kanban.json/feature-registry.json semasa. Rujuk [kanban.json](kanban.json) untuk state terkini. Disposition: HISTORY.
+
 **Review-branch boundary:** approved product intent and historical local observations. This docs-only branch does not include the local runtime/brand implementation or original master bytes. Verify source and asset paths against the actual checkout; missing code is not accepted or permission to substitute. No new task is accepted by this draft.
 
 Date: 2026-12-02 MYT. Navigation and acceptance supplement to CURRENT-PRODUCT-CONCEPT.md. The live kanban.json and feature-registry.json remain the only task/feature authorities. This is not another queue, new card authorization, or evidence of completion. Stable IDs and locked acceptance are unchanged.
