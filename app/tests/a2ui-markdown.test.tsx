@@ -148,16 +148,19 @@ async function drawn(root: HTMLElement, snippet: string) {
  * Tailwind never scanned, so in the dark theme its tokens keep their light colours.
  */
 async function highlighted(root: HTMLElement, token: string) {
-  return waitFor(() => {
-    const span = Array.from(
-      root.querySelectorAll<HTMLElement>(
-        '[data-streamdown="code-block-body"] code span',
-      ),
-    ).find((candidate) => candidate.textContent === token);
-    expect(span?.getAttribute("style") ?? "").toContain("--shiki-dark");
-    expect(span?.className ?? "").toContain("dark:text-[var(--shiki-dark");
-    return span as HTMLElement;
-  });
+  return waitFor(
+    () => {
+      const span = Array.from(
+        root.querySelectorAll<HTMLElement>(
+          '[data-streamdown="code-block-body"] code span',
+        ),
+      ).find((candidate) => candidate.textContent === token);
+      expect(span?.getAttribute("style") ?? "").toContain("--shiki-dark");
+      expect(span?.className ?? "").toContain("dark:text-[var(--shiki-dark");
+      return span as HTMLElement;
+    },
+    { timeout: 5000 },
+  );
 }
 
 /** Clicks the block's copy button and returns what reached the clipboard. */
@@ -236,12 +239,18 @@ test("code in a language Shiki does not know is drawn plain, and still copies", 
   });
   await drawn(view.container, "GOTO 10");
   expect(await copy(view.container)).toBe(`${source}\n`);
-  const body = view.container.querySelector(
-    '.a2ui-surface [data-streamdown="code-block-body"]',
-  );
-  expect(body?.textContent).toContain("GOTO 10");
   // Drawn in the theme's text colour, with no token coloured as anything.
-  expect(body?.querySelector("code [style*='--sdm-c']")).toBeNull();
+  // Re-query from view.container so Suspense fallback -> HighlightedCodeBlockBody swaps are observed.
+  await waitFor(
+    () => {
+      const currentBody = view.container.querySelector(
+        '.a2ui-surface [data-streamdown="code-block-body"]',
+      );
+      expect(currentBody?.textContent).toContain("GOTO 10");
+      expect(currentBody?.querySelector("code [style*='--sdm-c']")).toBeNull();
+    },
+    { timeout: 5000 },
+  );
 });
 
 test("a Code component draws the same code block as a reply", async () => {

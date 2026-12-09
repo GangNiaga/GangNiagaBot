@@ -157,12 +157,14 @@ test("dashboard brand renders the six gang portraits with real sources", () => {
   ).toBe("/welcome");
 });
 
-test("typography tokens preserve ADR 0007 hierarchy without wildcard pixel-font override", () => {
+test("typography tokens use owner-approved ADR 0010 Departure Mono", () => {
   const brandCss = readFileSync(resolve(import.meta.dir, "../src/brand.css"), "utf8");
   const themeCss = readFileSync(resolve(import.meta.dir, "../src/theme.css"), "utf8");
-  expect(brandCss).not.toContain('"Departure Mono", ui-monospace, monospace !important');
-  expect(brandCss).toContain('--font-heading: "Schibsted Grotesk"');
-  expect(brandCss).toContain('--font-sans: "Inter Variable"');
+  for (const token of ["heading", "sans", "mono"]) {
+    expect(brandCss).toContain(
+      `--font-${token}: "Departure Mono", ui-monospace, monospace;`,
+    );
+  }
   expect(themeCss).toContain('font-family: "Inter Variable"');
   expect(themeCss).not.toMatch(/body\s*\{[^}]*Departure Mono/s);
 });

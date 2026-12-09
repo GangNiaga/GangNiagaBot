@@ -346,6 +346,8 @@ test("StudioStage supports ARIA tablist switching, blocks recursive /studio prev
     view.getByRole("tab", { name: "Example Diff", selected: true }),
   ).toBeTruthy();
   expect(view.getByText("Example diff")).toBeTruthy();
+  expect(view.getByText("Sample Preview")).toBeTruthy();
+  expect(view.getByText("Example Diff (Sample Preview)")).toBeTruthy();
   expect(
     view.getByRole("combobox", { name: "Select example diff file" }),
   ).toBeTruthy();

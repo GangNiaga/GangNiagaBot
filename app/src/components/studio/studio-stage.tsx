@@ -471,6 +471,9 @@ function DiffInspectorPanel() {
           <span className="rounded bg-amber-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-amber-800 dark:text-amber-300">
             Example diff
           </span>
+          <span className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[11px] font-medium text-amber-900 dark:text-amber-200">
+            Sample Preview
+          </span>
           <select
             aria-label="Select example diff file"
             value={selectedFileId}
@@ -547,9 +550,15 @@ function DiffInspectorPanel() {
         </div>
       </div>
 
-      <div className="border-b border-border/60 bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground">
-        Example diff preview sample for layout inspection (illustrative only,
-        not live working-tree diffs).
+      <div
+        role="note"
+        className="border-b border-border/60 bg-amber-500/5 px-3 py-1.5 text-xs text-muted-foreground"
+      >
+        <strong className="font-medium text-foreground">
+          Example Diff (Sample Preview)
+        </strong>{" "}
+        — static illustration for layout inspection only, not a live
+        working-tree git diff.
       </div>
 
       {/* Diff Contents Viewer */}

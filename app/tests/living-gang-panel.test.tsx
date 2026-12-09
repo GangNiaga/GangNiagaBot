@@ -4,42 +4,31 @@ import {
   beforeAll,
   describe,
   expect,
-  mock,
   test,
 } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
 import { cleanup, render, waitFor } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { LivingGangPanel } from "@/components/agents/living-gang";
 
-// Lightweight router Link shim so Happy DOM tests assert exact room/bot navigation targets.
-mock.module("@tanstack/react-router", () => ({
-  Link: ({
-    to,
-    params,
-    children,
-    ...rest
-  }: {
-    to: string;
-    params?: Record<string, string>;
-    children?: ReactNode;
-    [k: string]: unknown;
-  }) => {
-    const href = params
-      ? Object.entries(params).reduce(
-          (acc, [k, v]) => acc.replace(`$${k}`, encodeURIComponent(v)),
-          to,
-        )
-      : to;
-    return (
-      <a href={href} {...rest}>
-        {children}
-      </a>
-    );
-  },
-}));
-
-const { LivingGangPanel } = await import("@/components/agents/living-gang");
+function renderLivingGang(client: QueryClient) {
+  const rootRoute = createRootRoute({ component: LivingGangPanel });
+  const router = createRouter({
+    routeTree: rootRoute,
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <RouterProvider router={router as never} />
+    </QueryClientProvider>,
+  );
+}
 
 const originalFetch = globalThis.fetch;
 
@@ -142,11 +131,7 @@ describe("LIVE-03: LivingGangPanel Virtual Office & Project Room presentation", 
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
-    const rendered = render(
-      <QueryClientProvider client={client}>
-        <LivingGangPanel />
-      </QueryClientProvider>,
-    );
+    const rendered = renderLivingGang(client);
 
     await waitFor(() => {
       expect(rendered.container.textContent).toContain("THE BOSS");
@@ -178,11 +163,7 @@ describe("LIVE-03: LivingGangPanel Virtual Office & Project Room presentation", 
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
-    const rendered = render(
-      <QueryClientProvider client={client}>
-        <LivingGangPanel />
-      </QueryClientProvider>,
-    );
+    const rendered = renderLivingGang(client);
 
     await waitFor(() => {
       expect(rendered.container.textContent).toContain(
@@ -235,11 +216,7 @@ describe("LIVE-03: LivingGangPanel Virtual Office & Project Room presentation", 
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
-    const rendered = render(
-      <QueryClientProvider client={client}>
-        <LivingGangPanel />
-      </QueryClientProvider>,
-    );
+    const rendered = renderLivingGang(client);
 
     await waitFor(() => {
       expect(rendered.container.textContent).toContain("THE BOSS");

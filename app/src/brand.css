@@ -553,9 +553,6 @@
 :root[data-brand="gangniaga"],
 :root[data-brand="gangniaga"][data-skin] {
   --niaga-display-font: "Departure Mono", ui-monospace, monospace;
-  --font-sans: "Departure Mono", ui-monospace, monospace;
-  --font-mono: "Departure Mono", ui-monospace, monospace;
-  --font-heading: "Departure Mono", ui-monospace, monospace;
   --niaga-grid-line: color-mix(in srgb, var(--foreground) 8%, transparent);
   --niaga-pixel-radius: 2px;
   --empty-pattern: url("./assets/patterns/dot-matrix.svg");
