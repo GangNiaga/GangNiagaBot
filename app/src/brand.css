@@ -950,8 +950,6 @@
   color: var(--muted-foreground);
 }
 .niaga-section {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 420px;
   padding: 56px clamp(16px, 5vw, 60px);
   border-bottom: 1px solid var(--border);
   max-width: 1320px;

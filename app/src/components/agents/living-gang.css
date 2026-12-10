@@ -175,6 +175,7 @@
   border: 1px solid var(--border);
   background: var(--primary);
   color: var(--primary-foreground);
+  min-height: 44px;
   padding: 10px 12px;
   cursor: pointer;
   font-size: 13px;

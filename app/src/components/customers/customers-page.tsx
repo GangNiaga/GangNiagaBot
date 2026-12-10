@@ -244,6 +244,7 @@ export function CustomersPage() {
         >
           <span>{loadError}</span>
           <Button
+            className="min-h-11 sm:min-h-0"
             type="button"
             size="sm"
             variant="outline"
@@ -272,6 +273,7 @@ export function CustomersPage() {
                 New Customer Name
               </span>
               <Input
+                className="min-h-11 sm:min-h-0"
                 placeholder="e.g. Syarikat Maju Jaya Sdn Bhd"
                 value={newCustomerName}
                 onChange={(e) => setNewCustomerName(e.target.value)}
@@ -283,6 +285,7 @@ export function CustomersPage() {
                 Billing Email
               </span>
               <Input
+                className="min-h-11 sm:min-h-0"
                 placeholder="e.g. akaun@majujaya.my"
                 value={newCustomerEmail}
                 onChange={(e) => setNewCustomerEmail(e.target.value)}
@@ -290,6 +293,7 @@ export function CustomersPage() {
               />
             </div>
             <Button
+              className="min-h-11 sm:min-h-0"
               type="button"
               onClick={() => void handleCreateCustomer()}
               disabled={!newCustomerName.trim() || isSubmitting}
@@ -353,14 +357,16 @@ export function CustomersPage() {
 
       {/* Duplicate detection section */}
       <div className="space-y-2">
-        <h3 className="font-medium mb-2">Duplicate Email Detection</h3>
+        <h2 className="font-medium mb-2">Duplicate Email Detection</h2>
         <Input
+          className="min-h-11 sm:min-h-0"
           placeholder="Enter email to check for duplicates"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           disabled={companyDisabled || isSubmitting}
         />
         <Button
+          className="min-h-11 sm:min-h-0"
           onClick={() => void handleFindDuplicates(email)}
           disabled={!email.trim() || companyDisabled || isSubmitting}
         >
@@ -425,8 +431,9 @@ export function CustomersPage() {
 
       {/* Selected customer section */}
       <div className="space-y-2">
-        <h3 className="font-medium mb-2">Selected Customer</h3>
+        <h2 className="font-medium mb-2">Selected Customer</h2>
         <Input
+          className="min-h-11 sm:min-h-0"
           aria-label="Selected customer ID"
           placeholder="Select or enter customer ID"
           value={selectedCustomerId}
@@ -438,12 +445,12 @@ export function CustomersPage() {
       {/* Merge proposal section */}
       {mergeSource && mergeTarget && (
         <div className="space-y-2">
-          <h3 className="font-medium mb-2">Merge Proposal</h3>
+          <h2 className="font-medium mb-2">Merge Proposal</h2>
           <p className="break-all">
             Source: {mergeSource} → Target: {mergeTarget}
           </p>
           <Button
-            className="h-auto min-h-9 whitespace-normal text-left"
+            className="h-auto min-h-11 whitespace-normal text-left sm:min-h-9"
             onClick={() => void handleProposeMerge()}
             disabled={
               Boolean(mergeProposal) ||
@@ -465,7 +472,11 @@ export function CustomersPage() {
                 lineage storage is not implemented (server throws
                 CustomerFeatureUnavailableError). Keep the button honest by
                 leaving it disabled rather than pretending the action works. */}
-              <Button onClick={() => void handleApplyMerge()} disabled={true}>
+              <Button
+                className="min-h-11 sm:min-h-0"
+                onClick={() => void handleApplyMerge()}
+                disabled={true}
+              >
                 Apply Merge (requires review)
               </Button>
               {mergeApplied ? (
@@ -480,14 +491,16 @@ export function CustomersPage() {
 
       {/* Payment reference section */}
       <div className="space-y-2">
-        <h3 className="font-medium mb-2">Payment Reference</h3>
+        <h2 className="font-medium mb-2">Payment Reference</h2>
         <Input
+          className="min-h-11 sm:min-h-0"
           placeholder="Enter payment transaction ID"
           value={transactionId}
           onChange={(e) => setTransactionId(e.target.value)}
           disabled={companyDisabled || isSubmitting}
         />
         <Button
+          className="min-h-11 sm:min-h-0"
           onClick={() => void handleLinkPayment(transactionId)}
           disabled={
             !selectedCustomerId.trim() ||
@@ -514,8 +527,9 @@ export function CustomersPage() {
 
       {/* Merge lineage section */}
       <div className="space-y-2">
-        <h3 className="font-medium mb-2">Merge Lineage</h3>
+        <h2 className="font-medium mb-2">Merge Lineage</h2>
         <Button
+          className="min-h-11 sm:min-h-0"
           onClick={() => void handleGetLineage()}
           disabled={
             !selectedCustomerId.trim() || companyDisabled || isSubmitting

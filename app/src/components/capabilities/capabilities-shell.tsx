@@ -33,6 +33,7 @@ export function CapabilitiesTabs() {
     <nav aria-label="Capabilities" className="mt-6 flex items-center gap-1">
       {TABS.map((tab) => (
         <Button
+          className="min-h-11 sm:min-h-0"
           key={tab.label}
           render={(props) => <Link {...tab.linkOptions} {...props} />}
           variant={

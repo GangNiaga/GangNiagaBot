@@ -100,6 +100,8 @@ export function SkillCatalogue({
           />
         </div>
         <select
+          id="skill-catalogue-source"
+          name="skill-source"
           className="min-h-11 min-w-0 rounded-md border bg-background px-3 text-sm"
           aria-label={t("Skill source", "Sumber kemahiran")}
           value={provider}

@@ -269,6 +269,7 @@ function MandateBoardroomCard({
         </div>
         {mandate.status === "active" && (
           <Button
+            className="min-h-11 sm:min-h-0"
             type="button"
             variant="outline"
             size="sm"
@@ -301,6 +302,7 @@ function MandateBoardroomCard({
           </p>
           {!latestProposal && mandate.status === "active" && (
             <Button
+              className="min-h-11 sm:min-h-0"
               type="button"
               size="sm"
               disabled={busy}
@@ -359,6 +361,7 @@ function MandateBoardroomCard({
         {mandate.status === "active" && (
           <form onSubmit={handleAddTask} className="flex gap-2">
             <Input
+              className="min-h-11 sm:min-h-0"
               aria-label={t(
                 `Add task to ${mandate.objective}`,
                 `Tambah tugas kepada ${mandate.objective}`,
@@ -372,6 +375,7 @@ function MandateBoardroomCard({
               onChange={(e) => setNewTaskTitle(e.target.value)}
             />
             <Button
+              className="min-h-11 sm:min-h-0"
               type="submit"
               variant="outline"
               size="sm"
@@ -546,6 +550,7 @@ function MandateBoardroomCard({
                   mandate.status === "active" &&
                   !alreadyUnlocked && (
                     <Button
+                      className="min-h-11 sm:min-h-0"
                       type="button"
                       size="sm"
                       disabled={busy}
@@ -566,6 +571,7 @@ function MandateBoardroomCard({
             ) : mandate.status === "active" ? (
               <div className="space-y-2">
                 <Input
+                  className="min-h-11 sm:min-h-0"
                   aria-label={t(
                     `Decision note for v${latestProposal.version}`,
                     `Nota keputusan untuk v${latestProposal.version}`,
@@ -588,6 +594,7 @@ function MandateBoardroomCard({
                 )}
                 <div className="flex flex-wrap gap-2">
                   <Button
+                    className="min-h-11 sm:min-h-0"
                     type="button"
                     size="sm"
                     disabled={busy || forecast?.mandateBudgetBreached === true}
@@ -600,6 +607,7 @@ function MandateBoardroomCard({
                   </Button>
                   {!reportProposal && (
                     <Button
+                      className="min-h-11 sm:min-h-0"
                       type="button"
                       size="sm"
                       variant="outline"
@@ -610,6 +618,7 @@ function MandateBoardroomCard({
                     </Button>
                   )}
                   <Button
+                    className="min-h-11 sm:min-h-0"
                     type="button"
                     size="sm"
                     variant="outline"
@@ -619,6 +628,7 @@ function MandateBoardroomCard({
                     {t("Defer", "Tangguh")}
                   </Button>
                   <Button
+                    className="min-h-11 sm:min-h-0"
                     type="button"
                     size="sm"
                     variant="destructive"
@@ -798,6 +808,7 @@ export function BoardroomWorkspace() {
                 {t("Additional cash cap (MYR)", "Had tunai tambahan (MYR)")}
               </label>
               <Input
+                className="min-h-11 sm:min-h-0"
                 id="boardroom-budget"
                 inputMode="decimal"
                 disabled={submitting}
@@ -805,7 +816,11 @@ export function BoardroomWorkspace() {
                 onChange={(e) => setBudgetMyr(e.target.value)}
               />
             </div>
-            <Button type="submit" disabled={submitting || !objective.trim()}>
+            <Button
+              className="min-h-11 sm:min-h-0"
+              type="submit"
+              disabled={submitting || !objective.trim()}
+            >
               {submitting
                 ? t("Creating mandate…", "Mencipta mandat…")
                 : t(
@@ -838,6 +853,7 @@ export function BoardroomWorkspace() {
             )}
           </h2>
           <Button
+            className="min-h-11 sm:min-h-0"
             type="button"
             variant="outline"
             size="sm"

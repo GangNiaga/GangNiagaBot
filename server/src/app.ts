@@ -712,6 +712,7 @@ export function createApp(
       edition: config.edition,
       transcription: Boolean(config.transcription),
       voice: Boolean(config.voice),
+      channelEventsStream: Boolean(channelEvents),
       /*
        * Which identity providers this deployment can sign somebody in with.
        *

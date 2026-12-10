@@ -3,6 +3,7 @@ import {
   isChannelSocketMessage,
   isResync,
   parseChannelSocketMessage,
+  resolveChannelEventsTransport,
 } from "../src/lib/channels/use-channel-events";
 
 const activity = {
@@ -77,4 +78,76 @@ describe("parseChannelSocketMessage", () => {
       expect(parseChannelSocketMessage(data)).toBeNull();
     });
   }
+});
+
+describe("resolveChannelEventsTransport", () => {
+  test("prefers direct WebSocket when dev/preview announces a server port", () => {
+    expect(
+      resolveChannelEventsTransport({
+        httpOnlyApiProxy: true,
+        announcedWsPort: "3001",
+        capabilitiesPending: true,
+        channelEventsStream: false,
+        hasEventSource: true,
+      }),
+    ).toBe("ws");
+  });
+
+  test("waits for capabilities on HTTP-only API proxy builds before opening any channel stream", () => {
+    expect(
+      resolveChannelEventsTransport({
+        httpOnlyApiProxy: true,
+        announcedWsPort: "",
+        capabilitiesPending: true,
+        channelEventsStream: false,
+        hasEventSource: true,
+      }),
+    ).toBe("wait");
+  });
+
+  test("uses same-origin SSE on HTTP-only API proxy builds when server advertises channelEventsStream", () => {
+    expect(
+      resolveChannelEventsTransport({
+        httpOnlyApiProxy: true,
+        announcedWsPort: "",
+        capabilitiesPending: false,
+        channelEventsStream: true,
+        hasEventSource: true,
+      }),
+    ).toBe("sse");
+  });
+
+  test("falls back to quiet polling on HTTP-only API proxy builds when server lacks SSE", () => {
+    expect(
+      resolveChannelEventsTransport({
+        httpOnlyApiProxy: true,
+        announcedWsPort: "",
+        capabilitiesPending: false,
+        channelEventsStream: false,
+        hasEventSource: true,
+      }),
+    ).toBe("poll");
+  });
+
+  test("uses WebSocket on direct single-origin deployments and falls back after prior failure", () => {
+    expect(
+      resolveChannelEventsTransport({
+        httpOnlyApiProxy: false,
+        announcedWsPort: "",
+        capabilitiesPending: true,
+        channelEventsStream: false,
+        hasEventSource: true,
+      }),
+    ).toBe("ws");
+    expect(
+      resolveChannelEventsTransport({
+        httpOnlyApiProxy: false,
+        announcedWsPort: "",
+        capabilitiesPending: false,
+        channelEventsStream: true,
+        hasEventSource: true,
+        socketFailedPreviously: true,
+      }),
+    ).toBe("sse");
+  });
 });

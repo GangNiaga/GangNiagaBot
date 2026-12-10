@@ -229,7 +229,7 @@ function RouteComponent() {
           <Button
             size="sm"
             variant="outline"
-            className="font-mono text-xs"
+            className="min-h-11 font-mono text-xs sm:min-h-0"
             render={<Link to="/boardroom" />}
           >
             <span className="size-1.5 rounded-full bg-primary" />
@@ -238,7 +238,7 @@ function RouteComponent() {
           <Button
             size="sm"
             variant="outline"
-            className="font-mono text-xs"
+            className="min-h-11 font-mono text-xs sm:min-h-0"
             render={<Link to="/studio" />}
           >
             <span className="size-1.5 rounded-full bg-emerald-500" />

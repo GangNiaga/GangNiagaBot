@@ -1,14 +1,14 @@
-import {
-  IconCheck,
-  IconDownload,
-  IconSparkles,
-  IconWorld,
-  IconLock,
-} from "@/components/edition/niaga-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { AbstractAvatar } from "@/components/agents/abstract-avatar";
+import {
+  IconCheck,
+  IconDownload,
+  IconLock,
+  IconSparkles,
+  IconWorld,
+} from "@/components/edition/niaga-icons";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
 import { agentKeys } from "@/lib/agents/queries";
@@ -187,6 +187,7 @@ export function AgentMarketplaceSection() {
 
                   {installedAgentId ? (
                     <Button
+                      className="min-h-11 sm:min-h-0"
                       type="button"
                       size="sm"
                       variant="secondary"
@@ -202,6 +203,7 @@ export function AgentMarketplaceSection() {
                     </Button>
                   ) : entry.installable ? (
                     <Button
+                      className="min-h-11 sm:min-h-0"
                       type="button"
                       size="sm"
                       disabled={busy}

@@ -1,3 +1,5 @@
+import { motion, useReducedMotion } from "motion/react";
+import { type ReactNode, useEffect, useRef } from "react";
 import {
   IconArrowUp,
   IconLoader2,
@@ -5,8 +7,6 @@ import {
   IconPlayerStopFilled,
   IconX,
 } from "@/components/edition/niaga-icons";
-import { motion, useReducedMotion } from "motion/react";
-import { type ReactNode, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { LiveWaveform } from "@/components/ui/live-waveform";
 import { EASE_OUT, ENTRANCE_SECONDS } from "@/lib/motion";
@@ -43,7 +43,7 @@ export function DictationButton({
           ? "Dictate a message"
           : "Dictation needs a supported browser and a secure (HTTPS) connection"
       }
-      className="size-8 shrink-0 self-end rounded-full"
+      className="size-11 shrink-0 self-end rounded-full sm:size-8"
       disabled={disabled || !dictation.supported || dictation.busy}
       onClick={() => void dictation.session.start()}
       size="icon"
@@ -76,7 +76,7 @@ function LiveDictationButton({
         aria-label="Dictate a message"
         data-slot="composer-dictate"
         title="Dictate a message"
-        className="size-8 shrink-0 self-end rounded-full"
+        className="size-11 shrink-0 self-end rounded-full sm:size-8"
         disabled={disabled}
         onClick={() => {
           void session.start();
@@ -96,7 +96,7 @@ function LiveDictationButton({
       data-slot="composer-dictate-stop"
       data-state={state.phase}
       title="Stop dictation"
-      className="relative size-8 shrink-0 self-end rounded-full bg-muted text-foreground hover:bg-muted"
+      className="relative size-11 shrink-0 self-end rounded-full bg-muted text-foreground hover:bg-muted sm:size-8"
       disabled={stopping}
       onClick={session.stop}
       size="icon"
@@ -246,7 +246,7 @@ function RecordingControls({
         size="icon"
         type="button"
         variant="ghost"
-        className="size-8 shrink-0 rounded-full"
+        className="size-11 shrink-0 rounded-full sm:size-8"
         onClick={session.cancel}
       >
         <IconX className="size-4" />
@@ -319,7 +319,7 @@ function RecordingControls({
               size="icon"
               type="button"
               variant="ghost"
-              className="size-8 rounded-full"
+              className="size-11 rounded-full sm:size-8"
               onClick={() => void session.finish("draft")}
             >
               <IconPlayerStopFilled className="size-3.5" />
@@ -330,7 +330,7 @@ function RecordingControls({
               disabled={!recording || !canSend}
               size="icon"
               type="button"
-              className="size-8 rounded-full"
+              className="size-11 rounded-full sm:size-8"
               onClick={() => void session.finish("send")}
             >
               <motion.span

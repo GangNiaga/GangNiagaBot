@@ -69,6 +69,7 @@ export function MessageListPreference() {
                 "Message list emphasis",
                 "Keutamaan senarai perbualan",
               )}
+              className="min-h-11 sm:min-h-0"
             >
               <SelectValue>
                 {emphasis

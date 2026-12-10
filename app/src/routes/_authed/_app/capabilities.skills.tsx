@@ -1,9 +1,9 @@
-import { IconDots, IconPlus } from "@/components/edition/niaga-icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
 import { CapabilitiesShell } from "@/components/capabilities/capabilities-shell";
+import { IconDots, IconPlus } from "@/components/edition/niaga-icons";
 import { DetailPanel } from "@/components/layout/detail-panel";
 import { PageRows, PageSection } from "@/components/layout/page-shell";
 import { StaggerItem } from "@/components/layout/stagger";
@@ -13,7 +13,6 @@ import {
   SkillCatalogue,
   skillTemplates,
 } from "@/components/skills/skill-catalogue";
-import { appConfig } from "@/lib/generated/application-config";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -32,6 +31,7 @@ import {
 } from "@/components/ui/item";
 import { Separator } from "@/components/ui/separator";
 import { currentUserQueryOptions } from "@/lib/auth/queries";
+import { appConfig } from "@/lib/generated/application-config";
 import { removeSkillMutationOptions } from "@/lib/plugins/mutations";
 import { pluginsPageQueryOptions } from "@/lib/plugins/queries";
 
@@ -130,6 +130,7 @@ function SkillsPage() {
         <PageSection
           action={
             <Button
+              className="min-h-11 sm:min-h-0"
               render={(props) => (
                 <Link
                   search={{ new: true }}

@@ -42,6 +42,7 @@ import {
 } from "@/lib/bot-lifecycle/queries";
 import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
 import { gangCharacterCopy } from "@/lib/gang-characters";
+import { appConfig } from "@/lib/generated/application-config";
 import { useUiLanguage } from "@/lib/ui-language";
 
 /**
@@ -100,6 +101,7 @@ export function BotRoster() {
             action={
               yoursPinned ? undefined : (
                 <Button
+                  className="min-h-11 sm:min-h-0"
                   render={(props) => (
                     <Link {...props} search={{ new: true }} to="/bots" />
                   )}
@@ -137,8 +139,8 @@ export function BotRoster() {
           title={
             personal
               ? bm
-                ? "Disertakan dengan OpenBot"
-                : "Included with OpenBot"
+                ? `Disertakan dengan ${appConfig.brand.productName}`
+                : `Included with ${appConfig.brand.productName}`
               : bm
                 ? "Dikongsi dengan kau"
                 : "Shared with you"

@@ -7,6 +7,11 @@ import {
   test,
 } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import type {
+  LearningRunSummary,
+  PersonalReview,
+  RecordingSkills,
+} from "@openbot/shared/learning";
 import {
   type BrowserApiState,
   type BrowserOpenResponse,
@@ -17,11 +22,6 @@ import {
   browserTabsRequestSchema,
   type LauncherState,
 } from "@openbot/shared/openbot-browser";
-import type {
-  LearningRunSummary,
-  PersonalReview,
-  RecordingSkills,
-} from "@openbot/shared/learning";
 import type { RecordingRow } from "@openbot/shared/recorder-api";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -42,6 +42,7 @@ import {
 import { Toaster, toast } from "@/components/ui/toast";
 import type { Recognition } from "@/lib/browser/narration";
 import { browserKeys } from "@/lib/browser/queries";
+import { appConfig } from "@/lib/generated/application-config";
 import { queryClient } from "@/query-client";
 import { installChrome } from "./browser-narration.fixture";
 import {
@@ -2556,7 +2557,7 @@ test("where OpenBot cannot run a browser for the person, the page says so and op
   const view = draw(<BrowserPage />);
   expect(
     await view.findByText(
-      "OpenBot isn't set up to run a browser for you. Ask an admin.",
+      `${appConfig.brand.productName} isn't set up to run a browser for you. Ask an admin.`,
     ),
   ).toBeTruthy();
   expect(opens()).toBe(0);
@@ -2624,7 +2625,7 @@ test("where the server says why there is no browser of the person's own, the pag
   // Every Bot shares one computer here, which is no place for a person's browser: a Bot's shell there could read the
   // cookies in its profile (server/src/browser/host.ts).
   const why =
-    "This OpenBot can't open a browser of your own, because its Bots share one computer.";
+    "This workspace can't open a browser of your own, because its Bots share one computer.";
   state = { ...screenState(), available: false, open: false, note: why };
   const view = draw(<BrowserPage />);
   expect(await view.findByText(why)).toBeTruthy();

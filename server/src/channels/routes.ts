@@ -1487,6 +1487,81 @@ export function createChannelRoutes(
         };
       }),
     );
+
+    // Same-origin Server-Sent Events mirror of `/events` for HTTP-only edge proxies (such as
+    // Vercel rewrites) that cannot upgrade WebSockets. Closes gracefully before typical 60s
+    // proxy limits so `EventSource` reconnects silently with the existing session cookie.
+    routes.get("/events/stream", requireUser, (context) => {
+      const { id: userId } = context.var.actor;
+      const encoder = new TextEncoder();
+      const signal = context.req.raw.signal;
+      let detach = () => {};
+      let keepalive: ReturnType<typeof setInterval> | undefined;
+      let closeTimer: ReturnType<typeof setTimeout> | undefined;
+      let closed = false;
+
+      const stream = new ReadableStream<Uint8Array>({
+        start(controller) {
+          const cleanup = () => {
+            if (closed) return;
+            closed = true;
+            if (keepalive !== undefined) clearInterval(keepalive);
+            if (closeTimer !== undefined) clearTimeout(closeTimer);
+            signal.removeEventListener("abort", onAbort);
+            detach();
+          };
+          const finish = () => {
+            if (closed) return;
+            cleanup();
+            try {
+              controller.close();
+            } catch {
+              // Stream was already closed by the consumer.
+            }
+          };
+          const write = (chunk: string) => {
+            if (closed) return;
+            try {
+              controller.enqueue(encoder.encode(chunk));
+            } catch {
+              cleanup();
+            }
+          };
+          const onAbort = () => finish();
+
+          if (signal.aborted) {
+            finish();
+            return;
+          }
+          signal.addEventListener("abort", onAbort, { once: true });
+          write("retry: 2000\n\n");
+          detach = events.register(userId, (payload) => {
+            // Strip raw newlines so a payload can never split an SSE frame.
+            const safe = payload.replace(/[\r\n]+/g, " ");
+            write(`data: ${safe}\n\n`);
+          });
+          keepalive = setInterval(() => write(": keepalive\n\n"), 20_000);
+          closeTimer = setTimeout(finish, 50_000);
+        },
+        cancel() {
+          if (closed) return;
+          closed = true;
+          if (keepalive !== undefined) clearInterval(keepalive);
+          if (closeTimer !== undefined) clearTimeout(closeTimer);
+          detach();
+        },
+      });
+
+      return new Response(stream, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/event-stream; charset=utf-8",
+          "Cache-Control": "no-cache, no-transform",
+          Connection: "keep-alive",
+          "X-Accel-Buffering": "no",
+        },
+      });
+    });
   }
 
   routes.post("/", requireUser, async (context) => {

@@ -1,3 +1,9 @@
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { z } from "zod";
+import { AgentMarketplaceSection } from "@/components/agents/agent-marketplace-section";
+import { NewBotSheet } from "@/components/agents/new-bot-sheet";
+import { BotRoster } from "@/components/bots/bot-roster";
 import {
   IconBook,
   IconBuildingStore,
@@ -5,12 +11,6 @@ import {
   IconPlus,
   IconRobot,
 } from "@/components/edition/niaga-icons";
-import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { z } from "zod";
-import { AgentMarketplaceSection } from "@/components/agents/agent-marketplace-section";
-import { NewBotSheet } from "@/components/agents/new-bot-sheet";
-import { BotRoster } from "@/components/bots/bot-roster";
 import {
   PageRows,
   PageSection,
@@ -48,7 +48,7 @@ function BotsPage() {
   return (
     <PageShell
       action={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div
             role="tablist"
             aria-label="Bots sections"
@@ -59,7 +59,7 @@ function BotsPage() {
               role="tab"
               aria-selected={activeTab === "roster"}
               onClick={() => void navigate({ search: {} })}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+              className={`inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-medium transition sm:min-h-8 ${
                 activeTab === "roster"
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"
@@ -73,7 +73,7 @@ function BotsPage() {
               role="tab"
               aria-selected={activeTab === "marketplace"}
               onClick={() => void navigate({ search: { tab: "marketplace" } })}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition ${
+              className={`inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-medium transition sm:min-h-8 ${
                 activeTab === "marketplace"
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground"
@@ -84,6 +84,7 @@ function BotsPage() {
             </button>
           </div>
           <Button
+            className="min-h-11 sm:min-h-0"
             render={(props) => (
               <Link {...props} search={{ new: true }} to="/bots" />
             )}

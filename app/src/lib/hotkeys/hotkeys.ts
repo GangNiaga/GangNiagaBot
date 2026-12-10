@@ -1,3 +1,5 @@
+import { appConfig } from "@/lib/generated/application-config";
+
 /**
  * Every app-wide keyboard shortcut, in one place.
  *
@@ -36,7 +38,7 @@ export const HOTKEYS = [
     id: "new-chat",
     label: "New conversation",
     labelBm: "Perbualan baharu",
-    description: "Start a new conversation from anywhere in OpenBot.",
+    description: `Start a new conversation from anywhere in ${appConfig.brand.productName}.`,
     descriptionBm: "Mulakan perbualan baharu dari mana-mana halaman.",
     combo: { key: "n", shift: true },
   },

@@ -211,6 +211,12 @@ export const routeBuildRollupOutputOptions = {
 };
 
 export default defineConfig({
+  define: {
+    __OPENBOT_HTTP_ONLY_API_PROXY__: JSON.stringify(
+      process.env.VERCEL === "1" ||
+        process.env.OPENBOT_HTTP_ONLY_API_PROXY === "true",
+    ),
+  },
   plugins: [
     windowsSerialTranspile(),
     thisMachineOnly(loadEnv("", path.resolve(__dirname, ".."), "")),

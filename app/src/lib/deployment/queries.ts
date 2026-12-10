@@ -40,6 +40,7 @@ export type DeploymentCapabilities = {
   edition: "team" | "personal";
   transcription?: boolean;
   voice?: boolean;
+  channelEventsStream?: boolean;
 };
 
 export const deploymentKeys = {
@@ -80,6 +81,7 @@ export function deploymentCapabilitiesQueryOptions() {
         edition?: string;
         transcription?: boolean;
         voice?: boolean;
+        channelEventsStream?: boolean;
       };
 
       return {
@@ -89,6 +91,7 @@ export function deploymentCapabilitiesQueryOptions() {
         edition: body.edition === "personal" ? "personal" : "team",
         transcription: body.transcription === true,
         voice: body.voice === true,
+        channelEventsStream: body.channelEventsStream === true,
       };
     },
   });

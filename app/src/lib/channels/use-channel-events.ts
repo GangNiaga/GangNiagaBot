@@ -1,6 +1,7 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
+import { deploymentCapabilitiesQueryOptions } from "@/lib/deployment/queries";
 import { noticeChannelEvent } from "@/lib/notifications/reply-notice";
 import { socketUrl as buildSocketUrl } from "@/lib/socket-url";
 import {
@@ -306,10 +307,57 @@ export function applyChannelWork(
   };
 }
 
+declare const __OPENBOT_HTTP_ONLY_API_PROXY__: boolean | undefined;
+
 const FIRST_RETRY_MS = 500;
 const MAX_RETRY_MS = 30_000;
 const MAX_INITIAL_WS_FAILURES = 3;
 const FALLBACK_POLL_MS = 60_000;
+const SSE_EVENTS_PATH = "/api/channels/events/stream";
+
+/**
+ * Remember WebSocket URLs that failed every initial handshake attempt in this tab so navigating
+ * between routes does not emit three more doomed handshake errors on every mount.
+ */
+const failedSocketUrls = new Set<string>();
+
+export type ChannelEventsTransport = "ws" | "sse" | "poll" | "wait";
+
+export function resolveChannelEventsTransport(input: {
+  httpOnlyApiProxy: boolean;
+  announcedWsPort: string;
+  capabilitiesPending: boolean;
+  channelEventsStream: boolean;
+  hasEventSource: boolean;
+  socketFailedPreviously?: boolean;
+}): ChannelEventsTransport {
+  // Dev/preview runtimes announce the direct server port, bypassing HTTP-only proxies.
+  if (input.announcedWsPort.trim()) return "ws";
+  if (input.httpOnlyApiProxy) {
+    if (input.capabilitiesPending) return "wait";
+    if (input.channelEventsStream && input.hasEventSource) return "sse";
+    return "poll";
+  }
+  if (input.socketFailedPreviously) {
+    if (input.channelEventsStream && input.hasEventSource) return "sse";
+    return "poll";
+  }
+  return "ws";
+}
+
+function isHttpOnlyApiProxyBuild(): boolean {
+  return (
+    typeof __OPENBOT_HTTP_ONLY_API_PROXY__ !== "undefined" &&
+    __OPENBOT_HTTP_ONLY_API_PROXY__ === true
+  );
+}
+
+function announcedWsPort(): string {
+  return typeof window !== "undefined" &&
+    typeof window.__OPENBOT_WS_PORT__ === "string"
+    ? window.__OPENBOT_WS_PORT__
+    : "";
+}
 
 function socketUrl() {
   return buildSocketUrl("/api/channels/events");
@@ -318,9 +366,22 @@ function socketUrl() {
 export function useChannelEvents() {
   const queryClient = useQueryClient();
   const router = useRouter();
+  const capabilities = useQuery(deploymentCapabilitiesQueryOptions());
+  const transport = resolveChannelEventsTransport({
+    httpOnlyApiProxy: isHttpOnlyApiProxyBuild(),
+    announcedWsPort: announcedWsPort(),
+    capabilitiesPending: capabilities.isPending,
+    channelEventsStream: capabilities.data?.channelEventsStream === true,
+    hasEventSource: typeof EventSource !== "undefined",
+    socketFailedPreviously:
+      typeof window !== "undefined" && failedSocketUrls.has(socketUrl()),
+  });
 
   useEffect(() => {
+    if (transport === "wait") return;
+
     let socket: WebSocket | undefined;
+    let eventSource: EventSource | undefined;
     let retryTimer: number | undefined;
     let fallbackTimer: number | undefined;
     let retryDelay = FIRST_RETRY_MS;
@@ -334,98 +395,137 @@ export function useChannelEvents() {
       void queryClient.invalidateQueries({ queryKey: channelKeys.details() });
     };
 
-    const connect = () => {
+    const startPollingFallback = () => {
+      if (fallbackTimer !== undefined) return;
+      fallbackTimer = window.setInterval(refreshOnFocus, FALLBACK_POLL_MS);
+      document.addEventListener("visibilitychange", refreshOnFocus);
+    };
+
+    const handleMessageData = (rawData: unknown) => {
+      const parsed = parseChannelSocketMessage(rawData);
+      if (!parsed) return;
+
+      // Refetch rather than patch: there is no delta to apply. Checked before anything reads
+      // `channelId`, because this message has none.
+      if (isResync(parsed)) {
+        void queryClient.invalidateQueries({ queryKey: channelKeys.list() });
+        void queryClient.invalidateQueries({
+          queryKey: channelKeys.details(),
+        });
+        return;
+      }
+
+      const activity = parsed;
+      // A group conversation's shared transcript moves with the same events; refetch it if open.
+      void queryClient.invalidateQueries({
+        queryKey: ["groups", activity.channelId],
+      });
+
+      /*
+       * The list is paged, so the cache holds pages rather than one array.
+       *
+       * The channel is patched inside whichever page holds it and that page is re-sorted. Sorting
+       * across pages is deliberately not attempted: a channel that has just become the most recent
+       * belongs at the top of page one, and moving a row between pages would fight the cursors the
+       * next fetch uses. The page it is on stays correct, and the next refetch puts it in order.
+       */
+      queryClient.setQueryData(
+        channelKeys.list(),
+        (data: ChannelCache | undefined) => {
+          if (!data) return data;
+          const patched = applyChannelEvent(data, activity);
+          if (patched !== "unknown") return patched;
+          // An unknown channel id means the roster is stale; refetch rather than patch.
+          void queryClient.invalidateQueries({
+            queryKey: channelKeys.list(),
+          });
+          return data;
+        },
+      );
+
+      // A Bot's reply, while the app is out of sight: the notice, when the person allowed them.
+      noticeChannelEvent(activity, queryClient, (channelId) => {
+        void router.navigate({
+          to: "/channel/$channelId",
+          params: { channelId },
+        });
+      });
+
+      if (activity.work !== undefined) {
+        queryClient.setQueryData(
+          channelKeys.detail(activity.channelId),
+          (channel: AgentChannel | undefined) =>
+            applyChannelWork(channel, activity),
+        );
+      }
+
+      /*
+       * A tab looking at the channel somebody just deleted in another tab.
+       *
+       * The tab that issued the delete moves itself once the request returns. Every other tab only
+       * ever hears about it here, and dropping the row without moving leaves that tab on a route
+       * whose channel no longer resolves: an error, or an empty conversation, depending on which
+       * query answers first.
+       *
+       * Read off the router at event time rather than through `useParams`, so the effect does not
+       * have to be torn down and reconnected on every navigation just to keep this value fresh.
+       */
+      if (activity.deleted) {
+        const { pathname } = router.state.location;
+        if (
+          pathname === `/channel/${activity.channelId}` ||
+          pathname === `/group/${activity.channelId}`
+        ) {
+          void router.navigate({ to: "/" });
+        }
+      }
+    };
+
+    const connectSse = () => {
+      if (stopped || typeof EventSource === "undefined") {
+        startPollingFallback();
+        return;
+      }
+      const source = new EventSource(SSE_EVENTS_PATH, {
+        withCredentials: true,
+      });
+      eventSource = source;
+      let openedBefore = false;
+      source.onopen = () => {
+        if (openedBefore) {
+          void queryClient.invalidateQueries({ queryKey: channelKeys.list() });
+          void queryClient.invalidateQueries({
+            queryKey: channelKeys.details(),
+          });
+        }
+        openedBefore = true;
+      };
+      source.onmessage = (event) => handleMessageData(event.data);
+      source.onerror = () => {
+        if (stopped) return;
+        // If EventSource gives up (CLOSED), fall back to calm focus/interval polling.
+        if (source.readyState === EventSource.CLOSED) {
+          startPollingFallback();
+        }
+      };
+    };
+
+    const connectWs = () => {
       if (stopped) return;
-      socket = new WebSocket(socketUrl());
+      const targetUrl = socketUrl();
+      socket = new WebSocket(targetUrl);
 
       socket.onopen = () => {
         everOpened = true;
         initialFailures = 0;
         retryDelay = FIRST_RETRY_MS;
+        failedSocketUrls.delete(targetUrl);
         // Recover events missed while the socket was disconnected.
         void queryClient.invalidateQueries({ queryKey: channelKeys.list() });
         void queryClient.invalidateQueries({ queryKey: channelKeys.details() });
       };
 
-      socket.onmessage = (message) => {
-        const parsed = parseChannelSocketMessage(message.data);
-        if (!parsed) return;
-
-        // Refetch rather than patch: there is no delta to apply. Checked before anything reads
-        // `channelId`, because this message has none.
-        if (isResync(parsed)) {
-          void queryClient.invalidateQueries({ queryKey: channelKeys.list() });
-          void queryClient.invalidateQueries({
-            queryKey: channelKeys.details(),
-          });
-          return;
-        }
-
-        const activity = parsed;
-        // A group conversation's shared transcript moves with the same events; refetch it if open.
-        void queryClient.invalidateQueries({
-          queryKey: ["groups", activity.channelId],
-        });
-
-        /*
-         * The list is paged, so the cache holds pages rather than one array.
-         *
-         * The channel is patched inside whichever page holds it and that page is re-sorted. Sorting
-         * across pages is deliberately not attempted: a channel that has just become the most recent
-         * belongs at the top of page one, and moving a row between pages would fight the cursors the
-         * next fetch uses. The page it is on stays correct, and the next refetch puts it in order.
-         */
-        queryClient.setQueryData(
-          channelKeys.list(),
-          (data: ChannelCache | undefined) => {
-            if (!data) return data;
-            const patched = applyChannelEvent(data, activity);
-            if (patched !== "unknown") return patched;
-            // An unknown channel id means the roster is stale; refetch rather than patch.
-            void queryClient.invalidateQueries({
-              queryKey: channelKeys.list(),
-            });
-            return data;
-          },
-        );
-
-        // A Bot's reply, while OpenBot is out of sight: the notice, when the person allowed them.
-        noticeChannelEvent(activity, queryClient, (channelId) => {
-          void router.navigate({
-            to: "/channel/$channelId",
-            params: { channelId },
-          });
-        });
-
-        if (activity.work !== undefined) {
-          queryClient.setQueryData(
-            channelKeys.detail(activity.channelId),
-            (channel: AgentChannel | undefined) =>
-              applyChannelWork(channel, activity),
-          );
-        }
-
-        /*
-         * A tab looking at the channel somebody just deleted in another tab.
-         *
-         * The tab that issued the delete moves itself once the request returns. Every other tab only
-         * ever hears about it here, and dropping the row without moving leaves that tab on a route
-         * whose channel no longer resolves: an error, or an empty conversation, depending on which
-         * query answers first.
-         *
-         * Read off the router at event time rather than through `useParams`, so the effect does not
-         * have to be torn down and reconnected on every navigation just to keep this value fresh.
-         */
-        if (activity.deleted) {
-          const { pathname } = router.state.location;
-          if (
-            pathname === `/channel/${activity.channelId}` ||
-            pathname === `/group/${activity.channelId}`
-          ) {
-            void router.navigate({ to: "/" });
-          }
-        }
-      };
+      socket.onmessage = (message) => handleMessageData(message.data);
 
       // WebSocket needs explicit reconnect handling.
       socket.onclose = () => {
@@ -433,22 +533,30 @@ export function useChannelEvents() {
         if (!everOpened) {
           initialFailures += 1;
           if (initialFailures >= MAX_INITIAL_WS_FAILURES) {
-            if (fallbackTimer === undefined) {
-              fallbackTimer = window.setInterval(
-                refreshOnFocus,
-                FALLBACK_POLL_MS,
-              );
-              document.addEventListener("visibilitychange", refreshOnFocus);
+            failedSocketUrls.add(targetUrl);
+            if (
+              capabilities.data?.channelEventsStream === true &&
+              typeof EventSource !== "undefined"
+            ) {
+              connectSse();
+            } else {
+              startPollingFallback();
             }
             return;
           }
         }
-        retryTimer = window.setTimeout(connect, retryDelay);
+        retryTimer = window.setTimeout(connectWs, retryDelay);
         retryDelay = Math.min(retryDelay * 2, MAX_RETRY_MS);
       };
     };
 
-    connect();
+    if (transport === "sse") {
+      connectSse();
+    } else if (transport === "poll") {
+      startPollingFallback();
+    } else {
+      connectWs();
+    }
 
     return () => {
       stopped = true;
@@ -458,8 +566,9 @@ export function useChannelEvents() {
       // Cleared first: the close below must not schedule a reconnect for a screen that is gone.
       if (socket) socket.onclose = null;
       socket?.close();
+      eventSource?.close();
     };
-  }, [queryClient, router]);
+  }, [capabilities.data?.channelEventsStream, queryClient, router, transport]);
 }
 
 /**

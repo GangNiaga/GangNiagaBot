@@ -10,6 +10,7 @@ import { PageEmpty, PageShell } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import { openBrowserMutationOptions } from "@/lib/browser/mutations";
 import { browserStateQueryOptions } from "@/lib/browser/queries";
+import { appConfig } from "@/lib/generated/application-config";
 import { recorderKeys } from "@/lib/recorder/queries";
 import { queryClient } from "@/query-client";
 import { TEACH_A_BOT } from "./browser-nav-item";
@@ -21,6 +22,17 @@ const TITLE = TEACH_A_BOT;
 const DESCRIPTION =
   "Show your Bots how to do a task. Press Record, name the task, and do it once in the browser.";
 
+function formatBrowserNote(note: string | undefined): string {
+  const productName = appConfig.brand.productName;
+  if (!note) {
+    return `${productName} isn't set up to run a browser for you. Ask an admin.`;
+  }
+  if (productName === "OpenBot") return note;
+  return note
+    .replace(/\bThis OpenBot\b/g, productName)
+    .replace(/\bOpenBot\b/g, productName);
+}
+
 /**
  * The way from what was taught to what it became: the skills a Bot learned from recordings are in Settings, Learning,
  * with automatic learning and sharing. A link there, so this page stays the place to teach and the settings stay there.
@@ -28,7 +40,7 @@ const DESCRIPTION =
 function LearnedLink() {
   return (
     <Link
-      className="text-muted-foreground text-sm underline-offset-4 hover:text-foreground hover:underline"
+      className="inline-flex min-h-11 items-center text-muted-foreground text-sm underline-offset-4 hover:text-foreground hover:underline"
       to="/settings/learning"
     >
       See what your Bots learned
@@ -94,10 +106,7 @@ export function BrowserPage() {
     // Why, where the server can say: its Bots share one computer, say, which is no place for a browser of the person's.
     return (
       <PageShell title={TITLE}>
-        <PageEmpty>
-          {state.data.note ??
-            "OpenBot isn't set up to run a browser for you. Ask an admin."}
-        </PageEmpty>
+        <PageEmpty>{formatBrowserNote(state.data.note)}</PageEmpty>
         <YourRecordings action={<LearnedLink />} />
       </PageShell>
     );

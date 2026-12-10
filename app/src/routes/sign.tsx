@@ -200,7 +200,7 @@ function SignScreen() {
   };
 
   return (
-    <div
+    <main
       className={
         isGangniaga
           ? "niaga-sign-surface"
@@ -357,6 +357,6 @@ function SignScreen() {
           </footer>
         )}
       </motion.div>
-    </div>
+    </main>
   );
 }
