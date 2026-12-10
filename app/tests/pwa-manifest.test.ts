@@ -22,6 +22,7 @@ type WebAppManifest = {
   share_target?: {
     action?: string;
     method?: string;
+    enctype?: string;
     params?: { title?: string; text?: string; url?: string };
   };
 };
@@ -56,6 +57,7 @@ test("manifest preserves core PWA identity and configures Microsoft Edge sidebar
   expect(manifest.share_target).toEqual({
     action: "/",
     method: "GET",
+    enctype: "application/x-www-form-urlencoded",
     params: {
       title: "title",
       text: "text",

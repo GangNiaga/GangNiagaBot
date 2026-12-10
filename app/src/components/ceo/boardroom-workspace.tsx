@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { LivingGangPanel } from "@/components/agents/living-gang";
+import { BoardroomWebAiHelper } from "@/components/ceo/boardroom-web-ai-helper";
 import { NiagaIcon } from "@/components/edition/niaga-icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -441,6 +442,13 @@ function MandateBoardroomCard({
               </p>
             </section>
           )}
+          <BoardroomWebAiHelper
+            text={
+              reportProposal
+                ? `${latestProposal.summary}\n\n${reportProposal.reportText}`
+                : `${latestProposal.summary}\n${latestProposal.recommendation}`
+            }
+          />
           {/* 12-Month Low / Base / High Cash Forecast Table */}
           {forecast && (
             <div className="overflow-x-auto">
