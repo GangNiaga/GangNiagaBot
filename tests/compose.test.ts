@@ -250,7 +250,7 @@ function runComposeConfig(
           ]
         : []),
       "--env-file",
-      "/dev/null",
+      process.platform === "win32" ? "nul" : "/dev/null",
       "--profile",
       "harness",
       "--profile",
@@ -413,7 +413,7 @@ test("gives every service a real image when nothing is set, so older Compose rea
       "-f",
       "desktop/src-tauri/telemetry-disabled.compose.yml",
       "--env-file",
-      "/dev/null",
+      process.platform === "win32" ? "nul" : "/dev/null",
       "--profile",
       "*",
       "config",

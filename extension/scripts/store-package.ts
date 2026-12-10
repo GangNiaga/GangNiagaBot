@@ -59,7 +59,10 @@ export function signingKeyPath(
   const configured = env[SIGNING_KEY_VARIABLE]?.trim();
   return configured
     ? configured
-    : path.join(home, ".config", "openbot-recorder", "recorder-extension.pem");
+    : path
+        .join(home, ".config", "openbot-recorder", "recorder-extension.pem")
+        .split(path.sep)
+        .join("/");
 }
 
 /** The id Chrome gives an extension: the first 128 bits of the SHA-256 of its public key, each hex digit as a to p. */

@@ -90,7 +90,9 @@ test("persists a private fresh identity before provisioning, validates metadata 
       "--installation-id",
       id,
       "--env-path",
-      f.envPath,
+      process.platform === "win32"
+        ? f.envPath.replaceAll("\\", "/")
+        : f.envPath,
       "--json",
     ],
   ]);
@@ -420,7 +422,7 @@ console.error("secret-child-stderr");
       {
         cwd: f.directory,
         env: {
-          PATH: `${f.directory}:${process.env.PATH}`,
+          PATH: `${f.directory}${process.platform === "win32" ? ";" : ":"}${process.env.PATH}`,
           OPENAI_API_KEY: "secret-model-key",
         },
         stdout: "pipe",
