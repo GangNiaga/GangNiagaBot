@@ -42,4 +42,30 @@ describe("vercel.json rewrites", () => {
     expect(apiRoute).toBeDefined();
     expect(apiRoute.destination).toBe("https://api.gangniaga.my/api/:path*");
   });
+
+  test("serves the first-party WebMCP Origin-Trial header on SPA routes", () => {
+    const config = readVercelJson();
+    const headerRule = config.headers?.find((h: { source: string }) =>
+      h.source.startsWith("/(("),
+    );
+    expect(headerRule).toBeDefined();
+    const originTrial = headerRule.headers.find(
+      (h: { key: string }) => h.key === "Origin-Trial",
+    );
+    expect(originTrial?.value).toBeTruthy();
+    const raw = Buffer.from(originTrial.value, "base64");
+    const payloadLen = raw.readUInt32BE(65);
+    const payload = JSON.parse(
+      raw.subarray(69, 69 + payloadLen).toString("utf8"),
+    ) as {
+      origin?: string;
+      feature?: string;
+      isSubdomain?: boolean;
+      isThirdParty?: boolean;
+    };
+    expect(payload.origin).toBe("https://gangniaga.my:443");
+    expect(payload.feature).toBe("WebMCP");
+    expect(payload.isSubdomain).toBe(true);
+    expect(payload.isThirdParty).toBeUndefined();
+  });
 });

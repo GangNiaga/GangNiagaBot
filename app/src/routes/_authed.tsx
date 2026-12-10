@@ -5,6 +5,7 @@ import { TeamFeaturesDialog } from "../components/edition/team-features-dialog";
 import { currentUserQueryOptions, needsOnboarding } from "../lib/auth/queries";
 import { CopilotProvider } from "../lib/copilot/provider";
 import { AppHotkeys } from "../lib/hotkeys/app-hotkeys";
+import { WebMcpAuthedTools } from "../lib/webmcp/gangniaga-tools";
 import { SkinAccountSync } from "../skins/account-sync";
 import { useActiveSkin } from "../skins/registry";
 
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/_authed")({
   component: () => (
     <CopilotProvider>
       <AppHotkeys />
+      <WebMcpAuthedTools />
       {/* The skin saved on the account, drawn over the browser's cached one once it loads. */}
       <SkinAccountSync />
       {/* Opened by the personal edition's "OpenBot for Business" entry, from whichever skin draws it. */}

@@ -8,6 +8,38 @@
   "display": "standalone",
   "background_color": "#0a0a0a",
   "theme_color": "#0a0a0a",
+  "edge_side_panel": {
+    "preferred_width": 400
+  },
+  "shortcuts": [
+    {
+      "name": "Boardroom",
+      "short_name": "Boardroom",
+      "description": "Review CEO mandates and approvals",
+      "url": "/boardroom"
+    },
+    {
+      "name": "THE GANG (Bots)",
+      "short_name": "Bots",
+      "description": "Manage and chat with your AI Bots",
+      "url": "/bots"
+    },
+    {
+      "name": "Skills Catalogue",
+      "short_name": "Skills",
+      "description": "Browse saved skills and SOP templates",
+      "url": "/capabilities/skills"
+    }
+  ],
+  "share_target": {
+    "action": "/",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
   "icons": [
     {
       "src": "/pwa/icon-192.png",

@@ -12,6 +12,7 @@ import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useDesktopOpenRequests } from "@/lib/desktop/open-requests";
 import { useUiLanguage } from "@/lib/ui-language";
+import { WebMcpRootTools } from "@/lib/webmcp/gangniaga-tools";
 import type { RouterContext } from "../router-context";
 import "@fontsource-variable/inter/wght.css";
 
@@ -206,6 +207,7 @@ function RootComponent() {
   return (
     <div className="min-h-dvh w-full antialiased">
       <ThemeProvider>
+        <WebMcpRootTools />
         <TooltipProvider>
           <Outlet />
           <Toaster />

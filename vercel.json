@@ -4,6 +4,17 @@
   "buildCommand": "TENANT_PACKAGE_DIR=../examples/gangniaga bun --no-env-file run --filter app build",
   "outputDirectory": "app/dist",
   "framework": null,
+  "headers": [
+    {
+      "source": "/((?!api(?:/|$)|mcp(?:/|$)).*)",
+      "headers": [
+        {
+          "key": "Origin-Trial",
+          "value": "As2kb7N3qKFHokfI+QCtwDg5b2yQbL06TH0RBOuRRy6l9sikiXYyfINKmc6vzIFwEW4tSDlXjseTcP1AQ6IrRgIAAABfeyJvcmlnaW4iOiJodHRwczovL2dhbmduaWFnYS5teTo0NDMiLCJmZWF0dXJlIjoiV2ViTUNQIiwiZXhwaXJ5IjoxODA2MzY0ODAwLCJpc1N1YmRvbWFpbiI6dHJ1ZX0="
+        }
+      ]
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",
