@@ -6,6 +6,7 @@ import {
 } from "@openbot/shared/ceo-cash-forecast";
 import { Hono, type MiddlewareHandler } from "hono";
 import type { AppVariables } from "../src/auth/guards";
+import type { AdvisoryClient } from "../src/routing/typesafe-advisor";
 import { createCeoMandateRoutes } from "../src/tasks/projects/ceo-mandate";
 import {
   type Attachment,
@@ -190,7 +191,10 @@ function createInMemoryProjectStore(): ProjectStore {
   };
 }
 
-function makeApp(clock: () => Date) {
+function makeApp(
+  clock: () => Date,
+  options: { advisoryClient?: AdvisoryClient | null } = {},
+) {
   const store = createInMemoryProjectStore();
   const requireUser: MiddlewareHandler<{ Variables: AppVariables }> = async (
     c,
@@ -203,7 +207,10 @@ function makeApp(clock: () => Date) {
   const app = new Hono<{ Variables: AppVariables }>();
   app.route(
     "/api/ceo",
-    createCeoMandateRoutes(store, requireUser, { now: clock }),
+    createCeoMandateRoutes(store, requireUser, {
+      now: clock,
+      advisoryClient: options.advisoryClient,
+    }),
   );
   app.route("/api/projects", createProjectRoutes(store, requireUser));
   const call = (actor: string, method: string, path: string, body?: unknown) =>
@@ -769,6 +776,65 @@ describe("CEO-01 P1–P4: Mandate, Project Room, Proposal & Boardroom", () => {
       expect(body.proposals).toHaveLength(0);
       expect(body.decisions).toHaveLength(0);
       expect(body.unlocks).toHaveLength(0);
+    });
+
+    test("attaches RM0 advisory metadata when configured without ever bypassing Owner Boardroom approval", async () => {
+      const fakeAdvisor: AdvisoryClient = {
+        backend: "rm0-free-pool",
+        async choose() {
+          return { selectedId: "ceo", confidence: 0.9 };
+        },
+        async evaluateNouls() {
+          return {
+            objective_alignment: 0.95,
+            evidence_present: 0.9,
+            budget_discipline: 0.92,
+          };
+        },
+      };
+      const { call } = makeApp(() => new Date("2026-12-10T07:00:00.000Z"), {
+        advisoryClient: fakeAdvisor,
+      });
+
+      const created = await call("owner-1", "POST", "/mandates", {
+        objective: "Prepare RM0 weekly sales report",
+        budgetCapSen: 0,
+      });
+      expect(created.status).toBe(201);
+      const { mandate } = await created.json();
+
+      const propRes = await call(
+        "owner-1",
+        "POST",
+        `/mandates/${mandate.mandateId}/proposals`,
+        {
+          summary: "Weekly RM0 sales report plan",
+          recommendation: "Proceed at RM0",
+          alternatives: ["Defer report until next Monday"],
+          assumptions: ["RM0 budget"],
+          sources: [{ label: "Sales CSV", ref: "sales-2026-w50.csv" }],
+          cashForecast: CASH_FORECAST_EXAMPLE,
+        },
+      );
+      expect(propRes.status).toBe(201);
+      const { proposal } = await propRes.json();
+      expect(proposal.advisory?.enabled).toBe(true);
+      expect(proposal.advisory?.backend).toBe("rm0-free-pool");
+      expect(proposal.advisory?.requiresOwnerEscalation).toBe(false);
+
+      // Even with a clean advisory pass, unlock without Owner approval MUST fail closed.
+      const unlockDenied = await call(
+        "owner-1",
+        "POST",
+        `/mandates/${mandate.mandateId}/unlock`,
+        {
+          decisionId: "missing-owner-approval",
+          proposalVersion: proposal.version,
+          proposalDigest: proposal.digest,
+          actionSummary: "Attempt execution without Owner approval",
+        },
+      );
+      expect(unlockDenied.status).toBe(403);
     });
   });
 });

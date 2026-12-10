@@ -9,6 +9,11 @@ import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import type { AppVariables } from "../../auth/guards";
 import {
+  type AdvisoryClient,
+  adviseProposalCompliance,
+  type ProposalAdvisoryResult,
+} from "../../routing/typesafe-advisor";
+import {
   ProjectConflictError,
   ProjectNotFoundError,
   type ProjectStore,
@@ -56,6 +61,7 @@ type CeoProposalBase = {
   alternatives: string[];
   assumptions: string[];
   sources: Array<{ label: string; ref: string; verifiedAt?: string }>;
+  advisory?: ProposalAdvisoryResult;
   createdAt: string;
 };
 
@@ -242,9 +248,10 @@ export type CeoMandateView = {
 
 export function createCeoMandateService(
   projectStore: ProjectStore,
-  options: { now?: () => Date } = {},
+  options: { now?: () => Date; advisoryClient?: AdvisoryClient | null } = {},
 ) {
   const now = options.now ?? (() => new Date());
+  const advisoryClient = options.advisoryClient ?? null;
 
   async function loadMandateView(
     ownerUserId: string,
@@ -590,6 +597,16 @@ export function createCeoMandateService(
       cashForecast: input.cashForecast,
     });
 
+    const advisory = advisoryClient
+      ? await adviseProposalCompliance({
+          objective: view.mandate.objective,
+          budgetCapSen: view.mandate.budgetCapSen,
+          summary: `${input.summary}\n${input.recommendation}`,
+          sourcesCount: input.sources.length,
+          client: advisoryClient,
+        })
+      : undefined;
+
     const record: CeoProposalRecord = {
       kind: "ceo_proposal",
       proposalId: randomUUID(),
@@ -601,6 +618,7 @@ export function createCeoMandateService(
       alternatives: input.alternatives,
       assumptions: input.assumptions,
       sources: input.sources,
+      ...(advisory ? { advisory } : {}),
       cashForecast: input.cashForecast,
       forecastComputed: { low, base, high, mandateBudgetBreached },
       createdAt: now().toISOString(),
@@ -897,7 +915,7 @@ export function createCeoMandateService(
 export function createCeoMandateRoutes(
   projectStore: ProjectStore,
   requireUser: MiddlewareHandler<{ Variables: AppVariables }>,
-  options: { now?: () => Date } = {},
+  options: { now?: () => Date; advisoryClient?: AdvisoryClient | null } = {},
 ) {
   const service = createCeoMandateService(projectStore, options);
   const routes = new Hono<{ Variables: AppVariables }>();
